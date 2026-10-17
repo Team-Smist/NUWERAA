@@ -1,0 +1,24 @@
+@startuml
+start
+:Admin selects Team Leader or Member invitation;
+:Backend authenticates Admin and checks MFA/session;
+:Resolve Admin role, scope, and CREATE/ASSIGN permission;
+if (Authorized in requested scope?) then (yes)
+  :Validate invitee fields and Team/scope;
+  :Fix role server-side;
+  if (No conflicting active account/invitation?) then (yes)
+    :Create expiring invitation token safely;
+    :Send invitation using configured provider;
+    :Display pending status without raw token;
+    :Invitee validates invitation;
+    :Complete account activation and mandatory MFA;
+    :Activate account with assigned role/scope;
+    :Audit invitation and activation;
+  else (no)
+    :Return safe conflict response;
+  endif
+else (no)
+  :Deny request and record security event as required;
+endif
+stop
+@enduml

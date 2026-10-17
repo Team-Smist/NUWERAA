@@ -1,0 +1,37 @@
+@startuml SA_OnboardingActivity
+start
+:Authenticate Super Admin;
+:Complete mandatory MFA;
+:Open onboarding;
+:Enter organization profile;
+:Select industry;
+:System suggests monitoring areas;
+:Super Admin reviews/edits/accepts areas;
+:Filter KPI library;
+:Select/create KPI definitions;
+:Configure OrganizationUnit tree and Teams;
+:Invite Admins and assign scopes;
+:Configure organization-owned sources;
+:Test connection and mappings;
+:Run data-quality checks;
+if (All source activation gates pass?) then (yes)
+  :Activate source;
+else (no)
+  :Show failed checks;
+  :Keep source non-active;
+endif
+:Review Permissions;
+:Review Data Access;
+:Review KPI Access;
+:Configure alerts and escalation;
+:Run launch-readiness validation;
+if (All mandatory launch gates pass?) then (yes)
+  :Confirm launch;
+  :Write audit event;
+  :Open organization dashboard;
+else (no)
+  :Show unresolved blockers;
+  :Return to relevant stage;
+endif
+stop
+@enduml

@@ -1,0 +1,15 @@
+@startuml
+[*] --> OPEN : deterministic alert created
+OPEN --> ACKNOWLEDGED : authorized Team Leader/Admin/Member action
+ACKNOWLEDGED --> RESOLVED : Team Leader/Admin/Super Admin in scope with UPDATE
+ACKNOWLEDGED --> ACKNOWLEDGED : escalation event does not change state
+RESOLVED --> [*]
+note right of ACKNOWLEDGED
+Acknowledgement and escalation are distinct.
+RESOLVED is reachable only after ACKNOWLEDGED.
+Notify Team Leader immediately; after 60 unacknowledged minutes notify Admin;
+after a further 4 hours notify Super Admin.
+Team Leader may resolve only within the active Team, after acknowledgement,
+with `UPDATE` permission on Alert, a reason, and required follow-up complete.
+end note
+@enduml

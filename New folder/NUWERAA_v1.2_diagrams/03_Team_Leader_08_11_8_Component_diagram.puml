@@ -1,0 +1,45 @@
+@startuml
+component "React Team Leader UI" as UI
+component "REST API / Modular Monolith" as API
+component "Authentication + MFA" as Auth
+component "Authorization (Role+Scope+Permission)" as AuthZ
+component "Team/Member Query Module" as Team
+component "Team Activity Module" as Activities
+component "KPI Read/Monitoring Module" as KPI
+component "Alert/Acknowledgement Module" as Alerts
+component "Root Cause & Follow-up Module" as Followup
+component "Transfer Request Module" as Transfer
+component "Reports/Export Module" as Reports
+component "Audit Module" as Audit
+component "AI Insights Module" as AI
+component "Background Worker/Scheduler" as Worker
+database "PostgreSQL" as DB
+component "Notification Service" as Notify
+
+UI --> API
+API --> Auth
+API --> AuthZ
+API --> Team
+API --> Activities
+API --> KPI
+API --> Alerts
+API --> Followup
+API --> Transfer
+API --> Reports
+API --> Audit
+API --> AI
+API --> Notify
+Team --> DB
+Activities --> DB
+KPI --> DB
+Alerts --> DB
+Followup --> DB
+Transfer --> DB
+Reports --> DB
+Audit --> DB
+AI --> DB : authorized/minimized context
+Worker --> DB
+Worker --> KPI
+Worker --> Alerts
+Worker --> Notify
+@enduml

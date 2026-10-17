@@ -1,0 +1,11 @@
+@startuml
+[*] --> OPEN : deterministic alert created
+OPEN --> ACKNOWLEDGED : authorized acknowledgement
+ACKNOWLEDGED --> RESOLVED : Team Leader/Admin/Super Admin within scope + UPDATE
+RESOLVED --> [*]
+note right of ACKNOWLEDGED
+Member cannot resolve alerts.
+RESOLVED is reachable only after ACKNOWLEDGED.
+Resolution requires a reason and any required follow-up must be COMPLETED.
+end note
+@enduml
