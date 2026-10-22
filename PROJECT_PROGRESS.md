@@ -175,3 +175,25 @@ Supervisors: Dr. K. A. Dilini T. Kulawansa (Main Supervisor), Ms. H. K. B. K. Ku
 - Briefed Dr. Dilini on all key discussion points, technical validations, and feedback received from Co-Supervisor Buddhima Madam and Industry Mentor Mr. Lashan Silva during the October 16 meeting.
 - Presented the current overall project progress, including the finalized **Canonical Blueprint Pack v1.2**, UML/PlantUML system diagrams, and the interactive **Figma UI/UX Prototype** across all four user roles (`Super Admin`, `Admin`, `Team Leader`, and `Member`)[cite: 5, 6, 7, 27].
 - Discussed and confirmed upcoming academic deadline dates, evaluation expectations, and the action plan for transitioning into the next phase of core software implementation[cite: 3].
+
+---
+
+### Meeting #6 Overview (Presentation Rehearsal & Supervisor Guidance)
+> **Mode:** In-person / Physical Sync  
+> **Date:** October 20, 2026  
+> **Time:** 5:15 PM – 7:15 PM  
+> **Attendees:** Dr. K. A. Dilini T. Kulawansa (Main Supervisor) & Team SMIST  
+> **Topic:** Presentation Rehearsal, Timing Evaluation, Content Refinement & Slide Delegation  
+
+#### 🎯 Assigned Action Items
+| Task Description | Assigned To | Status | Deadline |
+| :--- | :--- | :---: | :--- |
+| **Presentation Deck Updates:** Revise slide content, structure, and flow based on Dr. Dilini's feedback | Team SMIST (All Members) | 🟡 In Progress | **Prior to Presentation** |
+| **Slide Division & Time Management:** Finalize speaker allocation per team member and conduct timed practice runs | Team SMIST (All Members) | 🟡 In Progress | **Prior to Presentation** |
+
+#### 📝 Key Discussion Points
+- Conducted a comprehensive presentation rehearsal with Main Supervisor Dr. Dilini Kulawansa from 5:15 PM to 7:15 PM.
+- Received detailed guidance and constructive feedback from Dr. Dilini on presentation structure, delivery style, and core architectural emphasis.
+- Identified specific areas requiring modification within the presentation flow to improve clarity, pacing, and technical impact.
+- Performed strict time-counting practice runs to ensure the presentation fits perfectly within the allocated time limit.
+- Discussed and re-divided presentation slides among team members to align with individual module ownership and ensure a balanced, professional delivery.
