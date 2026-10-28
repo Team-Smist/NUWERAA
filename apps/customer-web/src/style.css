@@ -38,3 +38,36 @@
 .priority-list button span{color:#2764e7;font-size:11px;font-weight:700}
 @media(max-width:1100px){.content-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.heading-actions{align-items:flex-start;flex-wrap:wrap}.sidebar{width:246px}.page-heading{margin-bottom:24px}.topbar{padding:0 16px}.surface{min-height:auto}.priority-list button{flex-direction:column;align-items:flex-start}}
+
+/* Figma role-specific high-fidelity dashboard variants */
+.role-super-admin .sidebar{background:#111b30;width:250px;flex-basis:250px}
+.role-super-admin .nav-list a[aria-current=page]{background:#2a4574}
+.role-super-admin .topbar{background:white;height:86px;border-bottom:1px solid #e3eaf3}
+.role-super-admin .metric-card{border-radius:14px}
+.role-super-admin .metric-underline{top:22px;bottom:auto;left:20px;width:38px;right:auto;height:5px;border-radius:3px}
+.role-super-admin .metric-label{padding-top:21px}
+.role-super-admin .surface{min-height:440px}
+.role-team-leader .sidebar{background:#101b30;width:227px;flex-basis:227px}
+.role-team-leader .brand-mark,.role-member .brand-mark{display:grid;background:#2563eb}
+.role-team-leader .brand strong{font-size:18px}
+.role-team-leader .nav-list a[aria-current=page]{background:#1a2941;border-left:3px solid #2563eb}
+.role-team-leader .topbar{background:white;height:76px}
+.role-team-leader .metric-underline{background:#2563eb}
+.role-team-leader .metric-card{min-height:125px}
+.role-team-leader .content-grid{grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr)}
+.role-member .sidebar{background:#101b30;width:222px;flex-basis:222px}
+.role-member .brand strong{font-size:20px}
+.role-member .nav-list a[aria-current=page]{background:#2563eb}
+.role-member .topbar{background:white;height:99px}
+.role-member .metric-card{min-height:100px}
+.role-member .metric-value{font-size:30px}
+.role-member .metric-underline{display:none}
+.trend-bars{display:flex;align-items:end;justify-content:space-between;gap:8px;height:190px;padding:20px 8px 8px;border-bottom:1px solid #dbe3ee}
+.trend-bar{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}
+.trend-bar div{min-height:5px;width:100%;max-width:32px;background:#4d81da;border-radius:5px 5px 0 0}
+.trend-bar small{font-size:10px;color:#71849d}
+.inner-header{margin-top:20px}
+.text-action{border:0;background:transparent;padding:8px 0;color:#2563eb;font-size:12px;font-weight:600;cursor:pointer}
+.ai-advisory{margin-top:18px;background:#eef4ff;border:1px solid #d9e7ff;border-radius:8px;color:#435b84;font-size:12px;padding:14px;line-height:1.5}
+@media(max-width:1100px){.role-team-leader .content-grid{grid-template-columns:1fr}}
+@media(max-width:720px){.role-super-admin .sidebar,.role-team-leader .sidebar,.role-member .sidebar{position:fixed;flex-basis:auto}.role-super-admin .topbar,.role-team-leader .topbar,.role-member .topbar{height:68px}}
