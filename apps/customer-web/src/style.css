@@ -136,3 +136,12 @@
  .main-content{padding-left:12px;padding-right:12px}
  .preview-nav a{font-size:10px;padding:6px 8px}
 }
+
+/* Figma Member workspace: per-KPI performance rows, not a status donut. */
+.member-kpi-summary{display:grid;gap:10px;padding-top:18px}
+.member-kpi-row{display:flex;justify-content:space-between;align-items:center;gap:16px;border-radius:9px;background:#f5f8fc;padding:15px}
+.member-kpi-row>div{min-width:0;display:grid;gap:5px}
+.member-kpi-row strong{font-size:13px;color:#19304d}
+.member-kpi-row small{font-size:11px;color:#69809a}
+.member-kpi-row .status-pill{white-space:nowrap}
+@media(max-width:410px){.member-kpi-row{flex-wrap:wrap}.member-kpi-row .status-pill{flex-shrink:0}}
