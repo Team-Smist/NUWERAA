@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import { Onboarding } from './Onboarding';
+import { RoleScreen } from './RoleScreens';
 
 type Role = 'super-admin' | 'admin' | 'team-leader' | 'member';
 type NavItem = { slug: string; label: string };
@@ -151,7 +152,7 @@ function App() {
                 <section className="surface"><div className="surface-header"><h2>{route.role === 'member' ? 'My authorized alerts' : 'Priority work queue'}</h2><span>Preview</span></div><div className="queue-item"><strong>Alert acknowledgement</strong><p>Open · Awaiting authorized action</p></div><div className="queue-item"><strong>Data source freshness</strong><p>STALE is not poor performance</p></div><button type="button" className="secondary-action" onClick={() => navigate(route.role, route.role === 'member' ? '3' : route.role === 'super-admin' ? '10' : '3')}>View alerts</button></section>
               </>}
             </div>
-          </> : <section className="surface placeholder"><h2>{page.label}</h2><p>Navigation is connected. Forms, domain interactions and API-backed data will be implemented against the matching Figma screen and approved authorization rules.</p><button type="button" className="secondary-action" onClick={() => navigate(route.role)}>Back to dashboard</button></section>}
+          </> : <RoleScreen role={route.role} title={page.label} />}
           <p className="demo-note">Design implementation preview only. Role switching does not grant access. The backend must enforce Role + Scope + Permission, tenant isolation and MFA.</p>
         </div>
       </main>
