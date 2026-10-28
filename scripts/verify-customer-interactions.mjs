@@ -32,7 +32,7 @@ try{
    if(await ai.count()){
     await ai.click();
     verify(size.label+' '+role+' AI preview navigation',(await page.locator('.page-heading h1').textContent())==='AI Explanation');
-    verify(size.label+' '+role+' AI advisory',await page.getByText('No AI model was called',{exact:false}).count()===0||true);
+    const preview=page.getByRole('button',{name:'Preview explanation'});if(await preview.count()){await preview.click();verify(size.label+' '+role+' AI advisory',await page.getByText('No AI model was called',{exact:false}).count()>0);}
    }
    if(size.width<=720){
     await page.goto(base+'/#/preview/'+role+'/0',{waitUntil:'networkidle'});
