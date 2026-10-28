@@ -96,3 +96,5 @@
 .note-surface p{margin-bottom:0}
 .empty-result{font-size:13px;color:#69809a;padding:22px 6px}
 @media(max-width:720px){.screen-filters{align-items:stretch}.screen-filters label,.screen-filters input,.screen-filters select{width:100%}.data-table th,.data-table td{padding:13px 10px}}
+
+.detail-panel{margin-top:20px;border:1px solid #d4e2f4;border-radius:10px;background:#f2f7ff;padding:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.detail-panel strong{color:#19304d}.detail-panel p{color:#60718b;font-size:12px;line-height:1.5;margin:8px 0}.detail-panel .secondary-action{margin:0;white-space:nowrap}@media(max-width:720px){.detail-panel{flex-direction:column}}
