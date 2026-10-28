@@ -6,6 +6,7 @@ import { RoleScreen } from './RoleScreens';
 import { roles, type Role } from './roleConfig';
 import { MockKpiScreen, TeamAlertScreen } from './KpiAlertScreens';
 import { SuperAdminSetup } from './SuperAdminSetup';
+import { TeamLeaderPerformance, MemberHistory } from './PersonalPages';
 
 function initialRoute(): { role: Role; page: string } {
   const parts = window.location.hash.replace(/^#\/?/, '').split('/');
@@ -45,7 +46,7 @@ function App() {
         </header>
         <div className="main-content">
           <div className="page-heading"><div><div className="eyebrow">ROLE-SCOPED PREVIEW · MOCK DATA</div><h1>{page.label}</h1><p>{isDashboard ? details.subtitle : "UI placeholder: this workflow will follow the approved role blueprint."}</p></div><div className="heading-actions"><span className="scope-badge">{details.label} · Demo</span>{route.role === "admin" && isDashboard && <button type="button" className="primary-action" onClick={() => navigate("admin","2")}>Manage teams</button>}</div></div>
-          {route.role === 'super-admin' && ['15','16','17'].includes(route.page) ? <SuperAdminSetup kind={route.page === '15' ? 'setup' : route.page === '16' ? 'monitoring' : 'launch'} navigate={slug => navigate('super-admin',slug)} /> : route.role === 'admin' && route.page === '5' ? <MockKpiScreen role="admin" /> : route.role === 'member' && route.page === '1' ? <MockKpiScreen role="member" /> : route.role === 'team-leader' && route.page === '4' ? <TeamAlertScreen /> : isDashboard ? <>
+          {route.role === 'team-leader' && route.page === '10' ? <TeamLeaderPerformance /> : route.role === 'member' && route.page === '9' ? <MemberHistory /> : route.role === 'super-admin' && ['15','16','17'].includes(route.page) ? <SuperAdminSetup kind={route.page === '15' ? 'setup' : route.page === '16' ? 'monitoring' : 'launch'} navigate={slug => navigate('super-admin',slug)} /> : route.role === 'admin' && route.page === '5' ? <MockKpiScreen role="admin" /> : route.role === 'member' && route.page === '1' ? <MockKpiScreen role="member" /> : route.role === 'team-leader' && route.page === '4' ? <TeamAlertScreen /> : isDashboard ? <>
             <section className="metrics" aria-label="KPI summary">{details.metrics.map(([label, value, note]) => <article className="metric-card" key={label}><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-note">{note}</div><div className={"metric-underline " + (label.toLowerCase().includes("critical") ? "metric-critical" : "")} /></article>)}</section>
             <div className="content-grid">
               {route.role === "admin" ? <>
