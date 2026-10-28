@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import { Onboarding } from './Onboarding';
 
 type Role = 'super-admin' | 'admin' | 'team-leader' | 'member';
 type NavItem = { slug: string; label: string };
@@ -84,8 +85,8 @@ function TeamAlertScreen(){
 
 function initialRoute(): { role: Role; page: string } {
   const parts = window.location.hash.replace(/^#\/?/, '').split('/');
-  const role = parts[0] as Role;
-  return { role: Object.hasOwn(roles, role) ? role : 'admin', page: parts[1] || '0' };
+  const role = (parts[0] === 'preview' ? parts[1] : 'admin') as Role;
+  return { role: Object.hasOwn(roles, role) ? role : 'admin', page: (parts[0] === 'preview' ? parts[2] : '0') || '0' };
 }
 function App() {
   const [route, setRoute] = useState(initialRoute);
@@ -93,20 +94,21 @@ function App() {
   useEffect(() => {
     const sync = () => { setRoute(initialRoute()); setMenuOpen(false); };
     window.addEventListener('hashchange', sync);
-    if (!window.location.hash) window.location.hash = '/admin/0';
     return () => window.removeEventListener('hashchange', sync);
   }, []);
+  const previewMode = import.meta.env.DEV && window.location.hash.startsWith('#/preview/');
   const details = roles[route.role];
   const page = details.navigation.find(n => n.slug === route.page) ?? details.navigation[0];
   const isDashboard = page.slug === '0';
-  const navigate = (role: Role, slug = '0') => { window.location.hash = '/' + role + '/' + slug; setRoute({ role, page: slug }); setMenuOpen(false); };
+  const navigate = (role: Role, slug = '0') => { window.location.hash = '/preview/' + role + '/' + slug; setRoute({ role, page: slug }); setMenuOpen(false); };
+  if (!previewMode) return <Onboarding />;
   return (
     <div className={"app-shell role-" + route.role}>
       <aside className={'sidebar ' + (menuOpen ? 'sidebar-open' : '')} aria-label={details.label + ' navigation'}>
         <div className="brand"><div className="brand-mark">N</div><div><strong>NUWERAA</strong><small>{details.label.toUpperCase()} WORKSPACE</small></div></div>
         <div className="scope-label">{route.role === "admin" ? "Assigned scope · 3 Units" : route.role === "team-leader" ? "ASSIGNED TEAM" : route.role === "member" ? "MY AUTHORIZED SCOPE" : "ORGANIZATION-WIDE SCOPE"} <span>Preview data · not authenticated</span></div>
         <nav className="nav-list">
-          {details.navigation.map(item => <a key={item.slug} href={'#/' + route.role + '/' + item.slug} onClick={() => setMenuOpen(false)} aria-current={page.slug === item.slug ? 'page' : undefined}>{item.label}</a>)}
+          {details.navigation.map(item => <a key={item.slug} href={'#/preview/' + route.role + '/' + item.slug} onClick={() => setMenuOpen(false)} aria-current={page.slug === item.slug ? 'page' : undefined}>{item.label}</a>)}
         </nav>
         <div className="sidebar-footer">TEAM SMIST · UI IMPLEMENTATION<br />Sample data only · No live permissions</div>
       </aside>
@@ -115,7 +117,7 @@ function App() {
         <header className="topbar">
           <button type="button" className="menu-toggle" onClick={() => setMenuOpen(x => !x)} aria-label="Toggle navigation">☰</button>
           <div className="breadcrumbs">NUWERAA / {details.label} / {page.label}</div>
-          <label className="role-select">Preview role <select aria-label="Preview role (demo only)" value={route.role} onChange={e => navigate(e.target.value as Role)}>{(Object.keys(roles) as Role[]).map(role => <option key={role} value={role}>{roles[role].label}</option>)}</select></label>
+          <span className="scope-badge">DEV PREVIEW ONLY · NO SESSION</span>
         </header>
         <div className="main-content">
           <div className="page-heading"><div><div className="eyebrow">ROLE-SCOPED PREVIEW · MOCK DATA</div><h1>{page.label}</h1><p>{isDashboard ? details.subtitle : "UI placeholder: this workflow will follow the approved role blueprint."}</p></div><div className="heading-actions"><span className="scope-badge">{details.label} · Demo</span>{route.role === "admin" && isDashboard && <button type="button" className="primary-action" onClick={() => navigate("admin","2")}>Manage teams</button>}</div></div>
