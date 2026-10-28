@@ -193,3 +193,8 @@
  .heading-actions button.secondary-action,
  .heading-actions button.primary-action{white-space:normal}
 }
+
+/* Single frontend-demo notice in the shared top navigation. */
+.topbar{flex-wrap:wrap;align-content:center}
+.topbar-demo-notice{flex:1 1 100%;margin:0;color:#71839a;font-size:11px;line-height:1.4;text-align:right}
+@media(max-width:1200px){.topbar-demo-notice{text-align:left}}
