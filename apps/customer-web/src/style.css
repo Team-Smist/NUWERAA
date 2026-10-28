@@ -104,3 +104,35 @@
 /* Team Leader dashboard: keep the blue metric underline clear of the small note. */
 .role-team-leader .metric-card{padding-bottom:38px;min-height:156px}
 .role-team-leader .metric-underline{bottom:17px}
+
+/* Responsive source-review corrections: shared title ownership and preview navigation. */
+.page-heading-actions-only{margin-bottom:16px;justify-content:flex-end}
+.page-heading-actions-only>.page-heading-title{display:none}
+.page-heading-actions-only .heading-actions{max-width:100%;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.page-heading-actions-only .heading-actions .secondary-action{margin-top:0}
+.topbar{min-width:0}
+.preview-nav{min-width:0}
+.main-content,.workspace{min-width:0}
+@media(max-width:1200px){
+ .topbar{height:auto!important;min-height:64px;padding-top:10px;padding-bottom:10px;align-items:flex-start;flex-wrap:wrap}
+ .breadcrumbs{min-width:0;overflow-wrap:anywhere}
+ .preview-nav{flex:1 1 100%;justify-content:flex-start}
+ .preview-nav a{max-width:100%;white-space:normal;text-align:center}
+}
+@media(max-width:720px){
+ .topbar{min-height:68px;gap:9px}
+ .preview-nav{flex:1 1 100%;gap:5px}
+ .preview-nav a{font-size:11px;min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+ .page-heading-actions-only{align-items:stretch}
+ .page-heading-actions-only .heading-actions{justify-content:flex-start;gap:8px}
+ .page-heading-actions-only .scope-badge{white-space:normal}
+ .metric-card{min-width:0}
+ .role-team-leader .metric-card{min-height:156px}
+ .role-team-leader .metric-note{line-height:1.45}
+}
+@media(max-width:390px){
+ .metrics{grid-template-columns:1fr}
+ .topbar{padding-left:12px;padding-right:12px}
+ .main-content{padding-left:12px;padding-right:12px}
+ .preview-nav a{font-size:10px;padding:6px 8px}
+}
