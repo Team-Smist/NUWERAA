@@ -100,3 +100,7 @@
 .detail-panel{margin-top:20px;border:1px solid #d4e2f4;border-radius:10px;background:#f2f7ff;padding:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.detail-panel strong{color:#19304d}.detail-panel p{color:#60718b;font-size:12px;line-height:1.5;margin:8px 0}.detail-panel .secondary-action{margin:0;white-space:nowrap}@media(max-width:720px){.detail-panel{flex-direction:column}}
 
 .preview-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.preview-nav a{border:1px solid #cdd9eb;border-radius:7px;padding:9px 11px;color:#345c91;background:white;font-size:11px}.preview-nav a.preview-active{background:#2764e7;border-color:#2764e7;color:white}.preview-nav a:hover:not(.preview-active){background:#eaf2ff}@media(max-width:720px){.preview-nav{gap:4px}.preview-nav a{padding:7px;font-size:10px}.breadcrumbs{display:none}}
+
+/* Team Leader dashboard: keep the blue metric underline clear of the small note. */
+.role-team-leader .metric-card{padding-bottom:38px;min-height:156px}
+.role-team-leader .metric-underline{bottom:17px}
