@@ -43,7 +43,7 @@ export function RoleScreen({role,title}:{role:CustomerRole;title:string}){
  const items=useMemo(()=>spec.records.filter(row=>row.join(' ').toLowerCase().includes(query.toLowerCase())&&(filter==='ALL'||row.some(x=>x===filter))),[spec,query,filter]);
  const states=[...new Set(spec.records.map(x=>x[1]))];const inputId='role-screen-search';
  return <div className="rs-root">
- <div className="rs-top"><div><p className="rs-eyebrow">AUTHORIZED-SCOPE PROTOTYPE</p><h2>{title}</h2><p>{spec.summary}</p></div>{spec.action&&<button className="rs-primary" onClick={()=>setDialog(true)}>{spec.action}</button>}</div>
+ <div className="rs-top"><div><p className="rs-eyebrow">AUTHORIZED-SCOPE PROTOTYPE</p><p>{spec.summary}</p></div>{spec.action&&<button className="rs-primary" onClick={()=>setDialog(true)}>{spec.action}</button>}</div>
  <div className="rs-metrics">{spec.summaryCards.map((x,i)=><div key={x} className="rs-metric"><span>{x}</span><strong>{String(i+1).padStart(2,'0')}</strong><small>Illustrative only</small></div>)}</div>
  <div className="rs-grid"><section className="rs-card"><div className="rs-card-head"><h3>{title} · Overview</h3><span>{role==='member'?'Own / authorized':'Assigned scope'}</span></div>
  <div className="rs-toolbar"><label htmlFor={inputId}>Search</label><input id={inputId} type="search" placeholder="Search records" value={query} onChange={e=>setQuery(e.target.value)}/><label htmlFor="rs-filter">State</label><select id="rs-filter" value={filter} onChange={e=>setFilter(e.target.value)}><option>ALL</option>{states.map(x=><option key={x}>{x}</option>)}</select></div>
