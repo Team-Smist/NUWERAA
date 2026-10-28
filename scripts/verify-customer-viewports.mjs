@@ -33,9 +33,10 @@ try{
      const ui=[...document.querySelectorAll('.main-content .kc-root,.main-content .member-kpi-row')];
      return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,
       chartOverflows:ui.filter(el=>{const r=el.getBoundingClientRect();return r.left< -1||r.right>innerWidth+1}).length,
-      chartSizes:[...document.querySelectorAll('.kc-root svg')].map(el=>{const r=el.getBoundingClientRect();return {width:Math.round(r.width),height:Math.round(r.height)}})};
+      chartSizes:[...document.querySelectorAll('.kc-root svg')].map(el=>{const r=el.getBoundingClientRect();return {width:Math.round(r.width),height:Math.round(r.height)}}),
+      tableScrollable:[...document.querySelectorAll('.rs-scroll')].every(el=>el.scrollWidth>=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth+1)};
    });
-   const ok=heading===1&&errors.length===0&&geometry.scrollWidth<=geometry.viewport+1&&geometry.chartOverflows===0&&(!item.chart||chart>0)&&(!item.memberList||memberRows===4);
+   const ok=heading===1&&errors.length===0&&geometry.scrollWidth<=geometry.viewport+1&&geometry.chartOverflows===0&&geometry.tableScrollable&&(!item.chart||chart>0)&&(!item.memberList||memberRows===4);
    const row={viewport:v.name,route:item.name,ok,heading,chart,memberRows,...geometry,errors};
    results.push(row);if(!ok)failed=true;console.log(JSON.stringify(row));
    await page.screenshot({path:output+'/'+v.name+'-'+item.name+'.png',fullPage:true});
