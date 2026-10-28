@@ -20,7 +20,7 @@ try{
  await page.locator('.sa-bootstrap-check input').check();
  await page.getByRole('button',{name:/Continue to Onboarding/}).click();
  await assert('completion notice','Activation walkthrough completed');
- await page.getByRole('button',{name:'Preview Super Admin Setup Overview'}).click();
- checks.push({label:'setup preview link',ok:page.url().includes('/preview/super-admin/15')});
+ await page.getByRole('button',{name:'Preview First-Time Configuration'}).click();
+ checks.push({label:'setup preview link',ok:page.url().includes('/preview/super-admin/first-time-setup')});
 }finally{await browser.close()}
 console.log(JSON.stringify(checks,null,2));if(checks.some(x=>!x.ok))process.exitCode=1;
