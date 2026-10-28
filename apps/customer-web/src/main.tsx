@@ -49,7 +49,7 @@ function App() {
     <div className="app-shell">
       <aside className={'sidebar ' + (menuOpen ? 'sidebar-open' : '')} aria-label={details.label + ' navigation'}>
         <div className="brand"><div className="brand-mark">N</div><div><strong>NUWERAA</strong><small>{details.label.toUpperCase()} WORKSPACE</small></div></div>
-        <div className="scope-label">DEMO WORKSPACE <span>Not authenticated</span></div>
+        <div className="scope-label">{route.role === "admin" ? "Assigned scope · 3 Units" : "DEMO WORKSPACE"} <span>{route.role === "admin" ? "Preview data · not authenticated" : "Not authenticated"}</span></div>
         <nav className="nav-list">
           {details.navigation.map(item => <a key={item.slug} href={'#/' + route.role + '/' + item.slug} onClick={() => setMenuOpen(false)} aria-current={page.slug === item.slug ? 'page' : undefined}>{item.label}</a>)}
         </nav>
@@ -63,14 +63,27 @@ function App() {
           <label className="role-select">Preview role <select aria-label="Preview role (demo only)" value={route.role} onChange={e => navigate(e.target.value as Role)}>{(Object.keys(roles) as Role[]).map(role => <option key={role} value={role}>{roles[role].label}</option>)}</select></label>
         </header>
         <div className="main-content">
-          <div className="page-heading"><div><div className="eyebrow">ROLE-SCOPED PREVIEW · MOCK DATA</div><h1>{page.label}</h1><p>{isDashboard ? details.subtitle : 'UI placeholder: this workflow will follow the approved role blueprint.'}</p></div><span className="scope-badge">{details.label} · Demo</span></div>
+          <div className="page-heading"><div><div className="eyebrow">ROLE-SCOPED PREVIEW · MOCK DATA</div><h1>{page.label}</h1><p>{isDashboard ? details.subtitle : "UI placeholder: this workflow will follow the approved role blueprint."}</p></div><div className="heading-actions"><span className="scope-badge">{details.label} · Demo</span>{route.role === "admin" && isDashboard && <button type="button" className="primary-action" onClick={() => navigate("admin","2")}>Manage teams</button>}</div></div>
           {isDashboard ? <>
-            <section className="metrics" aria-label="KPI summary">{details.metrics.map(([label, value, note]) => <article className="metric-card" key={label}><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-note">{note}</div></article>)}</section>
+            <section className="metrics" aria-label="KPI summary">{details.metrics.map(([label, value, note]) => <article className="metric-card" key={label}><div className="metric-label">{label}</div><div className="metric-value">{value}</div><div className="metric-note">{note}</div><div className={"metric-underline " + (label.toLowerCase().includes("critical") ? "metric-critical" : "")} /></article>)}</section>
             <div className="content-grid">
-              <section className="surface"><div className="surface-header"><h2>{route.role === 'member' ? 'My KPI overview' : route.role === 'team-leader' ? 'Team performance trend' : 'KPI status overview'}</h2><span>Sample observations</span></div>
-                <div className="status-list"><div><span><i className="dot green" /> ON_TRACK</span><strong>Deterministic KPI result</strong></div><div><span><i className="dot amber" /> WARNING</span><strong>Review threshold</strong></div><div><span><i className="dot red" /> CRITICAL</span><strong>Needs attention</strong></div><div><span><i className="dot gray" /> NO_DATA / STALE</span><strong>Input availability issue</strong></div></div>
-              </section>
-              <section className="surface"><div className="surface-header"><h2>{route.role === 'member' ? 'My authorized alerts' : 'Priority work queue'}</h2><span>Preview</span></div><div className="queue-item"><strong>Alert acknowledgement</strong><p>Open · Awaiting authorized action</p></div><div className="queue-item"><strong>Data source freshness</strong><p>STALE is not poor performance</p></div><button type="button" className="secondary-action" onClick={() => navigate(route.role, route.role === 'member' ? '3' : route.role === 'admin' ? '10' : route.role === 'super-admin' ? '10' : '3')}>View alerts</button></section>
+              {route.role === "admin" ? <>
+                <section className="surface"><div className="surface-header"><h2>KPI status distribution</h2><span>Sample observations</span></div>
+                  <div className="distribution">{([["ON_TRACK","24","green"],["WARNING","08","amber"],["CRITICAL","03","red"],["NO_DATA","02","gray"],["STALE","01","gray"]] as const).map(([label,value,tone]) => <div className="distribution-row" key={label}><span><i className={"dot "+tone}/>{label}</span><strong>{value}</strong></div>)}</div>
+                  <p className="data-quality-note">NO_DATA and STALE reflect input availability, not poor performance.</p>
+                </section>
+                <section className="surface"><div className="surface-header"><h2>Management priorities</h2><span>Preview</span></div><div className="priority-list">
+                  <button type="button" onClick={() => navigate("admin","10")}>2 alerts pending your acknowledgement <span>View alerts</span></button>
+                  <button type="button" onClick={() => navigate("admin","4")}>3 pending user invitations <span>Invite users</span></button>
+                  <button type="button" onClick={() => navigate("admin","12")}>Review team transfer requests <span>Team transfers</span></button>
+                  <button type="button" onClick={() => navigate("admin","9")}>Review source quality and freshness <span>Data quality</span></button>
+                </div></section>
+              </> : <>
+                <section className="surface"><div className="surface-header"><h2>{route.role === 'member' ? 'My KPI overview' : route.role === 'team-leader' ? 'Team performance trend' : 'KPI status overview'}</h2><span>Sample observations</span></div>
+                  <div className="status-list"><div><span><i className="dot green" /> ON_TRACK</span><strong>Deterministic KPI result</strong></div><div><span><i className="dot amber" /> WARNING</span><strong>Review threshold</strong></div><div><span><i className="dot red" /> CRITICAL</span><strong>Needs attention</strong></div><div><span><i className="dot gray" /> NO_DATA / STALE</span><strong>Input availability issue</strong></div></div>
+                </section>
+                <section className="surface"><div className="surface-header"><h2>{route.role === 'member' ? 'My authorized alerts' : 'Priority work queue'}</h2><span>Preview</span></div><div className="queue-item"><strong>Alert acknowledgement</strong><p>Open · Awaiting authorized action</p></div><div className="queue-item"><strong>Data source freshness</strong><p>STALE is not poor performance</p></div><button type="button" className="secondary-action" onClick={() => navigate(route.role, route.role === 'member' ? '3' : route.role === 'super-admin' ? '10' : '3')}>View alerts</button></section>
+              </>}
             </div>
           </> : <section className="surface placeholder"><h2>{page.label}</h2><p>Navigation is connected. Forms, domain interactions and API-backed data will be implemented against the matching Figma screen and approved authorization rules.</p><button type="button" className="secondary-action" onClick={() => navigate(route.role)}>Back to dashboard</button></section>}
           <p className="demo-note">Design implementation preview only. Role switching does not grant access. The backend must enforce Role + Scope + Permission, tenant isolation and MFA.</p>
