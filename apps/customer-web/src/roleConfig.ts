@@ -13,7 +13,7 @@ export const roles: Record<Role, { label: string; subtitle: string; navigation: 
   },
   'team-leader': {
     label: 'Team Leader', subtitle: 'Team performance and priority follow-up',
-    navigation: ['My Team Workspace', 'Team Performance', 'Members', 'Team Activities', 'Alerts', 'Root Cause & Follow-Up', 'Transfer Requests', 'Reports', 'Notifications', 'Profile & Security'].map((label, i) => ({ slug: String(i), label })),
+    navigation: ['My Team Workspace', 'Team Performance', 'Members', 'Team Activities', 'Alerts', 'Root Cause & Follow-Up', 'Transfer Requests', 'Reports', 'Notifications', 'Profile & Security', 'My Performance'].map((label, i) => ({ slug: String(i), label })),
     metrics: [['Assigned KPIs', '12', 'Assigned team only'], ['On-track KPIs', '07', 'Observed'], ['Warning KPIs', '02', 'Needs review'], ['Open Alerts', '04', '2 need acknowledgement']],
   },
   member: {
