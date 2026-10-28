@@ -30,6 +30,8 @@ try{
    const heading=await page.locator('.page-heading h1').count();
    const chart=await page.locator('.kc-root svg').count();
    const memberRows=await page.locator('.member-kpi-row').count();
+   const followUpCard=item.route==='team-leader/0'?await page.locator('.team-workspace-followups').count():null;
+   const followUpRows=item.route==='team-leader/0'?await page.locator('.team-workspace-followups tbody tr').count():null;
    const geometry=await page.evaluate(()=>{
      const ui=[...document.querySelectorAll('.main-content .kc-root,.main-content .member-kpi-row')];
      return {scrollWidth:document.documentElement.scrollWidth,viewport:innerWidth,
@@ -37,8 +39,8 @@ try{
       chartSizes:[...document.querySelectorAll('.kc-root svg')].map(el=>{const r=el.getBoundingClientRect();return {width:Math.round(r.width),height:Math.round(r.height)}}),
       tableScrollable:[...document.querySelectorAll('.rs-scroll')].every(el=>el.scrollWidth>=el.clientWidth&&el.getBoundingClientRect().right<=innerWidth+1)};
    });
-   const ok=heading===1&&errors.length===0&&geometry.scrollWidth<=geometry.viewport+1&&geometry.chartOverflows===0&&geometry.tableScrollable&&(!item.chart||chart>0)&&(!item.memberList||memberRows===4);
-   const row={viewport:v.name,route:item.name,ok,heading,chart,memberRows,...geometry,errors};
+   const ok=heading===1&&errors.length===0&&geometry.scrollWidth<=geometry.viewport+1&&geometry.chartOverflows===0&&geometry.tableScrollable&&(!item.chart||chart>0)&&(!item.memberList||memberRows===4)&&(item.route!=='team-leader/0'||(followUpCard===1&&followUpRows===2));
+   const row={viewport:v.name,route:item.name,ok,heading,chart,memberRows,followUpCard,followUpRows,...geometry,errors};
    results.push(row);if(!ok)failed=true;console.log(JSON.stringify(row));
    await page.screenshot({path:output+'/'+v.name+'-'+item.name+'.png',fullPage:true});
    if(item.route==='super-admin/0'||item.route==='admin/0'){
