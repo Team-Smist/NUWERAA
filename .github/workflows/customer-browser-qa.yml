@@ -42,6 +42,10 @@ jobs:
         env:
           NUWERAA_URL: http://127.0.0.1:5173
         run: node scripts/verify-customer-interactions.mjs
+      - name: Verify Super Admin bootstrap steps
+        env:
+          NUWERAA_URL: http://127.0.0.1:5173
+        run: node scripts/verify-super-admin-bootstrap.mjs
       - name: Upload browser QA evidence
         if: always()
         uses: actions/upload-artifact@v4
