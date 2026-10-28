@@ -4,6 +4,7 @@
 // This script checks rendered layout; exact Figma pixel parity requires reference screenshots.
 import { chromium } from 'playwright';
 import { mkdir, writeFile } from 'node:fs/promises';
+const base=process.env.NUWERAA_URL||'http://localhost:5173';
 const output = 'artifacts/customer-viewport-check';
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch({headless:true});
@@ -25,7 +26,7 @@ try{
   page.on('pageerror',error=>errors.push(String(error)));
   for(const item of routes){
    errors.length=0;
-   await page.goto('http://localhost:5173/#/preview/'+item.route,{waitUntil:'networkidle'});
+   await page.goto(base+'/#/preview/'+item.route,{waitUntil:'networkidle'});
    const heading=await page.locator('.page-heading h1').count();
    const chart=await page.locator('.kc-root svg').count();
    const memberRows=await page.locator('.member-kpi-row').count();
