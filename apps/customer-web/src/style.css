@@ -198,3 +198,23 @@
 .topbar{flex-wrap:wrap;align-content:center}
 .topbar-demo-notice{flex:1 1 100%;margin:0;color:#71839a;font-size:11px;line-height:1.4;text-align:right}
 @media(max-width:1200px){.topbar-demo-notice{text-align:left}}
+
+/* One shared sidebar visual system for all four customer roles.
+   Role labels and authorized navigation entries remain role-specific. */
+.app-shell .sidebar{width:250px;flex:0 0 250px;background:#111b30;color:#eef5ff}
+.app-shell .sidebar .brand{padding:25px 24px 22px;border-bottom:1px solid #2b3d58;gap:11px}
+.app-shell .sidebar .brand-mark{display:none}
+.app-shell .sidebar .brand strong{font-size:24px;letter-spacing:0;color:#fff}
+.app-shell .sidebar .brand small{font-size:10px;letter-spacing:.12em;color:#a9bed9}
+.app-shell .sidebar .scope-label{margin:18px 15px 12px;padding:12px;background:#203653;border-radius:9px;color:#d7e5f6;font-size:11px}
+.app-shell .sidebar .scope-label span{color:#b0c3dc}
+.app-shell .sidebar .nav-list{padding:6px 10px;gap:4px}
+.app-shell .sidebar .nav-list a{border:0;border-left:3px solid transparent;border-radius:8px;padding:11px 14px;color:#c8d7eb;font-size:12px;font-weight:500}
+.app-shell .sidebar .nav-list a:hover{background:#203858;color:#fff}
+.app-shell .sidebar .nav-list a[aria-current=page]{background:#2a4574;border-left-color:#4e8efa;color:#fff;font-weight:700}
+.app-shell .sidebar .sidebar-footer{padding:18px 22px;border-top:1px solid #2b3d58;color:#99aec9}
+@media(max-width:720px){
+ .app-shell .sidebar{position:fixed;top:0;bottom:0;left:0;height:100vh;width:250px;flex-basis:auto;z-index:10}
+ .app-shell .sidebar:not(.sidebar-open){transform:translateX(-100%)}
+ .app-shell .sidebar.sidebar-open{transform:translateX(0)}
+}
