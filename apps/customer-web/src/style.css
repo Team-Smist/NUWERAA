@@ -145,3 +145,19 @@
 .member-kpi-row small{font-size:11px;color:#69809a}
 .member-kpi-row .status-pill{white-space:nowrap}
 @media(max-width:410px){.member-kpi-row{flex-wrap:wrap}.member-kpi-row .status-pill{flex-shrink:0}}
+
+/* Shared action-toolbar contract across all four NUWERAA roles. */
+.page-heading{align-items:center;gap:18px}
+.page-heading-title{min-width:0;flex:1 1 320px}
+.heading-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;column-gap:10px;row-gap:8px;max-width:100%;flex:0 1 auto}
+.role-page-actions{display:contents}
+.heading-actions .scope-badge,.heading-actions .secondary-action,.heading-actions .primary-action{
+ display:inline-flex;align-items:center;justify-content:center;min-height:42px;box-sizing:border-box;
+ font-size:12px;line-height:1.25;border-radius:10px;margin:0;padding:10px 16px;font-weight:700;
+}
+.heading-actions .scope-badge{background:#e7effb;color:#2e5f99;border:1px solid #c9daf2}
+.heading-actions .secondary-action,.heading-actions .primary-action{background:#e7effb;color:#2e5f99;border:1px solid #c9daf2;box-shadow:none;white-space:normal;text-align:center}
+.heading-actions .secondary-action:hover,.heading-actions .primary-action:hover{background:#d7e7fc;border-color:#a8c6ee}
+.heading-actions .ai-entry-action{background:#2764e7;color:white;border-color:#2764e7}
+.heading-actions .ai-entry-action:hover{background:#1d53ce;color:white}
+@media(max-width:850px){.page-heading{flex-direction:column;align-items:stretch}.heading-actions{justify-content:flex-start}.page-heading-title{flex-basis:auto}}
