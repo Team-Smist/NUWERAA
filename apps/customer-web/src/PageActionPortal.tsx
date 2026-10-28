@@ -1,7 +1,8 @@
+import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { ReactNode } from 'react';
-/** Renders content-owned actions in the shared AppShell toolbar. */
+/** Place content-owned actions in the AppShell toolbar after it mounts. */
 export function PageActionPortal({children}:{children:ReactNode}){
- const slot=typeof document==='undefined'?null:document.getElementById('role-page-actions');
+ const [slot,setSlot]=useState<HTMLElement|null>(null);
+ useEffect(()=>{setSlot(document.getElementById('role-page-actions'));},[]);
  return slot?createPortal(children,slot):null;
 }
