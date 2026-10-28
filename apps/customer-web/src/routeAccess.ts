@@ -2,13 +2,13 @@ import { roles, type Role } from './roleConfig';
 
 /** Development preview navigation only; the backend must enforce all access controls. */
 export const dedicatedRoutes: Record<Role, readonly string[]> = {
- 'super-admin':['kpi-definition','root-category'],
- admin:['team-create','user-invite','target-edit','source-config','mapping-config','quality-config','scope-detail','transfer-review','root-category'],
- 'team-leader':['activity-create','investigate','alert-detail','followup','resolve','transfer-request'],
- member:['kpi-detail','kpi-history','evidence-upload','alert-detail','alert-ack','member-comment','member-kpi-context'],
+ 'super-admin':['kpi-definition','root-category','ai-explanation'],
+ admin:['ai-explanation','team-create','user-invite','target-edit','source-config','mapping-config','quality-config','scope-detail','transfer-review','root-category'],
+ 'team-leader':['ai-explanation','activity-create','investigate','alert-detail','followup','resolve','transfer-request'],
+ member:['ai-explanation','kpi-detail','kpi-history','evidence-upload','alert-detail','alert-ack','member-comment','member-kpi-context'],
 };
 export const dedicatedTitles:Record<string,string>={
- 'kpi-definition':'KPI Definition','root-category':'Manage Root-Cause Categories',
+ 'ai-explanation':'AI Explanation','kpi-definition':'KPI Definition','root-category':'Manage Root-Cause Categories',
  'team-create':'Create Team','user-invite':'Invite User','target-edit':'Edit KPI Assignment Target',
  'source-config':'Configure Data Source','mapping-config':'Semantic Variable Mapping',
  'quality-config':'Raw Data Quality Rules','scope-detail':'Assigned Scope Detail',
