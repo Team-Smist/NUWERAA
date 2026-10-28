@@ -18,6 +18,8 @@ try{
     errors.length=0;
     await page.goto(base+'/#/preview/'+role+'/'+index,{waitUntil:'networkidle'});
     const title=await page.locator('.page-heading h1').count();
+    if(role==='team-leader'&&index===0){verify(size.label+' TL pending follow-ups card',await page.locator('.team-workspace-followups').count()===1);verify(size.label+' TL follow-up rows',await page.locator('.team-workspace-followups tbody tr').count()===2);}
+    if(role==='admin'&&index===0){verify(size.label+' Admin source retest priority',await page.getByText('1 source requires connection retest').count()===1);}
     const nav=await page.locator('.nav-list a').count();
     const denied=await page.getByText('Access Denied',{exact:true}).count();
     const width=await page.evaluate(()=>document.documentElement.scrollWidth);
