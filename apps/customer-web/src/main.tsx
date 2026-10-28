@@ -117,7 +117,7 @@ function App() {
         <header className="topbar">
           <button type="button" className="menu-toggle" onClick={() => setMenuOpen(x => !x)} aria-label="Toggle navigation">☰</button>
           <div className="breadcrumbs">NUWERAA / {details.label} / {page.label}</div>
-          <span className="scope-badge">DEV PREVIEW ONLY · NO SESSION</span>
+          <div className="preview-nav"><a href="#/welcome">Back to onboarding</a>{(Object.keys(roles) as Role[]).map(r => <a key={r} className={r === route.role ? "preview-active" : ""} href={"#/preview/" + r + "/0"}>{roles[r].label}</a>)}</div>
         </header>
         <div className="main-content">
           <div className="page-heading"><div><div className="eyebrow">ROLE-SCOPED PREVIEW · MOCK DATA</div><h1>{page.label}</h1><p>{isDashboard ? details.subtitle : "UI placeholder: this workflow will follow the approved role blueprint."}</p></div><div className="heading-actions"><span className="scope-badge">{details.label} · Demo</span>{route.role === "admin" && isDashboard && <button type="button" className="primary-action" onClick={() => navigate("admin","2")}>Manage teams</button>}</div></div>
