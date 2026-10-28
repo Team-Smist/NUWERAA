@@ -45,7 +45,7 @@ function App() {
             <div className="content-grid">
               {route.role === "admin" ? <>
                 <section className="surface"><div className="surface-header"><h2>KPI status distribution</h2><span>Sample observations</span></div>
-                  <KpiStatusChart data={adminStatus} defaultMode="donut" />
+                  <KpiStatusChart data={adminStatus} defaultMode="donut" showTitle={false} />
                   <p className="data-quality-note">NO_DATA and STALE reflect input availability, not poor performance.</p>
                 </section>
                 <section className="surface"><div className="surface-header"><h2>Management priorities</h2><span>Preview</span></div><div className="priority-list">
@@ -55,7 +55,7 @@ function App() {
                   <button type="button" onClick={() => navigate("admin","9")}>Review source quality and freshness <span>Data quality</span></button>
                 </div></section>
               </> : route.role === "super-admin" ? <>
-                <section className="surface"><div className="surface-header"><h2>KPI status distribution</h2><span>Governance overview</span></div><KpiStatusChart data={superStatus} defaultMode="donut" /><p className="data-quality-note">Status is independent of TARGET_MISSED. Values illustrative.</p></section>
+                <section className="surface"><div className="surface-header"><h2>KPI status distribution</h2><span>Governance overview</span></div><KpiStatusChart data={superStatus} defaultMode="donut" showTitle={false} /><p className="data-quality-note">Status is independent of TARGET_MISSED. Values illustrative.</p></section>
                 <section className="surface"><div className="surface-header"><h2>Organization governance</h2><span>Source quality is separate</span></div><div className="priority-list"><button onClick={() => navigate("super-admin","8")}>Data quality and source health <span>Review sources</span></button><button onClick={() => navigate("super-admin","4")}>KPI definitions and formulas <span>Open library</span></button><button onClick={() => navigate("super-admin","10")}>Alerts and escalation <span>Open alerts</span></button><button onClick={() => navigate("super-admin","13")}>Audit activity <span>Audit log</span></button></div></section>
               </> : route.role === "team-leader" ? <>
                 <section className="surface"><div className="surface-header"><h2>Team performance trend</h2><span>Last 12 reporting periods · demo</span></div><KpiHistoryChart title="Team performance trend" values={[45,52,56,48,64,60,68,72,70,79,83,90]} target={75} /><div className="surface-header inner-header"><h2>Team activities</h2><button className="text-action" onClick={() => navigate("team-leader","3")}>View activities</button></div><div className="queue-item">Recent assignments · team-scoped demonstration</div></section>
