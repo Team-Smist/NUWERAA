@@ -161,3 +161,35 @@
 .heading-actions .ai-entry-action{background:#2764e7;color:white;border-color:#2764e7}
 .heading-actions .ai-entry-action:hover{background:#1d53ce;color:white}
 @media(max-width:850px){.page-heading{flex-direction:column;align-items:stretch}.heading-actions{justify-content:flex-start}.page-heading-title{flex-basis:auto}}
+
+/* Unified role action bar. Preserve the role/scope pill unchanged. */
+.page-heading{align-items:center}
+.heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.role-page-actions{display:contents}
+.heading-actions .scope-badge{
+  display:inline-flex;align-items:center;min-height:42px;
+  background:#e7effb;color:#2e5f99;
+  border:0;border-radius:99px;padding:10px 15px;
+  font-size:12px;font-weight:400;white-space:nowrap;
+}
+.heading-actions button.secondary-action,
+.heading-actions button.primary-action{
+  display:inline-flex;align-items:center;justify-content:center;
+  margin:0;min-height:42px;padding:10px 17px;
+  background:#e7effb;color:#2e5f99;border:1px solid #c9daf2;
+  box-shadow:none;border-radius:10px;
+  font-size:12px;line-height:1.25;font-weight:700;
+  white-space:nowrap;cursor:pointer;
+}
+.heading-actions button.secondary-action:hover,
+.heading-actions button.primary-action:hover{background:#d7e7fc;border-color:#a8c6ee}
+.heading-actions button.ai-entry-action{
+  background:#2764e7;border-color:#2764e7;color:white;
+}
+.heading-actions button.ai-entry-action:hover{background:#1d53ce;color:white}
+@media(max-width:850px){
+ .page-heading{align-items:flex-start}
+ .heading-actions{justify-content:flex-start;align-items:center;gap:8px}
+ .heading-actions button.secondary-action,
+ .heading-actions button.primary-action{white-space:normal}
+}
