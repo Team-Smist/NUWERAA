@@ -71,3 +71,28 @@
 .ai-advisory{margin-top:18px;background:#eef4ff;border:1px solid #d9e7ff;border-radius:8px;color:#435b84;font-size:12px;padding:14px;line-height:1.5}
 @media(max-width:1100px){.role-team-leader .content-grid{grid-template-columns:1fr}}
 @media(max-width:720px){.role-super-admin .sidebar,.role-team-leader .sidebar,.role-member .sidebar{position:fixed;flex-basis:auto}.role-super-admin .topbar,.role-team-leader .topbar,.role-member .topbar{height:68px}}
+
+/* Role screen layouts: Admin KPI Monitoring, Member KPI List, TL Alert Inbox */
+.screen-stack{display:grid;gap:20px}
+.screen-metrics{margin:0}
+.screen-filters{display:flex;flex-wrap:wrap;align-items:end;gap:16px;margin:24px 0}
+.screen-filters label{display:grid;gap:7px;color:#60718b;font-size:12px;font-weight:650}
+.screen-filters input,.screen-filters select{border:1px solid #d9e3ee;border-radius:8px;padding:11px 12px;min-width:190px;color:#19304d;background:#fff;outline-offset:3px}
+.filter-count{font-size:12px;color:#69809a;padding-bottom:10px}
+.table-scroll{overflow-x:auto}
+.data-table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+.data-table th{background:#f0f5fb;color:#627892;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:750}
+.data-table th,.data-table td{padding:17px 14px;border-bottom:1px solid #e6edf5;white-space:nowrap}
+.data-table td{color:#243a54}
+.data-table tr:hover td{background:#f8fafd}
+.status-pill{display:inline-flex;padding:6px 9px;border-radius:7px;font-size:11px;font-weight:700;letter-spacing:.02em}
+.status-on_track,.alert-resolved{color:#0e7757;background:#def5ea}
+.status-warning,.alert-acknowledged{color:#9a650a;background:#fff1cc}
+.status-critical,.alert-open{color:#ab3337;background:#ffe2e4}
+.status-no_data,.status-stale{color:#667589;background:#e9edf2}
+.subtle-text{font-size:12px;color:#7f91a6;margin-top:4px}
+.screen-description,.note-surface p{font-size:13px;color:#677b95;line-height:1.65}
+.note-surface{min-height:0;padding:21px 24px}
+.note-surface p{margin-bottom:0}
+.empty-result{font-size:13px;color:#69809a;padding:22px 6px}
+@media(max-width:720px){.screen-filters{align-items:stretch}.screen-filters label,.screen-filters input,.screen-filters select{width:100%}.data-table th,.data-table td{padding:13px 10px}}
