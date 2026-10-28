@@ -52,7 +52,7 @@ AI Explanation
 Human Decision
         ↓
 Audit Trail
-
+```
 
 ## Development workspace (new implementation foundation)
 
