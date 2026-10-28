@@ -8,7 +8,7 @@ const roles: Record<Role, { label: string; subtitle: string; navigation: NavItem
   'super-admin': {
     label: 'Super Admin', subtitle: 'Organization-wide governance and source health',
     navigation: ['Overview Dashboard', 'Organization Profile', 'Organization Structure', 'Admins & Invitations', 'KPI Library / Definitions', 'KPI Assignments & Targets', 'Data Sources', 'Semantic Mappings', 'Data Quality / Source Health', 'Access & Security', 'Alerts & Escalation', 'Root-Cause Categories', 'Reports & Exports', 'Audit Log', 'Profile / Session'].map((label, i) => ({ slug: String(i), label })),
-    metrics: [['Organization Units', '12', 'Governed units'], ['Active Data Sources', '08', 'Organization-owned'], ['Critical KPIs', '03', 'Requires review'], ['Open Alerts', '06', 'Tracked cases']],
+    metrics: [['Total KPI assignments', '128', 'Across assigned scopes'], ['On-track KPIs', '96', 'Status not target-missed'], ['Active sources', '08', 'Source health governed'], ['Open alerts', '06', 'Requires oversight']],
   },
   admin: {
     label: 'Admin', subtitle: 'Your assigned operational performance',
@@ -17,12 +17,12 @@ const roles: Record<Role, { label: string; subtitle: string; navigation: NavItem
   },
   'team-leader': {
     label: 'Team Leader', subtitle: 'Team performance and priority follow-up',
-    navigation: ['Overview Dashboard', 'Team KPI Monitoring', 'Team Activities', 'Alerts & Acknowledgements', 'Root Cause & Follow-Up', 'Team Transfers', 'Reports', 'AI Insights', 'Notifications', 'Profile & Security'].map((label, i) => ({ slug: String(i), label })),
-    metrics: [['Assigned Members', '12', 'One active team'], ['On-track KPIs', '18', 'Observed'], ['Needs Investigation', '03', 'Warning or critical'], ['Open Alerts', '04', '2 need acknowledgement']],
+    navigation: ['My Team Workspace', 'Team Performance', 'Members', 'Team Activities', 'Alerts', 'Root Cause & Follow-Up', 'Transfer Requests', 'Reports', 'Notifications', 'Profile & Security'].map((label, i) => ({ slug: String(i), label })),
+    metrics: [['Assigned KPIs', '12', 'Assigned team only'], ['On-track KPIs', '07', 'Observed'], ['Warning KPIs', '02', 'Needs review'], ['Open Alerts', '04', '2 need acknowledgement']],
   },
   member: {
     label: 'Member', subtitle: 'Personal KPI performance · own/authorized data only',
-    navigation: ['My Dashboard', 'My KPIs', 'My Activities', 'My Alerts', 'Root Cause & Follow-Up', 'My Evidence', 'My Reports', 'AI Insights', 'Notifications', 'Improvement Actions', 'Profile & Security'].map((label, i) => ({ slug: String(i), label })),
+    navigation: ['My Dashboard', 'My KPIs', 'My Alerts', 'Root Cause & Follow-Up', 'My Context & Evidence', 'My Activities', 'Notifications', 'Reports', 'Profile & Security', 'My History', 'AI Explanation'].map((label, i) => ({ slug: String(i), label })),
     metrics: [['My KPIs', '04', 'Direct assignments'], ['On Track', '02', 'Deterministic'], ['Warning', '01', 'Review needed'], ['No Data / Stale', '01', 'Data availability']],
   },
 };
@@ -46,10 +46,10 @@ function App() {
   const isDashboard = page.slug === '0';
   const navigate = (role: Role, slug = '0') => { window.location.hash = '/' + role + '/' + slug; setRoute({ role, page: slug }); setMenuOpen(false); };
   return (
-    <div className="app-shell">
+    <div className={"app-shell role-" + route.role}>
       <aside className={'sidebar ' + (menuOpen ? 'sidebar-open' : '')} aria-label={details.label + ' navigation'}>
         <div className="brand"><div className="brand-mark">N</div><div><strong>NUWERAA</strong><small>{details.label.toUpperCase()} WORKSPACE</small></div></div>
-        <div className="scope-label">{route.role === "admin" ? "Assigned scope · 3 Units" : "DEMO WORKSPACE"} <span>{route.role === "admin" ? "Preview data · not authenticated" : "Not authenticated"}</span></div>
+        <div className="scope-label">{route.role === "admin" ? "Assigned scope · 3 Units" : route.role === "team-leader" ? "ASSIGNED TEAM" : route.role === "member" ? "MY AUTHORIZED SCOPE" : "ORGANIZATION-WIDE SCOPE"} <span>Preview data · not authenticated</span></div>
         <nav className="nav-list">
           {details.navigation.map(item => <a key={item.slug} href={'#/' + route.role + '/' + item.slug} onClick={() => setMenuOpen(false)} aria-current={page.slug === item.slug ? 'page' : undefined}>{item.label}</a>)}
         </nav>
@@ -78,6 +78,15 @@ function App() {
                   <button type="button" onClick={() => navigate("admin","12")}>Review team transfer requests <span>Team transfers</span></button>
                   <button type="button" onClick={() => navigate("admin","9")}>Review source quality and freshness <span>Data quality</span></button>
                 </div></section>
+              </> : route.role === "super-admin" ? <>
+                <section className="surface"><div className="surface-header"><h2>KPI status distribution</h2><span>Governance overview</span></div><div className="distribution">{([["ON_TRACK","96","green"],["WARNING","16","amber"],["CRITICAL","06","red"],["NO_DATA","07","gray"],["STALE","03","gray"]] as const).map(([label,value,tone]) => <div className="distribution-row" key={label}><span><i className={"dot "+tone}/>{label}</span><strong>{value}</strong></div>)}</div><p className="data-quality-note">Status is independent of TARGET_MISSED. Values illustrative.</p></section>
+                <section className="surface"><div className="surface-header"><h2>Organization governance</h2><span>Source quality is separate</span></div><div className="priority-list"><button onClick={() => navigate("super-admin","8")}>Data quality and source health <span>Review sources</span></button><button onClick={() => navigate("super-admin","4")}>KPI definitions and formulas <span>Open library</span></button><button onClick={() => navigate("super-admin","10")}>Alerts and escalation <span>Open alerts</span></button><button onClick={() => navigate("super-admin","13")}>Audit activity <span>Audit log</span></button></div></section>
+              </> : route.role === "team-leader" ? <>
+                <section className="surface"><div className="surface-header"><h2>Team performance trend</h2><span>Last 12 reporting periods · demo</span></div><div className="trend-bars" aria-label="Illustrative team KPI trend">{[45,52,56,48,64,60,68,72,70,79,83,90].map((value,i)=><div key={i} className="trend-bar"><div style={{height:value+"%"}}/><small>{i+1}</small></div>)}</div><div className="surface-header inner-header"><h2>Team activities</h2><button className="text-action" onClick={() => navigate("team-leader","3")}>View activities</button></div><div className="queue-item">Recent assignments · team-scoped demonstration</div></section>
+                <section className="surface"><div className="surface-header"><h2>My priority work queue</h2><span>Due / owner / action</span></div><div className="priority-list"><button onClick={() => navigate("team-leader","4")}>ACKNOWLEDGE <span>Open alerts</span></button><button onClick={() => navigate("team-leader","4")}>ESCALATION DUE <span>Review</span></button><button onClick={() => navigate("team-leader","5")}>BLOCKED FOLLOW-UP <span>Root cause</span></button><button onClick={() => navigate("team-leader","6")}>TRANSFER RESPONSE <span>Transfers</span></button></div><div className="ai-advisory">AI team summary · advisory only. AI does not determine KPI truth.</div></section>
+              </> : route.role === "member" ? <>
+                <section className="surface"><div className="surface-header"><h2>My KPI performance</h2><span>Own / authorized observations</span></div><div className="distribution">{([["ON_TRACK","02","green"],["WARNING","01","amber"],["STALE","01","gray"]] as const).map(([label,value,tone]) => <div className="distribution-row" key={label}><span><i className={"dot "+tone}/>{label}</span><strong>{value}</strong></div>)}</div><p className="data-quality-note">Activity review freshness · sample source timestamp</p><button className="secondary-action" onClick={() => navigate("member","1")}>My KPI details →</button></section>
+                <section className="surface"><div className="surface-header"><h2>My next actions</h2><span>Authorized scope only</span></div><div className="queue-item"><strong>Alert ALT-214</strong><p>OPEN · acknowledge only if permitted</p><button className="text-action" onClick={() => navigate("member","2")}>View alert →</button></div><div className="queue-item"><strong>Activity ACT-1048</strong><p>Own activity · demo only</p><button className="text-action" onClick={() => navigate("member","5")}>View activity →</button></div><div className="ai-advisory">Own KPI insights · advisory only</div></section>
               </> : <>
                 <section className="surface"><div className="surface-header"><h2>{route.role === 'member' ? 'My KPI overview' : route.role === 'team-leader' ? 'Team performance trend' : 'KPI status overview'}</h2><span>Sample observations</span></div>
                   <div className="status-list"><div><span><i className="dot green" /> ON_TRACK</span><strong>Deterministic KPI result</strong></div><div><span><i className="dot amber" /> WARNING</span><strong>Review threshold</strong></div><div><span><i className="dot red" /> CRITICAL</span><strong>Needs attention</strong></div><div><span><i className="dot gray" /> NO_DATA / STALE</span><strong>Input availability issue</strong></div></div>
