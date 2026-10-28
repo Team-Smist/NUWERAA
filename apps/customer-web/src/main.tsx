@@ -53,8 +53,8 @@ function App() {
                 <section className="surface"><div className="surface-header"><h2>Management priorities</h2><span>Preview</span></div><div className="priority-list">
                   <button type="button" onClick={() => navigate("admin","10")}>2 alerts pending your acknowledgement <span>View alerts</span></button>
                   <button type="button" onClick={() => navigate("admin","4")}>3 pending user invitations <span>Invite users</span></button>
-                  <button type="button" onClick={() => navigate("admin","12")}>Review team transfer requests <span>Team transfers</span></button>
-                  <button type="button" onClick={() => navigate("admin","9")}>Review source quality and freshness <span>Data quality</span></button>
+                  <button type="button" onClick={() => navigate("admin","7")}>1 source requires connection retest <span>Data sources</span></button>
+                  <button type="button" onClick={() => navigate("admin","9")}>Review source quality and freshness <span>Data quality</span></button><p className="data-quality-note">KPI data is scoped to assigned units. Sample KPI counts are illustrative, not live data.</p>
                 </div></section>
               </> : route.role === "super-admin" ? <>
                 <section className="surface"><div className="surface-header"><h2>KPI status distribution</h2><span>Governance overview</span></div><KpiStatusChart data={superStatus} defaultMode="donut" showTitle={false} /><p className="data-quality-note">Status is independent of TARGET_MISSED. Values illustrative.</p></section>
