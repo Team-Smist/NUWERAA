@@ -12,7 +12,7 @@ const views=[{name:'desktop',width:1440,height:900},{name:'tablet',width:768,hei
 const routes=[
  {name:'super-admin-dashboard',route:'super-admin/0',chart:true},
  {name:'admin-dashboard',route:'admin/0',chart:true},
- {name:'team-leader-dashboard',route:'team-leader/0',chart:true},
+ {name:'team-leader-dashboard',route:'team-leader/0'},
  {name:'member-dashboard',route:'member/0',memberList:true},
  {name:'team-leader-performance',route:'team-leader/10',chart:true},
  {name:'member-kpi-history',route:'member/kpi-history',chart:true},
