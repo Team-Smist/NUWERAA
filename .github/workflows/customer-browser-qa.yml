@@ -27,7 +27,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Start customer preview
         run: |
-          npm run dev:customer -- --host 127.0.0.1 > /tmp/customer-vite.log 2>&1 &
+          npm run dev:customer -- -- --host 127.0.0.1 > /tmp/customer-vite.log 2>&1 &
           for attempt in $(seq 1 45); do
             if curl -fsS http://127.0.0.1:5173/ >/dev/null; then exit 0; fi
             sleep 2
