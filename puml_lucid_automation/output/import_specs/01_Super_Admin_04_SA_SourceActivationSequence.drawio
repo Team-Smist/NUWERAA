@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Super Admin | SA_SourceActivationSequence" name="NUWERAA | Super Admin | SA_SourceActivationSequence">
+    <mxGraphModel dx="1410" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1510" pageHeight="800" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="SA" value="Super Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_SA" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="155" y="115" as="sourcePoint"/>
+            <mxPoint x="155" y="660" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UI" value="Web UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_UI" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="375" y="115" as="sourcePoint"/>
+            <mxPoint x="375" y="660" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="API" value="Data Source API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="520" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_API" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="595" y="115" as="sourcePoint"/>
+            <mxPoint x="595" y="660" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="WORKER" value="Connector/Validation Worker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="740" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_WORKER" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="815" y="115" as="sourcePoint"/>
+            <mxPoint x="815" y="660" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DB" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="960" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_DB" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1035" y="115" as="sourcePoint"/>
+            <mxPoint x="1035" y="660" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="SOURCE" value="Source System" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_SOURCE" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1255" y="115" as="sourcePoint"/>
+            <mxPoint x="1255" y="660" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_1" value="Save source configuration" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_2" value="POST /data-sources" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="UI" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_3" value="Create source in DRAFT" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_4" value="sourceId" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="DB" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_5" value="Test source" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_6" value="POST /data-sources/{id}/test-connection" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="UI" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_7" value="Set state TESTING" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_8" value="Run connection/mapping/quality checks" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="WORKER">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_9" value="Test connection/read permitted sample" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="WORKER" target="SOURCE">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_10" value="Result/data sample" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="SOURCE" target="WORKER">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_11" value="Validate mappings and configured quality rules" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="WORKER" target="WORKER">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_12" value="Save check results" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="WORKER" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_13" value="TESTING result and actionable check results" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="WORKER" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_14" value="Review gates and select Activate" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_15" value="POST /data-sources/{id}/activate" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="UI" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_16" value="Verify Super Admin + all activation gates" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_17" value="Set ACTIVE and append audit event" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_18" value="Persisted ACTIVE state" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="DB" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_19" value="Source activated" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="API" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

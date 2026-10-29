@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1775" width="1000" height="1775" style="background-color: #FFFFFF; font-family: Arial, sans-serif;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="0 1, 12 6, 0 11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="10" markerHeight="6" orient="auto-start-reverse">
+      <polygon points="0 5, 8 1, 16 5, 8 9" fill="#1E293B" stroke="#1E293B" stroke-width="1"/>
+    </marker>
+  </defs>
+  <!-- Title Banner -->
+  <text x="50" y="32" font-size="16" font-weight="bold" fill="#0F172A">NUWERAA | Admin | start</text>
+  <line x1="480.0" y1="76.0" x2="480.0" y2="152.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="152.0" x2="480.0" y2="237.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="237.0" x2="480.0" y2="322.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="322.0" x2="480.0" y2="414.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="414.5" x2="480.0" y2="507.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="455.75" font-size="10" fill="#475569" text-anchor="middle">yes</text>
+  <line x1="480.0" y1="507.0" x2="480.0" y2="592.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="592.0" x2="480.0" y2="684.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="684.5" x2="480.0" y2="777.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="725.75" font-size="10" fill="#475569" text-anchor="middle">yes</text>
+  <line x1="480.0" y1="777.0" x2="480.0" y2="862.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="862.0" x2="480.0" y2="947.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="947.0" x2="480.0" y2="1032.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1032.0" x2="480.0" y2="1117.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1117.0" x2="480.0" y2="1202.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1202.0" x2="480.0" y2="1287.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="684.5" x2="480.0" y2="1372.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="1023.25" font-size="10" fill="#475569" text-anchor="middle">no</text>
+  <line x1="480.0" y1="1287.0" x2="480.0" y2="1450.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1372.0" x2="480.0" y2="1450.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="414.5" x2="480.0" y2="1528.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="966.25" font-size="10" fill="#475569" text-anchor="middle">no</text>
+  <line x1="480.0" y1="1450.0" x2="480.0" y2="1606.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1528.0" x2="480.0" y2="1606.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1606.0" x2="480.0" y2="1677.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <circle cx="480.0" cy="76.0" r="16.0" fill="#1E293B" stroke="#1E293B"/>
+  <rect x="345.0" y="127" width="270" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="156.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Admin selects Team Leader or Member invitation</text>
+  <rect x="335.0" y="212" width="290" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="241.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Backend authenticates Admin and checks MFA/session</text>
+  <rect x="322.5" y="297" width="315" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="326.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Resolve Admin role, scope, and CREATE/ASSIGN permission</text>
+  <polygon points="480.0,382 545.0,414.5 480.0,447 415.0,414.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="418.5" font-size="10" font-weight="bold" fill="#1E293B" text-anchor="middle">Authorized in re</text>
+  <rect x="350.0" y="482" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="511.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Validate invitee fields and Team/scope</text>
+  <rect x="350.0" y="567" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="596.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Fix role server-side</text>
+  <polygon points="480.0,652 545.0,684.5 480.0,717 415.0,684.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="688.5" font-size="10" font-weight="bold" fill="#1E293B" text-anchor="middle">No conflicting a</text>
+  <rect x="350.0" y="752" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="781.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Create expiring invitation token safely</text>
+  <rect x="350.0" y="837" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="866.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Send invitation using configured provider</text>
+  <rect x="350.0" y="922" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="951.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Display pending status without raw token</text>
+  <rect x="350.0" y="1007" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1036.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Invitee validates invitation</text>
+  <rect x="347.5" y="1092" width="265" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1121.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Complete account activation and mandatory MFA</text>
+  <rect x="350.0" y="1177" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1206.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Activate account with assigned role/scope</text>
+  <rect x="350.0" y="1262" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1291.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Audit invitation and activation</text>
+  <rect x="350.0" y="1347" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1376.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Return safe conflict response</text>
+  <polygon points="480.0,1432 498.0,1450.0 480.0,1468 462.0,1450.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="335.0" y="1503" width="290" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1532.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Deny request and record security event as required</text>
+  <polygon points="480.0,1588 498.0,1606.0 480.0,1624 462.0,1606.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <circle cx="480.0" cy="1677.0" r="18.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <circle cx="480.0" cy="1677.0" r="14.0" fill="#1E293B" stroke="#1E293B"/>
+</svg>

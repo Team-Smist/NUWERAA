@@ -1,0 +1,245 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1796 1158" width="1796" height="1158" style="background-color: #FFFFFF; font-family: Arial, sans-serif;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="0 1, 12 6, 0 11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="10" markerHeight="6" orient="auto-start-reverse">
+      <polygon points="0 5, 8 1, 16 5, 8 9" fill="#1E293B" stroke="#1E293B" stroke-width="1"/>
+    </marker>
+  </defs>
+  <!-- Title Banner -->
+  <text x="50" y="32" font-size="16" font-weight="bold" fill="#0F172A">NUWERAA | Super Admin | NUWERAA_CoreDomain</text>
+  <line x1="170.0" y1="126.5" x2="545.0" y2="136.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="180.0" y="118.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="525.0" y="128.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="545.0" y1="136.0" x2="545.0" y2="136.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="545.0" y="131.0" font-size="10" fill="#475569" text-anchor="middle">parent/children</text>
+  <text x="555.0" y="128.0" font-size="9.5" fill="#64748B">0..1</text>
+  <text x="525.0" y="128.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="545.0" y1="136.0" x2="920.0" y2="136.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="555.0" y="128.0" font-size="9.5" fill="#64748B">1</text>
+  <text x="900.0" y="128.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="170.0" y1="126.5" x2="920.0" y2="136.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="180.0" y="118.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="900.0" y="128.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="170.0" y1="126.5" x2="1295.0" y2="136.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="180.0" y="118.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="1275.0" y="128.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="1295.0" y1="136.0" x2="170.0" y2="333.5" stroke="#334155" stroke-width="1.2"   />
+  <text x="1305.0" y="128.0" font-size="9.5" fill="#64748B">1</text>
+  <text x="150.0" y="325.5" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="1295.0" y1="136.0" x2="545.0" y2="352.5" stroke="#334155" stroke-width="1.2"   />
+  <text x="920.0" y="239.25" font-size="10" fill="#475569" text-anchor="middle">invited/activates</text>
+  <text x="1305.0" y="128.0" font-size="9.5" fill="#64748B">1</text>
+  <text x="525.0" y="344.5" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="170.0" y1="126.5" x2="1295.0" y2="766.5" stroke="#334155" stroke-width="1.2"   />
+  <text x="180.0" y="118.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="1275.0" y="758.5" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="920.0" y1="352.5" x2="1295.0" y2="333.5" stroke="#334155" stroke-width="1.2"   />
+  <text x="930.0" y="344.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="1275.0" y="325.5" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="1295.0" y1="333.5" x2="1300.5" y2="550.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="1305.0" y="325.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="1280.5" y="542.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="1295.0" y1="333.5" x2="170.0" y2="569.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="1305.0" y="325.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="150.0" y="561.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="1295.0" y1="333.5" x2="545.0" y2="588.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="920.0" y="455.75" font-size="10" fill="#475569" text-anchor="middle">status by period</text>
+  <text x="1305.0" y="325.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="525.0" y="580.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="170.0" y1="569.0" x2="545.0" y2="588.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="357.5" y="573.5" font-size="10" fill="#475569" text-anchor="middle">optional usable observation</text>
+  <text x="180.0" y="561.0" font-size="9.5" fill="#64748B">0..1</text>
+  <text x="525.0" y="580.0" font-size="9.5" fill="#64748B">0..1</text>
+  <line x1="170.0" y1="569.0" x2="920.0" y2="569.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="180.0" y="561.0" font-size="9.5" fill="#64748B">1</text>
+  <text x="900.0" y="561.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="1295.0" y1="333.5" x2="922.0" y2="833.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="1305.0" y="325.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="902.0" y="825.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="170.0" y1="569.0" x2="922.0" y2="833.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="546.0" y="696.0" font-size="10" fill="#475569" text-anchor="middle">observation context</text>
+  <text x="180.0" y="561.0" font-size="9.5" fill="#64748B">0..1</text>
+  <text x="902.0" y="825.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="920.0" y1="569.0" x2="922.0" y2="833.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="921.0" y="696.0" font-size="10" fill="#475569" text-anchor="middle">may trigger</text>
+  <text x="930.0" y="561.0" font-size="9.5" fill="#64748B">0..1</text>
+  <text x="902.0" y="825.0" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="1295.0" y1="766.5" x2="545.0" y2="804.5" stroke="#334155" stroke-width="1.2"   />
+  <text x="1305.0" y="758.5" font-size="9.5" fill="#64748B">1</text>
+  <text x="525.0" y="796.5" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="170.0" y1="776.0" x2="545.0" y2="804.5" stroke="#334155" stroke-width="1.2"   />
+  <text x="180.0" y="768.0" font-size="9.5" fill="#64748B">1</text>
+  <text x="525.0" y="796.5" font-size="9.5" fill="#64748B">0..*</text>
+  <line x1="1295.0" y1="136.0" x2="170.0" y2="983.0" stroke="#334155" stroke-width="1.2"   />
+  <text x="732.5" y="554.5" font-size="10" fill="#475569" text-anchor="middle">actor</text>
+  <text x="1305.0" y="128.0" font-size="9.5" fill="#64748B">1</text>
+  <text x="150.0" y="975.0" font-size="9.5" fill="#64748B">0..*</text>
+  <rect x="60" y="60" width="220" height="133" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="60" y="60" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="170.0" y="80" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">Organization</text>
+  <text x="72" y="108" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="72" y="127" font-size="11" font-family="monospace" fill="#334155">+ name: string</text>
+  <text x="72" y="146" font-size="11" font-family="monospace" fill="#334155">+ industry: string</text>
+  <text x="72" y="165" font-size="11" font-family="monospace" fill="#334155">+ status: string</text>
+  <rect x="435" y="60" width="220" height="152" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="435" y="60" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="545.0" y="80" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">OrganizationUnit</text>
+  <text x="447" y="108" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="447" y="127" font-size="11" font-family="monospace" fill="#334155">+ organizationId: UUID</text>
+  <text x="447" y="146" font-size="11" font-family="monospace" fill="#334155">+ parentUnitId: UUID?</text>
+  <text x="447" y="165" font-size="11" font-family="monospace" fill="#334155">+ name: string</text>
+  <text x="447" y="184" font-size="11" font-family="monospace" fill="#334155">+ status: string</text>
+  <rect x="810" y="60" width="220" height="152" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="810" y="60" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="920.0" y="80" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">Team</text>
+  <text x="822" y="108" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="822" y="127" font-size="11" font-family="monospace" fill="#334155">+ organizationId: UUID</text>
+  <text x="822" y="146" font-size="11" font-family="monospace" fill="#334155">+ organizationUnitId: UUID</text>
+  <text x="822" y="165" font-size="11" font-family="monospace" fill="#334155">+ name: string</text>
+  <text x="822" y="184" font-size="11" font-family="monospace" fill="#334155">+ status: string</text>
+  <rect x="1185" y="60" width="220" height="152" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="1185" y="60" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="1295.0" y="80" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">User</text>
+  <text x="1197" y="108" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="1197" y="127" font-size="11" font-family="monospace" fill="#334155">+ displayName: string</text>
+  <text x="1197" y="146" font-size="11" font-family="monospace" fill="#334155">+ email: string</text>
+  <text x="1197" y="165" font-size="11" font-family="monospace" fill="#334155">+ accountStatus: string</text>
+  <text x="1197" y="184" font-size="11" font-family="monospace" fill="#334155">+ mfaStatus: string</text>
+  <rect x="60" y="248" width="220" height="171" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="60" y="248" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="170.0" y="268" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">RoleAssignment</text>
+  <text x="72" y="296" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="72" y="315" font-size="11" font-family="monospace" fill="#334155">+ userId: UUID</text>
+  <text x="72" y="334" font-size="11" font-family="monospace" fill="#334155">+ role: string</text>
+  <text x="72" y="353" font-size="11" font-family="monospace" fill="#334155">+ scopeType: string</text>
+  <text x="72" y="372" font-size="11" font-family="monospace" fill="#334155">+ scopeId: UUID</text>
+  <text x="72" y="391" font-size="11" font-family="monospace" fill="#334155">+ status: string</text>
+  <rect x="435" y="267" width="220" height="171" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="435" y="267" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="545.0" y="287" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">Invitation</text>
+  <text x="447" y="315" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="447" y="334" font-size="11" font-family="monospace" fill="#334155">+ intendedRole: string</text>
+  <text x="447" y="353" font-size="11" font-family="monospace" fill="#334155">+ scopeId: UUID</text>
+  <text x="447" y="372" font-size="11" font-family="monospace" fill="#334155">+ tokenHash: string</text>
+  <text x="447" y="391" font-size="11" font-family="monospace" fill="#334155">+ expiresAt: datetime</text>
+  <text x="447" y="410" font-size="11" font-family="monospace" fill="#334155">+ status: string</text>
+  <rect x="810" y="267" width="220" height="171" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="810" y="267" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="920.0" y="287" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">KPIDefinition</text>
+  <text x="822" y="315" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="822" y="334" font-size="11" font-family="monospace" fill="#334155">+ name: string</text>
+  <text x="822" y="353" font-size="11" font-family="monospace" fill="#334155">+ formula: string</text>
+  <text x="822" y="372" font-size="11" font-family="monospace" fill="#334155">+ unit: string</text>
+  <text x="822" y="391" font-size="11" font-family="monospace" fill="#334155">+ aggregation: string</text>
+  <text x="822" y="410" font-size="11" font-family="monospace" fill="#334155">+ version: int</text>
+  <rect x="1185" y="267" width="220" height="133" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="1185" y="267" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="1295.0" y="287" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">KPIAssignment</text>
+  <text x="1197" y="315" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="1197" y="334" font-size="11" font-family="monospace" fill="#334155">+ kpiDefinitionId: UUID</text>
+  <text x="1197" y="353" font-size="11" font-family="monospace" fill="#334155">+ scopeType: string</text>
+  <text x="1197" y="372" font-size="11" font-family="monospace" fill="#334155">+ scopeId: UUID</text>
+  <rect x="1185" y="455" width="231" height="190" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="1185" y="455" width="231" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="1300.5" y="475" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">KPITarget</text>
+  <text x="1197" y="503" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="1197" y="522" font-size="11" font-family="monospace" fill="#334155">+ assignmentId: UUID</text>
+  <text x="1197" y="541" font-size="11" font-family="monospace" fill="#334155">+ target: decimal</text>
+  <text x="1197" y="560" font-size="11" font-family="monospace" fill="#334155">+ warningThreshold: decimal</text>
+  <text x="1197" y="579" font-size="11" font-family="monospace" fill="#334155">+ criticalThreshold: decimal</text>
+  <text x="1197" y="598" font-size="11" font-family="monospace" fill="#334155">+ effectiveFrom: datetime</text>
+  <text x="1197" y="617" font-size="11" font-family="monospace" fill="#334155">+ effectiveTo: datetime?</text>
+  <rect x="60" y="474" width="220" height="190" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="60" y="474" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="170.0" y="494" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">KPIObservation</text>
+  <text x="72" y="522" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="72" y="541" font-size="11" font-family="monospace" fill="#334155">+ assignmentId: UUID</text>
+  <text x="72" y="560" font-size="11" font-family="monospace" fill="#334155">+ period: string</text>
+  <text x="72" y="579" font-size="11" font-family="monospace" fill="#334155">+ value: decimal?</text>
+  <text x="72" y="598" font-size="11" font-family="monospace" fill="#334155">+ calculatedAt: datetime?</text>
+  <text x="72" y="617" font-size="11" font-family="monospace" fill="#334155">+ dataFreshness: string</text>
+  <text x="72" y="636" font-size="11" font-family="monospace" fill="#334155">+ configVersion: string</text>
+  <rect x="435" y="493" width="220" height="190" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="435" y="493" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="545.0" y="513" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">KPIStatus</text>
+  <text x="447" y="541" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="447" y="560" font-size="11" font-family="monospace" fill="#334155">+ assignmentId: UUID</text>
+  <text x="447" y="579" font-size="11" font-family="monospace" fill="#334155">+ period: string</text>
+  <text x="447" y="598" font-size="11" font-family="monospace" fill="#334155">+ observationId: UUID?</text>
+  <text x="447" y="617" font-size="11" font-family="monospace" fill="#334155">+ status: string</text>
+  <text x="447" y="636" font-size="11" font-family="monospace" fill="#334155">+ configVersion: string</text>
+  <text x="447" y="655" font-size="11" font-family="monospace" fill="#334155">+ evaluatedAt: datetime</text>
+  <rect x="810" y="493" width="220" height="152" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="810" y="493" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="920.0" y="513" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">KPIBreach</text>
+  <text x="822" y="541" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="822" y="560" font-size="11" font-family="monospace" fill="#334155">+ observationId: UUID</text>
+  <text x="822" y="579" font-size="11" font-family="monospace" fill="#334155">+ breachType: string</text>
+  <text x="822" y="598" font-size="11" font-family="monospace" fill="#334155">+ detectedAt: datetime</text>
+  <text x="822" y="617" font-size="11" font-family="monospace" fill="#334155">+ configVersion: string</text>
+  <rect x="810" y="700" width="224" height="266" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="810" y="700" width="224" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="922.0" y="720" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">Alert</text>
+  <text x="822" y="748" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="822" y="767" font-size="11" font-family="monospace" fill="#334155">+ assignmentId: UUID</text>
+  <text x="822" y="786" font-size="11" font-family="monospace" fill="#334155">+ observationId: UUID?</text>
+  <text x="822" y="805" font-size="11" font-family="monospace" fill="#334155">+ kpiBreachId: UUID?</text>
+  <text x="822" y="824" font-size="11" font-family="monospace" fill="#334155">+ lifecycleState: string</text>
+  <text x="822" y="843" font-size="11" font-family="monospace" fill="#334155">+ createdAt: datetime</text>
+  <text x="822" y="862" font-size="11" font-family="monospace" fill="#334155">+ acknowledgedBy: UUID?</text>
+  <text x="822" y="881" font-size="11" font-family="monospace" fill="#334155">+ acknowledgedAt: datetime?</text>
+  <text x="822" y="900" font-size="11" font-family="monospace" fill="#334155">+ resolvedBy: UUID?</text>
+  <text x="822" y="919" font-size="11" font-family="monospace" fill="#334155">+ resolvedAt: datetime?</text>
+  <text x="822" y="938" font-size="11" font-family="monospace" fill="#334155">+ escalationLevel: int</text>
+  <rect x="1185" y="700" width="220" height="133" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="1185" y="700" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="1295.0" y="720" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">DataSource</text>
+  <text x="1197" y="748" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="1197" y="767" font-size="11" font-family="monospace" fill="#334155">+ organizationId: UUID</text>
+  <text x="1197" y="786" font-size="11" font-family="monospace" fill="#334155">+ name: string</text>
+  <text x="1197" y="805" font-size="11" font-family="monospace" fill="#334155">+ lifecycleState: string</text>
+  <rect x="60" y="719" width="220" height="114" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="60" y="719" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="170.0" y="739" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">SemanticVariable</text>
+  <text x="72" y="767" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="72" y="786" font-size="11" font-family="monospace" fill="#334155">+ name: string</text>
+  <text x="72" y="805" font-size="11" font-family="monospace" fill="#334155">+ dataType: string</text>
+  <rect x="435" y="738" width="220" height="133" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="435" y="738" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="545.0" y="758" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">FieldMapping</text>
+  <text x="447" y="786" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="447" y="805" font-size="11" font-family="monospace" fill="#334155">+ dataSourceId: UUID</text>
+  <text x="447" y="824" font-size="11" font-family="monospace" fill="#334155">+ semanticVariableId: UUID</text>
+  <text x="447" y="843" font-size="11" font-family="monospace" fill="#334155">+ physicalField: string</text>
+  <rect x="60" y="888" width="220" height="190" rx="2" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="60" y="888" width="220" height="32" fill="#F1F5F9" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="170.0" y="908" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="middle">AuditEvent</text>
+  <text x="72" y="936" font-size="11" font-family="monospace" fill="#334155">+ id: UUID</text>
+  <text x="72" y="955" font-size="11" font-family="monospace" fill="#334155">+ actorId: UUID</text>
+  <text x="72" y="974" font-size="11" font-family="monospace" fill="#334155">+ action: string</text>
+  <text x="72" y="993" font-size="11" font-family="monospace" fill="#334155">+ resourceType: string</text>
+  <text x="72" y="1012" font-size="11" font-family="monospace" fill="#334155">+ resourceId: UUID</text>
+  <text x="72" y="1031" font-size="11" font-family="monospace" fill="#334155">+ occurredAt: datetime</text>
+  <text x="72" y="1050" font-size="11" font-family="monospace" fill="#334155">+ outcome: string</text>
+  <rect x="1436" y="455" width="280" height="58" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="1444" y="471" font-size="10" font-weight="bold" fill="#92400E">Note:</text>
+  <text x="1444" y="485" font-size="10" fill="#78350F">Each KPIAssignment requires explicit effective-dated/versioned target configuration.</text>
+  <text x="1444" y="499" font-size="10" fill="#78350F">No implicit target inheritance.</text>
+  <rect x="1054" y="700" width="280" height="76" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="1062" y="716" font-size="10" font-weight="bold" fill="#92400E">Note:</text>
+  <text x="1062" y="730" font-size="10" fill="#78350F">Lifecycle: OPEN → ACKNOWLEDGED → RESOLVED.</text>
+  <text x="1062" y="744" font-size="10" fill="#78350F">Member cannot resolve; Team Leader/Admin/Super Admin require UPDATE,</text>
+  <text x="1062" y="758" font-size="10" fill="#78350F">a reason, and any required follow-up complete.</text>
+  <rect x="1425" y="700" width="280" height="58" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="1433" y="716" font-size="10" font-weight="bold" fill="#92400E">Note:</text>
+  <text x="1433" y="730" font-size="10" fill="#78350F">Only Super Admin performs final activation/deactivation.</text>
+  <text x="1433" y="744" font-size="10" fill="#78350F">Only ACTIVE sources feed KPI processing.</text>
+</svg>

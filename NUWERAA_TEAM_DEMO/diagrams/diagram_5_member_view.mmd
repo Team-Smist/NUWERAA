@@ -1,0 +1,106 @@
+erDiagram
+    users ||--o{ team_memberships : "assigned to"
+    teams ||--o{ team_memberships : "contains"
+
+    users ||--o{ kpi_assignments : "personal member KPI"
+    teams ||--o{ kpi_assignments : "team KPI"
+
+    kpi_assignments ||--o{ kpi_targets : "target"
+    kpi_assignments ||--o{ kpi_observations : "observation"
+    kpi_assignments ||--o{ kpi_statuses : "status"
+
+    kpi_assignments ||--o{ alerts : "team alert"
+    users ||--o{ notifications : "receives"
+    alerts ||--o{ notifications : "notifies"
+
+    users ||--o{ member_contexts : "submits explanation"
+    alerts ||--o{ member_contexts : "annotates"
+
+    users ||--o{ evidence : "uploads evidence"
+    alerts ||--o{ evidence : "attaches to"
+    evidence ||--o{ evidence : "version history"
+
+    teams ||--o{ team_activities : "team task"
+    users ||--o{ activity_comments : "posts comment"
+    team_activities ||--o{ activity_comments : "comment thread"
+
+    users {
+        uuid id PK
+        varchar display_name
+        varchar email
+    }
+    teams {
+        uuid id PK
+        varchar name
+    }
+    team_memberships {
+        uuid id PK
+        uuid team_id FK
+        uuid member_id FK
+        boolean is_primary
+        varchar status
+    }
+    kpi_assignments {
+        uuid id PK
+        varchar scope_type
+        uuid member_scope_id
+        uuid team_scope_id
+        varchar status
+    }
+    kpi_targets {
+        uuid id PK
+        numeric target
+        numeric warning_threshold
+    }
+    kpi_observations {
+        uuid id PK
+        varchar period
+        numeric value
+        varchar data_freshness
+    }
+    kpi_statuses {
+        uuid id PK
+        varchar period
+        varchar status
+    }
+    alerts {
+        uuid id PK
+        varchar lifecycle_state
+    }
+    notifications {
+        uuid id PK
+        uuid recipient_id FK
+        uuid alert_id FK
+        varchar channel
+        varchar type
+        varchar status
+    }
+    member_contexts {
+        uuid id PK
+        uuid member_id FK
+        uuid alert_id FK
+        text body
+        varchar visibility
+    }
+    evidence {
+        uuid id PK
+        uuid uploader_id FK
+        uuid alert_id FK
+        uuid previous_evidence_id FK
+        varchar storage_key
+        varchar mime_type
+        bigint byte_size
+        varchar scan_status
+    }
+    team_activities {
+        uuid id PK
+        uuid team_id FK
+        varchar title
+        varchar status
+    }
+    activity_comments {
+        uuid id PK
+        uuid activity_id FK
+        uuid actor_id FK
+        text body
+    }

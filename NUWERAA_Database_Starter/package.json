@@ -1,0 +1,25 @@
+{
+  "name": "nuweraa-database-starter",
+  "version": "1.0.0",
+  "description": "NUWERAA AI-Enabled Unified Multi-Source KPI Dashboard Platform - Database Starter",
+  "type": "module",
+  "scripts": {
+    "db:pull": "prisma db pull",
+    "db:generate": "prisma generate",
+    "test:prisma": "tsx src/smoke-test.ts",
+    "verify:db": "powershell -File ./scripts/verify-db.ps1"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.3"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.1",
+    "@types/pg": "^8.11.11",
+    "prisma": "7.10.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3"
+  }
+}

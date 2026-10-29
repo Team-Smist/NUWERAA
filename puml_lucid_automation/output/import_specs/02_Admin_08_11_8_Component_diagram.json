@@ -1,0 +1,1202 @@
+{
+  "version": 1,
+  "title": "NUWERAA | Admin | component",
+  "product": "lucidchart",
+  "documentSettings": {
+    "gridSize": 20,
+    "snapToGrid": true
+  },
+  "pages": [
+    {
+      "id": "page_1",
+      "title": "component",
+      "shapes": [
+        {
+          "id": "UI",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 400.0,
+            "y": 60,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nReact Admin UI",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "API",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 140.0,
+            "y": 170,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nREST API / Modular Monolith",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Auth",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 400.0,
+            "y": 170,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nAuthentication + MFA",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "AuthZ",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 660.0,
+            "y": 170,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nAuthorization (Role+Scope+Permission)",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Org",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 390,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nOrganization & Team Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Users",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 320,
+            "y": 390,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nUser & Invitation Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "KPI",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 280,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nKPI Assignment & Target Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Data",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 320,
+            "y": 280,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nData Source / Mapping Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Transfer",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 580,
+            "y": 390,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nTransfer Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Alerts",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 840,
+            "y": 390,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nAlerts & Follow-up Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Reports",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1100,
+            "y": 390,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nReports & Export Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Audit",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1360,
+            "y": 390,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nAudit Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "AI",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 580,
+            "y": 280,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nAI Insights Module",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "DB",
+          "type": "cylinder",
+          "boundingBox": {
+            "x": 1620,
+            "y": 390,
+            "w": 200,
+            "h": 60
+          },
+          "text": "PostgreSQL",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Worker",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 840,
+            "y": 280,
+            "w": 200,
+            "h": 60
+          },
+          "text": "<<component>>\nBackground Worker/Scheduler",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "comp_rel_UI_API_0",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_Auth_1",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Auth",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_AuthZ_2",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "AuthZ",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_Org_3",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Org",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_Users_4",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Users",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_KPI_5",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPI",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_Data_6",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Data",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_Transfer_7",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Transfer",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_Alerts_8",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Alerts",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_Reports_9",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Reports",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_Audit_10",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Audit",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_API_AI_11",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "AI",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Auth_DB_12",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Auth",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_AuthZ_DB_13",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "AuthZ",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Org_DB_14",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Org",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Users_DB_15",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Users",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_KPI_DB_16",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPI",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Data_DB_17",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Data",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Transfer_DB_18",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Transfer",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Alerts_DB_19",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Alerts",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Reports_DB_20",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Reports",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Audit_DB_21",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Audit",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_AI_DB_22",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "AI",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "authorized/minimized context",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Worker_DB_23",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Worker",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Worker_Data_24",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Worker",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Data",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Worker_KPI_25",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Worker",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPI",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "comp_rel_Worker_Alerts_26",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Worker",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Alerts",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "groups": []
+    }
+  ]
+}

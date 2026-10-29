@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Super Admin | NUWERAA_Deployment" name="NUWERAA | Super Admin | NUWERAA_Deployment">
+    <mxGraphModel dx="1020" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="800" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="node_User_Device___Browser" value="User Device / Browser" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="260" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="node_Application_Environment" value="Application Environment" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="370" y="60" width="260" height="255" as="geometry"/>
+        </mxCell>
+        <mxCell id="node_External_Organization_Systems" value="External/Organization Systems" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="680" y="60" width="260" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="NUWERAA Web UI" value="NUWERAA Web UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="90" y="105" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="Modular Monolith API" value="Modular Monolith API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="105" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="Background Worker / Scheduler" value="Background Worker / Scheduler" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="165" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="Optional AI Service" value="Optional AI Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="400" y="225" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="DB" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="300" width="180" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ERP / CRM / SQL / CSV / REST Sources" value="ERP / CRM / SQL / CSV / REST Sources" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="710" y="105" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="Data Profiling/Validation Integration" value="Data Profiling/Validation Integration" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="710" y="165" width="200" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy_rel_NUWERAA Web UI_Modular Monolith API_0" value="HTTPS / REST" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="NUWERAA Web UI" target="Modular Monolith API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy_rel_Modular Monolith API_DB_1" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Modular Monolith API" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy_rel_Background Worker / Scheduler_DB_2" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Background Worker / Scheduler" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy_rel_Background Worker / Scheduler_ERP / CRM / SQL / CSV / REST Sources_3" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Background Worker / Scheduler" target="ERP / CRM / SQL / CSV / REST Sources">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy_rel_Background Worker / Scheduler_Data Profiling/Validation Integration_4" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Background Worker / Scheduler" target="Data Profiling/Validation Integration">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy_rel_Modular Monolith API_Optional AI Service_5" value="authorized context only" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Modular Monolith API" target="Optional AI Service">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="deploy_rel_Optional AI Service_Modular Monolith API_6" value="advisory result" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Optional AI Service" target="Modular Monolith API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
