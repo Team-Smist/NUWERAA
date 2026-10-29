@@ -1,9 +1,24 @@
 {
-  "name": "demo-repo",
-  "version": "0.2.0",
-  "description": "A sample package.json",
-  "dependencies": {
-    "@primer/css": "17.0.1"
+  "name": "nuweraa-workspace",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:customer": "npm run dev -w @nuweraa/customer-web",
+    "dev:control": "npm run dev -w @nuweraa/control-console",
+    "dev:api": "npm run start:dev -w @nuweraa/api",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "prisma generate --schema prisma/schema.prisma",
+    "db:migrate": "prisma migrate dev --schema prisma/schema.prisma",
+    "db:validate": "prisma validate --schema prisma/schema.prisma"
   },
-  "license": "MIT"
+  "devDependencies": {
+    "prisma": "^6.16.0",
+    "typescript": "~5.9.2"
+  }
 }

@@ -52,3 +52,10 @@ AI Explanation
 Human Decision
         ↓
 Audit Trail
+```
+
+## Development workspace (new implementation foundation)
+
+This repository now includes **scaffolding only**, not an implemented NUWERAA product. The historical architecture documents and earlier workflows are preserved. Two React applications live in `apps/customer-web` and `apps/control-console`; a NestJS API health endpoint is in `apps/api`; `prisma/schema.prisma` is an initial, incomplete platform metadata model. See `docs/engineering/CONTRIBUTING.md` for local setup and `docs/control-layer/README.md` for the confirmed and unresolved platform decisions.
+
+**Warning:** Production identity/MFA, authorization, tenant isolation enforcement, KPI features, payments, AI, and customer workflows do not yet exist. Do not deploy or use real credentials. The corrected v1.3 blueprint pack still needs to be imported and reviewed before feature development.
