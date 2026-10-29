@@ -1,1 +1,85 @@
-.personal-page{display:grid;gap:22px}.personal-page header{display:flex;justify-content:space-between;align-items:center;gap:20px}.personal-page header p{color:#2764e7;font-size:11px;letter-spacing:.09em;font-weight:800}.personal-page header h2{font-size:28px;color:#19304d;margin:6px 0}.personal-page header span,.personal-card p{color:#69809a;font-size:13px;line-height:1.6}.personal-page header label{display:grid;gap:8px;font-size:12px;color:#60718b}.personal-page header select{background:white;border:1px solid #d9e3ef;border-radius:8px;padding:10px;color:#19304d}.personal-card{background:white;border-radius:14px;padding:25px}.personal-card h3{color:#19304d;font-size:17px;margin:0 0 12px}.personal-records{display:grid;gap:11px;margin:20px 0}.personal-records>div{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:16px;border-radius:8px;background:#f4f8fc;padding:16px;color:#314967;font-size:12px}.personal-records em{font-style:normal;color:#2764e7;background:#e4efff;border-radius:6px;padding:6px 9px;font-weight:700;font-size:10px}@media(max-width:700px){.personal-page header{flex-direction:column;align-items:start}.personal-records>div{grid-template-columns:1fr;gap:6px}}
+.personal-page {
+  display: grid;
+  gap: 22px;
+}
+.personal-page header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.personal-page header p {
+  color: #2764e7;
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  font-weight: 800;
+}
+.personal-page header h2 {
+  font-size: 28px;
+  color: #19304d;
+  margin: 6px 0;
+}
+.personal-page header span,
+.personal-card p {
+  color: #69809a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.personal-page header label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  color: #60718b;
+}
+.personal-page header select {
+  background: white;
+  border: 1px solid #d9e3ef;
+  border-radius: 8px;
+  padding: 10px;
+  color: #19304d;
+}
+.personal-card {
+  background: white;
+  border-radius: 14px;
+  padding: 25px;
+}
+.personal-card h3 {
+  color: #19304d;
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+.personal-records {
+  display: grid;
+  gap: 11px;
+  margin: 20px 0;
+}
+.personal-records > div {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 16px;
+  border-radius: 8px;
+  background: #f4f8fc;
+  padding: 16px;
+  color: #314967;
+  font-size: 12px;
+}
+.personal-records em {
+  font-style: normal;
+  color: #2764e7;
+  background: #e4efff;
+  border-radius: 6px;
+  padding: 6px 9px;
+  font-weight: 700;
+  font-size: 10px;
+}
+@media (max-width: 700px) {
+  .personal-page header {
+    flex-direction: column;
+    align-items: start;
+  }
+  .personal-records > div {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
