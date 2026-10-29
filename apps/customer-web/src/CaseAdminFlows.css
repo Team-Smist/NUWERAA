@@ -1,1 +1,161 @@
-.caf-root{display:grid;gap:24px}.caf-head{display:flex;align-items:center;justify-content:space-between;gap:18px}.caf-head p{font-size:11px;color:#2864b8;font-weight:750;letter-spacing:.08em}.caf-head h2{margin:8px 0;color:#19304d;font-size:27px}.caf-head span{font-size:13px;color:#687b95}.caf-back,.caf-actions .caf-light{background:#eaf1fa;color:#28538a;border:0;border-radius:9px;padding:12px 17px;cursor:pointer}.caf-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(275px,1fr);gap:20px}.caf-card{background:white;border-radius:14px;padding:27px}.caf-card h3{margin:0 0 20px;font-size:18px;color:#19304d}.caf-card>p,.caf-card form p{font-size:12px;color:#64768c;line-height:1.7}.caf-data{display:grid;gap:12px;margin-bottom:22px}.caf-data>div{display:flex;justify-content:space-between;gap:15px;border-radius:8px;padding:15px;background:#f5f8fc;font-size:12px}.caf-data span{color:#65758e}.caf-data strong{color:#19304d}.caf-card form{display:grid;gap:19px}.caf-card form label{display:grid;gap:8px;color:#314967;font-size:13px;font-weight:650}.caf-card form input:not([type=checkbox]),.caf-card form select,.caf-card form textarea{border:1px solid #d9e3ef;border-radius:9px;padding:13px;color:#19304d;background:#f8fafd;font:inherit}.caf-card form .caf-check{display:flex;align-items:flex-start;gap:10px;font-size:12px;line-height:1.5}.caf-check input{margin-top:2px}.caf-card form button,.caf-actions button{border:0;border-radius:9px;background:#2764e7;color:white;padding:13px 18px;font-size:12px;font-weight:700;cursor:pointer}.caf-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.caf-rules{display:grid;gap:10px}.caf-rules p{padding:14px;border-radius:8px;background:#f3f7fc;color:#435974;font-size:12px;line-height:1.6;margin:0}.caf-warning,.caf-notice{margin-top:24px;padding:14px;border-radius:8px;background:#fff5e8;color:#875c24;font-size:12px;line-height:1.6}@media(max-width:1000px){.caf-layout{grid-template-columns:1fr}}@media(max-width:650px){.caf-head{flex-direction:column;align-items:flex-start}.caf-data>div{flex-direction:column;gap:6px}}
+.caf-root {
+  display: grid;
+  gap: 24px;
+}
+.caf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.caf-head p {
+  font-size: 11px;
+  color: #2864b8;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+.caf-head h2 {
+  margin: 8px 0;
+  color: #19304d;
+  font-size: 27px;
+}
+.caf-head span {
+  font-size: 13px;
+  color: #687b95;
+}
+.caf-back,
+.caf-actions .caf-light {
+  background: #eaf1fa;
+  color: #28538a;
+  border: 0;
+  border-radius: 9px;
+  padding: 12px 17px;
+  cursor: pointer;
+}
+.caf-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(275px, 1fr);
+  gap: 20px;
+}
+.caf-card {
+  background: white;
+  border-radius: 14px;
+  padding: 27px;
+}
+.caf-card h3 {
+  margin: 0 0 20px;
+  font-size: 18px;
+  color: #19304d;
+}
+.caf-card > p,
+.caf-card form p {
+  font-size: 12px;
+  color: #64768c;
+  line-height: 1.7;
+}
+.caf-data {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.caf-data > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  border-radius: 8px;
+  padding: 15px;
+  background: #f5f8fc;
+  font-size: 12px;
+}
+.caf-data span {
+  color: #65758e;
+}
+.caf-data strong {
+  color: #19304d;
+}
+.caf-card form {
+  display: grid;
+  gap: 19px;
+}
+.caf-card form label {
+  display: grid;
+  gap: 8px;
+  color: #314967;
+  font-size: 13px;
+  font-weight: 650;
+}
+.caf-card form input:not([type='checkbox']),
+.caf-card form select,
+.caf-card form textarea {
+  border: 1px solid #d9e3ef;
+  border-radius: 9px;
+  padding: 13px;
+  color: #19304d;
+  background: #f8fafd;
+  font: inherit;
+}
+.caf-card form .caf-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.caf-check input {
+  margin-top: 2px;
+}
+.caf-card form button,
+.caf-actions button {
+  border: 0;
+  border-radius: 9px;
+  background: #2764e7;
+  color: white;
+  padding: 13px 18px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.caf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+.caf-rules {
+  display: grid;
+  gap: 10px;
+}
+.caf-rules p {
+  padding: 14px;
+  border-radius: 8px;
+  background: #f3f7fc;
+  color: #435974;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+.caf-warning,
+.caf-notice {
+  margin-top: 24px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff5e8;
+  color: #875c24;
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 1000px) {
+  .caf-layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 650px) {
+  .caf-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .caf-data > div {
+    flex-direction: column;
+    gap: 6px;
+  }
+}

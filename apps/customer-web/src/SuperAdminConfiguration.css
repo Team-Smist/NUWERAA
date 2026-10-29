@@ -1,1 +1,156 @@
-.sac-root{display:grid;gap:20px}.sac-intro{font-size:11px;font-weight:800;letter-spacing:.08em;color:#2764e7}.sac-tabs{display:flex;flex-wrap:wrap;gap:8px}.sac-tabs button{border:1px solid #d4e2f4;border-radius:9px;padding:12px;background:#f1f6fd;color:#335b90;cursor:pointer;font-weight:700}.sac-tabs button[aria-current=step]{background:#2764e7;color:white}.sac-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.sac-card{background:white;border-radius:13px;padding:25px;min-width:0}.sac-card h3{margin:0 0 12px;color:#19304d;font-size:17px}.sac-card p{font-size:12px;color:#677d94;line-height:1.7}.sac-card form{display:grid;gap:15px}.sac-card label{display:grid;gap:8px;font-size:12px;color:#334a68;font-weight:650}.sac-card input,.sac-card select{padding:13px;border:1px solid #d7e3f0;border-radius:9px;color:#19304d;background:#f7fafe;width:100%}.sac-card button,.sac-next{background:#2764e7;color:white;border:0;border-radius:9px;padding:13px 17px;cursor:pointer;font-weight:700}.sac-card button:disabled{opacity:.5;cursor:not-allowed}.sac-wide{grid-column:1/-1}.sac-tree{display:grid;gap:10px;margin:15px 0}.sac-tree>div,.sac-source{display:grid;gap:6px;background:#f3f7fc;padding:13px;border-radius:8px;font-size:12px;color:#365471}.sac-tree span,.sac-source span,.sac-source small{color:#70859e}.sac-tree small{padding-left:15px}.sac-gates{display:grid;gap:10px}.sac-gates>div{display:flex;gap:12px;align-items:center;background:#f3f7fc;padding:13px;border-radius:8px;font-size:12px;color:#405a78}.sac-gates span{font-size:10px;color:#975b20;background:#fff2dc;padding:6px 8px;border-radius:5px;white-space:nowrap}.sac-actions{display:flex;flex-wrap:wrap;gap:8px}.sac-status{background:#eef5ff;padding:15px;border-radius:8px;color:#335b90;font-size:12px}.sac-disclaimer{font-size:11px;line-height:1.6;color:#8c6846}@media(max-width:850px){.sac-grid{grid-template-columns:1fr}.sac-wide{grid-column:auto}}
+.sac-root {
+  display: grid;
+  gap: 20px;
+}
+.sac-intro {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #2764e7;
+}
+.sac-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sac-tabs button {
+  border: 1px solid #d4e2f4;
+  border-radius: 9px;
+  padding: 12px;
+  background: #f1f6fd;
+  color: #335b90;
+  cursor: pointer;
+  font-weight: 700;
+}
+.sac-tabs button[aria-current='step'] {
+  background: #2764e7;
+  color: white;
+}
+.sac-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.sac-card {
+  background: white;
+  border-radius: 13px;
+  padding: 25px;
+  min-width: 0;
+}
+.sac-card h3 {
+  margin: 0 0 12px;
+  color: #19304d;
+  font-size: 17px;
+}
+.sac-card p {
+  font-size: 12px;
+  color: #677d94;
+  line-height: 1.7;
+}
+.sac-card form {
+  display: grid;
+  gap: 15px;
+}
+.sac-card label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  color: #334a68;
+  font-weight: 650;
+}
+.sac-card input,
+.sac-card select {
+  padding: 13px;
+  border: 1px solid #d7e3f0;
+  border-radius: 9px;
+  color: #19304d;
+  background: #f7fafe;
+  width: 100%;
+}
+.sac-card button,
+.sac-next {
+  background: #2764e7;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 17px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.sac-card button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.sac-wide {
+  grid-column: 1/-1;
+}
+.sac-tree {
+  display: grid;
+  gap: 10px;
+  margin: 15px 0;
+}
+.sac-tree > div,
+.sac-source {
+  display: grid;
+  gap: 6px;
+  background: #f3f7fc;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #365471;
+}
+.sac-tree span,
+.sac-source span,
+.sac-source small {
+  color: #70859e;
+}
+.sac-tree small {
+  padding-left: 15px;
+}
+.sac-gates {
+  display: grid;
+  gap: 10px;
+}
+.sac-gates > div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #f3f7fc;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #405a78;
+}
+.sac-gates span {
+  font-size: 10px;
+  color: #975b20;
+  background: #fff2dc;
+  padding: 6px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.sac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sac-status {
+  background: #eef5ff;
+  padding: 15px;
+  border-radius: 8px;
+  color: #335b90;
+  font-size: 12px;
+}
+.sac-disclaimer {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #8c6846;
+}
+@media (max-width: 850px) {
+  .sac-grid {
+    grid-template-columns: 1fr;
+  }
+  .sac-wide {
+    grid-column: auto;
+  }
+}
