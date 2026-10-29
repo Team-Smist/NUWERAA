@@ -29,11 +29,11 @@ The database implements an enterprise multi-tenant model with strict organizatio
 To start all services, verify health, and open the interactive demonstration dashboard and Swagger documentation, run in PowerShell:
 
 ```powershell
-Set-Location "D:\nuweraa software project\NUWERAA_TEAM_DEMO"
+Set-Location "/path/to/NUWERAA/docs/handover/team-demo"
 .\start-nuweraa-demo.ps1
 ```
 
-*(You can also run `D:\nuweraa software project\start-nuweraa-demo.ps1` from the project root).*
+*(The launcher is kept with the handover package so the demo assets and its script remain together.)*
 
 ### What the Script Does:
 1. Verifies Docker Desktop is running and starts container `nuweraa-postgres` on port `5433`.
@@ -41,7 +41,7 @@ Set-Location "D:\nuweraa software project\NUWERAA_TEAM_DEMO"
 3. Checks if the NestJS backend daemon is running on port `3000` (starts it if stopped).
 4. Verifies the backend health probe (`GET http://localhost:3000/api/health`).
 5. Opens your default web browser directly to:
-   - **Visual Demo Page:** `NUWERAA_TEAM_DEMO/demo/index.html`
+   - **Visual Demo Page:** `docs/handover/team-demo/demo/index.html`
    - **Interactive Swagger UI:** `http://localhost:3000/api/docs`
 
 ---
@@ -85,8 +85,8 @@ NUWERAA_TEAM_DEMO/
 | **NestJS Backend** | `http://localhost:3000/api` | Running Node.js daemon (PID managed) |
 | **Swagger UI** | `http://localhost:3000/api/docs` | Interactive OpenAPI documentation |
 | **Backend Health** | `http://localhost:3000/api/health` | Public probe returning DB connectivity status |
-| **Interactive Demo** | `NUWERAA_TEAM_DEMO/demo/index.html` | Client-side visual demonstration app |
-| **ERD Visualizer** | `NUWERAA_TEAM_DEMO/diagrams/index.html` | Tabbed vector ERD viewer with pan & zoom |
+| **Interactive Demo** | `docs/handover/team-demo/demo/index.html` | Client-side visual demonstration app |
+| **ERD Visualizer** | `docs/handover/team-demo/diagrams/index.html` | Tabbed vector ERD viewer with pan & zoom |
 
 ---
 

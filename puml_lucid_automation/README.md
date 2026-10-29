@@ -89,36 +89,36 @@ puml_lucid_automation/
 ### Basic Batch Execution
 Process all diagrams in the default diagrams folder:
 ```bash
-python generate_diagrams.py --input "New folder/NUWERAA_v1.2_diagrams" --output "puml_lucid_automation/output"
+python scripts/generate_diagrams.py --input "docs/architecture/canonical-v1.2/NUWERAA_v1.2_diagrams" --output "puml_lucid_automation/output"
 ```
 
 ### Processing a ZIP Archive
 ```bash
-python generate_diagrams.py --input "puml_lucid_automation/input/NUWERAA_v1.2_Diagrams_Archive.zip" --output "puml_lucid_automation/output"
+python scripts/generate_diagrams.py --input "puml_lucid_automation/input/NUWERAA_v1.2_Diagrams_Archive.zip" --output "puml_lucid_automation/output"
 ```
 
 ### Filtering by Specific Role
 ```bash
-python generate_diagrams.py --role "Super Admin"
-python generate_diagrams.py --role "Admin"
-python generate_diagrams.py --role "Team Leader"
-python generate_diagrams.py --role "Member"
+python scripts/generate_diagrams.py --role "Super Admin"
+python scripts/generate_diagrams.py --role "Admin"
+python scripts/generate_diagrams.py --role "Team Leader"
+python scripts/generate_diagrams.py --role "Member"
 ```
 
 ### Forcing Full Rebuild (Bypassing Idempotency Cache)
 ```bash
-python generate_diagrams.py --force
+python scripts/generate_diagrams.py --force
 ```
 
 ### Direct Lucidchart REST API Upload
 If you have a Lucidchart OAuth 2.0 Bearer access token:
 ```bash
 # Via CLI flag
-python generate_diagrams.py --lucid-token "YOUR_OAUTH_TOKEN"
+python scripts/generate_diagrams.py --lucid-token "YOUR_OAUTH_TOKEN"
 
 # Or via environment variable
 $env:LUCID_OAUTH_TOKEN = "YOUR_OAUTH_TOKEN"
-python generate_diagrams.py
+python scripts/generate_diagrams.py
 ```
 
 ---

@@ -84,7 +84,7 @@
    ```
 3. Rerun the batch runner:
    ```bash
-   python generate_diagrams.py --input "New folder/NUWERAA_v1.2_diagrams" --output "puml_lucid_automation/output"
+   python scripts/generate_diagrams.py --input "docs/architecture/canonical-v1.2/NUWERAA_v1.2_diagrams" --output "puml_lucid_automation/output"
    ```
    The system will automatically upload each `.lucid` package and populate the actual editing URLs (`https://lucid.app/lucidchart/{documentId}/edit`).
 

@@ -79,7 +79,7 @@ flowchart TD
 - Declarative **CHECK constraints** and unique constraints for domain validation.
 - `v_kpi_dashboard`, a unified database view used to support role-scoped KPI dashboard queries.
 
-The database starter package is available in [`NUWERAA_Database_Starter/`](NUWERAA_Database_Starter/), including schema scripts, demo seed data, Docker configuration, and database documentation.
+The database starter package is preserved under [`docs/handover/database-starter/`](docs/handover/database-starter/), including schema scripts, demo seed data, Docker configuration, and database documentation.
 
 ### Backend API
 
@@ -129,13 +129,12 @@ Client-supplied scope parameters are not treated as authorization. The backend d
 
 ```text
 NUWERAA/
-├── NUWERAA_Database_Starter/   # PostgreSQL schema, seed data, Docker setup, DB guides
-├── NUWERAA_TEAM_DEMO/          # ERDs, verification reports, demo assets, handover scripts
+├── apps/                       # Customer, control-console, and API applications
+├── docs/                       # Architecture, audits, workflows, and handover materials
 ├── nuweraa-backend/            # NestJS modular-monolith API
-├── prisma/                     # Prisma schema and database tooling
-├── docs/                       # UI/UX and implementation audit documentation
-├── Workflow*/                  # Role and workflow specifications
-├── New folder/                 # Canonical v1.2 architecture and Figma-aligned specifications
+├── packages/                   # Shared workspace packages
+├── prisma/                     # Root Prisma schema and database tooling
+├── scripts/                    # Repository verification and automation scripts
 ├── docker-compose.yml          # Root development compose configuration
 └── package.json                # Workspace scripts and shared tooling
 ```
@@ -161,16 +160,10 @@ cd NUWERAA
 
 ### 2. Configure the database
 
-The supported demonstration database runs in the `nuweraa-postgres` container and is exposed on local port `5433`.
+The supported development database runs in the `postgres` container and is exposed on local port `5432`.
 
 ```bash
-cd NUWERAA_Database_Starter
 cp .env.example .env
-```
-
-Set a local value for `POSTGRES_PASSWORD` in `.env`, then start PostgreSQL:
-
-```bash
 docker compose up -d
 docker compose ps
 ```
@@ -179,16 +172,10 @@ The database is available at:
 
 ```text
 Host:     127.0.0.1
-Port:     5433
+Port:     5432
 Database: nuweraa
 User:     nuweraa
-Password: value configured in NUWERAA_Database_Starter/.env
-```
-
-Return to the repository root before starting the API:
-
-```bash
-cd ..
+Password: nuweraa_dev_only for local development
 ```
 
 ### 3. Configure and run the backend
@@ -206,7 +193,7 @@ Update `nuweraa-backend/.env` with the same database password used by Docker:
 ```env
 PORT=3000
 NODE_ENV=development
-DATABASE_URL="postgresql://nuweraa:<PASSWORD>@localhost:5433/nuweraa?schema=public"
+DATABASE_URL="postgresql://nuweraa:nuweraa_dev_only@localhost:5432/nuweraa?schema=public"
 JWT_SECRET=replace-with-a-cryptographically-secure-random-secret
 JWT_EXPIRES_IN=24h
 ```
@@ -225,12 +212,12 @@ Create a PostgreSQL connection using:
 | Setting | Value |
 |---|---|
 | Host | `127.0.0.1` |
-| Port | `5433` |
+| Port | `5432` |
 | Database | `nuweraa` |
 | Username | `nuweraa` |
-| Password | Your local `POSTGRES_PASSWORD` |
+| Password | `nuweraa_dev_only` for local development |
 
-After connecting, inspect the relational tables, constraints, seed data, and `v_kpi_dashboard` view. For a guided setup, see [`NUWERAA_TEAM_DEMO/DBEAVER_SETUP_GUIDE.md`](NUWERAA_TEAM_DEMO/DBEAVER_SETUP_GUIDE.md).
+After connecting, inspect the relational tables, constraints, seed data, and `v_kpi_dashboard` view. For a guided setup, see [`docs/handover/team-demo/DBEAVER_SETUP_GUIDE.md`](docs/handover/team-demo/DBEAVER_SETUP_GUIDE.md).
 
 ### Useful commands
 
@@ -256,7 +243,7 @@ npm test
 
 ## Team Handover and Documentation
 
-The [`NUWERAA_TEAM_DEMO/`](NUWERAA_TEAM_DEMO/) folder is the primary team handover package. It contains:
+The [`docs/handover/`](docs/handover/) directory is the primary team handover area. It contains:
 
 - ER diagrams and database visualizations.
 - Database summaries and verification reports.
@@ -265,7 +252,7 @@ The [`NUWERAA_TEAM_DEMO/`](NUWERAA_TEAM_DEMO/) folder is the primary team handov
 - Supervisor and evaluator presentation scripts.
 - Demonstration assets and the `start-nuweraa-demo.ps1` launch script.
 
-Additional architecture, workflow, and UI/UX specifications are available in [`New folder/`](New%20folder/), [`Workflow/`](Workflow/), [`WorkflowV2/`](WorkflowV2/), [`WorkflowV3/`](WorkflowV3/), and [`docs/`](docs/).
+Additional architecture, workflow, and UI/UX specifications are catalogued in [`docs/architecture/`](docs/architecture/), [`docs/workflows/`](docs/workflows/), and [`docs/`](docs/).
 
 ---
 

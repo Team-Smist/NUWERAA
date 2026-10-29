@@ -12,7 +12,7 @@ This is the official modular monolith backend for the **NUWERAA** platform. It p
 ### Technology Stack
 - **Framework:** NestJS 11 (Express platform)
 - **Language & Runtime:** TypeScript / Node.js v24+
-- **Database:** PostgreSQL 17 (via Docker container `nuweraa-postgres` on port `5433`)
+- **Database:** PostgreSQL 16 (via the root Docker Compose `postgres` service on port `5432`)
 - **ORM:** Prisma ORM 7.10.1 (`@prisma/adapter-pg` driver adapter)
 - **Authentication & Security:** JWT (`@nestjs/jwt`, `passport-jwt`), Argon2id hashing, Role/Scope guards
 - **API Documentation:** Swagger / OpenAPI UI at `/api/docs`
@@ -49,17 +49,17 @@ src/
 
 ### Prerequisites
 1. **Node.js:** v24.x or v22.x LTS installed.
-2. **PostgreSQL 17 Database:** Ensure the `nuweraa-postgres` container is running in `NUWERAA_Database_Starter`:
+2. **PostgreSQL Database:** Ensure the root `postgres` container is running from the repository root:
    ```powershell
-   cd "D:\nuweraa software project\NUWERAA_Database_Starter"
+   cd /path/to/NUWERAA
    docker compose up -d
    ```
-   Verify database is accessible on `localhost:5433`.
+   Verify database is accessible on `localhost:5432`.
 
 ### Installation & Configuration
 1. Navigate to the backend directory:
    ```bash
-   cd "D:\nuweraa software project\nuweraa-backend"
+   cd /path/to/NUWERAA/nuweraa-backend
    ```
 2. Install dependencies:
    ```bash
@@ -73,7 +73,7 @@ src/
    ```env
    PORT=3000
    NODE_ENV=development
-   DATABASE_URL="postgresql://nuweraa:<PASSWORD>@localhost:5433/nuweraa?schema=public"
+   DATABASE_URL="postgresql://nuweraa:nuweraa_dev_only@localhost:5432/nuweraa?schema=public"
    JWT_SECRET=your-secure-random-secret
    JWT_EXPIRES_IN=24h
    ```
