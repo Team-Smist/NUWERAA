@@ -1,0 +1,288 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUWERAA ERD Visualizer - 6 Architectural Views</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --surface: #111827;
+            --surface-card: #1f2937;
+            --border: #374151;
+            --primary: #38bdf8;
+            --primary-hover: #0284c7;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --accent: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 10px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 20;
+        }
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--primary);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        h1 { font-size: 1.15rem; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+        .tabs {
+            display: flex;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 16px;
+            overflow-x: auto;
+            gap: 4px;
+        }
+        .tab-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-bottom: 2px solid transparent;
+            padding: 10px 16px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.03); }
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: rgba(56, 189, 248, 0.05);
+            font-weight: 600;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 24px;
+            background: #0d131f;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+        .desc-text { color: var(--text-muted); }
+        .btn-group { display: flex; gap: 8px; align-items: center; }
+        .btn {
+            background: var(--surface-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s;
+        }
+        .btn:hover { background: #374151; border-color: #4b5563; }
+        .btn-primary {
+            background: #0284c7;
+            border-color: #0369a1;
+            color: white;
+        }
+        .btn-primary:hover { background: #0369a1; }
+        #canvas-wrap {
+            flex: 1;
+            position: relative;
+            background: #06090e;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+        }
+        #canvas-wrap:active { cursor: grabbing; }
+        #diagram-target {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #diagram-target svg {
+            width: 100% !important;
+            height: 100% !important;
+        }
+        .loading-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--primary);
+            font-size: 0.9rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-title">
+            <span class="badge">ERD Suite</span>
+            <h1>NUWERAA Database Architecture Diagrams</h1>
+            <span style="color: var(--text-muted); font-size: 0.85rem;">| 46 Relational Tables • 98 FKs • PostgreSQL 17</span>
+        </div>
+        <div class="btn-group">
+            <a href="../demo/index.html" class="btn btn-primary">Open Interactive Demo Page</a>
+        </div>
+    </header>
+
+    <div class="tabs" id="tabContainer">
+        <button class="tab-btn active" onclick="switchDiagram(1)">1. Core ERD (18 Tables)</button>
+        <button class="tab-btn" onclick="switchDiagram(2)">2. Super Admin Governance</button>
+        <button class="tab-btn" onclick="switchDiagram(3)">3. Admin Sources & Validation</button>
+        <button class="tab-btn" onclick="switchDiagram(4)">4. Team Leader Monitoring</button>
+        <button class="tab-btn" onclick="switchDiagram(5)">5. Member Performance</button>
+        <button class="tab-btn" onclick="switchDiagram(6)">6. Full 46-Table Master ERD</button>
+    </div>
+
+    <div class="toolbar">
+        <div id="diagramDescription" class="desc-text">Core ERD: 18 essential tables spanning organization, security, data mapping, and KPI pipeline.</div>
+        <div class="btn-group">
+            <button class="btn" onclick="zoomIn()">Zoom In (+)</button>
+            <button class="btn" onclick="zoomOut()">Zoom Out (-)</button>
+            <button class="btn" onclick="resetZoom()">Reset View</button>
+            <button class="btn" onclick="openStandalone()">Open Standalone</button>
+        </div>
+    </div>
+
+    <div id="canvas-wrap">
+        <div id="loading" class="loading-overlay">Rendering Diagram...</div>
+        <div id="diagram-target"></div>
+    </div>
+
+    <script>
+        const diagrams = {
+            1: {
+                title: "1. Core ERD (18 Tables)",
+                desc: "18 essential entities: Organization hierarchy, user role scoping, semantic field mapping, and deterministic KPI calculation pipeline.",
+                file: "diagram_1_core_erd.html",
+                code: $d1
+            },
+            2: {
+                title: "2. Super Admin Governance View",
+                desc: "Super Admin entity focus: Organizations, Unit hierarchy, User invitations, MFA credentials, Structure proposals, and Tamper-evident Audit Events.",
+                file: "diagram_2_super_admin_view.html",
+                code: $d2
+            },
+            3: {
+                title: "3. Admin Sources & Validation View",
+                desc: "Admin entity focus: Data Sources, Connector Policies, Quality Rules, Validation Runs, Semantic Variables, Field Mappings, and KPI Definitions.",
+                file: "diagram_3_admin_view.html",
+                code: $d3
+            },
+            4: {
+                title: "4. Team Leader Monitoring View",
+                desc: "Team Leader entity focus: Team memberships, Team KPI targets & observations, Activity logs, Breach alerts, Root-cause follow-ups, and AI recommendations.",
+                file: "diagram_4_team_leader_view.html",
+                code: $d4
+            },
+            5: {
+                title: "5. Member Performance View",
+                desc: "Member entity focus: Member KPI assignments, Observations, Individual alerts, Metric context submissions, Evidence artifacts, and Self-review.",
+                file: "diagram_5_member_view.html",
+                code: $d5
+            },
+            6: {
+                title: "6. Full 46-Table Master ERD",
+                desc: "Complete 46-table architecture across all 10 domain groups: Governance, Auth, Ingestion, Mapping, Calculations, Monitoring, Alerts, Feedback, Advisory, and Audit.",
+                file: "diagram_6_full_database_erd.html",
+                code: $d6
+            }
+        };
+
+        let currentId = 1;
+        let panZoomInstance = null;
+
+        mermaid.initialize({
+            startOnLoad: false,
+            theme: 'dark',
+            er: { useMaxWidth: false },
+            securityLevel: 'loose'
+        });
+
+        async function renderDiagram(id) {
+            const target = document.getElementById('diagram-target');
+            const loading = document.getElementById('loading');
+            loading.style.display = 'block';
+            target.innerHTML = '';
+            
+            if (panZoomInstance) {
+                panZoomInstance.destroy();
+                panZoomInstance = null;
+            }
+
+            try {
+                const { svg } = await mermaid.render('mermaid-svg-' + id + '-' + Date.now(), diagrams[id].code);
+                target.innerHTML = svg;
+                loading.style.display = 'none';
+
+                const svgElement = target.querySelector('svg');
+                if (svgElement) {
+                    panZoomInstance = svgPanZoom(svgElement, {
+                        zoomEnabled: true,
+                        controlIconsEnabled: false,
+                        fit: true,
+                        center: true,
+                        minZoom: 0.1,
+                        maxZoom: 10
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+                loading.textContent = 'Render error. Please check standalone view.';
+            }
+        }
+
+        function switchDiagram(id) {
+            currentId = id;
+            document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+                if (idx === id - 1) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            document.getElementById('diagramDescription').textContent = diagrams[id].desc;
+            renderDiagram(id);
+        }
+
+        function zoomIn() { if (panZoomInstance) panZoomInstance.zoomIn(); }
+        function zoomOut() { if (panZoomInstance) panZoomInstance.zoomOut(); }
+        function resetZoom() { if (panZoomInstance) { panZoomInstance.reset(); panZoomInstance.fit(); panZoomInstance.center(); } }
+        function openStandalone() { window.open(diagrams[currentId].file, '_blank'); }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            switchDiagram(1);
+        });
+    </script>
+</body>
+</html>

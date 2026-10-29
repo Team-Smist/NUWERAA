@@ -1,0 +1,28 @@
+@startuml SA_SourceActivationSequence
+actor "Super Admin" as SA
+boundary "Web UI" as UI
+control "Data Source API" as API
+control "Connector/Validation Worker" as WORKER
+database "PostgreSQL" as DB
+participant "Source System" as SOURCE
+
+SA -> UI : Save source configuration
+UI -> API : POST /data-sources
+API -> DB : Create source in DRAFT
+DB --> API : sourceId
+SA -> UI : Test source
+UI -> API : POST /data-sources/{id}/test-connection
+API -> DB : Set state TESTING
+API -> WORKER : Run connection/mapping/quality checks
+WORKER -> SOURCE : Test connection/read permitted sample
+SOURCE --> WORKER : Result/data sample
+WORKER -> WORKER : Validate mappings and configured quality rules
+WORKER -> DB : Save check results
+WORKER --> UI : TESTING result and actionable check results
+SA -> UI : Review gates and select Activate
+UI -> API : POST /data-sources/{id}/activate
+API -> API : Verify Super Admin + all activation gates
+API -> DB : Set ACTIVE and append audit event
+DB --> API : Persisted ACTIVE state
+API --> UI : Source activated
+@enduml

@@ -1,0 +1,226 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NUWERAA ERD - DIAGRAM 3 ADMIN VIEW</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --border: #334155;
+            --primary: #38bdf8;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+        h1 { font-size: 1.15rem; font-weight: 600; color: var(--primary); }
+        .meta { font-size: 0.85rem; color: var(--text-muted); }
+        .controls { display: flex; gap: 8px; }
+        button, a.btn {
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            padding: 6px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        button:hover, a.btn:hover { background: #475569; }
+        #canvas-container {
+            flex: 1;
+            width: 100%;
+            height: calc(100vh - 60px);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #090d16;
+            cursor: grab;
+        }
+        #canvas-container:active { cursor: grabbing; }
+        .mermaid {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .mermaid svg {
+            width: 100% !important;
+            height: 100% !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div>
+            <h1>NUWERAA Database Architecture - DIAGRAM 3 ADMIN VIEW</h1>
+            <div class="meta">PostgreSQL 17.11 • Prisma 7.10.1 • Team SMIST (University of Moratuwa)</div>
+        </div>
+        <div class="controls">
+            <a href="index.html" class="btn">View All Diagrams</a>
+            <button onclick="panZoomInstance.zoomIn()">Zoom In (+)</button>
+            <button onclick="panZoomInstance.zoomOut()">Zoom Out (-)</button>
+            <button onclick="panZoomInstance.reset()">Reset View</button>
+        </div>
+    </header>
+    <div id="canvas-container">
+        <div class="mermaid" id="diagram">
+erDiagram
+    data_sources ||--o{ data_source_access_grants : "grants access"
+    data_sources ||--o{ data_quality_rules : "enforces"
+    data_sources ||--o{ source_validation_runs : "tested by"
+    source_validation_runs ||--o{ source_validation_results : "yields"
+    data_quality_rules ||--o{ source_validation_results : "evaluates"
+    data_sources ||--o{ ingestion_runs : "ingests"
+
+    data_sources ||--o{ field_mappings : "physical input"
+    semantic_variables ||--o{ field_mappings : "semantic target"
+
+    kpi_definitions ||--o{ kpi_formula_versions : "versions"
+    kpi_definitions ||--o{ kpi_formula_variables : "requires"
+    semantic_variables ||--o{ kpi_formula_variables : "binds to"
+
+    kpi_definitions ||--o{ kpi_assignments : "assigns to unit/team"
+    kpi_assignments ||--o{ kpi_targets : "configures thresholds"
+
+    users ||--o{ admin_coverage_assignments : "absent admin"
+    users ||--o{ admin_coverage_assignments : "covering admin"
+
+    data_sources {
+        uuid id PK
+        varchar name
+        varchar connector_type
+        varchar lifecycle_state
+        jsonb config
+    }
+    data_quality_rules {
+        uuid id PK
+        uuid data_source_id FK
+        varchar rule_type
+        jsonb parameters
+        boolean is_required
+    }
+    source_validation_runs {
+        uuid id PK
+        uuid data_source_id FK
+        varchar overall_status
+        timestamptz started_at
+    }
+    source_validation_results {
+        uuid id PK
+        uuid run_id FK
+        uuid rule_id FK
+        varchar outcome
+        jsonb details
+    }
+    ingestion_runs {
+        uuid id PK
+        uuid data_source_id FK
+        integer accepted_count
+        integer rejected_count
+        varchar status
+    }
+    semantic_variables {
+        uuid id PK
+        varchar name
+        varchar data_type
+        varchar unit
+    }
+    field_mappings {
+        uuid id PK
+        uuid data_source_id FK
+        uuid semantic_variable_id FK
+        varchar physical_field
+        integer version
+    }
+    kpi_definitions {
+        uuid id PK
+        varchar name
+        text formula
+        varchar aggregation
+    }
+    kpi_formula_versions {
+        uuid id PK
+        uuid kpi_definition_id FK
+        integer version
+        text formula
+    }
+    kpi_assignments {
+        uuid id PK
+        uuid kpi_definition_id FK
+        varchar scope_type
+        uuid unit_scope_id
+        uuid team_scope_id
+    }
+    kpi_targets {
+        uuid id PK
+        uuid assignment_id FK
+        numeric target
+        numeric warning_threshold
+        numeric critical_threshold
+        varchar direction
+    }
+    admin_coverage_assignments {
+        uuid id PK
+        uuid absent_admin_id FK
+        uuid covering_admin_id FK
+        uuid[] permitted_unit_ids
+        text[] allowed_verbs
+        timestamptz starts_at
+        timestamptz ends_at
+    }
+
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'dark',
+            er: { useMaxWidth: false },
+            securityLevel: 'loose'
+        });
+
+        let panZoomInstance;
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const svg = document.querySelector('#diagram svg');
+                if (svg) {
+                    panZoomInstance = svgPanZoom(svg, {
+                        zoomEnabled: true,
+                        controlIconsEnabled: false,
+                        fit: true,
+                        center: true,
+                        minZoom: 0.2,
+                        maxZoom: 10
+                    });
+                }
+            }, 800);
+        });
+    </script>
+</body>
+</html>

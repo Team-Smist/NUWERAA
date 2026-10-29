@@ -1,0 +1,198 @@
+@startuml
+hide methods
+skinparam classAttributeIconSize 0
+
+class User {
+  id
+  email
+  status
+}
+class Team {
+  id
+  organization_unit_id
+  name
+  status
+}
+class TeamLeaderAssignment {
+  team_id
+  team_leader_id
+  start_at
+  end_at
+  status
+}
+class TeamMembership {
+  team_id
+  member_id
+  start_at
+  end_at
+  status
+}
+class TeamActivity {
+  id
+  team_id
+  owner_id
+  title
+  due_at
+  status
+}
+class ActivityComment {
+  id
+  activity_id
+  actor_id
+  created_at
+}
+class KPIDefinition {
+  id
+  formula_version
+  status
+}
+class KPIAssignment {
+  id
+  kpi_definition_id
+  target_type
+  target_id
+}
+class KPITarget {
+  id
+  assignment_id
+  version
+  effective_from
+  effective_to
+}
+class KPIObservation {
+  id
+  assignment_id
+  period
+  value
+  config_version
+}
+class KPIStatus {
+  id
+  assignment_id
+  period
+  observation_id?
+  status
+  config_version
+  evaluated_at
+}
+class KPIBreach {
+  id
+  observation_id
+  breach_type
+  detected_at
+  config_version
+}
+class Alert {
+  id
+  assignment_id
+  observation_id?
+  kpi_breach_id?
+  lifecycle_state
+  created_at
+  acknowledged_by?
+  acknowledged_at?
+  resolved_by?
+  resolved_at?
+  escalation_level
+}
+class AlertEscalation {
+  id
+  alert_id
+  actor_id
+  reason
+  created_at
+}
+class RootCauseCategory {
+  id
+  name
+  status
+}
+class RootCauseRecord {
+  id
+  alert_id
+  category_id
+  note
+  actor_id
+}
+class FollowUpRecord {
+  id
+  alert_id
+  status
+  updated_at
+}
+class MemberComment {
+  id
+  member_id
+  related_resource_id
+  created_at
+}
+class Evidence {
+  id
+  uploader_id
+  storage_key
+  scan_status
+}
+class TransferRequest {
+  id
+  member_id
+  source_team_id
+  destination_team_id
+  requester_id
+  status
+}
+class AIInsight {
+  id
+  related_observation_id
+  created_at
+}
+class AuditEvent {
+  id
+  actor_id
+  action
+  created_at
+}
+
+User "1" -- "*" TeamLeaderAssignment
+Team "1" -- "*" TeamLeaderAssignment
+User "1" -- "*" TeamMembership
+Team "1" -- "*" TeamMembership
+Team "1" -- "*" TeamActivity
+User "1" -- "*" TeamActivity : owner/creator
+TeamActivity "1" -- "*" ActivityComment
+User "1" -- "*" ActivityComment : actor
+KPIDefinition "1" -- "*" KPIAssignment
+KPIAssignment "1" -- "*" KPITarget
+KPIAssignment "1" -- "*" KPIObservation
+KPIAssignment "1" -- "*" KPIStatus : status by period
+KPIObservation "0..1" -- "0..1" KPIStatus : optional usable observation
+KPIObservation "1" -- "*" KPIBreach
+KPIAssignment "1" -- "*" Alert
+KPIObservation "0..1" -- "*" Alert : observation context
+KPIBreach "0..1" -- "*" Alert : may trigger
+Alert "1" -- "*" AlertEscalation
+Alert "1" -- "*" RootCauseRecord
+RootCauseCategory "1" -- "*" RootCauseRecord
+Alert "1" -- "*" FollowUpRecord
+User "1" -- "*" MemberComment
+User "1" -- "*" Evidence : uploader
+Alert "1" -- "*" Evidence
+User "1" -- "*" TransferRequest : requester
+Team "1" -- "*" TransferRequest : source/destination
+KPIObservation "1" -- "*" AIInsight
+User "1" -- "*" AuditEvent : actor
+
+note right of TeamLeaderAssignment
+At most one active Team assignment per Team Leader.
+Keep ended assignments for history.
+end note
+note right of TeamMembership
+At most one primary active Team per Member.
+Keep ended memberships for history.
+end note
+note right of KPIDefinition
+Team Leader has read-only access. KPI targets are explicit per assignment; no implicit inheritance.
+end note
+note right of TransferRequest
+Request only. Admin decision changes membership.
+end note
+@enduml

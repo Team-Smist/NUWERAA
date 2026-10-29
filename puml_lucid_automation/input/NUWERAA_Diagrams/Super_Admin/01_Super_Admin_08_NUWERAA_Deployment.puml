@@ -1,0 +1,22 @@
+@startuml NUWERAA_Deployment
+node "User Device / Browser" {
+  artifact "NUWERAA Web UI"
+}
+node "Application Environment" {
+  artifact "Modular Monolith API"
+  artifact "Background Worker / Scheduler"
+  artifact "Optional AI Service"
+}
+database "PostgreSQL" as DB
+node "External/Organization Systems" {
+  artifact "ERP / CRM / SQL / CSV / REST Sources"
+  artifact "Data Profiling/Validation Integration"
+}
+"NUWERAA Web UI" --> "Modular Monolith API" : HTTPS / REST
+"Modular Monolith API" --> DB
+"Background Worker / Scheduler" --> DB
+"Background Worker / Scheduler" --> "ERP / CRM / SQL / CSV / REST Sources"
+"Background Worker / Scheduler" --> "Data Profiling/Validation Integration"
+"Modular Monolith API" --> "Optional AI Service" : authorized context only
+"Optional AI Service" --> "Modular Monolith API" : advisory result
+@enduml

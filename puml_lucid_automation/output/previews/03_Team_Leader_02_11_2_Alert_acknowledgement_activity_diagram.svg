@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1861" width="1000" height="1861" style="background-color: #FFFFFF; font-family: Arial, sans-serif;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="0 1, 12 6, 0 11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="10" markerHeight="6" orient="auto-start-reverse">
+      <polygon points="0 5, 8 1, 16 5, 8 9" fill="#1E293B" stroke="#1E293B" stroke-width="1"/>
+    </marker>
+  </defs>
+  <!-- Title Banner -->
+  <text x="50" y="32" font-size="16" font-weight="bold" fill="#0F172A">NUWERAA | Team Leader | start</text>
+  <line x1="480.0" y1="76.0" x2="480.0" y2="152.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="152.0" x2="480.0" y2="237.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="237.0" x2="480.0" y2="322.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="322.0" x2="480.0" y2="414.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="414.5" x2="480.0" y2="507.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="455.75" font-size="10" fill="#475569" text-anchor="middle">yes</text>
+  <line x1="480.0" y1="507.0" x2="480.0" y2="599.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="599.5" x2="480.0" y2="692.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="640.75" font-size="10" fill="#475569" text-anchor="middle">yes</text>
+  <line x1="480.0" y1="692.0" x2="480.0" y2="777.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="777.0" x2="480.0" y2="862.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="862.0" x2="480.0" y2="947.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="947.0" x2="480.0" y2="1032.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1032.0" x2="480.0" y2="1124.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1124.5" x2="480.0" y2="1217.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="1165.75" font-size="10" fill="#475569" text-anchor="middle">yes</text>
+  <line x1="480.0" y1="1124.5" x2="480.0" y2="1302.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="1208.25" font-size="10" fill="#475569" text-anchor="middle">no</text>
+  <line x1="480.0" y1="1217.0" x2="480.0" y2="1380.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1302.0" x2="480.0" y2="1380.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="599.5" x2="480.0" y2="1458.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="1023.75" font-size="10" fill="#475569" text-anchor="middle">no</text>
+  <line x1="480.0" y1="1380.0" x2="480.0" y2="1536.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1458.0" x2="480.0" y2="1536.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="414.5" x2="480.0" y2="1614.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="1009.25" font-size="10" fill="#475569" text-anchor="middle">no</text>
+  <line x1="480.0" y1="1536.0" x2="480.0" y2="1692.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1614.0" x2="480.0" y2="1692.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1692.0" x2="480.0" y2="1763.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <circle cx="480.0" cy="76.0" r="16.0" fill="#1E293B" stroke="#1E293B"/>
+  <rect x="350.0" y="127" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="156.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Team Leader opens alert inbox</text>
+  <rect x="350.0" y="212" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="241.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Backend resolves assigned Team scope</text>
+  <rect x="350.0" y="297" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="326.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Select alert</text>
+  <polygon points="480.0,382 545.0,414.5 480.0,447 415.0,414.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="418.5" font-size="10" font-weight="bold" fill="#1E293B" text-anchor="middle">Alert is in scop</text>
+  <rect x="350.0" y="482" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="511.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Check permission and current lifecycle</text>
+  <polygon points="480.0,567 545.0,599.5 480.0,632 415.0,599.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="603.5" font-size="10" font-weight="bold" fill="#1E293B" text-anchor="middle">Alert is OPEN?</text>
+  <rect x="350.0" y="667" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="696.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Team Leader confirms acknowledgement</text>
+  <rect x="350.0" y="752" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="781.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Persist ACKNOWLEDGED state</text>
+  <rect x="350.0" y="837" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="866.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Record acknowledged_by and acknowledged_at</text>
+  <rect x="350.0" y="922" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="951.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Write audit event</text>
+  <rect x="350.0" y="1007" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1036.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Show updated lifecycle</text>
+  <polygon points="480.0,1092 545.0,1124.5 480.0,1157 415.0,1124.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1128.5" font-size="10" font-weight="bold" fill="#1E293B" text-anchor="middle">Further action n</text>
+  <rect x="350.0" y="1192" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1221.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Record root cause/follow-up or escalate</text>
+  <rect x="350.0" y="1277" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1306.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Continue monitoring</text>
+  <polygon points="480.0,1362 498.0,1380.0 480.0,1398 462.0,1380.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="350.0" y="1433" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1462.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Return current state</text>
+  <polygon points="480.0,1518 498.0,1536.0 480.0,1554 462.0,1536.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="347.5" y="1589" width="265" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1618.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Deny without leaking restricted alert details</text>
+  <polygon points="480.0,1674 498.0,1692.0 480.0,1710 462.0,1692.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <circle cx="480.0" cy="1763.0" r="18.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <circle cx="480.0" cy="1763.0" r="14.0" fill="#1E293B" stroke="#1E293B"/>
+</svg>

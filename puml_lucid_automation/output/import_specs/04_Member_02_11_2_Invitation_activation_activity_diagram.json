@@ -1,0 +1,915 @@
+{
+  "version": 1,
+  "title": "NUWERAA | Member | start",
+  "product": "lucidchart",
+  "documentSettings": {
+    "gridSize": 20,
+    "snapToGrid": true
+  },
+  "pages": [
+    {
+      "id": "page_1",
+      "title": "start",
+      "shapes": [
+        {
+          "id": "initial_node",
+          "type": "circle",
+          "boundingBox": {
+            "x": 464.0,
+            "y": 60,
+            "w": 32,
+            "h": 32
+          },
+          "text": "Start",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#1E293B"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_1",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 127,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Member opens invitation link",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_2",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 347.5,
+            "y": 212,
+            "w": 265,
+            "h": 50
+          },
+          "text": "Backend validates token and invitation status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "dec_3",
+          "type": "diamond",
+          "boundingBox": {
+            "x": 415.0,
+            "y": 297,
+            "w": 130,
+            "h": 65
+          },
+          "text": "Valid, unexpired, not revoked?",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_4",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 330.0,
+            "y": 397,
+            "w": 300,
+            "h": 50
+          },
+          "text": "Load server-assigned role, organization, scope, Team",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_5",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 482,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Member completes activation steps",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_6",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 567,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Enroll/confirm mandatory MFA",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "dec_7",
+          "type": "diamond",
+          "boundingBox": {
+            "x": 415.0,
+            "y": 652,
+            "w": 130,
+            "h": 65
+          },
+          "text": "Activation requirements pass?",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_8",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 752,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Activate account with assigned role/scope",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_9",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 837,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Record activation and audit event",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_10",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 922,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Allow sign-in with MFA",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_11",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 1007,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Keep account inactive and show safe error",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "merge_12",
+          "type": "circle",
+          "boundingBox": {
+            "x": 462.0,
+            "y": 1092,
+            "w": 36,
+            "h": 36
+          },
+          "text": "",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_13",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 340.0,
+            "y": 1163,
+            "w": 280,
+            "h": 50
+          },
+          "text": "Reject token without revealing sensitive details",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "merge_14",
+          "type": "circle",
+          "boundingBox": {
+            "x": 462.0,
+            "y": 1248,
+            "w": 36,
+            "h": 36
+          },
+          "text": "",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "final_node",
+          "type": "circle",
+          "boundingBox": {
+            "x": 462.0,
+            "y": 1319,
+            "w": 36,
+            "h": 36
+          },
+          "text": "Stop",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "flow_initial_node_act_1",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "initial_node",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_1",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_1_act_2",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_1",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_2",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_2_dec_3",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_2",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_3",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_dec_3_act_4",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_3",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_4",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "yes",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_4_act_5",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_4",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_5",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_5_act_6",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_5",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_6",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_6_dec_7",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_6",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_7",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_dec_7_act_8",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_7",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_8",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "yes",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_8_act_9",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_8",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_9",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_9_act_10",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_9",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_10",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_dec_7_act_11",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_7",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_11",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "no",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_10_merge_12",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_10",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_12",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_11_merge_12",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_11",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_12",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_dec_3_act_13",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_3",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_13",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "no",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_merge_12_merge_14",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_12",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_14",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_13_merge_14",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_13",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_14",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_merge_14_final_node",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_14",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "final_node",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "groups": []
+    }
+  ]
+}

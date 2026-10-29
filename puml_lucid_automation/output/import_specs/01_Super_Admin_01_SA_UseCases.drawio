@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Super Admin | SA_UseCases" name="NUWERAA | Super Admin | SA_UseCases">
+    <mxGraphModel dx="1000" dy="1047" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1147" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="boundary_NUWERAA_Platform" value="NUWERAA Platform" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;verticalAlign=top;align=left;spacingLeft=15;spacingTop=10;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="220" y="50" width="580" height="917" as="geometry"/>
+        </mxCell>
+        <mxCell id="SA" value="Super Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="70" y="443" width="60" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC1" value="Authenticate with MFA" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="100" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC2" value="Manage Organization Profile" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="100" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC3" value="Configure Organization Structure" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="331" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC4" value="Configure Monitoring Areas" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="408" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC5" value="Manage KPI Definitions" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="485" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC6" value="Manage Admin Invitations" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="562" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC7" value="Configure Data Sources" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="639" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC8" value="Map Semantic Variables" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="716" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC9" value="Configure Data Quality Rules" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="793" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC10" value="Review Permissions" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="177" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC11" value="Review Data Access" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="254" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC12" value="Review KPI Access" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="331" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC13" value="Configure Alerts and Escalation" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="408" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC14" value="Manage Root-Cause Categories" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="485" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC15" value="View Organization Dashboard" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="562" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC16" value="View Basic Reports / Export" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="639" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC17" value="View AI Explanation" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="716" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC18" value="Inspect Audit Events" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="793" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC19" value="Review and Launch" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="260" y="870" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC20" value="Validate Source Activation Gates" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="177" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="UC21" value="Resolve organization alert" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="530" y="254" width="230" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC1_0" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC2_1" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC3_2" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC4_3" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC5_4" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC6_5" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC7_6" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC8_7" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC8">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC9_8" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC10_9" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC10">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC11_10" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC11">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC12_11" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC12">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC13_12" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC13">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC14_13" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC14">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC15_14" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC15">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC16_15" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC16">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC17_16" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC17">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC18_17" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC18">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC19_18" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC19">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_SA_UC21_19" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="SA" target="UC21">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_UC7_UC20_20" value="&lt;&lt;include&gt;&gt;" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="UC7" target="UC20">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_UC19_UC10_21" value="&lt;&lt;include&gt;&gt;" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="UC19" target="UC10">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_UC19_UC11_22" value="&lt;&lt;include&gt;&gt;" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="UC19" target="UC11">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="rel_UC19_UC12_23" value="&lt;&lt;include&gt;&gt;" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="UC19" target="UC12">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
