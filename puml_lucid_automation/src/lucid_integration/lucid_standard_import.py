@@ -5,7 +5,7 @@ Generates compliant document.json specifications and packages them into .lucid Z
 import os
 import json
 import zipfile
-from typing import Dict, List, Any
+from typing import Dict, List, Any, Tuple
 from ..semantic_model.models import UmlDiagram, UmlEntity, UmlRelationship, UmlNote, UmlContainer
 
 

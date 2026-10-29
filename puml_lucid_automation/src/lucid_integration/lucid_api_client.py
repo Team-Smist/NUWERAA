@@ -5,7 +5,6 @@ authentication checks, exponential backoff, and live editable link retrieval.
 """
 import os
 import time
-import requests
 from typing import Dict, Any, Optional
 from ..semantic_model.models import ConversionStatus
 
@@ -29,6 +28,14 @@ class LucidApiClient:
         Uploads a .lucid package to Lucidchart via REST API.
         If no token is available, returns status BLOCKED_BY_INTEGRATION.
         """
+        try:
+            import requests
+        except ModuleNotFoundError as error:
+            raise RuntimeError(
+                "The Lucidchart upload integration requires the optional Python "
+                "dependency 'requests'. Install it with: pip install requests"
+            ) from error
+
         if not self.is_authenticated():
             return {
                 "status": ConversionStatus.BLOCKED_BY_INTEGRATION,

@@ -9,10 +9,11 @@ import json
 import argparse
 from typing import List, Dict, Any, Optional
 
-# Add package root to sys.path
+# Add the repository root to sys.path when invoked directly.
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-if SCRIPT_DIR not in sys.path:
-    sys.path.insert(0, SCRIPT_DIR)
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
+if REPO_ROOT not in sys.path:
+    sys.path.insert(0, REPO_ROOT)
 
 from puml_lucid_automation.src.discovery.discoverer import DiagramDiscoverer
 from puml_lucid_automation.src.parser.puml_parser import PlantUMLParser
@@ -211,7 +212,7 @@ class BatchDiagramGenerator:
 
 def main():
     parser = argparse.ArgumentParser(description="NUWERAA PlantUML to Editable Lucidchart Diagram Generator")
-    parser.add_argument("--input", "-i", default="New folder/NUWERAA_v1.2_diagrams", help="Path to .puml files, folder, or zip archive")
+    parser.add_argument("--input", "-i", default="docs/architecture/canonical-v1.2/NUWERAA_v1.2_diagrams", help="Path to .puml files, folder, or zip archive")
     parser.add_argument("--output", "-o", default="puml_lucid_automation/output", help="Output directory for generated artifacts")
     parser.add_argument("--role", "-r", default="all", help="Filter by role: 'Super Admin', 'Admin', 'Team Leader', 'Member', or 'all'")
     parser.add_argument("--force", "-f", action="store_true", help="Force rebuild of diagrams ignoring cache")

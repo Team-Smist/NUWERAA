@@ -4,7 +4,7 @@ Integration tests for CLI batch generator.
 import os
 import shutil
 import tempfile
-from generate_diagrams import BatchDiagramGenerator
+from scripts.generate_diagrams import BatchDiagramGenerator
 
 
 def test_cli_batch_run():
