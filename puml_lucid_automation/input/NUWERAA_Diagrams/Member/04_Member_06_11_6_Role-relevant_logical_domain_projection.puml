@@ -1,0 +1,167 @@
+@startuml
+hide methods
+skinparam classAttributeIconSize 0
+
+class User {
+  id
+  email
+  status
+}
+class Team {
+  id
+  name
+  status
+}
+class TeamMembership {
+  team_id
+  member_id
+  start_at
+  end_at
+}
+note right of TeamMembership
+At most one primary active Team per Member.
+Keep ended memberships for history.
+end note
+class KPIAssignment {
+  id
+  kpi_definition_id
+  target_type
+  target_id
+}
+class KPIDefinition {
+  id
+  formula_version
+  status
+}
+class KPITarget {
+  id
+  assignment_id
+  version
+  effective_from
+  effective_to
+}
+class KPIObservation {
+  id
+  assignment_id
+  period
+  value
+  config_version
+}
+class KPIStatus {
+  id
+  assignment_id
+  period
+  observation_id?
+  status
+  config_version
+  evaluated_at
+}
+class KPIBreach {
+  id
+  observation_id
+  breach_type
+  detected_at
+  config_version
+}
+class Alert {
+  id
+  assignment_id
+  observation_id?
+  kpi_breach_id?
+  lifecycle_state
+  created_at
+  acknowledged_by?
+  acknowledged_at?
+  resolved_by?
+  resolved_at?
+  escalation_level
+}
+class RootCauseRecord {
+  id
+  alert_id
+  category_id
+  note
+  actor_id
+}
+class FollowUpRecord {
+  id
+  alert_id
+  status
+  updated_at
+}
+class MemberContext {
+  id
+  member_id
+  resource_id
+  body
+  created_at
+}
+class Comment {
+  id
+  actor_id
+  resource_id
+  body
+  created_at
+}
+class Evidence {
+  id
+  uploader_id
+  resource_id
+  storage_key
+  scan_status
+}
+class TeamActivity {
+  id
+  team_id
+  owner_id
+  due_at
+  status
+}
+class Notification {
+  id
+  recipient_id
+  type
+  status
+}
+class AIInsight {
+  id
+  observation_id
+  created_at
+}
+class AuditEvent {
+  id
+  actor_id
+  action
+  created_at
+}
+
+User "1" -- "*" TeamMembership
+Team "1" -- "*" TeamMembership
+KPIDefinition "1" -- "*" KPIAssignment
+KPIAssignment "1" -- "*" KPITarget
+KPIAssignment "1" -- "*" KPIObservation
+KPIAssignment "1" -- "*" KPIStatus : status by period
+KPIObservation "0..1" -- "0..1" KPIStatus : optional usable observation
+KPIObservation "1" -- "*" KPIBreach
+KPIAssignment "1" -- "*" Alert
+KPIObservation "0..1" -- "*" Alert : observation context
+KPIBreach "0..1" -- "*" Alert : may trigger
+Alert "1" -- "*" RootCauseRecord
+Alert "1" -- "*" FollowUpRecord
+User "1" -- "*" MemberContext
+User "1" -- "*" Comment
+User "1" -- "*" Evidence : uploader
+Team "1" -- "*" TeamActivity
+User "1" -- "*" TeamActivity : owner
+User "1" -- "*" Notification : recipient
+KPIObservation "1" -- "*" AIInsight
+User "1" -- "*" AuditEvent : actor
+
+note right of MemberContext
+Context is not authoritative KPI data.
+end note
+note right of Evidence
+Protected storage; access is
+checked for every retrieval.
+end note
+@enduml

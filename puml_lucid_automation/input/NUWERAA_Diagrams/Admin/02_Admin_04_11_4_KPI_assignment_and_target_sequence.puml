@@ -1,0 +1,29 @@
+@startuml
+actor Admin
+participant UI
+participant "REST API" as API
+participant "Authorization Service" as AuthZ
+participant "KPI Assignment Service" as KPI
+database PostgreSQL as DB
+participant "KPI Worker" as Worker
+
+Admin -> UI: Select approved KPI and target scope
+UI -> API: Create assignment + target request
+API -> AuthZ: Validate role, scope, ASSIGN/UPDATE
+AuthZ --> API: Decision
+alt allowed
+  API -> KPI: Validate definition, unit, thresholds, dates
+  KPI -> DB: Load definition and target versions
+  DB --> KPI: Current configuration
+  KPI -> KPI: Validate target policy and effective dates
+  KPI -> DB: Transaction: create assignment and target version
+  DB --> KPI: Commit
+  KPI --> API: Assignment and version IDs
+  API --> UI: Success + effective date/version
+  Worker -> DB: Load ACTIVE sources and applicable configuration
+  Worker -> Worker: Deterministic calculation
+  Worker -> DB: Persist observation/status/breach
+else denied or invalid
+  API --> UI: Safe authorization/validation error
+end
+@enduml

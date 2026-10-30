@@ -1,0 +1,102 @@
+erDiagram
+    teams ||--o{ team_leader_assignments : "leads"
+    users ||--o{ team_leader_assignments : "team leader"
+    teams ||--o{ team_memberships : "has members"
+    users ||--o{ team_memberships : "member"
+
+    teams ||--o{ transfer_requests : "source team"
+    teams ||--o{ transfer_requests : "dest team"
+    users ||--o{ transfer_requests : "requested member"
+
+    teams ||--o{ team_activities : "manages activities"
+    team_activities ||--o{ activity_comments : "comments"
+
+    teams ||--o{ kpi_assignments : "team assigned KPI"
+    kpi_assignments ||--o{ kpi_targets : "target"
+    kpi_assignments ||--o{ kpi_observations : "observation"
+    kpi_assignments ||--o{ kpi_statuses : "status"
+    kpi_observations ||--o{ kpi_breaches : "breach"
+
+    kpi_assignments ||--o{ alerts : "triggers alert"
+    alerts ||--o{ alert_escalations : "escalates"
+    alerts ||--o{ root_cause_records : "logs root cause"
+    alerts ||--o{ follow_up_records : "tracks action item"
+    kpi_observations ||--o{ ai_insights : "advisory hypothesis"
+
+    teams {
+        uuid id PK
+        varchar name
+        varchar status
+    }
+    team_leader_assignments {
+        uuid id PK
+        uuid team_id FK
+        uuid team_leader_id FK
+        timestamptz start_at
+        varchar status
+    }
+    team_memberships {
+        uuid id PK
+        uuid team_id FK
+        uuid member_id FK
+        boolean is_primary
+        varchar status
+    }
+    transfer_requests {
+        uuid id PK
+        uuid member_id FK
+        uuid source_team_id FK
+        uuid destination_team_id FK
+        varchar status
+        text reason
+    }
+    team_activities {
+        uuid id PK
+        uuid team_id FK
+        varchar title
+        varchar status
+    }
+    kpi_assignments {
+        uuid id PK
+        varchar scope_type
+        uuid team_scope_id
+        varchar status
+    }
+    kpi_observations {
+        uuid id PK
+        varchar period
+        numeric value
+        varchar data_freshness
+    }
+    kpi_statuses {
+        uuid id PK
+        varchar period
+        varchar status
+    }
+    kpi_breaches {
+        uuid id PK
+        varchar breach_type
+    }
+    alerts {
+        uuid id PK
+        varchar lifecycle_state
+        integer escalation_level
+    }
+    root_cause_records {
+        uuid id PK
+        uuid alert_id FK
+        text note
+    }
+    follow_up_records {
+        uuid id PK
+        uuid alert_id FK
+        varchar status
+        text progress_note
+    }
+    ai_insights {
+        uuid id PK
+        uuid observation_id FK
+        varchar insight_type
+        text summary
+        text limitations
+    }

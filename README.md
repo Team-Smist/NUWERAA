@@ -1,55 +1,273 @@
-<div align="center">
+# NUWERAA
 
-# 📊 NUWERAA
-### AI-Enabled Unified Multi-Source KPI Dashboard Platform
+## AI-Enabled Unified Multi-Source KPI Dashboard Platform
 
-[![University](https://img.shields.io/badge/Institution-University%20of%20Moratuwa-blue?style=for-the-badge&logo=mortarboard)](https://uom.lk)
-[![Faculty](https://img.shields.io/badge/Faculty-Information%20Technology-orange?style=for-the-badge)](https://fit.uom.lk)
-[![Team](https://img.shields.io/badge/Team-SMIST-green?style=for-the-badge)](https://github.com/Team-Smist)
-[![Build](https://img.shields.io/badge/Architecture-Modular%20Monolith-purple?style=for-the-badge)](#-system-architecture)
-[![Status](https://img.shields.io/badge/Proposal-Approved%20%26%20Submitted-brightgreen?style=for-the-badge)](#)
+**Team SMIST** · **Faculty of Information Technology** · **University of Moratuwa**
 
-<p align="center">
-  <b>Bridging the gap between raw data silos and deterministic enterprise performance.</b><br>
-  <i>"Smarter KPIs • Better Decisions • Higher Performance"</i>
-</p>
+[![Institution](https://img.shields.io/badge/University-University%20of%20Moratuwa-003B5C?style=for-the-badge&logo=academia&logoColor=white)](https://uom.lk)
+[![Faculty](https://img.shields.io/badge/Faculty-Information%20Technology-007A78?style=for-the-badge)](https://fit.uom.lk)
+[![Team](https://img.shields.io/badge/Team-SMIST-2E7D32?style=for-the-badge)](https://github.com/Team-Smist)
+[![Status](https://img.shields.io/badge/Status-Active%20Development-6A1B9A?style=for-the-badge)](#project-status)
+[![Database](https://img.shields.io/badge/Database-PostgreSQL%2017.11-336791?style=for-the-badge&logo=postgresql&logoColor=white)](#current-implementation)
+[![Backend](https://img.shields.io/badge/Backend-NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white)](#current-implementation)
+[![Frontend](https://img.shields.io/badge/Frontend-React%20%2B%20Vite-61DAFB?style=for-the-badge&logo=react&logoColor=111111)](#current-implementation)
 
-[System Overview](#-system-overview) •
-[Core Pipeline](#-the-12-stage-functional-backbone) •
-[Key Capabilities](#-key-capabilities) •
-[Architecture](#-system-architecture) •
-[Tech Stack](#-technology-stack) •
-[Team Roles](#-team-smist--work-distribution)
+> NUWERAA is an enterprise performance management platform that unifies governed data from multiple sources, transforms it into trusted KPIs, and delivers role-scoped dashboards with explainable AI advisory support.
 
 ---
 
-</div>
+## Overview
 
-## 📌 System Overview
+Organizations often manage performance information across disconnected systems, spreadsheets, and operational teams. NUWERAA addresses this problem through a governed, multi-source KPI platform that connects organization-owned data sources, validates incoming data, maps source fields to semantic business variables, calculates deterministic KPIs, and presents actionable insights through dashboards tailored to each user's responsibilities.
 
-Modern organizations operate across heterogeneous environments—ERPs, CRMs, production databases, flat files, and APIs. This fragmentation leads to inconsistent metrics, vendor-dependent KPI coupling, unvalidated inputs, and zero traceability.
+The platform is designed around three principles:
 
-**NUWERAA** is an enterprise-grade, domain-independent KPI intelligence and decision-support platform designed to transform scattered operational data into auditable, deterministic performance metrics. Rather than acting simply as a passive visualization tool, NUWERAA enforces end-to-end data governance, strict validation, deterministic formula execution, and role-scoped operational monitoring—leveraging AI strictly in an advisory capacity.
+- **Trustworthy data:** quality checks, lineage, semantic mapping, referential integrity, and auditable transformations.
+- **Controlled visibility:** a four-tier RBAC model with organization, division, team, and member scope boundaries.
+- **Responsible intelligence:** a Python AI advisory layer that explains trends and recommends actions while leaving final decisions with authorized human users.
+
+### Project Status
+
+The current repository baseline includes a verified PostgreSQL database foundation, a NestJS modular-monolith backend foundation with JWT authentication and Swagger documentation, frontend scaffolding aligned with the enterprise Figma UI/UX prototype v1.2, and the supporting architecture and handover documentation.
 
 ---
 
-## ⚡ The 12-Stage Functional Backbone
+## Core Functional Architecture
 
-NUWERAA operates through a strictly governed sequential pipeline to guarantee data integrity and accountability:
+NUWERAA follows a governed 12-stage data-to-decision pipeline. Each stage preserves traceability from organizational ownership and source data through KPI evaluation, human action, and audit evidence.
 
 ```mermaid
-flowchart LR
-    A["1. Org Structure"] --> B["2. Access Control"]
-    B --> C["3. Org-Owned Sources"]
-    C --> D["4. Raw Data Validation"]
-    D --> E["5. Semantic Variable Mapping"]
-    E --> F["6. Deterministic KPI Calculation"]
-    F --> G["7. Role-Scoped Monitoring"]
-    G --> H["8. Alert & Ack"]
-    H --> I["9. Root Cause / Follow-Up"]
-    I --> J["10. AI Explanation"]
-    J --> K["11. Human Decision"]
-    K --> L["12. Audit Trail"]
+flowchart TD
+    A["1. Organization Structure"] --> B["2. Access Control<br/>4-tier RBAC"]
+    B --> C["3. Organization-Owned<br/>Data Sources"]
+    C --> D["4. Raw Data Validation<br/>Quality & freshness gates"]
+    D --> E["5. Semantic Variable<br/>Mapping"]
+    E --> F["6. Deterministic KPI<br/>Calculation"]
+    F --> G["7. Role-Scoped<br/>Monitoring"]
+    G --> H["8. Alerts &<br/>Acknowledgement"]
+    H --> I["9. Root Cause &<br/>Follow-Up"]
+    I --> J["10. AI Explanation<br/>Advisory analysis"]
+    J --> K["11. Human Decision<br/>Approve or act"]
+    K --> L["12. Audit Trail<br/>Evidence & accountability"]
+```
 
-    classDef stage fill:#1e293b,stroke:#38bdf8,stroke-width:1.5px,color:#f8fafc;
-    class A,B,C,D,E,F,G,H,I,J,K,L stage;
+| Stage | Capability | Outcome |
+|---:|---|---|
+| 1 | Organization Structure | Defines tenants, divisions, units, teams, and ownership boundaries. |
+| 2 | Access Control | Applies Super Admin, Admin, Team Leader, and Member permissions. |
+| 3 | Organization-Owned Data Sources | Registers and governs the sources that feed organizational KPIs. |
+| 4 | Raw Data Validation | Checks schema, completeness, freshness, and quality before processing. |
+| 5 | Semantic Variable Mapping | Maps source fields to canonical business variables. |
+| 6 | Deterministic KPI Calculation | Evaluates documented formulas, targets, thresholds, and observations. |
+| 7 | Role-Scoped Monitoring | Presents only the KPIs and evidence permitted by the user's scope. |
+| 8 | Alerts & Acknowledgement | Detects threshold breaches and tracks acknowledgement state. |
+| 9 | Root Cause & Follow-Up | Captures investigation notes, causes, owners, and corrective actions. |
+| 10 | AI Explanation | Provides advisory explanations, forecasts, and what-if recommendations. |
+| 11 | Human Decision | Keeps approval, escalation, and operational action under human control. |
+| 12 | Audit Trail | Records administrative and operational evidence for accountability. |
+
+---
+
+## Current Implementation
+
+### Database and ORM
+
+- **PostgreSQL 17.11** as the primary relational data store.
+- **Prisma ORM** for typed database access, schema management, and migrations.
+- **46 relational tables** organized across the platform's governance, identity, data-source, KPI, alert, and audit domains.
+- **98 foreign keys** for strict referential integrity.
+- Declarative **CHECK constraints** and unique constraints for domain validation.
+- `v_kpi_dashboard`, a unified database view used to support role-scoped KPI dashboard queries.
+
+The database starter package is preserved under [`docs/handover/database-starter/`](docs/handover/database-starter/), including schema scripts, demo seed data, Docker configuration, and database documentation.
+
+### Backend API
+
+The backend is a **NestJS modular monolith** written in TypeScript. It provides:
+
+- JWT-based authentication with Argon2 password hashing.
+- RBAC and server-derived scope enforcement foundation.
+- Modules for authentication, users, organizations, teams, roles, data sources, KPIs, alerts, audit, health, and Prisma access.
+- OpenAPI/Swagger documentation at [`http://localhost:3000/api/docs`](http://localhost:3000/api/docs).
+- Health verification at `GET /api/health`.
+
+The backend source and implementation notes are in [`nuweraa-backend/`](nuweraa-backend/).
+
+### Frontend Scaffolding
+
+The frontend foundation uses:
+
+- **React** and **TypeScript** for role-oriented application screens.
+- **Vite** for development and build tooling.
+- **Tailwind CSS** for the design system and responsive layout.
+- Alignment with the enterprise **Figma UI/UX prototype v1.2**, including dedicated workspaces for all four canonical roles.
+
+### Governance and AI
+
+- **OpenMetadata** supports data cataloguing, quality governance, and lineage visibility.
+- The **Python AI advisory layer** is intended for forecasting, anomaly detection, summarization, root-cause hypotheses, and multi-criteria decision support.
+- AI output is advisory: it does not replace authorized human decisions or the audit trail.
+
+---
+
+## Role-Based Access Control
+
+NUWERAA uses four canonical user tiers. Access is both role-based and scope-aware.
+
+| Role | Primary responsibility | Typical visibility |
+|---|---|---|
+| **Super Admin** | Platform governance, organization configuration, KPI governance, AI policies, and audit oversight. | Organization-wide |
+| **Admin** | Division administration, data-source management, team configuration, and KPI target assignment. | Assigned division or administrative scope |
+| **Team Leader** | Team monitoring, member activity, alert handling, root-cause capture, and follow-up coordination. | Assigned team |
+| **Member** | Personal KPI observation, assigned alerts, evidence review, and acknowledgement actions. | Assigned member scope |
+
+Client-supplied scope parameters are not treated as authorization. The backend derives effective scope from the authenticated JWT identity and assigned permissions.
+
+---
+
+## Repository Layout
+
+```text
+NUWERAA/
+├── apps/                       # Customer, control-console, and API applications
+├── docs/                       # Architecture, audits, workflows, and handover materials
+├── nuweraa-backend/            # NestJS modular-monolith API
+├── packages/                   # Shared workspace packages
+├── prisma/                     # Root Prisma schema and database tooling
+├── scripts/                    # Repository verification and automation scripts
+├── docker-compose.yml          # Root development compose configuration
+└── package.json                # Workspace scripts and shared tooling
+```
+
+---
+
+## Local Setup and Quick Start
+
+### Prerequisites
+
+- Git
+- Node.js 22.x LTS or newer
+- npm
+- Docker Desktop with Docker Compose
+- Optional: DBeaver Community Edition for database inspection
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Team-Smist/NUWERAA.git
+cd NUWERAA
+```
+
+### 2. Configure the database
+
+The supported development database runs in the `postgres` container and is exposed on local port `5432`.
+
+```bash
+cp .env.example .env
+docker compose up -d
+docker compose ps
+```
+
+The database is available at:
+
+```text
+Host:     127.0.0.1
+Port:     5432
+Database: nuweraa
+User:     nuweraa
+Password: nuweraa_dev_only for local development
+```
+
+### 3. Configure and run the backend
+
+```bash
+cd nuweraa-backend
+cp .env.example .env
+npm install
+npm run prisma:generate
+npm run start:dev
+```
+
+Update `nuweraa-backend/.env` with the same database password used by Docker:
+
+```env
+PORT=3000
+NODE_ENV=development
+DATABASE_URL="postgresql://nuweraa:nuweraa_dev_only@localhost:5432/nuweraa?schema=public"
+JWT_SECRET=replace-with-a-cryptographically-secure-random-secret
+JWT_EXPIRES_IN=24h
+```
+
+### 4. Inspect the running API
+
+- Health check: <http://localhost:3000/api/health>
+- Swagger/OpenAPI: <http://localhost:3000/api/docs>
+
+Swagger provides an interactive view of the available routes, DTOs, authentication scheme, and role-scoped API surface.
+
+### 5. Inspect the database with DBeaver
+
+Create a PostgreSQL connection using:
+
+| Setting | Value |
+|---|---|
+| Host | `127.0.0.1` |
+| Port | `5432` |
+| Database | `nuweraa` |
+| Username | `nuweraa` |
+| Password | `nuweraa_dev_only` for local development |
+
+After connecting, inspect the relational tables, constraints, seed data, and `v_kpi_dashboard` view. For a guided setup, see [`docs/handover/team-demo/DBEAVER_SETUP_GUIDE.md`](docs/handover/team-demo/DBEAVER_SETUP_GUIDE.md).
+
+### Useful commands
+
+From the repository root:
+
+```bash
+npm run db:generate
+npm run db:validate
+npm run build
+npm run typecheck
+npm test
+```
+
+From `nuweraa-backend/`:
+
+```bash
+npm run start:dev
+npm run build
+npm test
+```
+
+---
+
+## Team Handover and Documentation
+
+The [`docs/handover/`](docs/handover/) directory is the primary team handover area. It contains:
+
+- ER diagrams and database visualizations.
+- Database summaries and verification reports.
+- DBeaver connection and inspection guidance.
+- Backend API summaries and endpoint notes.
+- Supervisor and evaluator presentation scripts.
+- Demonstration assets and the `start-nuweraa-demo.ps1` launch script.
+
+Additional architecture, workflow, and UI/UX specifications are catalogued in [`docs/architecture/`](docs/architecture/), [`docs/workflows/`](docs/workflows/), and [`docs/`](docs/).
+
+---
+
+## Academic Project Identity
+
+| Field | Details |
+|---|---|
+| Project | NUWERAA — AI-Enabled Unified Multi-Source KPI Dashboard Platform |
+| Institution | University of Moratuwa |
+| Faculty | Faculty of Information Technology |
+| Team | SMIST |
+| Domain | Enterprise performance management, KPI governance, data integration, and AI-assisted decision support |
+
+---
+
+## License
+
+This repository is an academic university software engineering project by Team SMIST. Unless otherwise stated in a subdirectory, project materials are intended for academic evaluation, team collaboration, and supervisor review.

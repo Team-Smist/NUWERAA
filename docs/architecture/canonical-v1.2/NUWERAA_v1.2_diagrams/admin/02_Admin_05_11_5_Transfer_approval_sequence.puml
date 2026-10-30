@@ -1,0 +1,32 @@
+@startuml
+actor "Team Leader" as TL
+actor Admin
+participant UI
+participant "REST API" as API
+participant "Transfer Service" as TS
+participant "Authorization Service" as AuthZ
+database PostgreSQL as DB
+participant "Notification Service" as Notify
+
+TL -> API: Submit transfer request
+API -> TS: Validate requester and destination
+TS -> DB: Store pending request
+DB --> TS: Request ID
+TS --> API: Pending
+API --> TL: Request status
+
+Admin -> UI: Review request
+UI -> API: Approve/reject transfer
+API -> AuthZ: Check APPROVE + scope
+AuthZ --> API: Allow/deny
+alt allowed and valid
+  API -> TS: Execute decision
+  TS -> DB: Transaction: update membership/history + request + audit
+  DB --> TS: Commit
+  TS -> Notify: Notify authorized affected users
+  TS --> API: Final status
+  API --> UI: Success
+else denied or invalid
+  API --> UI: Safe error; no partial transfer
+end
+@enduml

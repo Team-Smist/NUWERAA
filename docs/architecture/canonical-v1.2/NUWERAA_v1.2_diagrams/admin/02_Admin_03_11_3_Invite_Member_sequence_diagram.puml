@@ -1,0 +1,23 @@
+@startuml
+actor Admin
+participant "Web UI" as UI
+participant "REST API" as API
+participant "Authorization Service" as AuthZ
+database PostgreSQL as DB
+participant "Invitation Provider" as Mail
+
+Admin -> UI: Enter invitee and Team
+UI -> API: POST /admin/invitations/members
+API -> AuthZ: Check role + scope + CREATE/ASSIGN
+AuthZ --> API: Allow/deny
+alt allowed
+  API -> DB: Validate Team, duplicate rules, create invitation
+  DB --> API: Invitation metadata
+  API -> Mail: Send secure invitation
+  Mail --> API: Delivery result
+  API -> DB: Record audit event/status
+  API --> UI: Pending invitation status
+else denied
+  API --> UI: Safe 403/404 response
+end
+@enduml

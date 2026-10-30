@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Admin | 02 Admin 07 11 7 Transfer-request state machine" name="NUWERAA | Admin | 02 Admin 07 11 7 Transfer-request state machine">
+    <mxGraphModel dx="1000" dy="730" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="830" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="initial_pseudostate" value="Start" style="ellipse;html=1;shape=startState;fillColor=#1E293B;strokeColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="70" y="100" width="32" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="PENDING" value="PENDING" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="100" width="160" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="APPROVED" value="APPROVED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="530" y="100" width="160" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="REJECTED" value="REJECTED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="530" y="240" width="160" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="CANCELLED" value="CANCELLED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="240" width="160" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="final_pseudostate" value="End" style="ellipse;html=1;shape=endState;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="70" y="240" width="32" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="note_0" value="and historical membership is retained." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#92400E;fontSize=11;align=left;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="600" width="182" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_initial_pseudostate_PENDING_0" value="Team Leader submits" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="initial_pseudostate" target="PENDING">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_PENDING_APPROVED_1" value="authorized Admin approves" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="PENDING" target="APPROVED">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_PENDING_REJECTED_2" value="authorized Admin rejects" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="PENDING" target="REJECTED">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_PENDING_CANCELLED_3" value="requester cancels if policy allows" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="PENDING" target="CANCELLED">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_APPROVED_final_pseudostate_4" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="APPROVED" target="final_pseudostate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_REJECTED_final_pseudostate_5" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="REJECTED" target="final_pseudostate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_CANCELLED_final_pseudostate_6" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="CANCELLED" target="final_pseudostate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,66 @@
+.ai-preview {
+  display: grid;
+  gap: 18px;
+}
+.ai-preview-intro {
+  background: #eaf2ff;
+  padding: 18px;
+  border-radius: 10px;
+  color: #355a87;
+  font-size: 13px;
+}
+.ai-preview-intro p:first-child {
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+.ai-preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.ai-preview-panel {
+  background: white;
+  border-radius: 12px;
+  padding: 25px;
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  color: #526780;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.ai-preview-panel h3 {
+  font-size: 17px;
+  color: #19304d;
+  margin: 0;
+}
+.ai-preview-panel label {
+  font-weight: 650;
+}
+.ai-preview-panel select {
+  border: 1px solid #d0e0f1;
+  padding: 13px;
+  border-radius: 8px;
+  background: #f8fafd;
+  color: #19304d;
+}
+.ai-preview-panel button {
+  border: 1px solid #c6d8f2;
+  border-radius: 9px;
+  background: #2764e7;
+  color: white;
+  padding: 13px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ai-preview-panel button.ai-preview-secondary {
+  background: #e9f1fb;
+  color: #28578d;
+}
+@media (max-width: 760px) {
+  .ai-preview-grid {
+    grid-template-columns: 1fr;
+  }
+}

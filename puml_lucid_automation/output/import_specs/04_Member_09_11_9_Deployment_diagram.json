@@ -1,0 +1,636 @@
+{
+  "version": 1,
+  "title": "NUWERAA | Member | node",
+  "product": "lucidchart",
+  "documentSettings": {
+    "gridSize": 20,
+    "snapToGrid": true
+  },
+  "pages": [
+    {
+      "id": "page_1",
+      "title": "node",
+      "shapes": [
+        {
+          "id": "node_Client_Device",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 60,
+            "w": 260,
+            "h": 180
+          },
+          "text": "Client Device",
+          "zIndex": 0,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F8FAFC"
+            },
+            "stroke": {
+              "color": "#64748B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "node_Application_Environment",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 370,
+            "y": 60,
+            "w": 260,
+            "h": 180
+          },
+          "text": "Application Environment",
+          "zIndex": 0,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F8FAFC"
+            },
+            "stroke": {
+              "color": "#64748B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "node_Web_API_Runtime",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 680,
+            "y": 60,
+            "w": 260,
+            "h": 190
+          },
+          "text": "Web/API Runtime",
+          "zIndex": 0,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F8FAFC"
+            },
+            "stroke": {
+              "color": "#64748B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "node_Background_Runtime",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 990,
+            "y": 60,
+            "w": 260,
+            "h": 180
+          },
+          "text": "Background Runtime",
+          "zIndex": 0,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F8FAFC"
+            },
+            "stroke": {
+              "color": "#64748B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "node_AI_Runtime__optional_separate_service_",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1300,
+            "y": 60,
+            "w": 260,
+            "h": 180
+          },
+          "text": "AI Runtime (optional separate service)",
+          "zIndex": 0,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F8FAFC"
+            },
+            "stroke": {
+              "color": "#64748B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "node_Evidence_Processing",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1610,
+            "y": 60,
+            "w": 260,
+            "h": 180
+          },
+          "text": "Evidence Processing",
+          "zIndex": 0,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F8FAFC"
+            },
+            "stroke": {
+              "color": "#64748B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Browser / Member UI",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 90,
+            "y": 105,
+            "w": 200,
+            "h": 45
+          },
+          "text": "<<artifact>>\nBrowser / Member UI",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Frontend",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 710,
+            "y": 105,
+            "w": 200,
+            "h": 45
+          },
+          "text": "<<artifact>>\nFrontend",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Modular Monolith REST API",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 710,
+            "y": 165,
+            "w": 200,
+            "h": 45
+          },
+          "text": "<<artifact>>\nModular Monolith REST API",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Worker/Scheduler",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1020,
+            "y": 105,
+            "w": 200,
+            "h": 45
+          },
+          "text": "<<artifact>>\nWorker/Scheduler",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "AI Insights module/service",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1330,
+            "y": 105,
+            "w": 200,
+            "h": 45
+          },
+          "text": "<<artifact>>\nAI Insights module/service",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Upload Handler / Scanner",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1640,
+            "y": 105,
+            "w": 200,
+            "h": 45
+          },
+          "text": "<<artifact>>\nUpload Handler / Scanner",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "DB",
+          "type": "cylinder",
+          "boundingBox": {
+            "x": 60,
+            "y": 300,
+            "w": 180,
+            "h": 60
+          },
+          "text": "PostgreSQL",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Storage",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 280,
+            "y": 300,
+            "w": 180,
+            "h": 60
+          },
+          "text": "<<node>>\nProtected Evidence Storage",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Notify",
+          "type": "cloud",
+          "boundingBox": {
+            "x": 500,
+            "y": 300,
+            "w": 180,
+            "h": 60
+          },
+          "text": "Notification Provider",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Sources",
+          "type": "cloud",
+          "boundingBox": {
+            "x": 720,
+            "y": 300,
+            "w": 180,
+            "h": 60
+          },
+          "text": "Organization Data Sources",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "deploy_rel_Browser / Member UI_Modular Monolith REST API_0",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Browser / Member UI",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Modular Monolith REST API",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "HTTPS",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "deploy_rel_Modular Monolith REST API_DB_1",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Modular Monolith REST API",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "private connection",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "deploy_rel_Worker/Scheduler_DB_2",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Worker/Scheduler",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "private connection",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "deploy_rel_Worker/Scheduler_Sources_3",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Worker/Scheduler",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Sources",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "authorized ingestion",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "deploy_rel_Modular Monolith REST API_AI Insights module/service_4",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Modular Monolith REST API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "AI Insights module/service",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "minimized context",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "deploy_rel_Upload Handler / Scanner_Storage_5",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Upload Handler / Scanner",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Storage",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "protected file operations",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "deploy_rel_Upload Handler / Scanner_DB_6",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Upload Handler / Scanner",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "evidence metadata/status",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "deploy_rel_Modular Monolith REST API_Notify_7",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Modular Monolith REST API",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Notify",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "groups": []
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+name: Customer web browser QA
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/fullstack-foundation-2026-10
+    paths:
+      - 'apps/customer-web/**'
+      - 'scripts/verify-customer-*.mjs'
+      - '.github/workflows/customer-browser-qa.yml'
+jobs:
+  browser-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Install browser test runner and Chromium
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Start customer preview
+        run: |
+          npm run dev:customer -- -- --host 127.0.0.1 > /tmp/customer-vite.log 2>&1 &
+          for attempt in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:5173/ >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/customer-vite.log
+          exit 1
+      - name: Verify dashboards and viewports
+        env:
+          NUWERAA_URL: http://127.0.0.1:5173
+        run: node scripts/verify-customer-viewports.mjs
+      - name: Verify navigation, forms, and role boundaries
+        env:
+          NUWERAA_URL: http://127.0.0.1:5173
+        run: node scripts/verify-customer-interactions.mjs
+      - name: Verify Super Admin bootstrap steps
+        env:
+          NUWERAA_URL: http://127.0.0.1:5173
+        run: node scripts/verify-super-admin-bootstrap.mjs
+      - name: Verify Super Admin structure and source setup
+        env:
+          NUWERAA_URL: http://127.0.0.1:5173
+        run: node scripts/verify-super-admin-configuration.mjs
+      - name: Verify original 16-stage Super Admin onboarding
+        env:
+          NUWERAA_URL: http://127.0.0.1:5173
+        run: node scripts/verify-first-time-super-admin-setup.mjs
+      - name: Upload browser QA evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-browser-qa
+          path: |
+            artifacts/customer-viewport-check/
+            artifacts/customer-interaction-check/
+          retention-days: 14
+          if-no-files-found: warn

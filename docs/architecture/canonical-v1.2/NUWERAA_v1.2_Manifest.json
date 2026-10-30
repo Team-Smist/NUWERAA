@@ -1,0 +1,229 @@
+{
+  "version": "1.2",
+  "approval_date": "2026-10-16",
+  "approved_decision_groups": 15,
+  "extracted_diagrams": 34,
+  "static_check_issues": [],
+  "files": [
+    {
+      "file": "NUWERAA_00_Cross_Role_Canonical_Model.md",
+      "bytes": 14986,
+      "sha256": "541c61eb22a3a90e69c6058a4bbf6404d4f029fdc06259e110b2bd9fb6d3623b"
+    },
+    {
+      "file": "NUWERAA_00_Decision_Log_v1.2.md",
+      "bytes": 10989,
+      "sha256": "05d81147386233f6e9f9280ff312f2262834c76a47fa6c29fbc33630997ae62a"
+    },
+    {
+      "file": "NUWERAA_01_Super_Admin_Blueprint.md",
+      "bytes": 121045,
+      "sha256": "258f1bcd3a95ff570a38fec86d9d88ca9558eafd6c3b868efaa7f09b89e7da2d"
+    },
+    {
+      "file": "NUWERAA_02_Admin_Blueprint.md",
+      "bytes": 103195,
+      "sha256": "1bb42f5d9efa2326fbe0d3087ef692063884476c4d9b0c873c67ef442379a436"
+    },
+    {
+      "file": "NUWERAA_03_Team_Leader_Blueprint.md",
+      "bytes": 96272,
+      "sha256": "f94a32ec12f392401bca943e998117640fc46a14252a9bd78172f85eaca9f31f"
+    },
+    {
+      "file": "NUWERAA_04_Member_Blueprint.md",
+      "bytes": 86958,
+      "sha256": "79d442545f75cfe0861e5cca729dbee1b16f33e49978e096092465f2101306db"
+    },
+    {
+      "file": "NUWERAA_Final_Cross_Validation_Report.md",
+      "bytes": 5345,
+      "sha256": "a6173f71a3b4aee3a9374e1c83629b2721ba6ddf3386925fe4a28e9f6d9ce64d"
+    },
+    {
+      "file": "NUWERAA_Final_Cross_Validation_Report_v1.2.md",
+      "bytes": 5345,
+      "sha256": "a6173f71a3b4aee3a9374e1c83629b2721ba6ddf3386925fe4a28e9f6d9ce64d"
+    },
+    {
+      "file": "README_NUWERAA_v1.2.md",
+      "bytes": 1060,
+      "sha256": "ac97cf0de125debe398339952ef3ca887b72f5d2c309fd7f3c83d51d6437775b"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/01_Super_Admin_01_SA_UseCases.puml",
+      "bytes": 1387,
+      "sha256": "cf91dffe332e262b858fe997249fafc315e076e2e4ba3e515f91d62275b81ef6"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/01_Super_Admin_02_SA_OnboardingActivity.puml",
+      "bytes": 934,
+      "sha256": "80d06fd4acb9bb05cd7f8a9eeba2c5befbe4ffedcf196c1fd9a25ff550847b52"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/01_Super_Admin_03_SA_InviteAdminSequence.puml",
+      "bytes": 1145,
+      "sha256": "9e544bf04475fa2582ffb41a883543741260f3a0daa0390f4ce9ab33f918de9c"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/01_Super_Admin_04_SA_SourceActivationSequence.puml",
+      "bytes": 1040,
+      "sha256": "0e6c8ccbfa5bf9cd9b7138b77f973869c82e7810ecb448e3b4ea97ad1e5e7dda"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/01_Super_Admin_05_NUWERAA_CoreDomain.puml",
+      "bytes": 3725,
+      "sha256": "e236b3db8bb3372205115d8979a51e9af165a333da403ee35e01e1ff5e17e0d7"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/01_Super_Admin_06_SA_DataSourceState.puml",
+      "bytes": 536,
+      "sha256": "fbf8f53324d1e606f5440e9cc9d254efdc838110bb6da175835e5ce61c5a1e8c"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/01_Super_Admin_07_NUWERAA_Component.puml",
+      "bytes": 1165,
+      "sha256": "217495fff7fd6d9ee128b92379b5178d195a2dfa29158fcee20260c16f862ac0"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/01_Super_Admin_08_NUWERAA_Deployment.puml",
+      "bytes": 834,
+      "sha256": "aa549cd861cd31933e425ef54af507e2955478d15c8259c971fd83586cbf6784"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/02_Admin_01_11_1_Admin_use-case_diagram.puml",
+      "bytes": 1742,
+      "sha256": "e5c2a2155539eb4164e606fa2f80472d8c1e0cffc2fb0f8bf166e117b2d5cf44"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/02_Admin_02_11_2_Invitation_activity_diagram.puml",
+      "bytes": 805,
+      "sha256": "4cc7d487902c7952b4e1767dead148bb0f63f84fa766f8b062b98638b3e88d4e"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/02_Admin_03_11_3_Invite_Member_sequence_diagram.puml",
+      "bytes": 665,
+      "sha256": "5bb3e500b22f5b4583f5b0abf68f0c2d1d855c36183dc285a6a3f6529b66d991"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/02_Admin_04_11_4_KPI_assignment_and_target_sequence.puml",
+      "bytes": 1020,
+      "sha256": "e07337ef23d83d45e767a33e3ebbd986a1260bb9cac6ce18c61ca5778d1db506"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/02_Admin_05_11_5_Transfer_approval_sequence.puml",
+      "bytes": 875,
+      "sha256": "e29f75cd007d9c8dc7cf02264b55a14c78ff30dfd6b9fb74def8a500f5030677"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/02_Admin_06_11_6_Role-relevant_logical_domain_projection.puml",
+      "bytes": 3147,
+      "sha256": "e3eb085540ae4481950217c22dedf50bc7fb0c3a3c3d8ec620b79bf8a00cb002"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/02_Admin_07_11_7_Transfer-request_state_machine.puml",
+      "bytes": 368,
+      "sha256": "a8568ca38bc0d4c38f549f2d3e5ac59708c43c4733e63e5be8554cc36115e3d3"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/02_Admin_08_11_8_Component_diagram.puml",
+      "bytes": 1070,
+      "sha256": "71eda60e5cf8f245d83dedbe05111a774676684eca4d26ddfdad106c2978489f"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_01_11_1_Team_Leader_use-case_diagram.puml",
+      "bytes": 1429,
+      "sha256": "8775756081d914434b2714fcd56462d758da71514051ef54e2d4e6db591836a2"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_02_11_2_Alert_acknowledgement_activity_diagram.puml",
+      "bytes": 690,
+      "sha256": "e433bd7a17b8ad684d3096d0d4ad39b03abfdf23918a572f3d5d3276edaeca9a"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_03_11_3_Root_cause_and_follow-up_activity_diagram.puml",
+      "bytes": 644,
+      "sha256": "87f92fcedb7215b01bfc0a8c4143cae71a6f5dd22c4f720a97986e476fd7c667"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_04_11_4_Request_transfer_sequence_diagram.puml",
+      "bytes": 925,
+      "sha256": "ed48e37c1a4a52287763fe0fd2b37f97ca6cab77bfb0e76d1c8850af5d508a49"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_05_11_5_AI_explanation_sequence_diagram.puml",
+      "bytes": 869,
+      "sha256": "a9072c297c470033e77be2d507f61cd9ced73c9d054aa8abe1bd4877d1114ea4"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_06_11_6_Role-relevant_logical_domain_projection.puml",
+      "bytes": 3359,
+      "sha256": "7ccb1a7dfa28b6cf3a190904b4230bf2971fe29e9c9ba132931420fd9b342529"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_07_11_7_Alert_state_machine.puml",
+      "bytes": 699,
+      "sha256": "435fe060b255daf85753c39226c6b6ff39639e38a00085cf1ec8a5f59fe70d45"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_08_11_8_Component_diagram.puml",
+      "bytes": 1141,
+      "sha256": "e8e4942573d688a6b4c9277445ecf4a72352d33eeee00d3aa05ea4f58f7823f2"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/03_Team_Leader_09_11_9_Deployment_diagram.puml",
+      "bytes": 966,
+      "sha256": "2c2b5dd9da1ec2b0e3e895a84b3c060e5d84ca07cacac4d38f822da9fe1acdf2"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_01_11_1_Member_use-case_diagram.puml",
+      "bytes": 1402,
+      "sha256": "c0a344d300db30e26c0e99d0ebe6f0e8962a7d5a426207f7a7ad1a5feebd8a32"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_02_11_2_Invitation_activation_activity_diagram.puml",
+      "bytes": 585,
+      "sha256": "a0ab96a92a19bb67269155d217de6faa6d9e5a8839ad8df5c5e16ec60de0eb05"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_03_11_3_Alert_acknowledgement_activity_diagram.puml",
+      "bytes": 562,
+      "sha256": "385a9901cb0e43dcb2bf46dd8e72a76ee99611129dcca58b3bdcee509dcd5025"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_04_11_4_Context_and_evidence_submission_sequence.puml",
+      "bytes": 881,
+      "sha256": "2fe4cf6fbb0c25ace1c4968a893e95d4ce2bbcf88e47adc946348b320e878cc5"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_05_11_5_AI_explanation_sequence.puml",
+      "bytes": 821,
+      "sha256": "302ff1b336b3ba0217d244cd83dd83f83b36863b233e38bfebc365d35ecc2891"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_06_11_6_Role-relevant_logical_domain_projection.puml",
+      "bytes": 2576,
+      "sha256": "d3772965a7ed1d5f1e289536a1a7631463648756d1df9a4fb4891dd28c343c8a"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_07_11_7_Alert_state_machine.puml",
+      "bytes": 397,
+      "sha256": "ca74802b0d9c82df811ea074cc79c3e8f38e21a8750af08bc838caaa9d2e4a11"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_08_11_8_Component_diagram.puml",
+      "bytes": 1186,
+      "sha256": "dc0be3f7293896671473f7b627b4fc6cd09044c7e8f8d4f245c882039bb40c4f"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/04_Member_09_11_9_Deployment_diagram.puml",
+      "bytes": 1070,
+      "sha256": "1bea0a1357e1c493ceafe2fa1c7c9f79e144b71d0fcaaa0283380ff113479426"
+    },
+    {
+      "file": "NUWERAA_v1.2_diagrams/README.md",
+      "bytes": 4857,
+      "sha256": "b5c40ae1df8811c83f093763287ea696a8d8b4a5e0cf39e60f651b7193469da9"
+    }
+  ]
+}

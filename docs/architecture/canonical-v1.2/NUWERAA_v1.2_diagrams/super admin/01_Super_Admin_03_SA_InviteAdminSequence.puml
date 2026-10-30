@@ -1,0 +1,31 @@
+@startuml SA_InviteAdminSequence
+actor "Super Admin" as SA
+boundary "Web UI" as UI
+control "Auth/Authorization API" as AUTH
+control "Invitation Service" as INV
+database "PostgreSQL" as DB
+collections "Email Delivery" as MAIL
+actor "Invitee Admin" as ADMIN
+
+SA -> UI : Enter invitee details and scope
+UI -> AUTH : POST /admins/invitations
+AUTH -> AUTH : Verify session, MFA, role, scope, permission
+AUTH -> DB : Check duplicate account/invitation
+DB --> AUTH : Validation result
+AUTH -> INV : Create invitation
+INV -> INV : Generate signed, single-use token (24-hour expiry)
+INV -> DB : Store token hash and pending invitation
+INV -> MAIL : Send invitation link
+MAIL --> ADMIN : Invitation email
+INV --> UI : Pending invitation status (no raw token)
+ADMIN -> UI : Open invitation link
+UI -> INV : Verify invitation token
+INV -> DB : Validate hash, expiry, status, single-use
+DB --> INV : Valid/invalid
+INV --> UI : Continue or reject safely
+ADMIN -> UI : Set password and enroll MFA
+UI -> INV : Activate invitation
+INV -> DB : Activate account and store role/scope assignment
+INV -> DB : Append audit event
+INV --> UI : Account activated
+@enduml

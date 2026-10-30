@@ -1,0 +1,188 @@
+@startuml
+hide methods
+skinparam classAttributeIconSize 0
+
+class Organization {
+  id
+  name
+  status
+}
+class OrganizationUnit {
+  id
+  organization_id
+  parent_id
+  name
+  status
+}
+class Team {
+  id
+  organization_unit_id
+  name
+  status
+}
+class User {
+  id
+  email
+  status
+}
+class RoleAssignment {
+  user_id
+  role
+  effective_from
+  effective_to
+}
+class ScopeAssignment {
+  user_id
+  scope_type
+  scope_id
+  effective_from
+  effective_to
+}
+class TeamMembership {
+  team_id
+  member_id
+  start_at
+  end_at
+}
+note right of TeamMembership
+At most one primary active Team per Member.
+Keep ended memberships for history.
+end note
+class Invitation {
+  id
+  role
+  status
+  expires_at
+}
+class KPIDefinition {
+  id
+  formula_version
+  status
+}
+class KPIAssignment {
+  id
+  kpi_definition_id
+  target_type
+  target_id
+  status
+}
+class KPITarget {
+  id
+  assignment_id
+  target_value
+  warning_threshold
+  critical_threshold
+  effective_from
+  effective_to
+}
+class KPIObservation {
+  id
+  assignment_id
+  period
+  value
+  calculated_at
+  config_version
+}
+class KPIStatus {
+  id
+  assignment_id
+  period
+  observation_id?
+  status
+  config_version
+  evaluated_at
+}
+class KPIBreach {
+  id
+  observation_id
+  breach_type
+  detected_at
+  config_version
+}
+class DataSource {
+  id
+  organization_id
+  lifecycle_state
+}
+class PhysicalFieldMapping {
+  id
+  source_id
+  semantic_variable_id
+  version
+}
+class SemanticVariable {
+  id
+  name
+  data_type
+}
+class Alert {
+  id
+  assignment_id
+  observation_id?
+  kpi_breach_id?
+  lifecycle_state
+  created_at
+  acknowledged_by?
+  acknowledged_at?
+  resolved_by?
+  resolved_at?
+  escalation_level
+}
+class RootCauseCategory {
+  id
+  name
+  status
+}
+class RootCauseRecord {
+  id
+  alert_id
+  category_id
+  note
+}
+class TransferRequest {
+  id
+  member_id
+  source_team_id
+  destination_team_id
+  status
+}
+class AuditEvent {
+  id
+  actor_id
+  action
+  created_at
+}
+
+Organization "1" o-- "*" OrganizationUnit
+OrganizationUnit "1" o-- "*" OrganizationUnit : parent/child
+OrganizationUnit "1" o-- "*" Team
+User "1" -- "*" RoleAssignment
+User "1" -- "*" ScopeAssignment
+User "1" -- "*" TeamMembership
+Team "1" -- "*" TeamMembership
+User "1" -- "*" Invitation : invitee/actor references
+KPIDefinition "1" -- "*" KPIAssignment
+KPIAssignment "1" -- "*" KPITarget
+KPIAssignment "1" -- "*" KPIObservation
+KPIAssignment "1" -- "*" KPIStatus : status by period
+KPIObservation "0..1" -- "0..1" KPIStatus : optional usable observation
+KPIObservation "1" -- "*" KPIBreach
+Organization "1" -- "*" DataSource : owns
+DataSource "1" -- "*" PhysicalFieldMapping
+SemanticVariable "1" -- "*" PhysicalFieldMapping
+KPIAssignment "1" -- "*" Alert
+KPIObservation "0..1" -- "*" Alert : observation context
+KPIBreach "0..1" -- "*" Alert : may trigger
+Alert "1" -- "*" RootCauseRecord
+RootCauseCategory "1" -- "*" RootCauseRecord
+User "1" -- "*" TransferRequest : requester/decision actor
+Team "1" -- "*" TransferRequest : source/destination
+User "1" -- "*" AuditEvent : actor
+note right of KPIDefinition
+Admin cannot create/edit formula.
+end note
+note right of KPITarget
+Admin may manage scoped target
+versions when policy permits.
+end note
+@enduml

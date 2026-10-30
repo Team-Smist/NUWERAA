@@ -1,0 +1,1370 @@
+{
+  "version": 1,
+  "title": "NUWERAA | Admin | hide",
+  "product": "lucidchart",
+  "documentSettings": {
+    "gridSize": 20,
+    "snapToGrid": true
+  },
+  "pages": [
+    {
+      "id": "page_1",
+      "title": "hide",
+      "shapes": [
+        {
+          "id": "Organization",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 60,
+            "w": 220,
+            "h": 114
+          },
+          "text": "<<class>>\nOrganization\n====================\n+ id\n+ name\n+ status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "OrganizationUnit",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 435,
+            "y": 60,
+            "w": 220,
+            "h": 152
+          },
+          "text": "<<class>>\nOrganizationUnit\n========================\n+ id\n+ organization_id\n+ parent_id\n+ name\n+ status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Team",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 60,
+            "w": 220,
+            "h": 133
+          },
+          "text": "<<class>>\nTeam\n============\n+ id\n+ organization_unit_id\n+ name\n+ status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "User",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1185,
+            "y": 60,
+            "w": 220,
+            "h": 114
+          },
+          "text": "<<class>>\nUser\n============\n+ id\n+ email\n+ status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "RoleAssignment",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 229,
+            "w": 220,
+            "h": 133
+          },
+          "text": "<<class>>\nRoleAssignment\n======================\n+ user_id\n+ role\n+ effective_from\n+ effective_to",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "ScopeAssignment",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1185,
+            "y": 229,
+            "w": 220,
+            "h": 152
+          },
+          "text": "<<class>>\nScopeAssignment\n=======================\n+ user_id\n+ scope_type\n+ scope_id\n+ effective_from\n+ effective_to",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "TeamMembership",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 248,
+            "w": 220,
+            "h": 133
+          },
+          "text": "<<class>>\nTeamMembership\n======================\n+ team_id\n+ member_id\n+ start_at\n+ end_at",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Invitation",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 435,
+            "y": 267,
+            "w": 220,
+            "h": 133
+          },
+          "text": "<<class>>\nInvitation\n==================\n+ id\n+ role\n+ status\n+ expires_at",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "KPIDefinition",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 417,
+            "w": 220,
+            "h": 114
+          },
+          "text": "<<class>>\nKPIDefinition\n=====================\n+ id\n+ formula_version\n+ status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "KPIAssignment",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 436,
+            "w": 220,
+            "h": 152
+          },
+          "text": "<<class>>\nKPIAssignment\n=====================\n+ id\n+ kpi_definition_id\n+ target_type\n+ target_id\n+ status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "KPITarget",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1185,
+            "y": 436,
+            "w": 220,
+            "h": 190
+          },
+          "text": "<<class>>\nKPITarget\n=================\n+ id\n+ assignment_id\n+ target_value\n+ warning_threshold\n+ critical_threshold\n+ effective_from\n+ effective_to",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "KPIObservation",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 435,
+            "y": 455,
+            "w": 220,
+            "h": 171
+          },
+          "text": "<<class>>\nKPIObservation\n======================\n+ id\n+ assignment_id\n+ period\n+ value\n+ calculated_at\n+ config_version",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "KPIStatus",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 586,
+            "w": 220,
+            "h": 190
+          },
+          "text": "<<class>>\nKPIStatus\n=================\n+ id\n+ assignment_id\n+ period\n+ observation_id?\n+ status\n+ config_version\n+ evaluated_at",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "KPIBreach",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 643,
+            "w": 220,
+            "h": 152
+          },
+          "text": "<<class>>\nKPIBreach\n=================\n+ id\n+ observation_id\n+ breach_type\n+ detected_at\n+ config_version",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "DataSource",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 435,
+            "y": 681,
+            "w": 220,
+            "h": 114
+          },
+          "text": "<<class>>\nDataSource\n==================\n+ id\n+ organization_id\n+ lifecycle_state",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "PhysicalFieldMapping",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1185,
+            "y": 681,
+            "w": 220,
+            "h": 133
+          },
+          "text": "<<class>>\nPhysicalFieldMapping\n=========================\n+ id\n+ source_id\n+ semantic_variable_id\n+ version",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "SemanticVariable",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 831,
+            "w": 220,
+            "h": 114
+          },
+          "text": "<<class>>\nSemanticVariable\n========================\n+ id\n+ name\n+ data_type",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Alert",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 435,
+            "y": 850,
+            "w": 220,
+            "h": 266
+          },
+          "text": "<<class>>\nAlert\n=============\n+ id\n+ assignment_id\n+ observation_id?\n+ kpi_breach_id?\n+ lifecycle_state\n+ created_at\n+ acknowledged_by?\n+ acknowledged_at?\n+ resolved_by?\n+ resolved_at?\n+ escalation_level",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "RootCauseCategory",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 850,
+            "w": 220,
+            "h": 114
+          },
+          "text": "<<class>>\nRootCauseCategory\n=========================\n+ id\n+ name\n+ status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "RootCauseRecord",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1185,
+            "y": 869,
+            "w": 220,
+            "h": 133
+          },
+          "text": "<<class>>\nRootCauseRecord\n=======================\n+ id\n+ alert_id\n+ category_id\n+ note",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "TransferRequest",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 1000,
+            "w": 220,
+            "h": 152
+          },
+          "text": "<<class>>\nTransferRequest\n=======================\n+ id\n+ member_id\n+ source_team_id\n+ destination_team_id\n+ status",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "AuditEvent",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 810,
+            "y": 1019,
+            "w": 220,
+            "h": 133
+          },
+          "text": "<<class>>\nAuditEvent\n==================\n+ id\n+ actor_id\n+ action\n+ created_at",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "note_0",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1050,
+            "y": 248,
+            "w": 280,
+            "h": 58
+          },
+          "text": "Note:\nAt most one primary active Team per Member.\nKeep ended memberships for history.",
+          "zIndex": 2,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FEF3C7"
+            },
+            "stroke": {
+              "color": "#D97706",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "note_1",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 300,
+            "y": 417,
+            "w": 180,
+            "h": 50
+          },
+          "text": "Note:\nAdmin cannot create/edit formula.",
+          "zIndex": 2,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FEF3C7"
+            },
+            "stroke": {
+              "color": "#D97706",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "note_2",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 600,
+            "w": 180,
+            "h": 50
+          },
+          "text": "Note:\nversions when policy permits.",
+          "zIndex": 2,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FEF3C7"
+            },
+            "stroke": {
+              "color": "#D97706",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "class_rel_Organization_OrganizationUnit_0",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Organization",
+            "style": "diamond",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "OrganizationUnit",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_OrganizationUnit_OrganizationUnit_1",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "OrganizationUnit",
+            "style": "diamond",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "OrganizationUnit",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] parent/child [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_OrganizationUnit_Team_2",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "OrganizationUnit",
+            "style": "diamond",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Team",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_User_RoleAssignment_3",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "User",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "RoleAssignment",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_User_ScopeAssignment_4",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "User",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "ScopeAssignment",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_User_TeamMembership_5",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "User",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TeamMembership",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_Team_TeamMembership_6",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Team",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TeamMembership",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_User_Invitation_7",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "User",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Invitation",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] invitee/actor references [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIDefinition_KPIAssignment_8",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIDefinition",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIAssignment",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIAssignment_KPITarget_9",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIAssignment",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPITarget",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIAssignment_KPIObservation_10",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIAssignment",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIObservation",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIAssignment_KPIStatus_11",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIAssignment",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIStatus",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] status by period [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIObservation_KPIStatus_12",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIObservation",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIStatus",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[0..1] optional usable observation [0..1]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIObservation_KPIBreach_13",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIObservation",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIBreach",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_Organization_DataSource_14",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Organization",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DataSource",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "[1] owns [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_DataSource_PhysicalFieldMapping_15",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "DataSource",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "PhysicalFieldMapping",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_SemanticVariable_PhysicalFieldMapping_16",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "SemanticVariable",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "PhysicalFieldMapping",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIAssignment_Alert_17",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIAssignment",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Alert",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIObservation_Alert_18",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIObservation",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Alert",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "[0..1] observation context [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_KPIBreach_Alert_19",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "KPIBreach",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Alert",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[0..1] may trigger [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_Alert_RootCauseRecord_20",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Alert",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "RootCauseRecord",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_RootCauseCategory_RootCauseRecord_21",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "RootCauseCategory",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "RootCauseRecord",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_User_TransferRequest_22",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "User",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TransferRequest",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "[1] requester/decision actor [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_Team_TransferRequest_23",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Team",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TransferRequest",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "[1] source/destination [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "class_rel_User_AuditEvent_24",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "User",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "AuditEvent",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "[1] actor [*]",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "groups": []
+    }
+  ]
+}
