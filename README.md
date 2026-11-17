@@ -1,26 +1,36 @@
-﻿# NUWERAA
+# NUWERAA
 
-AI-Enabled Unified Multi-Source KPI Dashboard Platform.
+**AI-Enabled Unified Multi-Source KPI Dashboard Platform**  
+**Team:** SMIST · University of Moratuwa
 
-Team SMIST
-University of Moratuwa
+## Project status
 
-## Architecture
+The repository is at the clean-rebuild documentation and architecture-baseline stage. The original `NUWERAA_Blueprint_Pack_v1.4.zip` is preserved under `docs/source-of-truth/`. This scaffold is **not yet a runnable application**: frontend/backend package manifests, canonical Prisma schema and migrations, environment setup, database orchestration, CI and implementation tests remain to be added after architecture review.
 
-Frontend applications communicate with a modular monolith backend.
-The backend uses PostgreSQL for persistent application data.
+## System direction
 
-Core architecture:
-- Customer Application
-- Platform Control Console
-- Modular Monolith API
-- PostgreSQL
-- Background Worker / Scheduler
-- OpenMetadata integration
-- Optional AI Insights integration
+- Customer Application and Platform Control Console are separate frontend entry points.
+- Both use one modular-monolith REST backend.
+- One PostgreSQL database with one canonical Prisma schema/migration stream.
+- Background worker/scheduler within the same solution boundary.
+- OpenMetadata profiling, approved configurable AI adapter, PayHere server-side payment flow, in-app/email notifications and private evidence storage are integrated where required.
+- Customer and platform identity/authorization boundaries remain separate.
 
-## Development
+## Requirements source
 
-This repository is the clean rebuild baseline.
-Detailed architecture and implementation decisions will be documented
-and reviewed before feature implementation.
+See [Source of Truth](docs/source-of-truth/README.md) and the preserved v1.4 ZIP. The v1.2 15 decision groups are the approved customer baseline; v1.3 and v1.4 decision/status distinctions and open items remain explicit. Do not silently resolve CL-OPEN-01 through CL-OPEN-12.
+
+## Engineering documentation
+
+- [Master Architecture Baseline](docs/architecture/MASTER_ARCHITECTURE_BASELINE.md)
+- [Repository and Specification Gap Register](docs/architecture/REPOSITORY_AND_SPEC_GAP_REGISTER.md)
+- [Open Decisions Register](docs/architecture/OPEN_DECISIONS_v1.4.md)
+- [Dependency-Ordered Implementation Plan](docs/architecture/IMPLEMENTATION_SEQUENCE.md)
+- [Database Design](docs/database/README.md)
+- [API Design](docs/api/README.md)
+- [UML Inventory and Validation](docs/uml/README.md)
+- [Five-Member Work Distribution](docs/work-distribution/README.md)
+
+## Development policy
+
+Create new member branches from current `main`, use pull requests, enforce backend/query authorization, keep migrations reviewed, and attach tests/evidence to each feature. Never commit `.env` files or production secrets.
