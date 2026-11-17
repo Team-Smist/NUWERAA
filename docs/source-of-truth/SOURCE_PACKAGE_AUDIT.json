@@ -1,0 +1,13 @@
+{
+  "source_zip": "NUWERAA_Blueprint_Pack_v1.4.zip",
+  "audit_date": "2026-11-18",
+  "zip_entries": 60,
+  "manifest_payload_files": 59,
+  "manifest_checksums_passed": 59,
+  "standalone_plantuml_files": 42,
+  "embedded_v1_3_plantuml_blocks": 40,
+  "exact_embedded_standalone_matches": 40,
+  "static_start_end_marker_pass": 42,
+  "plantuml_compilation_rendering": "NOT RUN; remains open",
+  "runtime_build_tests": "NOT RUN; clean scaffold is not yet runnable"
+}
