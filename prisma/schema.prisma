@@ -500,9 +500,8 @@ model User {
   recoveryCaseByTargetUserId                       RecoveryCase[]                @relation("RecoveryCase_targetUserId")
   recoveryCaseByApprovedByCustomerSuperAdminUserId RecoveryCase[]                @relation("RecoveryCase_approvedByCustomerSuperAdminUserId")
 
-  @@index([organizationId])
-
   @@unique([id, organizationId])
+  @@index([organizationId])
 }
 
 model RoleAssignment {
@@ -925,10 +924,9 @@ model KPIDefinition {
   kpiDefinitionVersionByKpiDefinitionId KPIDefinitionVersion[] @relation("KPIDefinitionVersion_kpiDefinitionId")
   kpiAssignmentByKpiDefinitionId        KPIAssignment[]        @relation("KPIAssignment_kpiDefinitionId")
 
+  @@unique([id, organizationId])
   @@index([organizationId])
   @@index([createdByUserId])
-
-  @@unique([id, organizationId])
 }
 
 model KPIDefinitionVersion {
@@ -1357,10 +1355,9 @@ model OrganizationUnit {
   childUnits                                  OrganizationUnit[]        @relation("OrganizationUnit_parentUnitId")
   teamByOrganizationUnitId                    Team[]                    @relation("Team_organizationUnitId")
 
+  @@unique([id, organizationId])
   @@index([organizationId])
   @@index([parentUnitId])
-
-  @@unique([id, organizationId])
 }
 
 model Team {
@@ -1381,10 +1378,9 @@ model Team {
   transferRequestBySourceTeamId        TransferRequest[]       @relation("TransferRequest_sourceTeamId")
   transferRequestByDestinationTeamId   TransferRequest[]       @relation("TransferRequest_destinationTeamId")
 
+  @@unique([id, organizationId])
   @@index([organizationId])
   @@index([organizationUnitId])
-
-  @@unique([id, organizationId])
 }
 
 model TeamLeaderAssignment {
