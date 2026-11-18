@@ -4,1546 +4,1734 @@
 // Initial draft only: do not generate/apply migrations until review blockers are resolved.
 
 generator client {
- provider = "prisma-client"
- output = "../generated/prisma"
+  provider = "prisma-client"
+  output   = "../generated/prisma"
 }
+
 datasource db {
- provider = "postgresql"
+  provider = "postgresql"
 }
+
 enum TenantState {
- PENDING
- PROVISIONING
- ACTIVE
- SUSPENDED
- DEACTIVATED
+  PENDING
+  PROVISIONING
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
 }
+
 enum CustomerRole {
- SUPER_ADMIN
- ADMIN
- TEAM_LEADER
- MEMBER
+  SUPER_ADMIN
+  ADMIN
+  TEAM_LEADER
+  MEMBER
 }
+
 enum PlatformRole {
- PLATFORM_SUPER_ADMIN
- SUPPORT_AGENT
- OPERATIONS_AGENT
+  PLATFORM_SUPER_ADMIN
+  SUPPORT_AGENT
+  OPERATIONS_AGENT
 }
+
 enum PermissionCode {
- VIEW
- CREATE
- UPDATE
- DELETE
- EXPORT
- ASSIGN
- APPROVE
- ADMINISTER
+  VIEW
+  CREATE
+  UPDATE
+  DELETE
+  EXPORT
+  ASSIGN
+  APPROVE
+  ADMINISTER
 }
+
 enum DataSourceConnectorType {
- CSV
- EXCEL
- POSTGRESQL
- MYSQL
- MSSQL
- REST
- GOOGLE_SHEETS
+  CSV
+  EXCEL
+  POSTGRESQL
+  MYSQL
+  MSSQL
+  REST
+  GOOGLE_SHEETS
 }
+
 enum BillingFrequency {
- MONTHLY
- ANNUAL
+  MONTHLY
+  ANNUAL
 }
+
 enum DataSourceLifecycleState {
- DRAFT
- TESTING
- ACTIVE
- FAILED
- DISABLED
+  DRAFT
+  TESTING
+  ACTIVE
+  FAILED
+  DISABLED
 }
+
 enum ActivationRequestStatus {
- PENDING
- APPROVED
- REJECTED
- CANCELLED
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
 }
+
 enum IngestionRunMode {
- MANUAL
- DAILY_SCHEDULED
+  MANUAL
+  DAILY_SCHEDULED
 }
+
 enum DataQualityRuleType {
- COMPLETENESS
- VALIDITY
- DUPLICATE
- FRESHNESS
- RANGE
+  COMPLETENESS
+  VALIDITY
+  DUPLICATE
+  FRESHNESS
+  RANGE
 }
+
 enum KpiAggregation {
- SUM
- AVG
- MIN
- MAX
- COUNT
+  SUM
+  AVG
+  MIN
+  MAX
+  COUNT
 }
+
 enum KpiTargetType {
- ORGANIZATION
- ORG_UNIT
- TEAM
- MEMBER
- TEAM_LEADER
+  ORGANIZATION
+  ORG_UNIT
+  TEAM
+  MEMBER
+  TEAM_LEADER
 }
+
 enum ThresholdMode {
- ABSOLUTE
- PERCENTAGE
+  ABSOLUTE
+  PERCENTAGE
 }
+
 enum KpiPeriodType {
- DAILY
- WEEKLY
- MONTHLY
+  DAILY
+  WEEKLY
+  MONTHLY
 }
+
 enum KpiCalculationOutcome {
- SUCCESS
- NO_DATA
- STALE
- PROCESSING_ERROR
+  SUCCESS
+  NO_DATA
+  STALE
+  PROCESSING_ERROR
 }
+
 enum KpiStatusCode {
- ON_TRACK
- WARNING
- CRITICAL
- NO_DATA
- STALE
+  ON_TRACK
+  WARNING
+  CRITICAL
+  NO_DATA
+  STALE
 }
+
 enum AnomalyDetectionMethod {
- ROLLING_MEDIAN_MAD
+  ROLLING_MEDIAN_MAD
 }
+
 enum AnomalyVerdict {
- ANOMALY
- NORMAL
- NO_VERDICT
+  ANOMALY
+  NORMAL
+  NO_VERDICT
 }
+
 enum AlertLifecycleState {
- OPEN
- ACKNOWLEDGED
- RESOLVED
+  OPEN
+  ACKNOWLEDGED
+  RESOLVED
 }
+
 enum FollowUpStatus {
- NOT_STARTED
- IN_PROGRESS
- BLOCKED
- COMPLETED
+  NOT_STARTED
+  IN_PROGRESS
+  BLOCKED
+  COMPLETED
 }
+
 enum CommentType {
- COMMENT
- MEMBER_CONTEXT
+  COMMENT
+  MEMBER_CONTEXT
 }
+
 enum EvidenceScanStatus {
- PENDING
- CLEAN
- QUARANTINED
- FAILED
+  PENDING
+  CLEAN
+  QUARANTINED
+  FAILED
 }
+
 enum NotificationChannel {
- IN_APP
- EMAIL
+  IN_APP
+  EMAIL
 }
+
 enum ExportFormat {
- PDF
- CSV
+  PDF
+  CSV
 }
+
 enum AuditActorDomain {
- CUSTOMER
- PLATFORM
- SYSTEM
+  CUSTOMER
+  PLATFORM
+  SYSTEM
 }
+
 enum RootCauseCategoryStatus {
- ACTIVE
- INACTIVE
+  ACTIVE
+  INACTIVE
 }
+
 enum PlatformScopeType {
- PLATFORM
- TENANT
+  PLATFORM
+  TENANT
 }
+
 enum AIInsightType {
- DASHBOARD_SUMMARY
- KPI_EXPLANATION
- ROOT_CAUSE_HYPOTHESIS
- ANOMALY_EXPLANATION
+  DASHBOARD_SUMMARY
+  KPI_EXPLANATION
+  ROOT_CAUSE_HYPOTHESIS
+  ANOMALY_EXPLANATION
 }
+
 enum OrganizationStructureDraftStatus {
- DRAFT
- REVIEWED
- CONFIRMED
- REJECTED
+  DRAFT
+  REVIEWED
+  CONFIRMED
+  REJECTED
 }
+
 model AIInsight {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- requestedByUserId String? @db.Uuid
- insightType AIInsightType
- provider String @db.VarChar(40)
- model String @db.VarChar(100)
- promptVersion String @db.VarChar(80)
- generatedOutput String @db.Text
- limitations String? @db.Text
- createdAt DateTime @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("AIInsight_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- userByRequestedByUserId User? @relation("AIInsight_requestedByUserId", fields: [requestedByUserId], references: [id], onDelete: Restrict)
- aiInsightObservationByAiInsightId AIInsightObservation[] @relation("AIInsightObservation_aiInsightId")
- aiInsightAnomalyByAiInsightId AIInsightAnomaly[] @relation("AIInsightAnomaly_aiInsightId")
- aiInsightAlertByAiInsightId AIInsightAlert[] @relation("AIInsightAlert_aiInsightId")
- @@index([organizationId])
- @@index([requestedByUserId])
+  id                                String                 @id @default(uuid()) @db.Uuid
+  organizationId                    String                 @db.Uuid
+  requestedByUserId                 String?                @db.Uuid
+  insightType                       AIInsightType
+  provider                          String                 @db.VarChar(40)
+  model                             String                 @db.VarChar(100)
+  promptVersion                     String                 @db.VarChar(80)
+  generatedOutput                   String                 @db.Text
+  limitations                       String?                @db.Text
+  createdAt                         DateTime               @db.Timestamptz(6)
+  organizationByOrganizationId      Organization           @relation("AIInsight_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  userByRequestedByUserId           User?                  @relation("AIInsight_requestedByUserId", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  aiInsightObservationByAiInsightId AIInsightObservation[] @relation("AIInsightObservation_aiInsightId")
+  aiInsightAnomalyByAiInsightId     AIInsightAnomaly[]     @relation("AIInsightAnomaly_aiInsightId")
+  aiInsightAlertByAiInsightId       AIInsightAlert[]       @relation("AIInsightAlert_aiInsightId")
+
+  @@index([organizationId])
+  @@index([requestedByUserId])
 }
+
 model AIInsightObservation {
- id String @db.Uuid @id @default(uuid())
- aiInsightId String @db.Uuid
- observationId String @db.Uuid
- relationshipRole String? @db.VarChar(32)
- aiInsightByAiInsightId AIInsight @relation("AIInsightObservation_aiInsightId", fields: [aiInsightId], references: [id], onDelete: Restrict)
- kpiObservationByObservationId KPIObservation @relation("AIInsightObservation_observationId", fields: [observationId], references: [id], onDelete: Restrict)
- @@index([aiInsightId])
- @@index([observationId])
- @@unique([aiInsightId, observationId])
+  id                            String         @id @default(uuid()) @db.Uuid
+  aiInsightId                   String         @db.Uuid
+  observationId                 String         @db.Uuid
+  relationshipRole              String?        @db.VarChar(32)
+  aiInsightByAiInsightId        AIInsight      @relation("AIInsightObservation_aiInsightId", fields: [aiInsightId], references: [id], onDelete: Restrict)
+  kpiObservationByObservationId KPIObservation @relation("AIInsightObservation_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+
+  @@unique([aiInsightId, observationId])
+  @@index([aiInsightId])
+  @@index([observationId])
 }
+
 model AIInsightAnomaly {
- id String @db.Uuid @id @default(uuid())
- aiInsightId String @db.Uuid
- anomalyDetectionResultId String @db.Uuid
- aiInsightByAiInsightId AIInsight @relation("AIInsightAnomaly_aiInsightId", fields: [aiInsightId], references: [id], onDelete: Restrict)
- anomalyDetectionResultByAnomalyDetectionResultId AnomalyDetectionResult @relation("AIInsightAnomaly_anomalyDetectionResultId", fields: [anomalyDetectionResultId], references: [id], onDelete: Restrict)
- @@index([aiInsightId])
- @@index([anomalyDetectionResultId])
- @@unique([aiInsightId, anomalyDetectionResultId])
+  id                                               String                 @id @default(uuid()) @db.Uuid
+  aiInsightId                                      String                 @db.Uuid
+  anomalyDetectionResultId                         String                 @db.Uuid
+  aiInsightByAiInsightId                           AIInsight              @relation("AIInsightAnomaly_aiInsightId", fields: [aiInsightId], references: [id], onDelete: Restrict)
+  anomalyDetectionResultByAnomalyDetectionResultId AnomalyDetectionResult @relation("AIInsightAnomaly_anomalyDetectionResultId", fields: [anomalyDetectionResultId], references: [id], onDelete: Restrict)
+
+  @@unique([aiInsightId, anomalyDetectionResultId])
+  @@index([aiInsightId])
+  @@index([anomalyDetectionResultId])
 }
+
 model AIInsightAlert {
- id String @db.Uuid @id @default(uuid())
- aiInsightId String @db.Uuid
- alertId String @db.Uuid
- aiInsightByAiInsightId AIInsight @relation("AIInsightAlert_aiInsightId", fields: [aiInsightId], references: [id], onDelete: Restrict)
- alertByAlertId Alert @relation("AIInsightAlert_alertId", fields: [alertId], references: [id], onDelete: Restrict)
- @@index([aiInsightId])
- @@index([alertId])
- @@unique([aiInsightId, alertId])
+  id                     String    @id @default(uuid()) @db.Uuid
+  aiInsightId            String    @db.Uuid
+  alertId                String    @db.Uuid
+  aiInsightByAiInsightId AIInsight @relation("AIInsightAlert_aiInsightId", fields: [aiInsightId], references: [id], onDelete: Restrict)
+  alertByAlertId         Alert     @relation("AIInsightAlert_alertId", fields: [alertId], references: [id], onDelete: Restrict)
+
+  @@unique([aiInsightId, alertId])
+  @@index([aiInsightId])
+  @@index([alertId])
 }
+
 model OrganizationStructureDraft {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- createdByUserId String @db.Uuid
- confirmedByUserId String? @db.Uuid
- draftJson Json @db.JsonB
- provider String @db.VarChar(40)
- model String @db.VarChar(100)
- status OrganizationStructureDraftStatus
- createdAt DateTime @db.Timestamptz(6)
- confirmedAt DateTime? @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("OrganizationStructureDraft_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("OrganizationStructureDraft_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- userByConfirmedByUserId User? @relation("OrganizationStructureDraft_confirmedByUserId", fields: [confirmedByUserId], references: [id], onDelete: Restrict)
- @@index([organizationId])
- @@index([createdByUserId])
- @@index([confirmedByUserId])
+  id                           String                           @id @default(uuid()) @db.Uuid
+  organizationId               String                           @db.Uuid
+  createdByUserId              String                           @db.Uuid
+  confirmedByUserId            String?                          @db.Uuid
+  draftJson                    Json                             @db.JsonB
+  provider                     String                           @db.VarChar(40)
+  model                        String                           @db.VarChar(100)
+  status                       OrganizationStructureDraftStatus
+  createdAt                    DateTime                         @db.Timestamptz(6)
+  confirmedAt                  DateTime?                        @db.Timestamptz(6)
+  organizationByOrganizationId Organization                     @relation("OrganizationStructureDraft_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId        User                             @relation("OrganizationStructureDraft_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  userByConfirmedByUserId      User?                            @relation("OrganizationStructureDraft_confirmedByUserId", fields: [confirmedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([createdByUserId])
+  @@index([confirmedByUserId])
 }
+
 model Plan {
- id String @db.Uuid @id @default(uuid())
- code String @db.VarChar(40) @unique
- displayName String @db.VarChar(100)
- status String @db.VarChar(20)
- createdAt DateTime @db.Timestamptz(6)
- planVersionByPlanId PlanVersion[] @relation("PlanVersion_planId")
+  id                  String        @id @default(uuid()) @db.Uuid
+  code                String        @unique @db.VarChar(40)
+  displayName         String        @db.VarChar(100)
+  status              String        @db.VarChar(20)
+  createdAt           DateTime      @db.Timestamptz(6)
+  planVersionByPlanId PlanVersion[] @relation("PlanVersion_planId")
 }
+
 model PlanVersion {
- id String @db.Uuid @id @default(uuid())
- planId String @db.Uuid
- versionNo Int
- billingFrequency BillingFrequency
- currency String @db.Char(3) @default("USD")
- priceAmount Decimal? @db.Decimal(20, 6)
- trialDays Int @default(7)
- featureLimits Json @db.JsonB
- usageLimits Json @db.JsonB
- effectiveFrom DateTime @db.Timestamptz(6)
- effectiveTo DateTime? @db.Timestamptz(6)
- status String @db.VarChar(20)
- planByPlanId Plan @relation("PlanVersion_planId", fields: [planId], references: [id], onDelete: Restrict)
- subscriptionByPlanVersionId Subscription[] @relation("Subscription_planVersionId")
- subscriptionChangeByFromPlanVersionId SubscriptionChange[] @relation("SubscriptionChange_fromPlanVersionId")
- subscriptionChangeByToPlanVersionId SubscriptionChange[] @relation("SubscriptionChange_toPlanVersionId")
- @@index([planId])
- @@unique([planId, versionNo])
+  id                                    String               @id @default(uuid()) @db.Uuid
+  planId                                String               @db.Uuid
+  versionNo                             Int
+  billingFrequency                      BillingFrequency
+  currency                              String               @default("USD") @db.Char(3)
+  priceAmount                           Decimal?             @db.Decimal(20, 6)
+  trialDays                             Int                  @default(7)
+  featureLimits                         Json                 @db.JsonB
+  usageLimits                           Json                 @db.JsonB
+  effectiveFrom                         DateTime             @db.Timestamptz(6)
+  effectiveTo                           DateTime?            @db.Timestamptz(6)
+  status                                String               @db.VarChar(20)
+  planByPlanId                          Plan                 @relation("PlanVersion_planId", fields: [planId], references: [id], onDelete: Restrict)
+  subscriptionByPlanVersionId           Subscription[]       @relation("Subscription_planVersionId")
+  subscriptionChangeByFromPlanVersionId SubscriptionChange[] @relation("SubscriptionChange_fromPlanVersionId")
+  subscriptionChangeByToPlanVersionId   SubscriptionChange[] @relation("SubscriptionChange_toPlanVersionId")
+
+  @@unique([planId, versionNo])
+  @@index([planId])
 }
+
 model Subscription {
- id String @db.Uuid @id @default(uuid())
- tenantId String @db.Uuid
- planVersionId String @db.Uuid
- status String @db.VarChar(24)
- startedAt DateTime @db.Timestamptz(6)
- trialStartedAt DateTime? @db.Timestamptz(6)
- trialEndsAt DateTime? @db.Timestamptz(6)
- periodStartsAt DateTime? @db.Timestamptz(6)
- periodEndsAt DateTime? @db.Timestamptz(6)
- cancelAtPeriodEnd Boolean
- cancelledAt DateTime? @db.Timestamptz(6)
- endedAt DateTime? @db.Timestamptz(6)
- tenantByTenantId Tenant @relation("Subscription_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
- planVersionByPlanVersionId PlanVersion @relation("Subscription_planVersionId", fields: [planVersionId], references: [id], onDelete: Restrict)
- subscriptionChangeBySubscriptionId SubscriptionChange[] @relation("SubscriptionChange_subscriptionId")
- paymentConsentBySubscriptionId PaymentConsent[] @relation("PaymentConsent_subscriptionId")
- paymentMethodReferenceBySubscriptionId PaymentMethodReference[] @relation("PaymentMethodReference_subscriptionId")
- paymentAttemptBySubscriptionId PaymentAttempt[] @relation("PaymentAttempt_subscriptionId")
- paymentGracePeriodBySubscriptionId PaymentGracePeriod[] @relation("PaymentGracePeriod_subscriptionId")
- paymentProviderEventBySubscriptionId PaymentProviderEvent[] @relation("PaymentProviderEvent_subscriptionId")
- @@index([tenantId])
- @@index([planVersionId])
+  id                                     String                   @id @default(uuid()) @db.Uuid
+  tenantId                               String                   @db.Uuid
+  planVersionId                          String                   @db.Uuid
+  status                                 String                   @db.VarChar(24)
+  startedAt                              DateTime                 @db.Timestamptz(6)
+  trialStartedAt                         DateTime?                @db.Timestamptz(6)
+  trialEndsAt                            DateTime?                @db.Timestamptz(6)
+  periodStartsAt                         DateTime?                @db.Timestamptz(6)
+  periodEndsAt                           DateTime?                @db.Timestamptz(6)
+  cancelAtPeriodEnd                      Boolean
+  cancelledAt                            DateTime?                @db.Timestamptz(6)
+  endedAt                                DateTime?                @db.Timestamptz(6)
+  tenantByTenantId                       Tenant                   @relation("Subscription_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+  planVersionByPlanVersionId             PlanVersion              @relation("Subscription_planVersionId", fields: [planVersionId], references: [id], onDelete: Restrict)
+  subscriptionChangeBySubscriptionId     SubscriptionChange[]     @relation("SubscriptionChange_subscriptionId")
+  paymentConsentBySubscriptionId         PaymentConsent[]         @relation("PaymentConsent_subscriptionId")
+  paymentMethodReferenceBySubscriptionId PaymentMethodReference[] @relation("PaymentMethodReference_subscriptionId")
+  paymentAttemptBySubscriptionId         PaymentAttempt[]         @relation("PaymentAttempt_subscriptionId")
+  paymentGracePeriodBySubscriptionId     PaymentGracePeriod[]     @relation("PaymentGracePeriod_subscriptionId")
+  paymentProviderEventBySubscriptionId   PaymentProviderEvent[]   @relation("PaymentProviderEvent_subscriptionId")
+
+  @@index([tenantId])
+  @@index([planVersionId])
 }
+
 model SubscriptionChange {
- id String @db.Uuid @id @default(uuid())
- subscriptionId String @db.Uuid
- fromPlanVersionId String? @db.Uuid
- toPlanVersionId String @db.Uuid
- requestedByOperatorId String? @db.Uuid
- requestedAt DateTime @db.Timestamptz(6)
- effectiveAt DateTime @db.Timestamptz(6)
- status String @db.VarChar(20)
- appliedAt DateTime? @db.Timestamptz(6)
- subscriptionBySubscriptionId Subscription @relation("SubscriptionChange_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
- planVersionByFromPlanVersionId PlanVersion? @relation("SubscriptionChange_fromPlanVersionId", fields: [fromPlanVersionId], references: [id], onDelete: Restrict)
- planVersionByToPlanVersionId PlanVersion @relation("SubscriptionChange_toPlanVersionId", fields: [toPlanVersionId], references: [id], onDelete: Restrict)
- platformOperatorByRequestedByOperatorId PlatformOperator? @relation("SubscriptionChange_requestedByOperatorId", fields: [requestedByOperatorId], references: [id], onDelete: Restrict)
- @@index([subscriptionId])
- @@index([fromPlanVersionId])
- @@index([toPlanVersionId])
- @@index([requestedByOperatorId])
+  id                                      String            @id @default(uuid()) @db.Uuid
+  subscriptionId                          String            @db.Uuid
+  fromPlanVersionId                       String?           @db.Uuid
+  toPlanVersionId                         String            @db.Uuid
+  requestedByOperatorId                   String?           @db.Uuid
+  requestedAt                             DateTime          @db.Timestamptz(6)
+  effectiveAt                             DateTime          @db.Timestamptz(6)
+  status                                  String            @db.VarChar(20)
+  appliedAt                               DateTime?         @db.Timestamptz(6)
+  subscriptionBySubscriptionId            Subscription      @relation("SubscriptionChange_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
+  planVersionByFromPlanVersionId          PlanVersion?      @relation("SubscriptionChange_fromPlanVersionId", fields: [fromPlanVersionId], references: [id], onDelete: Restrict)
+  planVersionByToPlanVersionId            PlanVersion       @relation("SubscriptionChange_toPlanVersionId", fields: [toPlanVersionId], references: [id], onDelete: Restrict)
+  platformOperatorByRequestedByOperatorId PlatformOperator? @relation("SubscriptionChange_requestedByOperatorId", fields: [requestedByOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([subscriptionId])
+  @@index([fromPlanVersionId])
+  @@index([toPlanVersionId])
+  @@index([requestedByOperatorId])
 }
+
 model PaymentConsent {
- id String @db.Uuid @id @default(uuid())
- subscriptionId String @db.Uuid
- consentedAt DateTime @db.Timestamptz(6)
- recurringChargeAuthorized Boolean
- termsVersion String @db.VarChar(40)
- consentEvidenceRef String? @db.VarChar(255)
- subscriptionBySubscriptionId Subscription @relation("PaymentConsent_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
- @@index([subscriptionId])
+  id                           String       @id @default(uuid()) @db.Uuid
+  subscriptionId               String       @db.Uuid
+  consentedAt                  DateTime     @db.Timestamptz(6)
+  recurringChargeAuthorized    Boolean
+  termsVersion                 String       @db.VarChar(40)
+  consentEvidenceRef           String?      @db.VarChar(255)
+  subscriptionBySubscriptionId Subscription @relation("PaymentConsent_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
+
+  @@index([subscriptionId])
 }
+
 model PaymentMethodReference {
- id String @db.Uuid @id @default(uuid())
- subscriptionId String @db.Uuid
- providerCode String @db.VarChar(32) @default("PAYHERE")
- providerTokenRef String @db.VarChar(255) // provider reference only; never card data
- status String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- lastVerifiedAt DateTime? @db.Timestamptz(6)
- subscriptionBySubscriptionId Subscription @relation("PaymentMethodReference_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
- paymentAttemptByPaymentMethodReferenceId PaymentAttempt[] @relation("PaymentAttempt_paymentMethodReferenceId")
- @@index([subscriptionId])
+  id                                       String           @id @default(uuid()) @db.Uuid
+  subscriptionId                           String           @db.Uuid
+  providerCode                             String           @default("PAYHERE") @db.VarChar(32)
+  providerTokenRef                         String           @db.VarChar(255) // provider reference only; never card data
+  status                                   String           @db.VarChar(24)
+  createdAt                                DateTime         @db.Timestamptz(6)
+  lastVerifiedAt                           DateTime?        @db.Timestamptz(6)
+  subscriptionBySubscriptionId             Subscription     @relation("PaymentMethodReference_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
+  paymentAttemptByPaymentMethodReferenceId PaymentAttempt[] @relation("PaymentAttempt_paymentMethodReferenceId")
+
+  @@index([subscriptionId])
 }
+
 model PaymentAttempt {
- id String @db.Uuid @id @default(uuid())
- subscriptionId String @db.Uuid
- paymentMethodReferenceId String? @db.Uuid
- attemptNo Int
- amount Decimal @db.Decimal(20, 6)
- currency String @db.Char(3) @default("USD")
- providerPaymentRef String? @db.VarChar(255)
- status String @db.VarChar(24)
- attemptedAt DateTime? @db.Timestamptz(6)
- retryAfterAt DateTime? @db.Timestamptz(6)
- failureCode String? @db.VarChar(80)
- subscriptionBySubscriptionId Subscription @relation("PaymentAttempt_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
- paymentMethodReferenceByPaymentMethodReferenceId PaymentMethodReference? @relation("PaymentAttempt_paymentMethodReferenceId", fields: [paymentMethodReferenceId], references: [id], onDelete: Restrict)
- paymentGracePeriodByFailedPaymentAttemptId PaymentGracePeriod? @relation("PaymentGracePeriod_failedPaymentAttemptId")
- paymentProviderEventByPaymentAttemptId PaymentProviderEvent[] @relation("PaymentProviderEvent_paymentAttemptId")
- @@index([subscriptionId])
- @@index([paymentMethodReferenceId])
- @@unique([subscriptionId, attemptNo])
+  id                                               String                  @id @default(uuid()) @db.Uuid
+  subscriptionId                                   String                  @db.Uuid
+  paymentMethodReferenceId                         String?                 @db.Uuid
+  attemptNo                                        Int
+  amount                                           Decimal                 @db.Decimal(20, 6)
+  currency                                         String                  @default("USD") @db.Char(3)
+  providerPaymentRef                               String?                 @db.VarChar(255)
+  status                                           String                  @db.VarChar(24)
+  attemptedAt                                      DateTime?               @db.Timestamptz(6)
+  retryAfterAt                                     DateTime?               @db.Timestamptz(6)
+  failureCode                                      String?                 @db.VarChar(80)
+  subscriptionBySubscriptionId                     Subscription            @relation("PaymentAttempt_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
+  paymentMethodReferenceByPaymentMethodReferenceId PaymentMethodReference? @relation("PaymentAttempt_paymentMethodReferenceId", fields: [paymentMethodReferenceId], references: [id], onDelete: Restrict)
+  paymentGracePeriodByFailedPaymentAttemptId       PaymentGracePeriod?     @relation("PaymentGracePeriod_failedPaymentAttemptId")
+  paymentProviderEventByPaymentAttemptId           PaymentProviderEvent[]  @relation("PaymentProviderEvent_paymentAttemptId")
+
+  @@unique([subscriptionId, attemptNo])
+  @@index([subscriptionId])
+  @@index([paymentMethodReferenceId])
 }
+
 model PaymentGracePeriod {
- id String @db.Uuid @id @default(uuid())
- subscriptionId String @db.Uuid
- failedPaymentAttemptId String @db.Uuid @unique
- startsAt DateTime @db.Timestamptz(6)
- endsAt DateTime @db.Timestamptz(6)
- status String @db.VarChar(20)
- closedAt DateTime? @db.Timestamptz(6)
- subscriptionBySubscriptionId Subscription @relation("PaymentGracePeriod_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
- paymentAttemptByFailedPaymentAttemptId PaymentAttempt @relation("PaymentGracePeriod_failedPaymentAttemptId", fields: [failedPaymentAttemptId], references: [id], onDelete: Restrict)
- @@index([subscriptionId])
+  id                                     String         @id @default(uuid()) @db.Uuid
+  subscriptionId                         String         @db.Uuid
+  failedPaymentAttemptId                 String         @unique @db.Uuid
+  startsAt                               DateTime       @db.Timestamptz(6)
+  endsAt                                 DateTime       @db.Timestamptz(6)
+  status                                 String         @db.VarChar(20)
+  closedAt                               DateTime?      @db.Timestamptz(6)
+  subscriptionBySubscriptionId           Subscription   @relation("PaymentGracePeriod_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
+  paymentAttemptByFailedPaymentAttemptId PaymentAttempt @relation("PaymentGracePeriod_failedPaymentAttemptId", fields: [failedPaymentAttemptId], references: [id], onDelete: Restrict)
+
+  @@index([subscriptionId])
 }
+
 model PaymentProviderEvent {
- id String @db.Uuid @id @default(uuid())
- paymentAttemptId String? @db.Uuid
- subscriptionId String? @db.Uuid
- providerEventId String @db.Uuid @unique
- providerCode String @db.VarChar(32)
- eventType String @db.VarChar(80)
- signatureVerified Boolean
- payloadHash String @db.Char(64)
- receivedAt DateTime @db.Timestamptz(6)
- processedAt DateTime? @db.Timestamptz(6)
- processingStatus String @db.VarChar(24)
- paymentAttemptByPaymentAttemptId PaymentAttempt? @relation("PaymentProviderEvent_paymentAttemptId", fields: [paymentAttemptId], references: [id], onDelete: Restrict)
- subscriptionBySubscriptionId Subscription? @relation("PaymentProviderEvent_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
- @@index([paymentAttemptId])
- @@index([subscriptionId])
+  id                               String          @id @default(uuid()) @db.Uuid
+  paymentAttemptId                 String?         @db.Uuid
+  subscriptionId                   String?         @db.Uuid
+  providerEventId                  String          @unique @db.Uuid
+  providerCode                     String          @db.VarChar(32)
+  eventType                        String          @db.VarChar(80)
+  signatureVerified                Boolean
+  payloadHash                      String          @db.Char(64)
+  receivedAt                       DateTime        @db.Timestamptz(6)
+  processedAt                      DateTime?       @db.Timestamptz(6)
+  processingStatus                 String          @db.VarChar(24)
+  paymentAttemptByPaymentAttemptId PaymentAttempt? @relation("PaymentProviderEvent_paymentAttemptId", fields: [paymentAttemptId], references: [id], onDelete: Restrict)
+  subscriptionBySubscriptionId     Subscription?   @relation("PaymentProviderEvent_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
+
+  @@index([paymentAttemptId])
+  @@index([subscriptionId])
 }
+
 model User {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- displayName String @db.VarChar(150)
- email String @db.VarChar(255)
- passwordHash String @db.VarChar(255)
- accountStatus String @db.VarChar(32)
- mfaStatus String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- deactivatedAt DateTime? @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("User_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- aiInsightByRequestedByUserId AIInsight[] @relation("AIInsight_requestedByUserId")
- organizationStructureDraftByCreatedByUserId OrganizationStructureDraft[] @relation("OrganizationStructureDraft_createdByUserId")
- organizationStructureDraftByConfirmedByUserId OrganizationStructureDraft[] @relation("OrganizationStructureDraft_confirmedByUserId")
- roleAssignmentByUserId RoleAssignment[] @relation("RoleAssignment_userId")
- roleAssignmentByAssignedByUserId RoleAssignment[] @relation("RoleAssignment_assignedByUserId")
- customerInvitationByInvitedByUserId CustomerInvitation[] @relation("CustomerInvitation_invitedByUserId")
- customerInvitationByAcceptedUserId CustomerInvitation[] @relation("CustomerInvitation_acceptedUserId")
- customerMfaFactorByUserId CustomerMFAFactor[] @relation("CustomerMFAFactor_userId")
- customerMfaRecoveryCodeByUserId CustomerMFARecoveryCode[] @relation("CustomerMFARecoveryCode_userId")
- customerAuthSessionByUserId CustomerAuthSession[] @relation("CustomerAuthSession_userId")
- adminCoverageAssignmentByCreatedByUserId AdminCoverageAssignment[] @relation("AdminCoverageAssignment_createdByUserId")
- dataSourceByCreatedByUserId DataSource[] @relation("DataSource_createdByUserId")
- dataSourceByActivatedByUserId DataSource[] @relation("DataSource_activatedByUserId")
- dataSourceActivationRequestByRequestedByUserId DataSourceActivationRequest[] @relation("DataSourceActivationRequest_requestedByUserId")
- dataSourceActivationRequestByReviewedByUserId DataSourceActivationRequest[] @relation("DataSourceActivationRequest_reviewedByUserId")
- ingestionRunByStartedByUserId IngestionRun[] @relation("IngestionRun_startedByUserId")
- dataQualityRuleByCreatedByUserId DataQualityRule[] @relation("DataQualityRule_createdByUserId")
- fieldMappingByCreatedByUserId FieldMapping[] @relation("FieldMapping_createdByUserId")
- exportJobByRequestedByUserId ExportJob[] @relation("ExportJob_requestedByUserId")
- auditEventByActorUserId AuditEvent[] @relation("AuditEvent_actorUserId")
- kpiDefinitionByCreatedByUserId KPIDefinition[] @relation("KPIDefinition_createdByUserId")
- kpiAssignmentByTargetMemberUserId KPIAssignment[] @relation("KPIAssignment_targetMemberUserId")
- kpiAssignmentByTargetTeamLeaderUserId KPIAssignment[] @relation("KPIAssignment_targetTeamLeaderUserId")
- kpiAssignmentByCreatedByUserId KPIAssignment[] @relation("KPIAssignment_createdByUserId")
- alertByAcknowledgedByUserId Alert[] @relation("Alert_acknowledgedByUserId")
- alertByResolvedByUserId Alert[] @relation("Alert_resolvedByUserId")
- alertEscalationByRecipientUserId AlertEscalation[] @relation("AlertEscalation_recipientUserId")
- rootCauseCategoryByCreatedByUserId RootCauseCategory[] @relation("RootCauseCategory_createdByUserId")
- rootCauseRecordByCreatedByUserId RootCauseRecord[] @relation("RootCauseRecord_createdByUserId")
- rootCauseRecordByUpdatedByUserId RootCauseRecord[] @relation("RootCauseRecord_updatedByUserId")
- followUpRecordByUpdatedByUserId FollowUpRecord[] @relation("FollowUpRecord_updatedByUserId")
- teamActivityByOwnerUserId TeamActivity[] @relation("TeamActivity_ownerUserId")
- teamActivityByCreatedByUserId TeamActivity[] @relation("TeamActivity_createdByUserId")
- commentByAuthorUserId Comment[] @relation("Comment_authorUserId")
- evidenceByUploadedByUserId Evidence[] @relation("Evidence_uploadedByUserId")
- notificationByRecipientUserId Notification[] @relation("Notification_recipientUserId")
- teamLeaderAssignmentByTeamLeaderUserId TeamLeaderAssignment[] @relation("TeamLeaderAssignment_teamLeaderUserId")
- teamLeaderAssignmentByAssignedByUserId TeamLeaderAssignment[] @relation("TeamLeaderAssignment_assignedByUserId")
- teamMembershipByMemberUserId TeamMembership[] @relation("TeamMembership_memberUserId")
- teamMembershipByCreatedByUserId TeamMembership[] @relation("TeamMembership_createdByUserId")
- transferRequestByMemberUserId TransferRequest[] @relation("TransferRequest_memberUserId")
- transferRequestByRequesterUserId TransferRequest[] @relation("TransferRequest_requesterUserId")
- transferRequestByDecidedByUserId TransferRequest[] @relation("TransferRequest_decidedByUserId")
- supportTicketByCreatedByUserId SupportTicket[] @relation("SupportTicket_createdByUserId")
- supportTicketMessageByAuthorUserId SupportTicketMessage[] @relation("SupportTicketMessage_authorUserId")
- recoveryCaseByTargetUserId RecoveryCase[] @relation("RecoveryCase_targetUserId")
- recoveryCaseByApprovedByCustomerSuperAdminUserId RecoveryCase[] @relation("RecoveryCase_approvedByCustomerSuperAdminUserId")
- @@index([organizationId])
+  id                                               String                        @id @default(uuid()) @db.Uuid
+  organizationId                                   String                        @db.Uuid
+  displayName                                      String                        @db.VarChar(150)
+  email                                            String                        @db.VarChar(255)
+  passwordHash                                     String                        @db.VarChar(255)
+  accountStatus                                    String                        @db.VarChar(32)
+  mfaStatus                                        String                        @db.VarChar(24)
+  createdAt                                        DateTime                      @db.Timestamptz(6)
+  deactivatedAt                                    DateTime?                     @db.Timestamptz(6)
+  organizationByOrganizationId                     Organization                  @relation("User_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  aiInsightByRequestedByUserId                     AIInsight[]                   @relation("AIInsight_requestedByUserId")
+  organizationStructureDraftByCreatedByUserId      OrganizationStructureDraft[]  @relation("OrganizationStructureDraft_createdByUserId")
+  organizationStructureDraftByConfirmedByUserId    OrganizationStructureDraft[]  @relation("OrganizationStructureDraft_confirmedByUserId")
+  roleAssignmentByUserId                           RoleAssignment[]              @relation("RoleAssignment_userId")
+  roleAssignmentByAssignedByUserId                 RoleAssignment[]              @relation("RoleAssignment_assignedByUserId")
+  customerInvitationByInvitedByUserId              CustomerInvitation[]          @relation("CustomerInvitation_invitedByUserId")
+  customerInvitationByAcceptedUserId               CustomerInvitation[]          @relation("CustomerInvitation_acceptedUserId")
+  customerMfaFactorByUserId                        CustomerMFAFactor[]           @relation("CustomerMFAFactor_userId")
+  customerMfaRecoveryCodeByUserId                  CustomerMFARecoveryCode[]     @relation("CustomerMFARecoveryCode_userId")
+  customerAuthSessionByUserId                      CustomerAuthSession[]         @relation("CustomerAuthSession_userId")
+  adminCoverageAssignmentByCreatedByUserId         AdminCoverageAssignment[]     @relation("AdminCoverageAssignment_createdByUserId")
+  dataSourceByCreatedByUserId                      DataSource[]                  @relation("DataSource_createdByUserId")
+  dataSourceByActivatedByUserId                    DataSource[]                  @relation("DataSource_activatedByUserId")
+  dataSourceActivationRequestByRequestedByUserId   DataSourceActivationRequest[] @relation("DataSourceActivationRequest_requestedByUserId")
+  dataSourceActivationRequestByReviewedByUserId    DataSourceActivationRequest[] @relation("DataSourceActivationRequest_reviewedByUserId")
+  ingestionRunByStartedByUserId                    IngestionRun[]                @relation("IngestionRun_startedByUserId")
+  dataQualityRuleByCreatedByUserId                 DataQualityRule[]             @relation("DataQualityRule_createdByUserId")
+  fieldMappingByCreatedByUserId                    FieldMapping[]                @relation("FieldMapping_createdByUserId")
+  exportJobByRequestedByUserId                     ExportJob[]                   @relation("ExportJob_requestedByUserId")
+  auditEventByActorUserId                          AuditEvent[]                  @relation("AuditEvent_actorUserId")
+  kpiDefinitionByCreatedByUserId                   KPIDefinition[]               @relation("KPIDefinition_createdByUserId")
+  kpiAssignmentByTargetMemberUserId                KPIAssignment[]               @relation("KPIAssignment_targetMemberUserId")
+  kpiAssignmentByTargetTeamLeaderUserId            KPIAssignment[]               @relation("KPIAssignment_targetTeamLeaderUserId")
+  kpiAssignmentByCreatedByUserId                   KPIAssignment[]               @relation("KPIAssignment_createdByUserId")
+  alertByAcknowledgedByUserId                      Alert[]                       @relation("Alert_acknowledgedByUserId")
+  alertByResolvedByUserId                          Alert[]                       @relation("Alert_resolvedByUserId")
+  alertEscalationByRecipientUserId                 AlertEscalation[]             @relation("AlertEscalation_recipientUserId")
+  rootCauseCategoryByCreatedByUserId               RootCauseCategory[]           @relation("RootCauseCategory_createdByUserId")
+  rootCauseRecordByCreatedByUserId                 RootCauseRecord[]             @relation("RootCauseRecord_createdByUserId")
+  rootCauseRecordByUpdatedByUserId                 RootCauseRecord[]             @relation("RootCauseRecord_updatedByUserId")
+  followUpRecordByUpdatedByUserId                  FollowUpRecord[]              @relation("FollowUpRecord_updatedByUserId")
+  teamActivityByOwnerUserId                        TeamActivity[]                @relation("TeamActivity_ownerUserId")
+  teamActivityByCreatedByUserId                    TeamActivity[]                @relation("TeamActivity_createdByUserId")
+  commentByAuthorUserId                            Comment[]                     @relation("Comment_authorUserId")
+  evidenceByUploadedByUserId                       Evidence[]                    @relation("Evidence_uploadedByUserId")
+  notificationByRecipientUserId                    Notification[]                @relation("Notification_recipientUserId")
+  teamLeaderAssignmentByTeamLeaderUserId           TeamLeaderAssignment[]        @relation("TeamLeaderAssignment_teamLeaderUserId")
+  teamLeaderAssignmentByAssignedByUserId           TeamLeaderAssignment[]        @relation("TeamLeaderAssignment_assignedByUserId")
+  teamMembershipByMemberUserId                     TeamMembership[]              @relation("TeamMembership_memberUserId")
+  teamMembershipByCreatedByUserId                  TeamMembership[]              @relation("TeamMembership_createdByUserId")
+  transferRequestByMemberUserId                    TransferRequest[]             @relation("TransferRequest_memberUserId")
+  transferRequestByRequesterUserId                 TransferRequest[]             @relation("TransferRequest_requesterUserId")
+  transferRequestByDecidedByUserId                 TransferRequest[]             @relation("TransferRequest_decidedByUserId")
+  supportTicketByCreatedByUserId                   SupportTicket[]               @relation("SupportTicket_createdByUserId")
+  supportTicketMessageByAuthorUserId               SupportTicketMessage[]        @relation("SupportTicketMessage_authorUserId")
+  recoveryCaseByTargetUserId                       RecoveryCase[]                @relation("RecoveryCase_targetUserId")
+  recoveryCaseByApprovedByCustomerSuperAdminUserId RecoveryCase[]                @relation("RecoveryCase_approvedByCustomerSuperAdminUserId")
+
+  @@index([organizationId])
 }
+
 model RoleAssignment {
- id String @db.Uuid @id @default(uuid())
- userId String @db.Uuid
- assignedByUserId String? @db.Uuid
- role CustomerRole
- status String @db.VarChar(24)
- effectiveFrom DateTime @db.Timestamptz(6)
- effectiveTo DateTime? @db.Timestamptz(6)
- reason String? @db.Text
- userByUserId User @relation("RoleAssignment_userId", fields: [userId], references: [id], onDelete: Restrict)
- userByAssignedByUserId User? @relation("RoleAssignment_assignedByUserId", fields: [assignedByUserId], references: [id], onDelete: Restrict)
- roleAssignmentScopeByRoleAssignmentId RoleAssignmentScope[] @relation("RoleAssignmentScope_roleAssignmentId")
- adminCoverageAssignmentByAbsentAdminRoleAssignmentId AdminCoverageAssignment[] @relation("AdminCoverageAssignment_absentAdminRoleAssignmentId")
- adminCoverageAssignmentByCoveringAdminRoleAssignmentId AdminCoverageAssignment[] @relation("AdminCoverageAssignment_coveringAdminRoleAssignmentId")
- dataSourceAccessGrantByGrantedByRoleAssignmentId DataSourceAccessGrant[] @relation("DataSourceAccessGrant_grantedByRoleAssignmentId")
- @@index([userId])
- @@index([assignedByUserId])
+  id                                                     String                    @id @default(uuid()) @db.Uuid
+  userId                                                 String                    @db.Uuid
+  assignedByUserId                                       String?                   @db.Uuid
+  role                                                   CustomerRole
+  status                                                 String                    @db.VarChar(24)
+  effectiveFrom                                          DateTime                  @db.Timestamptz(6)
+  effectiveTo                                            DateTime?                 @db.Timestamptz(6)
+  reason                                                 String?                   @db.Text
+  userByUserId                                           User                      @relation("RoleAssignment_userId", fields: [userId], references: [id], onDelete: Restrict)
+  userByAssignedByUserId                                 User?                     @relation("RoleAssignment_assignedByUserId", fields: [assignedByUserId], references: [id], onDelete: Restrict)
+  roleAssignmentScopeByRoleAssignmentId                  RoleAssignmentScope[]     @relation("RoleAssignmentScope_roleAssignmentId")
+  adminCoverageAssignmentByAbsentAdminRoleAssignmentId   AdminCoverageAssignment[] @relation("AdminCoverageAssignment_absentAdminRoleAssignmentId")
+  adminCoverageAssignmentByCoveringAdminRoleAssignmentId AdminCoverageAssignment[] @relation("AdminCoverageAssignment_coveringAdminRoleAssignmentId")
+  dataSourceAccessGrantByGrantedByRoleAssignmentId       DataSourceAccessGrant[]   @relation("DataSourceAccessGrant_grantedByRoleAssignmentId")
+
+  @@index([userId])
+  @@index([assignedByUserId])
 }
+
 model RoleAssignmentScope {
- id String @db.Uuid @id @default(uuid())
- roleAssignmentId String @db.Uuid
- organizationUnitId String @db.Uuid
- createdAt DateTime @db.Timestamptz(6)
- roleAssignmentByRoleAssignmentId RoleAssignment @relation("RoleAssignmentScope_roleAssignmentId", fields: [roleAssignmentId], references: [id], onDelete: Restrict)
- organizationUnitByOrganizationUnitId OrganizationUnit @relation("RoleAssignmentScope_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
- @@index([roleAssignmentId])
- @@index([organizationUnitId])
- @@unique([roleAssignmentId, organizationUnitId])
+  id                                   String           @id @default(uuid()) @db.Uuid
+  roleAssignmentId                     String           @db.Uuid
+  organizationUnitId                   String           @db.Uuid
+  createdAt                            DateTime         @db.Timestamptz(6)
+  roleAssignmentByRoleAssignmentId     RoleAssignment   @relation("RoleAssignmentScope_roleAssignmentId", fields: [roleAssignmentId], references: [id], onDelete: Restrict)
+  organizationUnitByOrganizationUnitId OrganizationUnit @relation("RoleAssignmentScope_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
+
+  @@unique([roleAssignmentId, organizationUnitId])
+  @@index([roleAssignmentId])
+  @@index([organizationUnitId])
 }
+
 model CustomerInvitation {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- invitedByUserId String @db.Uuid
- acceptedUserId String? @db.Uuid
- initialTeamId String? @db.Uuid
- inviteeEmail String @db.VarChar(255)
- intendedRole CustomerRole
- tokenHash String @db.VarChar(255) // one-time token hash only
- expiresAt DateTime @db.Timestamptz(6)
- consumedAt DateTime? @db.Timestamptz(6)
- status String @db.VarChar(24)
- organizationByOrganizationId Organization @relation("CustomerInvitation_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- userByInvitedByUserId User @relation("CustomerInvitation_invitedByUserId", fields: [invitedByUserId], references: [id], onDelete: Restrict)
- userByAcceptedUserId User? @relation("CustomerInvitation_acceptedUserId", fields: [acceptedUserId], references: [id], onDelete: Restrict)
- teamByInitialTeamId Team? @relation("CustomerInvitation_initialTeamId", fields: [initialTeamId], references: [id], onDelete: Restrict)
- customerInvitationScopeByInvitationId CustomerInvitationScope[] @relation("CustomerInvitationScope_invitationId")
- @@index([organizationId])
- @@index([invitedByUserId])
- @@index([acceptedUserId])
- @@index([initialTeamId])
+  id                                    String                    @id @default(uuid()) @db.Uuid
+  organizationId                        String                    @db.Uuid
+  invitedByUserId                       String                    @db.Uuid
+  acceptedUserId                        String?                   @db.Uuid
+  initialTeamId                         String?                   @db.Uuid
+  inviteeEmail                          String                    @db.VarChar(255)
+  intendedRole                          CustomerRole
+  tokenHash                             String                    @db.VarChar(255) // one-time token hash only
+  expiresAt                             DateTime                  @db.Timestamptz(6)
+  consumedAt                            DateTime?                 @db.Timestamptz(6)
+  status                                String                    @db.VarChar(24)
+  organizationByOrganizationId          Organization              @relation("CustomerInvitation_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  userByInvitedByUserId                 User                      @relation("CustomerInvitation_invitedByUserId", fields: [invitedByUserId], references: [id], onDelete: Restrict)
+  userByAcceptedUserId                  User?                     @relation("CustomerInvitation_acceptedUserId", fields: [acceptedUserId], references: [id], onDelete: Restrict)
+  teamByInitialTeamId                   Team?                     @relation("CustomerInvitation_initialTeamId", fields: [initialTeamId], references: [id], onDelete: Restrict)
+  customerInvitationScopeByInvitationId CustomerInvitationScope[] @relation("CustomerInvitationScope_invitationId")
+
+  @@index([organizationId])
+  @@index([invitedByUserId])
+  @@index([acceptedUserId])
+  @@index([initialTeamId])
 }
+
 model CustomerInvitationScope {
- id String @db.Uuid @id @default(uuid())
- invitationId String @db.Uuid
- organizationUnitId String @db.Uuid
- createdAt DateTime @db.Timestamptz(6)
- customerInvitationByInvitationId CustomerInvitation @relation("CustomerInvitationScope_invitationId", fields: [invitationId], references: [id], onDelete: Restrict)
- organizationUnitByOrganizationUnitId OrganizationUnit @relation("CustomerInvitationScope_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
- @@index([invitationId])
- @@index([organizationUnitId])
- @@unique([invitationId, organizationUnitId])
+  id                                   String             @id @default(uuid()) @db.Uuid
+  invitationId                         String             @db.Uuid
+  organizationUnitId                   String             @db.Uuid
+  createdAt                            DateTime           @db.Timestamptz(6)
+  customerInvitationByInvitationId     CustomerInvitation @relation("CustomerInvitationScope_invitationId", fields: [invitationId], references: [id], onDelete: Restrict)
+  organizationUnitByOrganizationUnitId OrganizationUnit   @relation("CustomerInvitationScope_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
+
+  @@unique([invitationId, organizationUnitId])
+  @@index([invitationId])
+  @@index([organizationUnitId])
 }
+
 model CustomerMFAFactor {
- id String @db.Uuid @id @default(uuid())
- userId String @db.Uuid
- factorType String @db.VarChar(16) @default("TOTP")
- encryptedSecret Bytes @db.ByteA // encrypted at application layer
- status String @db.VarChar(20)
- enrolledAt DateTime? @db.Timestamptz(6)
- lastVerifiedAt DateTime? @db.Timestamptz(6)
- userByUserId User @relation("CustomerMFAFactor_userId", fields: [userId], references: [id], onDelete: Restrict)
- @@index([userId])
+  id              String    @id @default(uuid()) @db.Uuid
+  userId          String    @db.Uuid
+  factorType      String    @default("TOTP") @db.VarChar(16)
+  encryptedSecret Bytes     @db.ByteA // encrypted at application layer
+  status          String    @db.VarChar(20)
+  enrolledAt      DateTime? @db.Timestamptz(6)
+  lastVerifiedAt  DateTime? @db.Timestamptz(6)
+  userByUserId    User      @relation("CustomerMFAFactor_userId", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
 }
+
 model CustomerMFARecoveryCode {
- id String @db.Uuid @id @default(uuid())
- userId String @db.Uuid
- codeHash String @db.VarChar(255) // one-way hash only
- issuedAt DateTime @db.Timestamptz(6)
- usedAt DateTime? @db.Timestamptz(6)
- userByUserId User @relation("CustomerMFARecoveryCode_userId", fields: [userId], references: [id], onDelete: Restrict)
- @@index([userId])
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  codeHash     String    @db.VarChar(255) // one-way hash only
+  issuedAt     DateTime  @db.Timestamptz(6)
+  usedAt       DateTime? @db.Timestamptz(6)
+  userByUserId User      @relation("CustomerMFARecoveryCode_userId", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
 }
+
 model CustomerAuthSession {
- id String @db.Uuid @id @default(uuid())
- userId String @db.Uuid
- sessionTokenHash String @db.VarChar(255)
- createdAt DateTime @db.Timestamptz(6)
- expiresAt DateTime @db.Timestamptz(6)
- mfaVerifiedAt DateTime @db.Timestamptz(6)
- lastSeenAt DateTime? @db.Timestamptz(6)
- revokedAt DateTime? @db.Timestamptz(6)
- userByUserId User @relation("CustomerAuthSession_userId", fields: [userId], references: [id], onDelete: Restrict)
- @@index([userId])
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  sessionTokenHash String    @db.VarChar(255)
+  createdAt        DateTime  @db.Timestamptz(6)
+  expiresAt        DateTime  @db.Timestamptz(6)
+  mfaVerifiedAt    DateTime  @db.Timestamptz(6)
+  lastSeenAt       DateTime? @db.Timestamptz(6)
+  revokedAt        DateTime? @db.Timestamptz(6)
+  userByUserId     User      @relation("CustomerAuthSession_userId", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
 }
+
 model AdminCoverageAssignment {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- absentAdminRoleAssignmentId String @db.Uuid
- coveringAdminRoleAssignmentId String @db.Uuid
- createdByUserId String @db.Uuid
- reason String @db.Text
- startsAt DateTime @db.Timestamptz(6)
- endsAt DateTime @db.Timestamptz(6)
- revokedAt DateTime? @db.Timestamptz(6)
- status String @db.VarChar(24)
- organizationByOrganizationId Organization @relation("AdminCoverageAssignment_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- roleAssignmentByAbsentAdminRoleAssignmentId RoleAssignment @relation("AdminCoverageAssignment_absentAdminRoleAssignmentId", fields: [absentAdminRoleAssignmentId], references: [id], onDelete: Restrict)
- roleAssignmentByCoveringAdminRoleAssignmentId RoleAssignment @relation("AdminCoverageAssignment_coveringAdminRoleAssignmentId", fields: [coveringAdminRoleAssignmentId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("AdminCoverageAssignment_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- adminCoverageScopeByCoverageAssignmentId AdminCoverageScope[] @relation("AdminCoverageScope_coverageAssignmentId")
- adminCoveragePermissionByCoverageAssignmentId AdminCoveragePermission[] @relation("AdminCoveragePermission_coverageAssignmentId")
- alertEscalationByCoverageAssignmentId AlertEscalation[] @relation("AlertEscalation_coverageAssignmentId")
- @@index([organizationId])
- @@index([absentAdminRoleAssignmentId])
- @@index([coveringAdminRoleAssignmentId])
- @@index([createdByUserId])
+  id                                            String                    @id @default(uuid()) @db.Uuid
+  organizationId                                String                    @db.Uuid
+  absentAdminRoleAssignmentId                   String                    @db.Uuid
+  coveringAdminRoleAssignmentId                 String                    @db.Uuid
+  createdByUserId                               String                    @db.Uuid
+  reason                                        String                    @db.Text
+  startsAt                                      DateTime                  @db.Timestamptz(6)
+  endsAt                                        DateTime                  @db.Timestamptz(6)
+  revokedAt                                     DateTime?                 @db.Timestamptz(6)
+  status                                        String                    @db.VarChar(24)
+  organizationByOrganizationId                  Organization              @relation("AdminCoverageAssignment_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  roleAssignmentByAbsentAdminRoleAssignmentId   RoleAssignment            @relation("AdminCoverageAssignment_absentAdminRoleAssignmentId", fields: [absentAdminRoleAssignmentId], references: [id], onDelete: Restrict)
+  roleAssignmentByCoveringAdminRoleAssignmentId RoleAssignment            @relation("AdminCoverageAssignment_coveringAdminRoleAssignmentId", fields: [coveringAdminRoleAssignmentId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                         User                      @relation("AdminCoverageAssignment_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  adminCoverageScopeByCoverageAssignmentId      AdminCoverageScope[]      @relation("AdminCoverageScope_coverageAssignmentId")
+  adminCoveragePermissionByCoverageAssignmentId AdminCoveragePermission[] @relation("AdminCoveragePermission_coverageAssignmentId")
+  alertEscalationByCoverageAssignmentId         AlertEscalation[]         @relation("AlertEscalation_coverageAssignmentId")
+
+  @@index([organizationId])
+  @@index([absentAdminRoleAssignmentId])
+  @@index([coveringAdminRoleAssignmentId])
+  @@index([createdByUserId])
 }
+
 model AdminCoverageScope {
- id String @db.Uuid @id @default(uuid())
- coverageAssignmentId String @db.Uuid
- organizationUnitId String @db.Uuid
- adminCoverageAssignmentByCoverageAssignmentId AdminCoverageAssignment @relation("AdminCoverageScope_coverageAssignmentId", fields: [coverageAssignmentId], references: [id], onDelete: Restrict)
- organizationUnitByOrganizationUnitId OrganizationUnit @relation("AdminCoverageScope_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
- @@index([coverageAssignmentId])
- @@index([organizationUnitId])
- @@unique([coverageAssignmentId, organizationUnitId])
+  id                                            String                  @id @default(uuid()) @db.Uuid
+  coverageAssignmentId                          String                  @db.Uuid
+  organizationUnitId                            String                  @db.Uuid
+  adminCoverageAssignmentByCoverageAssignmentId AdminCoverageAssignment @relation("AdminCoverageScope_coverageAssignmentId", fields: [coverageAssignmentId], references: [id], onDelete: Restrict)
+  organizationUnitByOrganizationUnitId          OrganizationUnit        @relation("AdminCoverageScope_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
+
+  @@unique([coverageAssignmentId, organizationUnitId])
+  @@index([coverageAssignmentId])
+  @@index([organizationUnitId])
 }
+
 model AdminCoveragePermission {
- id String @db.Uuid @id @default(uuid())
- coverageAssignmentId String @db.Uuid
- permissionCode PermissionCode
- adminCoverageAssignmentByCoverageAssignmentId AdminCoverageAssignment @relation("AdminCoveragePermission_coverageAssignmentId", fields: [coverageAssignmentId], references: [id], onDelete: Restrict)
- @@index([coverageAssignmentId])
- @@unique([coverageAssignmentId, permissionCode])
+  id                                            String                  @id @default(uuid()) @db.Uuid
+  coverageAssignmentId                          String                  @db.Uuid
+  permissionCode                                PermissionCode
+  adminCoverageAssignmentByCoverageAssignmentId AdminCoverageAssignment @relation("AdminCoveragePermission_coverageAssignmentId", fields: [coverageAssignmentId], references: [id], onDelete: Restrict)
+
+  @@unique([coverageAssignmentId, permissionCode])
+  @@index([coverageAssignmentId])
 }
+
 model DataSource {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- name String @db.VarChar(160)
- connectorType DataSourceConnectorType
- lifecycleState DataSourceLifecycleState
- credentialSecretRef String? @db.VarChar(255)
- connectionConfig Json @db.JsonB
- createdByUserId String @db.Uuid
- activatedByUserId String? @db.Uuid
- createdAt DateTime @db.Timestamptz(6)
- activatedAt DateTime? @db.Timestamptz(6)
- disabledAt DateTime? @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("DataSource_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("DataSource_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- userByActivatedByUserId User? @relation("DataSource_activatedByUserId", fields: [activatedByUserId], references: [id], onDelete: Restrict)
- dataSourceAccessGrantByDataSourceId DataSourceAccessGrant[] @relation("DataSourceAccessGrant_dataSourceId")
- dataSourceActivationRequestByDataSourceId DataSourceActivationRequest[] @relation("DataSourceActivationRequest_dataSourceId")
- ingestionRunByDataSourceId IngestionRun[] @relation("IngestionRun_dataSourceId")
- dataQualityRuleByDataSourceId DataQualityRule[] @relation("DataQualityRule_dataSourceId")
- sourceValidationRunByDataSourceId SourceValidationRun[] @relation("SourceValidationRun_dataSourceId")
- physicalFieldByDataSourceId PhysicalField[] @relation("PhysicalField_dataSourceId")
- @@index([organizationId])
- @@index([createdByUserId])
- @@index([activatedByUserId])
+  id                                        String                        @id @default(uuid()) @db.Uuid
+  organizationId                            String                        @db.Uuid
+  name                                      String                        @db.VarChar(160)
+  connectorType                             DataSourceConnectorType
+  lifecycleState                            DataSourceLifecycleState
+  credentialSecretRef                       String?                       @db.VarChar(255)
+  connectionConfig                          Json                          @db.JsonB
+  createdByUserId                           String                        @db.Uuid
+  activatedByUserId                         String?                       @db.Uuid
+  createdAt                                 DateTime                      @db.Timestamptz(6)
+  activatedAt                               DateTime?                     @db.Timestamptz(6)
+  disabledAt                                DateTime?                     @db.Timestamptz(6)
+  organizationByOrganizationId              Organization                  @relation("DataSource_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                     User                          @relation("DataSource_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  userByActivatedByUserId                   User?                         @relation("DataSource_activatedByUserId", fields: [activatedByUserId], references: [id], onDelete: Restrict)
+  dataSourceAccessGrantByDataSourceId       DataSourceAccessGrant[]       @relation("DataSourceAccessGrant_dataSourceId")
+  dataSourceActivationRequestByDataSourceId DataSourceActivationRequest[] @relation("DataSourceActivationRequest_dataSourceId")
+  ingestionRunByDataSourceId                IngestionRun[]                @relation("IngestionRun_dataSourceId")
+  dataQualityRuleByDataSourceId             DataQualityRule[]             @relation("DataQualityRule_dataSourceId")
+  sourceValidationRunByDataSourceId         SourceValidationRun[]         @relation("SourceValidationRun_dataSourceId")
+  physicalFieldByDataSourceId               PhysicalField[]               @relation("PhysicalField_dataSourceId")
+
+  @@index([organizationId])
+  @@index([createdByUserId])
+  @@index([activatedByUserId])
 }
+
 model DataSourceAccessGrant {
- id String @db.Uuid @id @default(uuid())
- dataSourceId String @db.Uuid
- organizationUnitId String? @db.Uuid
- teamId String? @db.Uuid
- grantedByRoleAssignmentId String @db.Uuid
- status String @db.VarChar(20)
- effectiveFrom DateTime @db.Timestamptz(6)
- effectiveTo DateTime? @db.Timestamptz(6)
- dataSourceByDataSourceId DataSource @relation("DataSourceAccessGrant_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
- organizationUnitByOrganizationUnitId OrganizationUnit? @relation("DataSourceAccessGrant_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
- teamByTeamId Team? @relation("DataSourceAccessGrant_teamId", fields: [teamId], references: [id], onDelete: Restrict)
- roleAssignmentByGrantedByRoleAssignmentId RoleAssignment @relation("DataSourceAccessGrant_grantedByRoleAssignmentId", fields: [grantedByRoleAssignmentId], references: [id], onDelete: Restrict)
- dataSourceAccessPermissionByAccessGrantId DataSourceAccessPermission[] @relation("DataSourceAccessPermission_accessGrantId")
- @@index([dataSourceId])
- @@index([organizationUnitId])
- @@index([teamId])
- @@index([grantedByRoleAssignmentId])
+  id                                        String                       @id @default(uuid()) @db.Uuid
+  dataSourceId                              String                       @db.Uuid
+  organizationUnitId                        String?                      @db.Uuid
+  teamId                                    String?                      @db.Uuid
+  grantedByRoleAssignmentId                 String                       @db.Uuid
+  status                                    String                       @db.VarChar(20)
+  effectiveFrom                             DateTime                     @db.Timestamptz(6)
+  effectiveTo                               DateTime?                    @db.Timestamptz(6)
+  dataSourceByDataSourceId                  DataSource                   @relation("DataSourceAccessGrant_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
+  organizationUnitByOrganizationUnitId      OrganizationUnit?            @relation("DataSourceAccessGrant_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
+  teamByTeamId                              Team?                        @relation("DataSourceAccessGrant_teamId", fields: [teamId], references: [id], onDelete: Restrict)
+  roleAssignmentByGrantedByRoleAssignmentId RoleAssignment               @relation("DataSourceAccessGrant_grantedByRoleAssignmentId", fields: [grantedByRoleAssignmentId], references: [id], onDelete: Restrict)
+  dataSourceAccessPermissionByAccessGrantId DataSourceAccessPermission[] @relation("DataSourceAccessPermission_accessGrantId")
+
+  @@index([dataSourceId])
+  @@index([organizationUnitId])
+  @@index([teamId])
+  @@index([grantedByRoleAssignmentId])
 }
+
 model DataSourceAccessPermission {
- id String @db.Uuid @id @default(uuid())
- accessGrantId String @db.Uuid
- permissionCode PermissionCode
- dataSourceAccessGrantByAccessGrantId DataSourceAccessGrant @relation("DataSourceAccessPermission_accessGrantId", fields: [accessGrantId], references: [id], onDelete: Restrict)
- @@index([accessGrantId])
- @@unique([accessGrantId, permissionCode])
+  id                                   String                @id @default(uuid()) @db.Uuid
+  accessGrantId                        String                @db.Uuid
+  permissionCode                       PermissionCode
+  dataSourceAccessGrantByAccessGrantId DataSourceAccessGrant @relation("DataSourceAccessPermission_accessGrantId", fields: [accessGrantId], references: [id], onDelete: Restrict)
+
+  @@unique([accessGrantId, permissionCode])
+  @@index([accessGrantId])
 }
+
 model DataSourceActivationRequest {
- id String @db.Uuid @id @default(uuid())
- dataSourceId String @db.Uuid
- requestedByUserId String @db.Uuid
- reviewedByUserId String? @db.Uuid
- validationRunId String? @db.Uuid
- requestedAt DateTime @db.Timestamptz(6)
- reviewedAt DateTime? @db.Timestamptz(6)
- status ActivationRequestStatus
- requestNote String? @db.Text
- reviewNote String? @db.Text
- dataSourceByDataSourceId DataSource @relation("DataSourceActivationRequest_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
- userByRequestedByUserId User @relation("DataSourceActivationRequest_requestedByUserId", fields: [requestedByUserId], references: [id], onDelete: Restrict)
- userByReviewedByUserId User? @relation("DataSourceActivationRequest_reviewedByUserId", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
- sourceValidationRunByValidationRunId SourceValidationRun? @relation("DataSourceActivationRequest_validationRunId", fields: [validationRunId], references: [id], onDelete: Restrict)
- @@index([dataSourceId])
- @@index([requestedByUserId])
- @@index([reviewedByUserId])
- @@index([validationRunId])
+  id                                   String                  @id @default(uuid()) @db.Uuid
+  dataSourceId                         String                  @db.Uuid
+  requestedByUserId                    String                  @db.Uuid
+  reviewedByUserId                     String?                 @db.Uuid
+  validationRunId                      String?                 @db.Uuid
+  requestedAt                          DateTime                @db.Timestamptz(6)
+  reviewedAt                           DateTime?               @db.Timestamptz(6)
+  status                               ActivationRequestStatus
+  requestNote                          String?                 @db.Text
+  reviewNote                           String?                 @db.Text
+  dataSourceByDataSourceId             DataSource              @relation("DataSourceActivationRequest_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
+  userByRequestedByUserId              User                    @relation("DataSourceActivationRequest_requestedByUserId", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  userByReviewedByUserId               User?                   @relation("DataSourceActivationRequest_reviewedByUserId", fields: [reviewedByUserId], references: [id], onDelete: Restrict)
+  sourceValidationRunByValidationRunId SourceValidationRun?    @relation("DataSourceActivationRequest_validationRunId", fields: [validationRunId], references: [id], onDelete: Restrict)
+
+  @@index([dataSourceId])
+  @@index([requestedByUserId])
+  @@index([reviewedByUserId])
+  @@index([validationRunId])
 }
+
 model IngestionRun {
- id String @db.Uuid @id @default(uuid())
- dataSourceId String @db.Uuid
- startedByUserId String? @db.Uuid
- runMode IngestionRunMode
- scheduledAt DateTime? @db.Timestamptz(6)
- startedAt DateTime @db.Timestamptz(6)
- completedAt DateTime? @db.Timestamptz(6)
- status String @db.VarChar(24)
- recordsRead BigInt
- recordsAccepted BigInt
- recordsRejected BigInt
- failureCode String? @db.VarChar(80)
- dataSourceByDataSourceId DataSource @relation("IngestionRun_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
- userByStartedByUserId User? @relation("IngestionRun_startedByUserId", fields: [startedByUserId], references: [id], onDelete: Restrict)
- sourceValidationRunByIngestionRunId SourceValidationRun[] @relation("SourceValidationRun_ingestionRunId")
- @@index([dataSourceId])
- @@index([startedByUserId])
+  id                                  String                @id @default(uuid()) @db.Uuid
+  dataSourceId                        String                @db.Uuid
+  startedByUserId                     String?               @db.Uuid
+  runMode                             IngestionRunMode
+  scheduledAt                         DateTime?             @db.Timestamptz(6)
+  startedAt                           DateTime              @db.Timestamptz(6)
+  completedAt                         DateTime?             @db.Timestamptz(6)
+  status                              String                @db.VarChar(24)
+  recordsRead                         BigInt
+  recordsAccepted                     BigInt
+  recordsRejected                     BigInt
+  failureCode                         String?               @db.VarChar(80)
+  dataSourceByDataSourceId            DataSource            @relation("IngestionRun_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
+  userByStartedByUserId               User?                 @relation("IngestionRun_startedByUserId", fields: [startedByUserId], references: [id], onDelete: Restrict)
+  sourceValidationRunByIngestionRunId SourceValidationRun[] @relation("SourceValidationRun_ingestionRunId")
+
+  @@index([dataSourceId])
+  @@index([startedByUserId])
 }
+
 model DataQualityRule {
- id String @db.Uuid @id @default(uuid())
- dataSourceId String @db.Uuid
- createdByUserId String @db.Uuid
- ruleType DataQualityRuleType
- configuration Json @db.JsonB
- version Int
- status String @db.VarChar(20)
- createdAt DateTime @db.Timestamptz(6)
- dataSourceByDataSourceId DataSource @relation("DataQualityRule_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("DataQualityRule_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- sourceValidationResultByDataQualityRuleId SourceValidationResult[] @relation("SourceValidationResult_dataQualityRuleId")
- @@index([dataSourceId])
- @@index([createdByUserId])
+  id                                        String                   @id @default(uuid()) @db.Uuid
+  dataSourceId                              String                   @db.Uuid
+  createdByUserId                           String                   @db.Uuid
+  ruleType                                  DataQualityRuleType
+  configuration                             Json                     @db.JsonB
+  version                                   Int
+  status                                    String                   @db.VarChar(20)
+  createdAt                                 DateTime                 @db.Timestamptz(6)
+  dataSourceByDataSourceId                  DataSource               @relation("DataQualityRule_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                     User                     @relation("DataQualityRule_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  sourceValidationResultByDataQualityRuleId SourceValidationResult[] @relation("SourceValidationResult_dataQualityRuleId")
+
+  @@index([dataSourceId])
+  @@index([createdByUserId])
 }
+
 model SourceValidationRun {
- id String @db.Uuid @id @default(uuid())
- dataSourceId String @db.Uuid
- ingestionRunId String? @db.Uuid
- startedAt DateTime @db.Timestamptz(6)
- completedAt DateTime? @db.Timestamptz(6)
- overallStatus String @db.VarChar(24)
- qualityPolicyVersion String @db.VarChar(40)
- dataSourceByDataSourceId DataSource @relation("SourceValidationRun_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
- ingestionRunByIngestionRunId IngestionRun? @relation("SourceValidationRun_ingestionRunId", fields: [ingestionRunId], references: [id], onDelete: Restrict)
- dataSourceActivationRequestByValidationRunId DataSourceActivationRequest[] @relation("DataSourceActivationRequest_validationRunId")
- sourceValidationResultByValidationRunId SourceValidationResult[] @relation("SourceValidationResult_validationRunId")
- @@index([dataSourceId])
- @@index([ingestionRunId])
+  id                                           String                        @id @default(uuid()) @db.Uuid
+  dataSourceId                                 String                        @db.Uuid
+  ingestionRunId                               String?                       @db.Uuid
+  startedAt                                    DateTime                      @db.Timestamptz(6)
+  completedAt                                  DateTime?                     @db.Timestamptz(6)
+  overallStatus                                String                        @db.VarChar(24)
+  qualityPolicyVersion                         String                        @db.VarChar(40)
+  dataSourceByDataSourceId                     DataSource                    @relation("SourceValidationRun_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
+  ingestionRunByIngestionRunId                 IngestionRun?                 @relation("SourceValidationRun_ingestionRunId", fields: [ingestionRunId], references: [id], onDelete: Restrict)
+  dataSourceActivationRequestByValidationRunId DataSourceActivationRequest[] @relation("DataSourceActivationRequest_validationRunId")
+  sourceValidationResultByValidationRunId      SourceValidationResult[]      @relation("SourceValidationResult_validationRunId")
+
+  @@index([dataSourceId])
+  @@index([ingestionRunId])
 }
+
 model SourceValidationResult {
- id String @db.Uuid @id @default(uuid())
- validationRunId String @db.Uuid
- dataQualityRuleId String @db.Uuid
- outcome String @db.VarChar(24)
- checkedCount BigInt
- passedCount BigInt
- failedCount BigInt
- details Json? @db.JsonB
- sourceValidationRunByValidationRunId SourceValidationRun @relation("SourceValidationResult_validationRunId", fields: [validationRunId], references: [id], onDelete: Restrict)
- dataQualityRuleByDataQualityRuleId DataQualityRule @relation("SourceValidationResult_dataQualityRuleId", fields: [dataQualityRuleId], references: [id], onDelete: Restrict)
- @@index([validationRunId])
- @@index([dataQualityRuleId])
+  id                                   String              @id @default(uuid()) @db.Uuid
+  validationRunId                      String              @db.Uuid
+  dataQualityRuleId                    String              @db.Uuid
+  outcome                              String              @db.VarChar(24)
+  checkedCount                         BigInt
+  passedCount                          BigInt
+  failedCount                          BigInt
+  details                              Json?               @db.JsonB
+  sourceValidationRunByValidationRunId SourceValidationRun @relation("SourceValidationResult_validationRunId", fields: [validationRunId], references: [id], onDelete: Restrict)
+  dataQualityRuleByDataQualityRuleId   DataQualityRule     @relation("SourceValidationResult_dataQualityRuleId", fields: [dataQualityRuleId], references: [id], onDelete: Restrict)
+
+  @@index([validationRunId])
+  @@index([dataQualityRuleId])
 }
+
 model PhysicalField {
- id String @db.Uuid @id @default(uuid())
- dataSourceId String @db.Uuid
- namespaceName String? @db.VarChar(160)
- tableName String? @db.VarChar(160)
- fieldName String @db.VarChar(160)
- physicalDataType String @db.VarChar(80)
- schemaVersion Int
- discoveredAt DateTime @db.Timestamptz(6)
- dataSourceByDataSourceId DataSource @relation("PhysicalField_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
- fieldMappingByPhysicalFieldId FieldMapping[] @relation("FieldMapping_physicalFieldId")
- @@index([dataSourceId])
+  id                            String         @id @default(uuid()) @db.Uuid
+  dataSourceId                  String         @db.Uuid
+  namespaceName                 String?        @db.VarChar(160)
+  tableName                     String?        @db.VarChar(160)
+  fieldName                     String         @db.VarChar(160)
+  physicalDataType              String         @db.VarChar(80)
+  schemaVersion                 Int
+  discoveredAt                  DateTime       @db.Timestamptz(6)
+  dataSourceByDataSourceId      DataSource     @relation("PhysicalField_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
+  fieldMappingByPhysicalFieldId FieldMapping[] @relation("FieldMapping_physicalFieldId")
+
+  @@index([dataSourceId])
 }
+
 model SemanticVariable {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- code String @db.VarChar(80)
- name String @db.VarChar(160)
- dataType String @db.VarChar(64)
- description String? @db.Text
- status String @db.VarChar(20)
- createdAt DateTime @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("SemanticVariable_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- fieldMappingBySemanticVariableId FieldMapping[] @relation("FieldMapping_semanticVariableId")
- kpiFormulaVariableBySemanticVariableId KPIFormulaVariable[] @relation("KPIFormulaVariable_semanticVariableId")
- @@index([organizationId])
+  id                                     String               @id @default(uuid()) @db.Uuid
+  organizationId                         String               @db.Uuid
+  code                                   String               @db.VarChar(80)
+  name                                   String               @db.VarChar(160)
+  dataType                               String               @db.VarChar(64)
+  description                            String?              @db.Text
+  status                                 String               @db.VarChar(20)
+  createdAt                              DateTime             @db.Timestamptz(6)
+  organizationByOrganizationId           Organization         @relation("SemanticVariable_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  fieldMappingBySemanticVariableId       FieldMapping[]       @relation("FieldMapping_semanticVariableId")
+  kpiFormulaVariableBySemanticVariableId KPIFormulaVariable[] @relation("KPIFormulaVariable_semanticVariableId")
+
+  @@index([organizationId])
 }
+
 model FieldMapping {
- id String @db.Uuid @id @default(uuid())
- physicalFieldId String @db.Uuid
- semanticVariableId String @db.Uuid
- createdByUserId String @db.Uuid
- version Int
- mappingStatus String @db.VarChar(20)
- transformDsl String? @db.Text
- effectiveFrom DateTime @db.Timestamptz(6)
- effectiveTo DateTime? @db.Timestamptz(6)
- physicalFieldByPhysicalFieldId PhysicalField @relation("FieldMapping_physicalFieldId", fields: [physicalFieldId], references: [id], onDelete: Restrict)
- semanticVariableBySemanticVariableId SemanticVariable @relation("FieldMapping_semanticVariableId", fields: [semanticVariableId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("FieldMapping_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- @@index([physicalFieldId])
- @@index([semanticVariableId])
- @@index([createdByUserId])
+  id                                   String           @id @default(uuid()) @db.Uuid
+  physicalFieldId                      String           @db.Uuid
+  semanticVariableId                   String           @db.Uuid
+  createdByUserId                      String           @db.Uuid
+  version                              Int
+  mappingStatus                        String           @db.VarChar(20)
+  transformDsl                         String?          @db.Text
+  effectiveFrom                        DateTime         @db.Timestamptz(6)
+  effectiveTo                          DateTime?        @db.Timestamptz(6)
+  physicalFieldByPhysicalFieldId       PhysicalField    @relation("FieldMapping_physicalFieldId", fields: [physicalFieldId], references: [id], onDelete: Restrict)
+  semanticVariableBySemanticVariableId SemanticVariable @relation("FieldMapping_semanticVariableId", fields: [semanticVariableId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                User             @relation("FieldMapping_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([physicalFieldId])
+  @@index([semanticVariableId])
+  @@index([createdByUserId])
 }
+
 model ExportJob {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- requestedByUserId String @db.Uuid
- format ExportFormat
- status String @db.VarChar(24)
- requestedRowLimit Int
- actualRowCount BigInt?
- scopeSnapshot Json @db.JsonB
- storageKey String? @db.VarChar(500)
- downloadTokenHash String? @db.VarChar(255)
- createdAt DateTime @db.Timestamptz(6)
- completedAt DateTime? @db.Timestamptz(6)
- expiresAt DateTime? @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("ExportJob_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- userByRequestedByUserId User @relation("ExportJob_requestedByUserId", fields: [requestedByUserId], references: [id], onDelete: Restrict)
- @@index([organizationId])
- @@index([requestedByUserId])
+  id                           String       @id @default(uuid()) @db.Uuid
+  organizationId               String       @db.Uuid
+  requestedByUserId            String       @db.Uuid
+  format                       ExportFormat
+  status                       String       @db.VarChar(24)
+  requestedRowLimit            Int
+  actualRowCount               BigInt?
+  scopeSnapshot                Json         @db.JsonB
+  storageKey                   String?      @db.VarChar(500)
+  downloadTokenHash            String?      @db.VarChar(255)
+  createdAt                    DateTime     @db.Timestamptz(6)
+  completedAt                  DateTime?    @db.Timestamptz(6)
+  expiresAt                    DateTime?    @db.Timestamptz(6)
+  organizationByOrganizationId Organization @relation("ExportJob_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  userByRequestedByUserId      User         @relation("ExportJob_requestedByUserId", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@index([requestedByUserId])
 }
+
 model AuditEvent {
- id String @db.Uuid @id @default(uuid())
- actorDomain AuditActorDomain
- actorUserId String? @db.Uuid
- actorPlatformOperatorId String? @db.Uuid
- systemActorKey String? @db.VarChar(100)
- tenantId String? @db.Uuid
- organizationId String? @db.Uuid
- action String @db.VarChar(120)
- resourceType String @db.VarChar(80)
- resourceId String @db.Uuid
- outcome String @db.VarChar(24)
- reason String? @db.Text
- correlationId String @db.Uuid
- metadata Json @db.JsonB
- occurredAt DateTime @db.Timestamptz(6)
- userByActorUserId User? @relation("AuditEvent_actorUserId", fields: [actorUserId], references: [id], onDelete: Restrict)
- platformOperatorByActorPlatformOperatorId PlatformOperator? @relation("AuditEvent_actorPlatformOperatorId", fields: [actorPlatformOperatorId], references: [id], onDelete: Restrict)
- tenantByTenantId Tenant? @relation("AuditEvent_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
- organizationByOrganizationId Organization? @relation("AuditEvent_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- @@index([actorUserId])
- @@index([actorPlatformOperatorId])
- @@index([tenantId])
- @@index([organizationId])
+  id                                        String            @id @default(uuid()) @db.Uuid
+  actorDomain                               AuditActorDomain
+  actorUserId                               String?           @db.Uuid
+  actorPlatformOperatorId                   String?           @db.Uuid
+  systemActorKey                            String?           @db.VarChar(100)
+  tenantId                                  String?           @db.Uuid
+  organizationId                            String?           @db.Uuid
+  action                                    String            @db.VarChar(120)
+  resourceType                              String            @db.VarChar(80)
+  resourceId                                String            @db.Uuid
+  outcome                                   String            @db.VarChar(24)
+  reason                                    String?           @db.Text
+  correlationId                             String            @db.Uuid
+  metadata                                  Json              @db.JsonB
+  occurredAt                                DateTime          @db.Timestamptz(6)
+  userByActorUserId                         User?             @relation("AuditEvent_actorUserId", fields: [actorUserId], references: [id], onDelete: Restrict)
+  platformOperatorByActorPlatformOperatorId PlatformOperator? @relation("AuditEvent_actorPlatformOperatorId", fields: [actorPlatformOperatorId], references: [id], onDelete: Restrict)
+  tenantByTenantId                          Tenant?           @relation("AuditEvent_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+  organizationByOrganizationId              Organization?     @relation("AuditEvent_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([actorUserId])
+  @@index([actorPlatformOperatorId])
+  @@index([tenantId])
+  @@index([organizationId])
 }
+
 model KPIDefinition {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- createdByUserId String @db.Uuid
- code String @db.VarChar(80)
- name String @db.VarChar(200)
- businessDefinition String @db.Text
- unit String @db.VarChar(40)
- status String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("KPIDefinition_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("KPIDefinition_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- kpiDefinitionVersionByKpiDefinitionId KPIDefinitionVersion[] @relation("KPIDefinitionVersion_kpiDefinitionId")
- kpiAssignmentByKpiDefinitionId KPIAssignment[] @relation("KPIAssignment_kpiDefinitionId")
- @@index([organizationId])
- @@index([createdByUserId])
+  id                                    String                 @id @default(uuid()) @db.Uuid
+  organizationId                        String                 @db.Uuid
+  createdByUserId                       String                 @db.Uuid
+  code                                  String                 @db.VarChar(80)
+  name                                  String                 @db.VarChar(200)
+  businessDefinition                    String                 @db.Text
+  unit                                  String                 @db.VarChar(40)
+  status                                String                 @db.VarChar(24)
+  createdAt                             DateTime               @db.Timestamptz(6)
+  organizationByOrganizationId          Organization           @relation("KPIDefinition_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                 User                   @relation("KPIDefinition_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  kpiDefinitionVersionByKpiDefinitionId KPIDefinitionVersion[] @relation("KPIDefinitionVersion_kpiDefinitionId")
+  kpiAssignmentByKpiDefinitionId        KPIAssignment[]        @relation("KPIAssignment_kpiDefinitionId")
+
+  @@index([organizationId])
+  @@index([createdByUserId])
 }
+
 model KPIDefinitionVersion {
- id String @db.Uuid @id @default(uuid())
- kpiDefinitionId String @db.Uuid
- versionNo Int
- formulaDsl String @db.Text
- aggregation KpiAggregation
- effectiveFrom DateTime @db.Timestamptz(6)
- effectiveTo DateTime? @db.Timestamptz(6)
- status String @db.VarChar(24)
- kpiDefinitionByKpiDefinitionId KPIDefinition @relation("KPIDefinitionVersion_kpiDefinitionId", fields: [kpiDefinitionId], references: [id], onDelete: Restrict)
- kpiFormulaVariableByDefinitionVersionId KPIFormulaVariable[] @relation("KPIFormulaVariable_definitionVersionId")
- kpiObservationByDefinitionVersionId KPIObservation[] @relation("KPIObservation_definitionVersionId")
- @@index([kpiDefinitionId])
- @@unique([kpiDefinitionId, versionNo])
+  id                                      String               @id @default(uuid()) @db.Uuid
+  kpiDefinitionId                         String               @db.Uuid
+  versionNo                               Int
+  formulaDsl                              String               @db.Text
+  aggregation                             KpiAggregation
+  effectiveFrom                           DateTime             @db.Timestamptz(6)
+  effectiveTo                             DateTime?            @db.Timestamptz(6)
+  status                                  String               @db.VarChar(24)
+  kpiDefinitionByKpiDefinitionId          KPIDefinition        @relation("KPIDefinitionVersion_kpiDefinitionId", fields: [kpiDefinitionId], references: [id], onDelete: Restrict)
+  kpiFormulaVariableByDefinitionVersionId KPIFormulaVariable[] @relation("KPIFormulaVariable_definitionVersionId")
+  kpiObservationByDefinitionVersionId     KPIObservation[]     @relation("KPIObservation_definitionVersionId")
+
+  @@unique([kpiDefinitionId, versionNo])
+  @@index([kpiDefinitionId])
 }
+
 model KPIFormulaVariable {
- id String @db.Uuid @id @default(uuid())
- definitionVersionId String @db.Uuid
- semanticVariableId String @db.Uuid
- variableAlias String @db.VarChar(80)
- isRequired Boolean
- kpiDefinitionVersionByDefinitionVersionId KPIDefinitionVersion @relation("KPIFormulaVariable_definitionVersionId", fields: [definitionVersionId], references: [id], onDelete: Restrict)
- semanticVariableBySemanticVariableId SemanticVariable @relation("KPIFormulaVariable_semanticVariableId", fields: [semanticVariableId], references: [id], onDelete: Restrict)
- @@index([definitionVersionId])
- @@index([semanticVariableId])
- @@unique([definitionVersionId, variableAlias])
+  id                                        String               @id @default(uuid()) @db.Uuid
+  definitionVersionId                       String               @db.Uuid
+  semanticVariableId                        String               @db.Uuid
+  variableAlias                             String               @db.VarChar(80)
+  isRequired                                Boolean
+  kpiDefinitionVersionByDefinitionVersionId KPIDefinitionVersion @relation("KPIFormulaVariable_definitionVersionId", fields: [definitionVersionId], references: [id], onDelete: Restrict)
+  semanticVariableBySemanticVariableId      SemanticVariable     @relation("KPIFormulaVariable_semanticVariableId", fields: [semanticVariableId], references: [id], onDelete: Restrict)
+
+  @@unique([definitionVersionId, variableAlias])
+  @@index([definitionVersionId])
+  @@index([semanticVariableId])
 }
+
 model KPIAssignment {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- kpiDefinitionId String @db.Uuid
- targetOrganizationUnitId String? @db.Uuid
- targetTeamId String? @db.Uuid
- targetMemberUserId String? @db.Uuid
- targetTeamLeaderUserId String? @db.Uuid
- targetType KpiTargetType
- createdByUserId String @db.Uuid
- status String @db.VarChar(24)
- effectiveFrom DateTime @db.Timestamptz(6)
- effectiveTo DateTime? @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("KPIAssignment_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- kpiDefinitionByKpiDefinitionId KPIDefinition @relation("KPIAssignment_kpiDefinitionId", fields: [kpiDefinitionId], references: [id], onDelete: Restrict)
- organizationUnitByTargetOrganizationUnitId OrganizationUnit? @relation("KPIAssignment_targetOrganizationUnitId", fields: [targetOrganizationUnitId], references: [id], onDelete: Restrict)
- teamByTargetTeamId Team? @relation("KPIAssignment_targetTeamId", fields: [targetTeamId], references: [id], onDelete: Restrict)
- userByTargetMemberUserId User? @relation("KPIAssignment_targetMemberUserId", fields: [targetMemberUserId], references: [id], onDelete: Restrict)
- userByTargetTeamLeaderUserId User? @relation("KPIAssignment_targetTeamLeaderUserId", fields: [targetTeamLeaderUserId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("KPIAssignment_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- kpiTargetByAssignmentId KPITarget[] @relation("KPITarget_assignmentId")
- kpiObservationByAssignmentId KPIObservation[] @relation("KPIObservation_assignmentId")
- kpiStatusByAssignmentId KPIStatus[] @relation("KPIStatus_assignmentId")
- alertByAssignmentId Alert[] @relation("Alert_assignmentId")
- @@index([organizationId])
- @@index([kpiDefinitionId])
- @@index([targetOrganizationUnitId])
- @@index([targetTeamId])
- @@index([targetMemberUserId])
- @@index([targetTeamLeaderUserId])
- @@index([createdByUserId])
+  id                                         String            @id @default(uuid()) @db.Uuid
+  organizationId                             String            @db.Uuid
+  kpiDefinitionId                            String            @db.Uuid
+  targetOrganizationUnitId                   String?           @db.Uuid
+  targetTeamId                               String?           @db.Uuid
+  targetMemberUserId                         String?           @db.Uuid
+  targetTeamLeaderUserId                     String?           @db.Uuid
+  targetType                                 KpiTargetType
+  createdByUserId                            String            @db.Uuid
+  status                                     String            @db.VarChar(24)
+  effectiveFrom                              DateTime          @db.Timestamptz(6)
+  effectiveTo                                DateTime?         @db.Timestamptz(6)
+  organizationByOrganizationId               Organization      @relation("KPIAssignment_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  kpiDefinitionByKpiDefinitionId             KPIDefinition     @relation("KPIAssignment_kpiDefinitionId", fields: [kpiDefinitionId], references: [id], onDelete: Restrict)
+  organizationUnitByTargetOrganizationUnitId OrganizationUnit? @relation("KPIAssignment_targetOrganizationUnitId", fields: [targetOrganizationUnitId], references: [id], onDelete: Restrict)
+  teamByTargetTeamId                         Team?             @relation("KPIAssignment_targetTeamId", fields: [targetTeamId], references: [id], onDelete: Restrict)
+  userByTargetMemberUserId                   User?             @relation("KPIAssignment_targetMemberUserId", fields: [targetMemberUserId], references: [id], onDelete: Restrict)
+  userByTargetTeamLeaderUserId               User?             @relation("KPIAssignment_targetTeamLeaderUserId", fields: [targetTeamLeaderUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                      User              @relation("KPIAssignment_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  kpiTargetByAssignmentId                    KPITarget[]       @relation("KPITarget_assignmentId")
+  kpiObservationByAssignmentId               KPIObservation[]  @relation("KPIObservation_assignmentId")
+  kpiStatusByAssignmentId                    KPIStatus[]       @relation("KPIStatus_assignmentId")
+  alertByAssignmentId                        Alert[]           @relation("Alert_assignmentId")
+
+  @@index([organizationId])
+  @@index([kpiDefinitionId])
+  @@index([targetOrganizationUnitId])
+  @@index([targetTeamId])
+  @@index([targetMemberUserId])
+  @@index([targetTeamLeaderUserId])
+  @@index([createdByUserId])
 }
+
 model KPITarget {
- id String @db.Uuid @id @default(uuid())
- assignmentId String @db.Uuid
- versionNo Int
- targetValue Decimal @db.Decimal(20, 6)
- thresholdMode ThresholdMode
- comparisonOperator String @db.VarChar(12)
- direction String @db.VarChar(16)
- warningThreshold Decimal @db.Decimal(20, 6)
- criticalThreshold Decimal @db.Decimal(20, 6)
- inclusive Boolean
- thresholdUnit String @db.VarChar(40)
- effectiveFrom DateTime @db.Timestamptz(6)
- effectiveTo DateTime? @db.Timestamptz(6)
- kpiAssignmentByAssignmentId KPIAssignment @relation("KPITarget_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
- kpiObservationByTargetId KPIObservation[] @relation("KPIObservation_targetId")
- kpiStatusByTargetId KPIStatus[] @relation("KPIStatus_targetId")
- kpiBreachByTargetId KPIBreach[] @relation("KPIBreach_targetId")
- @@index([assignmentId])
- @@unique([assignmentId, versionNo])
+  id                          String           @id @default(uuid()) @db.Uuid
+  assignmentId                String           @db.Uuid
+  versionNo                   Int
+  targetValue                 Decimal          @db.Decimal(20, 6)
+  thresholdMode               ThresholdMode
+  comparisonOperator          String           @db.VarChar(12)
+  direction                   String           @db.VarChar(16)
+  warningThreshold            Decimal          @db.Decimal(20, 6)
+  criticalThreshold           Decimal          @db.Decimal(20, 6)
+  inclusive                   Boolean
+  thresholdUnit               String           @db.VarChar(40)
+  effectiveFrom               DateTime         @db.Timestamptz(6)
+  effectiveTo                 DateTime?        @db.Timestamptz(6)
+  kpiAssignmentByAssignmentId KPIAssignment    @relation("KPITarget_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
+  kpiObservationByTargetId    KPIObservation[] @relation("KPIObservation_targetId")
+  kpiStatusByTargetId         KPIStatus[]      @relation("KPIStatus_targetId")
+  kpiBreachByTargetId         KPIBreach[]      @relation("KPIBreach_targetId")
+
+  @@unique([assignmentId, versionNo])
+  @@index([assignmentId])
 }
+
 model KPIObservation {
- id String @db.Uuid @id @default(uuid())
- assignmentId String @db.Uuid
- definitionVersionId String @db.Uuid
- targetId String @db.Uuid
- periodType KpiPeriodType
- periodStart DateTime @db.Date
- periodEnd DateTime @db.Date
- value Decimal? @db.Decimal(20, 6)
- calculationOutcome KpiCalculationOutcome
- dataFreshness String @db.VarChar(24)
- calculatedAt DateTime? @db.Timestamptz(6)
- configVersion String @db.VarChar(80)
- kpiAssignmentByAssignmentId KPIAssignment @relation("KPIObservation_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
- kpiDefinitionVersionByDefinitionVersionId KPIDefinitionVersion @relation("KPIObservation_definitionVersionId", fields: [definitionVersionId], references: [id], onDelete: Restrict)
- kpiTargetByTargetId KPITarget @relation("KPIObservation_targetId", fields: [targetId], references: [id], onDelete: Restrict)
- aiInsightObservationByObservationId AIInsightObservation[] @relation("AIInsightObservation_observationId")
- kpiStatusByObservationId KPIStatus? @relation("KPIStatus_observationId")
- kpiBreachByObservationId KPIBreach[] @relation("KPIBreach_observationId")
- anomalyDetectionResultByObservationId AnomalyDetectionResult[] @relation("AnomalyDetectionResult_observationId")
- alertByObservationId Alert[] @relation("Alert_observationId")
- commentByObservationId Comment[] @relation("Comment_observationId")
- evidenceByObservationId Evidence[] @relation("Evidence_observationId")
- @@index([assignmentId])
- @@index([definitionVersionId])
- @@index([targetId])
+  id                                        String                   @id @default(uuid()) @db.Uuid
+  assignmentId                              String                   @db.Uuid
+  definitionVersionId                       String                   @db.Uuid
+  targetId                                  String                   @db.Uuid
+  periodType                                KpiPeriodType
+  periodStart                               DateTime                 @db.Date
+  periodEnd                                 DateTime                 @db.Date
+  value                                     Decimal?                 @db.Decimal(20, 6)
+  calculationOutcome                        KpiCalculationOutcome
+  dataFreshness                             String                   @db.VarChar(24)
+  calculatedAt                              DateTime?                @db.Timestamptz(6)
+  configVersion                             String                   @db.VarChar(80)
+  kpiAssignmentByAssignmentId               KPIAssignment            @relation("KPIObservation_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
+  kpiDefinitionVersionByDefinitionVersionId KPIDefinitionVersion     @relation("KPIObservation_definitionVersionId", fields: [definitionVersionId], references: [id], onDelete: Restrict)
+  kpiTargetByTargetId                       KPITarget                @relation("KPIObservation_targetId", fields: [targetId], references: [id], onDelete: Restrict)
+  aiInsightObservationByObservationId       AIInsightObservation[]   @relation("AIInsightObservation_observationId")
+  kpiStatusByObservationId                  KPIStatus?               @relation("KPIStatus_observationId")
+  kpiBreachByObservationId                  KPIBreach[]              @relation("KPIBreach_observationId")
+  anomalyDetectionResultByObservationId     AnomalyDetectionResult[] @relation("AnomalyDetectionResult_observationId")
+  alertByObservationId                      Alert[]                  @relation("Alert_observationId")
+  commentByObservationId                    Comment[]                @relation("Comment_observationId")
+  evidenceByObservationId                   Evidence[]               @relation("Evidence_observationId")
+
+  @@index([assignmentId])
+  @@index([definitionVersionId])
+  @@index([targetId])
 }
+
 model KPIStatus {
- id String @db.Uuid @id @default(uuid())
- assignmentId String @db.Uuid
- observationId String? @db.Uuid @unique
- targetId String @db.Uuid
- periodType KpiPeriodType
- periodStart DateTime @db.Date
- periodEnd DateTime @db.Date
- status KpiStatusCode
- configVersion String @db.VarChar(80)
- evaluatedAt DateTime @db.Timestamptz(6)
- kpiAssignmentByAssignmentId KPIAssignment @relation("KPIStatus_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
- kpiObservationByObservationId KPIObservation? @relation("KPIStatus_observationId", fields: [observationId], references: [id], onDelete: Restrict)
- kpiTargetByTargetId KPITarget @relation("KPIStatus_targetId", fields: [targetId], references: [id], onDelete: Restrict)
- @@index([assignmentId])
- @@index([targetId])
- @@unique([assignmentId, periodType, periodStart, periodEnd])
+  id                            String          @id @default(uuid()) @db.Uuid
+  assignmentId                  String          @db.Uuid
+  observationId                 String?         @unique @db.Uuid
+  targetId                      String          @db.Uuid
+  periodType                    KpiPeriodType
+  periodStart                   DateTime        @db.Date
+  periodEnd                     DateTime        @db.Date
+  status                        KpiStatusCode
+  configVersion                 String          @db.VarChar(80)
+  evaluatedAt                   DateTime        @db.Timestamptz(6)
+  kpiAssignmentByAssignmentId   KPIAssignment   @relation("KPIStatus_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
+  kpiObservationByObservationId KPIObservation? @relation("KPIStatus_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  kpiTargetByTargetId           KPITarget       @relation("KPIStatus_targetId", fields: [targetId], references: [id], onDelete: Restrict)
+
+  @@unique([assignmentId, periodType, periodStart, periodEnd])
+  @@index([assignmentId])
+  @@index([targetId])
 }
+
 model KPIBreach {
- id String @db.Uuid @id @default(uuid())
- observationId String @db.Uuid
- targetId String @db.Uuid
- breachType String @db.VarChar(32)
- detectedAt DateTime @db.Timestamptz(6)
- configVersion String @db.VarChar(80)
- kpiObservationByObservationId KPIObservation @relation("KPIBreach_observationId", fields: [observationId], references: [id], onDelete: Restrict)
- kpiTargetByTargetId KPITarget @relation("KPIBreach_targetId", fields: [targetId], references: [id], onDelete: Restrict)
- alertByKpiBreachId Alert? @relation("Alert_kpiBreachId")
- @@index([observationId])
- @@index([targetId])
+  id                            String         @id @default(uuid()) @db.Uuid
+  observationId                 String         @db.Uuid
+  targetId                      String         @db.Uuid
+  breachType                    String         @db.VarChar(32)
+  detectedAt                    DateTime       @db.Timestamptz(6)
+  configVersion                 String         @db.VarChar(80)
+  kpiObservationByObservationId KPIObservation @relation("KPIBreach_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  kpiTargetByTargetId           KPITarget      @relation("KPIBreach_targetId", fields: [targetId], references: [id], onDelete: Restrict)
+  alertByKpiBreachId            Alert?         @relation("Alert_kpiBreachId")
+
+  @@index([observationId])
+  @@index([targetId])
 }
+
 model AnomalyDetectionResult {
- id String @db.Uuid @id @default(uuid())
- observationId String @db.Uuid
- method AnomalyDetectionMethod
- baselineObservationCount Int
- minimumHistoryRequired Int @default(20)
- modifiedZScore Decimal? @db.Decimal(20, 6)
- threshold Decimal @db.Decimal(8, 4) @default(3.5)
- verdict AnomalyVerdict
- reasonCode String? @db.VarChar(40)
- detectedAt DateTime @db.Timestamptz(6)
- kpiObservationByObservationId KPIObservation @relation("AnomalyDetectionResult_observationId", fields: [observationId], references: [id], onDelete: Restrict)
- aiInsightAnomalyByAnomalyDetectionResultId AIInsightAnomaly[] @relation("AIInsightAnomaly_anomalyDetectionResultId")
- @@index([observationId])
+  id                                         String                 @id @default(uuid()) @db.Uuid
+  observationId                              String                 @db.Uuid
+  method                                     AnomalyDetectionMethod
+  baselineObservationCount                   Int
+  minimumHistoryRequired                     Int                    @default(20)
+  modifiedZScore                             Decimal?               @db.Decimal(20, 6)
+  threshold                                  Decimal                @default(3.5) @db.Decimal(8, 4)
+  verdict                                    AnomalyVerdict
+  reasonCode                                 String?                @db.VarChar(40)
+  detectedAt                                 DateTime               @db.Timestamptz(6)
+  kpiObservationByObservationId              KPIObservation         @relation("AnomalyDetectionResult_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  aiInsightAnomalyByAnomalyDetectionResultId AIInsightAnomaly[]     @relation("AIInsightAnomaly_anomalyDetectionResultId")
+
+  @@index([observationId])
 }
+
 model Alert {
- id String @db.Uuid @id @default(uuid())
- assignmentId String @db.Uuid
- observationId String? @db.Uuid
- kpiBreachId String @db.Uuid @unique
- acknowledgedByUserId String? @db.Uuid
- resolvedByUserId String? @db.Uuid
- lifecycleState AlertLifecycleState
- createdAt DateTime @db.Timestamptz(6)
- acknowledgedAt DateTime? @db.Timestamptz(6)
- resolvedAt DateTime? @db.Timestamptz(6)
- resolutionReason String? @db.Text
- escalationLevel Int
- followUpRequired Boolean
- kpiAssignmentByAssignmentId KPIAssignment @relation("Alert_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
- kpiObservationByObservationId KPIObservation? @relation("Alert_observationId", fields: [observationId], references: [id], onDelete: Restrict)
- kpiBreachByKpiBreachId KPIBreach @relation("Alert_kpiBreachId", fields: [kpiBreachId], references: [id], onDelete: Restrict)
- userByAcknowledgedByUserId User? @relation("Alert_acknowledgedByUserId", fields: [acknowledgedByUserId], references: [id], onDelete: Restrict)
- userByResolvedByUserId User? @relation("Alert_resolvedByUserId", fields: [resolvedByUserId], references: [id], onDelete: Restrict)
- aiInsightAlertByAlertId AIInsightAlert[] @relation("AIInsightAlert_alertId")
- alertEscalationByAlertId AlertEscalation[] @relation("AlertEscalation_alertId")
- rootCauseRecordByAlertId RootCauseRecord? @relation("RootCauseRecord_alertId")
- followUpRecordByAlertId FollowUpRecord? @relation("FollowUpRecord_alertId")
- commentByAlertId Comment[] @relation("Comment_alertId")
- evidenceByAlertId Evidence[] @relation("Evidence_alertId")
- @@index([assignmentId])
- @@index([observationId])
- @@index([acknowledgedByUserId])
- @@index([resolvedByUserId])
+  id                            String              @id @default(uuid()) @db.Uuid
+  assignmentId                  String              @db.Uuid
+  observationId                 String?             @db.Uuid
+  kpiBreachId                   String              @unique @db.Uuid
+  acknowledgedByUserId          String?             @db.Uuid
+  resolvedByUserId              String?             @db.Uuid
+  lifecycleState                AlertLifecycleState
+  createdAt                     DateTime            @db.Timestamptz(6)
+  acknowledgedAt                DateTime?           @db.Timestamptz(6)
+  resolvedAt                    DateTime?           @db.Timestamptz(6)
+  resolutionReason              String?             @db.Text
+  escalationLevel               Int
+  followUpRequired              Boolean
+  kpiAssignmentByAssignmentId   KPIAssignment       @relation("Alert_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
+  kpiObservationByObservationId KPIObservation?     @relation("Alert_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  kpiBreachByKpiBreachId        KPIBreach           @relation("Alert_kpiBreachId", fields: [kpiBreachId], references: [id], onDelete: Restrict)
+  userByAcknowledgedByUserId    User?               @relation("Alert_acknowledgedByUserId", fields: [acknowledgedByUserId], references: [id], onDelete: Restrict)
+  userByResolvedByUserId        User?               @relation("Alert_resolvedByUserId", fields: [resolvedByUserId], references: [id], onDelete: Restrict)
+  aiInsightAlertByAlertId       AIInsightAlert[]    @relation("AIInsightAlert_alertId")
+  alertEscalationByAlertId      AlertEscalation[]   @relation("AlertEscalation_alertId")
+  rootCauseRecordByAlertId      RootCauseRecord?    @relation("RootCauseRecord_alertId")
+  followUpRecordByAlertId       FollowUpRecord?     @relation("FollowUpRecord_alertId")
+  commentByAlertId              Comment[]           @relation("Comment_alertId")
+  evidenceByAlertId             Evidence[]          @relation("Evidence_alertId")
+
+  @@index([assignmentId])
+  @@index([observationId])
+  @@index([acknowledgedByUserId])
+  @@index([resolvedByUserId])
 }
+
 model AlertEscalation {
- id String @db.Uuid @id @default(uuid())
- alertId String @db.Uuid
- recipientUserId String? @db.Uuid
- coverageAssignmentId String? @db.Uuid
- escalationLevel Int
- escalatedAt DateTime @db.Timestamptz(6)
- reason String? @db.Text
- alertByAlertId Alert @relation("AlertEscalation_alertId", fields: [alertId], references: [id], onDelete: Restrict)
- userByRecipientUserId User? @relation("AlertEscalation_recipientUserId", fields: [recipientUserId], references: [id], onDelete: Restrict)
- adminCoverageAssignmentByCoverageAssignmentId AdminCoverageAssignment? @relation("AlertEscalation_coverageAssignmentId", fields: [coverageAssignmentId], references: [id], onDelete: Restrict)
- @@index([alertId])
- @@index([recipientUserId])
- @@index([coverageAssignmentId])
+  id                                            String                   @id @default(uuid()) @db.Uuid
+  alertId                                       String                   @db.Uuid
+  recipientUserId                               String?                  @db.Uuid
+  coverageAssignmentId                          String?                  @db.Uuid
+  escalationLevel                               Int
+  escalatedAt                                   DateTime                 @db.Timestamptz(6)
+  reason                                        String?                  @db.Text
+  alertByAlertId                                Alert                    @relation("AlertEscalation_alertId", fields: [alertId], references: [id], onDelete: Restrict)
+  userByRecipientUserId                         User?                    @relation("AlertEscalation_recipientUserId", fields: [recipientUserId], references: [id], onDelete: Restrict)
+  adminCoverageAssignmentByCoverageAssignmentId AdminCoverageAssignment? @relation("AlertEscalation_coverageAssignmentId", fields: [coverageAssignmentId], references: [id], onDelete: Restrict)
+
+  @@index([alertId])
+  @@index([recipientUserId])
+  @@index([coverageAssignmentId])
 }
+
 model RootCauseCategory {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- createdByUserId String? @db.Uuid
- name String @db.VarChar(160)
- isDefault Boolean
- status RootCauseCategoryStatus
- createdAt DateTime @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("RootCauseCategory_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User? @relation("RootCauseCategory_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- rootCauseRecordByCategoryId RootCauseRecord[] @relation("RootCauseRecord_categoryId")
- @@index([organizationId])
- @@index([createdByUserId])
+  id                           String                  @id @default(uuid()) @db.Uuid
+  organizationId               String                  @db.Uuid
+  createdByUserId              String?                 @db.Uuid
+  name                         String                  @db.VarChar(160)
+  isDefault                    Boolean
+  status                       RootCauseCategoryStatus
+  createdAt                    DateTime                @db.Timestamptz(6)
+  organizationByOrganizationId Organization            @relation("RootCauseCategory_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId        User?                   @relation("RootCauseCategory_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  rootCauseRecordByCategoryId  RootCauseRecord[]       @relation("RootCauseRecord_categoryId")
+
+  @@index([organizationId])
+  @@index([createdByUserId])
 }
+
 model RootCauseRecord {
- id String @db.Uuid @id @default(uuid())
- alertId String @db.Uuid @unique
- categoryId String @db.Uuid
- createdByUserId String @db.Uuid
- updatedByUserId String? @db.Uuid
- note String @db.Text
- createdAt DateTime @db.Timestamptz(6)
- updatedAt DateTime? @db.Timestamptz(6)
- alertByAlertId Alert @relation("RootCauseRecord_alertId", fields: [alertId], references: [id], onDelete: Restrict)
- rootCauseCategoryByCategoryId RootCauseCategory @relation("RootCauseRecord_categoryId", fields: [categoryId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("RootCauseRecord_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- userByUpdatedByUserId User? @relation("RootCauseRecord_updatedByUserId", fields: [updatedByUserId], references: [id], onDelete: Restrict)
- @@index([categoryId])
- @@index([createdByUserId])
- @@index([updatedByUserId])
+  id                            String            @id @default(uuid()) @db.Uuid
+  alertId                       String            @unique @db.Uuid
+  categoryId                    String            @db.Uuid
+  createdByUserId               String            @db.Uuid
+  updatedByUserId               String?           @db.Uuid
+  note                          String            @db.Text
+  createdAt                     DateTime          @db.Timestamptz(6)
+  updatedAt                     DateTime?         @db.Timestamptz(6)
+  alertByAlertId                Alert             @relation("RootCauseRecord_alertId", fields: [alertId], references: [id], onDelete: Restrict)
+  rootCauseCategoryByCategoryId RootCauseCategory @relation("RootCauseRecord_categoryId", fields: [categoryId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId         User              @relation("RootCauseRecord_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  userByUpdatedByUserId         User?             @relation("RootCauseRecord_updatedByUserId", fields: [updatedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([categoryId])
+  @@index([createdByUserId])
+  @@index([updatedByUserId])
 }
+
 model FollowUpRecord {
- id String @db.Uuid @id @default(uuid())
- alertId String @db.Uuid @unique
- updatedByUserId String @db.Uuid
- status FollowUpStatus
- summary String? @db.Text
- requiredForResolution Boolean
- updatedAt DateTime @db.Timestamptz(6)
- alertByAlertId Alert @relation("FollowUpRecord_alertId", fields: [alertId], references: [id], onDelete: Restrict)
- userByUpdatedByUserId User @relation("FollowUpRecord_updatedByUserId", fields: [updatedByUserId], references: [id], onDelete: Restrict)
- @@index([updatedByUserId])
+  id                    String         @id @default(uuid()) @db.Uuid
+  alertId               String         @unique @db.Uuid
+  updatedByUserId       String         @db.Uuid
+  status                FollowUpStatus
+  summary               String?        @db.Text
+  requiredForResolution Boolean
+  updatedAt             DateTime       @db.Timestamptz(6)
+  alertByAlertId        Alert          @relation("FollowUpRecord_alertId", fields: [alertId], references: [id], onDelete: Restrict)
+  userByUpdatedByUserId User           @relation("FollowUpRecord_updatedByUserId", fields: [updatedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([updatedByUserId])
 }
+
 model TeamActivity {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- teamId String @db.Uuid
- ownerUserId String @db.Uuid
- createdByUserId String @db.Uuid
- title String @db.VarChar(200)
- description String? @db.Text
- dueAt DateTime? @db.Timestamptz(6)
- status String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- completedAt DateTime? @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("TeamActivity_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- teamByTeamId Team @relation("TeamActivity_teamId", fields: [teamId], references: [id], onDelete: Restrict)
- userByOwnerUserId User @relation("TeamActivity_ownerUserId", fields: [ownerUserId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("TeamActivity_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- commentByTeamActivityId Comment[] @relation("Comment_teamActivityId")
- evidenceByTeamActivityId Evidence[] @relation("Evidence_teamActivityId")
- @@index([organizationId])
- @@index([teamId])
- @@index([ownerUserId])
- @@index([createdByUserId])
+  id                           String       @id @default(uuid()) @db.Uuid
+  organizationId               String       @db.Uuid
+  teamId                       String       @db.Uuid
+  ownerUserId                  String       @db.Uuid
+  createdByUserId              String       @db.Uuid
+  title                        String       @db.VarChar(200)
+  description                  String?      @db.Text
+  dueAt                        DateTime?    @db.Timestamptz(6)
+  status                       String       @db.VarChar(24)
+  createdAt                    DateTime     @db.Timestamptz(6)
+  completedAt                  DateTime?    @db.Timestamptz(6)
+  organizationByOrganizationId Organization @relation("TeamActivity_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  teamByTeamId                 Team         @relation("TeamActivity_teamId", fields: [teamId], references: [id], onDelete: Restrict)
+  userByOwnerUserId            User         @relation("TeamActivity_ownerUserId", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId        User         @relation("TeamActivity_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  commentByTeamActivityId      Comment[]    @relation("Comment_teamActivityId")
+  evidenceByTeamActivityId     Evidence[]   @relation("Evidence_teamActivityId")
+
+  @@index([organizationId])
+  @@index([teamId])
+  @@index([ownerUserId])
+  @@index([createdByUserId])
 }
+
 model Comment {
- id String @db.Uuid @id @default(uuid())
- authorUserId String @db.Uuid
- alertId String? @db.Uuid
- observationId String? @db.Uuid
- teamActivityId String? @db.Uuid
- commentType CommentType
- body String @db.Text
- createdAt DateTime @db.Timestamptz(6)
- userByAuthorUserId User @relation("Comment_authorUserId", fields: [authorUserId], references: [id], onDelete: Restrict)
- alertByAlertId Alert? @relation("Comment_alertId", fields: [alertId], references: [id], onDelete: Restrict)
- kpiObservationByObservationId KPIObservation? @relation("Comment_observationId", fields: [observationId], references: [id], onDelete: Restrict)
- teamActivityByTeamActivityId TeamActivity? @relation("Comment_teamActivityId", fields: [teamActivityId], references: [id], onDelete: Restrict)
- @@index([authorUserId])
- @@index([alertId])
- @@index([observationId])
- @@index([teamActivityId])
+  id                            String          @id @default(uuid()) @db.Uuid
+  authorUserId                  String          @db.Uuid
+  alertId                       String?         @db.Uuid
+  observationId                 String?         @db.Uuid
+  teamActivityId                String?         @db.Uuid
+  commentType                   CommentType
+  body                          String          @db.Text
+  createdAt                     DateTime        @db.Timestamptz(6)
+  userByAuthorUserId            User            @relation("Comment_authorUserId", fields: [authorUserId], references: [id], onDelete: Restrict)
+  alertByAlertId                Alert?          @relation("Comment_alertId", fields: [alertId], references: [id], onDelete: Restrict)
+  kpiObservationByObservationId KPIObservation? @relation("Comment_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  teamActivityByTeamActivityId  TeamActivity?   @relation("Comment_teamActivityId", fields: [teamActivityId], references: [id], onDelete: Restrict)
+
+  @@index([authorUserId])
+  @@index([alertId])
+  @@index([observationId])
+  @@index([teamActivityId])
 }
+
 model Evidence {
- id String @db.Uuid @id @default(uuid())
- uploadedByUserId String @db.Uuid
- alertId String? @db.Uuid
- observationId String? @db.Uuid
- teamActivityId String? @db.Uuid
- createdAt DateTime @db.Timestamptz(6)
- retentionUntil DateTime? @db.Timestamptz(6)
- userByUploadedByUserId User @relation("Evidence_uploadedByUserId", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
- alertByAlertId Alert? @relation("Evidence_alertId", fields: [alertId], references: [id], onDelete: Restrict)
- kpiObservationByObservationId KPIObservation? @relation("Evidence_observationId", fields: [observationId], references: [id], onDelete: Restrict)
- teamActivityByTeamActivityId TeamActivity? @relation("Evidence_teamActivityId", fields: [teamActivityId], references: [id], onDelete: Restrict)
- evidenceVersionByEvidenceId EvidenceVersion[] @relation("EvidenceVersion_evidenceId")
- @@index([uploadedByUserId])
- @@index([alertId])
- @@index([observationId])
- @@index([teamActivityId])
+  id                            String            @id @default(uuid()) @db.Uuid
+  uploadedByUserId              String            @db.Uuid
+  alertId                       String?           @db.Uuid
+  observationId                 String?           @db.Uuid
+  teamActivityId                String?           @db.Uuid
+  createdAt                     DateTime          @db.Timestamptz(6)
+  retentionUntil                DateTime?         @db.Timestamptz(6)
+  userByUploadedByUserId        User              @relation("Evidence_uploadedByUserId", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  alertByAlertId                Alert?            @relation("Evidence_alertId", fields: [alertId], references: [id], onDelete: Restrict)
+  kpiObservationByObservationId KPIObservation?   @relation("Evidence_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  teamActivityByTeamActivityId  TeamActivity?     @relation("Evidence_teamActivityId", fields: [teamActivityId], references: [id], onDelete: Restrict)
+  evidenceVersionByEvidenceId   EvidenceVersion[] @relation("EvidenceVersion_evidenceId")
+
+  @@index([uploadedByUserId])
+  @@index([alertId])
+  @@index([observationId])
+  @@index([teamActivityId])
 }
+
 model EvidenceVersion {
- id String @db.Uuid @id @default(uuid())
- evidenceId String @db.Uuid
- versionNo Int
- storageKey String @db.VarChar(500)
- fileName String @db.VarChar(255)
- mediaType String @db.VarChar(80)
- sizeBytes BigInt
- sha256 String @db.Char(64)
- scanStatus EvidenceScanStatus
- scannedAt DateTime? @db.Timestamptz(6)
- uploadedAt DateTime @db.Timestamptz(6)
- evidenceByEvidenceId Evidence @relation("EvidenceVersion_evidenceId", fields: [evidenceId], references: [id], onDelete: Restrict)
- @@index([evidenceId])
- @@unique([evidenceId, versionNo])
+  id                   String             @id @default(uuid()) @db.Uuid
+  evidenceId           String             @db.Uuid
+  versionNo            Int
+  storageKey           String             @db.VarChar(500)
+  fileName             String             @db.VarChar(255)
+  mediaType            String             @db.VarChar(80)
+  sizeBytes            BigInt
+  sha256               String             @db.Char(64)
+  scanStatus           EvidenceScanStatus
+  scannedAt            DateTime?          @db.Timestamptz(6)
+  uploadedAt           DateTime           @db.Timestamptz(6)
+  evidenceByEvidenceId Evidence           @relation("EvidenceVersion_evidenceId", fields: [evidenceId], references: [id], onDelete: Restrict)
+
+  @@unique([evidenceId, versionNo])
+  @@index([evidenceId])
 }
+
 model Notification {
- id String @db.Uuid @id @default(uuid())
- recipientUserId String? @db.Uuid
- recipientPlatformOperatorId String? @db.Uuid
- notificationType String @db.VarChar(80)
- title String @db.VarChar(200)
- bodySummary String? @db.Text
- createdAt DateTime @db.Timestamptz(6)
- readAt DateTime? @db.Timestamptz(6)
- userByRecipientUserId User? @relation("Notification_recipientUserId", fields: [recipientUserId], references: [id], onDelete: Restrict)
- platformOperatorByRecipientPlatformOperatorId PlatformOperator? @relation("Notification_recipientPlatformOperatorId", fields: [recipientPlatformOperatorId], references: [id], onDelete: Restrict)
- notificationDeliveryAttemptByNotificationId NotificationDeliveryAttempt[] @relation("NotificationDeliveryAttempt_notificationId")
- @@index([recipientUserId])
- @@index([recipientPlatformOperatorId])
+  id                                            String                        @id @default(uuid()) @db.Uuid
+  recipientUserId                               String?                       @db.Uuid
+  recipientPlatformOperatorId                   String?                       @db.Uuid
+  notificationType                              String                        @db.VarChar(80)
+  title                                         String                        @db.VarChar(200)
+  bodySummary                                   String?                       @db.Text
+  createdAt                                     DateTime                      @db.Timestamptz(6)
+  readAt                                        DateTime?                     @db.Timestamptz(6)
+  userByRecipientUserId                         User?                         @relation("Notification_recipientUserId", fields: [recipientUserId], references: [id], onDelete: Restrict)
+  platformOperatorByRecipientPlatformOperatorId PlatformOperator?             @relation("Notification_recipientPlatformOperatorId", fields: [recipientPlatformOperatorId], references: [id], onDelete: Restrict)
+  notificationDeliveryAttemptByNotificationId   NotificationDeliveryAttempt[] @relation("NotificationDeliveryAttempt_notificationId")
+
+  @@index([recipientUserId])
+  @@index([recipientPlatformOperatorId])
 }
+
 model NotificationDeliveryAttempt {
- id String @db.Uuid @id @default(uuid())
- notificationId String @db.Uuid
- channel NotificationChannel
- attemptNo Int
- status String @db.VarChar(24)
- attemptedAt DateTime? @db.Timestamptz(6)
- retryAfterAt DateTime? @db.Timestamptz(6)
- failureCode String? @db.VarChar(80)
- notificationByNotificationId Notification @relation("NotificationDeliveryAttempt_notificationId", fields: [notificationId], references: [id], onDelete: Restrict)
- @@index([notificationId])
- @@unique([notificationId, attemptNo])
+  id                           String              @id @default(uuid()) @db.Uuid
+  notificationId               String              @db.Uuid
+  channel                      NotificationChannel
+  attemptNo                    Int
+  status                       String              @db.VarChar(24)
+  attemptedAt                  DateTime?           @db.Timestamptz(6)
+  retryAfterAt                 DateTime?           @db.Timestamptz(6)
+  failureCode                  String?             @db.VarChar(80)
+  notificationByNotificationId Notification        @relation("NotificationDeliveryAttempt_notificationId", fields: [notificationId], references: [id], onDelete: Restrict)
+
+  @@unique([notificationId, attemptNo])
+  @@index([notificationId])
 }
+
 model Organization {
- id String @db.Uuid @id @default(uuid())
- tenantId String @db.Uuid @unique
- name String @db.VarChar(200)
- industry String? @db.VarChar(100)
- timezone String @db.VarChar(64)
- status String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- tenantByTenantId Tenant @relation("Organization_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
- aiInsightByOrganizationId AIInsight[] @relation("AIInsight_organizationId")
- organizationStructureDraftByOrganizationId OrganizationStructureDraft[] @relation("OrganizationStructureDraft_organizationId")
- userByOrganizationId User[] @relation("User_organizationId")
- customerInvitationByOrganizationId CustomerInvitation[] @relation("CustomerInvitation_organizationId")
- adminCoverageAssignmentByOrganizationId AdminCoverageAssignment[] @relation("AdminCoverageAssignment_organizationId")
- dataSourceByOrganizationId DataSource[] @relation("DataSource_organizationId")
- semanticVariableByOrganizationId SemanticVariable[] @relation("SemanticVariable_organizationId")
- exportJobByOrganizationId ExportJob[] @relation("ExportJob_organizationId")
- auditEventByOrganizationId AuditEvent[] @relation("AuditEvent_organizationId")
- kpiDefinitionByOrganizationId KPIDefinition[] @relation("KPIDefinition_organizationId")
- kpiAssignmentByOrganizationId KPIAssignment[] @relation("KPIAssignment_organizationId")
- rootCauseCategoryByOrganizationId RootCauseCategory[] @relation("RootCauseCategory_organizationId")
- teamActivityByOrganizationId TeamActivity[] @relation("TeamActivity_organizationId")
- organizationUnitByOrganizationId OrganizationUnit[] @relation("OrganizationUnit_organizationId")
- teamByOrganizationId Team[] @relation("Team_organizationId")
+  id                                         String                       @id @default(uuid()) @db.Uuid
+  tenantId                                   String                       @unique @db.Uuid
+  name                                       String                       @db.VarChar(200)
+  industry                                   String?                      @db.VarChar(100)
+  timezone                                   String                       @db.VarChar(64)
+  status                                     String                       @db.VarChar(24)
+  createdAt                                  DateTime                     @db.Timestamptz(6)
+  tenantByTenantId                           Tenant                       @relation("Organization_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+  aiInsightByOrganizationId                  AIInsight[]                  @relation("AIInsight_organizationId")
+  organizationStructureDraftByOrganizationId OrganizationStructureDraft[] @relation("OrganizationStructureDraft_organizationId")
+  userByOrganizationId                       User[]                       @relation("User_organizationId")
+  customerInvitationByOrganizationId         CustomerInvitation[]         @relation("CustomerInvitation_organizationId")
+  adminCoverageAssignmentByOrganizationId    AdminCoverageAssignment[]    @relation("AdminCoverageAssignment_organizationId")
+  dataSourceByOrganizationId                 DataSource[]                 @relation("DataSource_organizationId")
+  semanticVariableByOrganizationId           SemanticVariable[]           @relation("SemanticVariable_organizationId")
+  exportJobByOrganizationId                  ExportJob[]                  @relation("ExportJob_organizationId")
+  auditEventByOrganizationId                 AuditEvent[]                 @relation("AuditEvent_organizationId")
+  kpiDefinitionByOrganizationId              KPIDefinition[]              @relation("KPIDefinition_organizationId")
+  kpiAssignmentByOrganizationId              KPIAssignment[]              @relation("KPIAssignment_organizationId")
+  rootCauseCategoryByOrganizationId          RootCauseCategory[]          @relation("RootCauseCategory_organizationId")
+  teamActivityByOrganizationId               TeamActivity[]               @relation("TeamActivity_organizationId")
+  organizationUnitByOrganizationId           OrganizationUnit[]           @relation("OrganizationUnit_organizationId")
+  teamByOrganizationId                       Team[]                       @relation("Team_organizationId")
 }
+
 model OrganizationUnit {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- parentUnitId String? @db.Uuid
- name String @db.VarChar(200)
- unitType String @db.VarChar(80)
- status String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("OrganizationUnit_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- parentUnit OrganizationUnit? @relation("OrganizationUnit_parentUnitId", fields: [parentUnitId], references: [id], onDelete: Restrict)
- roleAssignmentScopeByOrganizationUnitId RoleAssignmentScope[] @relation("RoleAssignmentScope_organizationUnitId")
- customerInvitationScopeByOrganizationUnitId CustomerInvitationScope[] @relation("CustomerInvitationScope_organizationUnitId")
- adminCoverageScopeByOrganizationUnitId AdminCoverageScope[] @relation("AdminCoverageScope_organizationUnitId")
- dataSourceAccessGrantByOrganizationUnitId DataSourceAccessGrant[] @relation("DataSourceAccessGrant_organizationUnitId")
- kpiAssignmentByTargetOrganizationUnitId KPIAssignment[] @relation("KPIAssignment_targetOrganizationUnitId")
- childUnits OrganizationUnit[] @relation("OrganizationUnit_parentUnitId")
- teamByOrganizationUnitId Team[] @relation("Team_organizationUnitId")
- @@index([organizationId])
- @@index([parentUnitId])
+  id                                          String                    @id @default(uuid()) @db.Uuid
+  organizationId                              String                    @db.Uuid
+  parentUnitId                                String?                   @db.Uuid
+  name                                        String                    @db.VarChar(200)
+  unitType                                    String                    @db.VarChar(80)
+  status                                      String                    @db.VarChar(24)
+  createdAt                                   DateTime                  @db.Timestamptz(6)
+  organizationByOrganizationId                Organization              @relation("OrganizationUnit_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  parentUnit                                  OrganizationUnit?         @relation("OrganizationUnit_parentUnitId", fields: [parentUnitId], references: [id], onDelete: Restrict)
+  roleAssignmentScopeByOrganizationUnitId     RoleAssignmentScope[]     @relation("RoleAssignmentScope_organizationUnitId")
+  customerInvitationScopeByOrganizationUnitId CustomerInvitationScope[] @relation("CustomerInvitationScope_organizationUnitId")
+  adminCoverageScopeByOrganizationUnitId      AdminCoverageScope[]      @relation("AdminCoverageScope_organizationUnitId")
+  dataSourceAccessGrantByOrganizationUnitId   DataSourceAccessGrant[]   @relation("DataSourceAccessGrant_organizationUnitId")
+  kpiAssignmentByTargetOrganizationUnitId     KPIAssignment[]           @relation("KPIAssignment_targetOrganizationUnitId")
+  childUnits                                  OrganizationUnit[]        @relation("OrganizationUnit_parentUnitId")
+  teamByOrganizationUnitId                    Team[]                    @relation("Team_organizationUnitId")
+
+  @@index([organizationId])
+  @@index([parentUnitId])
 }
+
 model Team {
- id String @db.Uuid @id @default(uuid())
- organizationId String @db.Uuid
- organizationUnitId String @db.Uuid
- name String @db.VarChar(150)
- status String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- organizationByOrganizationId Organization @relation("Team_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
- organizationUnitByOrganizationUnitId OrganizationUnit @relation("Team_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
- customerInvitationByInitialTeamId CustomerInvitation[] @relation("CustomerInvitation_initialTeamId")
- dataSourceAccessGrantByTeamId DataSourceAccessGrant[] @relation("DataSourceAccessGrant_teamId")
- kpiAssignmentByTargetTeamId KPIAssignment[] @relation("KPIAssignment_targetTeamId")
- teamActivityByTeamId TeamActivity[] @relation("TeamActivity_teamId")
- teamLeaderAssignmentByTeamId TeamLeaderAssignment[] @relation("TeamLeaderAssignment_teamId")
- teamMembershipByTeamId TeamMembership[] @relation("TeamMembership_teamId")
- transferRequestBySourceTeamId TransferRequest[] @relation("TransferRequest_sourceTeamId")
- transferRequestByDestinationTeamId TransferRequest[] @relation("TransferRequest_destinationTeamId")
- @@index([organizationId])
- @@index([organizationUnitId])
+  id                                   String                  @id @default(uuid()) @db.Uuid
+  organizationId                       String                  @db.Uuid
+  organizationUnitId                   String                  @db.Uuid
+  name                                 String                  @db.VarChar(150)
+  status                               String                  @db.VarChar(24)
+  createdAt                            DateTime                @db.Timestamptz(6)
+  organizationByOrganizationId         Organization            @relation("Team_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  organizationUnitByOrganizationUnitId OrganizationUnit        @relation("Team_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
+  customerInvitationByInitialTeamId    CustomerInvitation[]    @relation("CustomerInvitation_initialTeamId")
+  dataSourceAccessGrantByTeamId        DataSourceAccessGrant[] @relation("DataSourceAccessGrant_teamId")
+  kpiAssignmentByTargetTeamId          KPIAssignment[]         @relation("KPIAssignment_targetTeamId")
+  teamActivityByTeamId                 TeamActivity[]          @relation("TeamActivity_teamId")
+  teamLeaderAssignmentByTeamId         TeamLeaderAssignment[]  @relation("TeamLeaderAssignment_teamId")
+  teamMembershipByTeamId               TeamMembership[]        @relation("TeamMembership_teamId")
+  transferRequestBySourceTeamId        TransferRequest[]       @relation("TransferRequest_sourceTeamId")
+  transferRequestByDestinationTeamId   TransferRequest[]       @relation("TransferRequest_destinationTeamId")
+
+  @@index([organizationId])
+  @@index([organizationUnitId])
 }
+
 model TeamLeaderAssignment {
- id String @db.Uuid @id @default(uuid())
- teamId String @db.Uuid
- teamLeaderUserId String @db.Uuid
- assignedByUserId String? @db.Uuid
- startAt DateTime @db.Timestamptz(6)
- endAt DateTime? @db.Timestamptz(6)
- status String @db.VarChar(24)
- teamByTeamId Team @relation("TeamLeaderAssignment_teamId", fields: [teamId], references: [id], onDelete: Restrict)
- userByTeamLeaderUserId User @relation("TeamLeaderAssignment_teamLeaderUserId", fields: [teamLeaderUserId], references: [id], onDelete: Restrict)
- userByAssignedByUserId User? @relation("TeamLeaderAssignment_assignedByUserId", fields: [assignedByUserId], references: [id], onDelete: Restrict)
- @@index([teamId])
- @@index([teamLeaderUserId])
- @@index([assignedByUserId])
+  id                     String    @id @default(uuid()) @db.Uuid
+  teamId                 String    @db.Uuid
+  teamLeaderUserId       String    @db.Uuid
+  assignedByUserId       String?   @db.Uuid
+  startAt                DateTime  @db.Timestamptz(6)
+  endAt                  DateTime? @db.Timestamptz(6)
+  status                 String    @db.VarChar(24)
+  teamByTeamId           Team      @relation("TeamLeaderAssignment_teamId", fields: [teamId], references: [id], onDelete: Restrict)
+  userByTeamLeaderUserId User      @relation("TeamLeaderAssignment_teamLeaderUserId", fields: [teamLeaderUserId], references: [id], onDelete: Restrict)
+  userByAssignedByUserId User?     @relation("TeamLeaderAssignment_assignedByUserId", fields: [assignedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([teamId])
+  @@index([teamLeaderUserId])
+  @@index([assignedByUserId])
 }
+
 model TeamMembership {
- id String @db.Uuid @id @default(uuid())
- teamId String @db.Uuid
- memberUserId String @db.Uuid
- createdByUserId String? @db.Uuid
- startAt DateTime @db.Timestamptz(6)
- endAt DateTime? @db.Timestamptz(6)
- isPrimary Boolean
- status String @db.VarChar(24)
- teamByTeamId Team @relation("TeamMembership_teamId", fields: [teamId], references: [id], onDelete: Restrict)
- userByMemberUserId User @relation("TeamMembership_memberUserId", fields: [memberUserId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User? @relation("TeamMembership_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- @@index([teamId])
- @@index([memberUserId])
- @@index([createdByUserId])
+  id                    String    @id @default(uuid()) @db.Uuid
+  teamId                String    @db.Uuid
+  memberUserId          String    @db.Uuid
+  createdByUserId       String?   @db.Uuid
+  startAt               DateTime  @db.Timestamptz(6)
+  endAt                 DateTime? @db.Timestamptz(6)
+  isPrimary             Boolean
+  status                String    @db.VarChar(24)
+  teamByTeamId          Team      @relation("TeamMembership_teamId", fields: [teamId], references: [id], onDelete: Restrict)
+  userByMemberUserId    User      @relation("TeamMembership_memberUserId", fields: [memberUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId User?     @relation("TeamMembership_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([teamId])
+  @@index([memberUserId])
+  @@index([createdByUserId])
 }
+
 model TransferRequest {
- id String @db.Uuid @id @default(uuid())
- memberUserId String @db.Uuid
- sourceTeamId String? @db.Uuid
- destinationTeamId String @db.Uuid
- requesterUserId String @db.Uuid
- decidedByUserId String? @db.Uuid
- reason String @db.Text
- status String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- decidedAt DateTime? @db.Timestamptz(6)
- userByMemberUserId User @relation("TransferRequest_memberUserId", fields: [memberUserId], references: [id], onDelete: Restrict)
- teamBySourceTeamId Team? @relation("TransferRequest_sourceTeamId", fields: [sourceTeamId], references: [id], onDelete: Restrict)
- teamByDestinationTeamId Team @relation("TransferRequest_destinationTeamId", fields: [destinationTeamId], references: [id], onDelete: Restrict)
- userByRequesterUserId User @relation("TransferRequest_requesterUserId", fields: [requesterUserId], references: [id], onDelete: Restrict)
- userByDecidedByUserId User? @relation("TransferRequest_decidedByUserId", fields: [decidedByUserId], references: [id], onDelete: Restrict)
- @@index([memberUserId])
- @@index([sourceTeamId])
- @@index([destinationTeamId])
- @@index([requesterUserId])
- @@index([decidedByUserId])
+  id                      String    @id @default(uuid()) @db.Uuid
+  memberUserId            String    @db.Uuid
+  sourceTeamId            String?   @db.Uuid
+  destinationTeamId       String    @db.Uuid
+  requesterUserId         String    @db.Uuid
+  decidedByUserId         String?   @db.Uuid
+  reason                  String    @db.Text
+  status                  String    @db.VarChar(24)
+  createdAt               DateTime  @db.Timestamptz(6)
+  decidedAt               DateTime? @db.Timestamptz(6)
+  userByMemberUserId      User      @relation("TransferRequest_memberUserId", fields: [memberUserId], references: [id], onDelete: Restrict)
+  teamBySourceTeamId      Team?     @relation("TransferRequest_sourceTeamId", fields: [sourceTeamId], references: [id], onDelete: Restrict)
+  teamByDestinationTeamId Team      @relation("TransferRequest_destinationTeamId", fields: [destinationTeamId], references: [id], onDelete: Restrict)
+  userByRequesterUserId   User      @relation("TransferRequest_requesterUserId", fields: [requesterUserId], references: [id], onDelete: Restrict)
+  userByDecidedByUserId   User?     @relation("TransferRequest_decidedByUserId", fields: [decidedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([memberUserId])
+  @@index([sourceTeamId])
+  @@index([destinationTeamId])
+  @@index([requesterUserId])
+  @@index([decidedByUserId])
 }
+
 model PlatformOperator {
- id String @db.Uuid @id @default(uuid())
- displayName String @db.VarChar(150)
- email String @db.VarChar(255) @unique
- passwordHash String @db.VarChar(255)
- accountStatus String @db.VarChar(24)
- mfaStatus String @db.VarChar(24)
- createdAt DateTime @db.Timestamptz(6)
- deactivatedAt DateTime? @db.Timestamptz(6)
- subscriptionChangeByRequestedByOperatorId SubscriptionChange[] @relation("SubscriptionChange_requestedByOperatorId")
- auditEventByActorPlatformOperatorId AuditEvent[] @relation("AuditEvent_actorPlatformOperatorId")
- notificationByRecipientPlatformOperatorId Notification[] @relation("Notification_recipientPlatformOperatorId")
- platformRoleAssignmentByPlatformOperatorId PlatformRoleAssignment[] @relation("PlatformRoleAssignment_platformOperatorId")
- platformRoleAssignmentByAssignedByOperatorId PlatformRoleAssignment[] @relation("PlatformRoleAssignment_assignedByOperatorId")
- platformInvitationByInvitedByOperatorId PlatformInvitation[] @relation("PlatformInvitation_invitedByOperatorId")
- platformInvitationByActivatedOperatorId PlatformInvitation[] @relation("PlatformInvitation_activatedOperatorId")
- platformMfaFactorByPlatformOperatorId PlatformMFAFactor[] @relation("PlatformMFAFactor_platformOperatorId")
- platformMfaRecoveryCodeByPlatformOperatorId PlatformMFARecoveryCode[] @relation("PlatformMFARecoveryCode_platformOperatorId")
- platformAuthSessionByPlatformOperatorId PlatformAuthSession[] @relation("PlatformAuthSession_platformOperatorId")
- supportTicketByAssignedToOperatorId SupportTicket[] @relation("SupportTicket_assignedToOperatorId")
- supportTicketMessageByAuthorOperatorId SupportTicketMessage[] @relation("SupportTicketMessage_authorOperatorId")
- recoveryCaseByTargetPlatformOperatorId RecoveryCase[] @relation("RecoveryCase_targetPlatformOperatorId")
- recoveryCaseByVerifiedByOperatorId RecoveryCase[] @relation("RecoveryCase_verifiedByOperatorId")
- recoveryCaseByApprovedByPlatformOperatorId RecoveryCase[] @relation("RecoveryCase_approvedByPlatformOperatorId")
- operationalIncidentByAcknowledgedByOperatorId OperationalIncident[] @relation("OperationalIncident_acknowledgedByOperatorId")
- operationalIncidentByResolvedByOperatorId OperationalIncident[] @relation("OperationalIncident_resolvedByOperatorId")
- incidentUpdateByAuthorOperatorId IncidentUpdate[] @relation("IncidentUpdate_authorOperatorId")
- tenantDeletionRequestByRequestedByOperatorId TenantDeletionRequest[] @relation("TenantDeletionRequest_requestedByOperatorId")
- tenantDeletionRequestByApprovedByOperatorId TenantDeletionRequest[] @relation("TenantDeletionRequest_approvedByOperatorId")
- tenantDeletionRetentionCheckByCheckedByOperatorId TenantDeletionRetentionCheck[] @relation("TenantDeletionRetentionCheck_checkedByOperatorId")
+  id                                                String                         @id @default(uuid()) @db.Uuid
+  displayName                                       String                         @db.VarChar(150)
+  email                                             String                         @unique @db.VarChar(255)
+  passwordHash                                      String                         @db.VarChar(255)
+  accountStatus                                     String                         @db.VarChar(24)
+  mfaStatus                                         String                         @db.VarChar(24)
+  createdAt                                         DateTime                       @db.Timestamptz(6)
+  deactivatedAt                                     DateTime?                      @db.Timestamptz(6)
+  subscriptionChangeByRequestedByOperatorId         SubscriptionChange[]           @relation("SubscriptionChange_requestedByOperatorId")
+  auditEventByActorPlatformOperatorId               AuditEvent[]                   @relation("AuditEvent_actorPlatformOperatorId")
+  notificationByRecipientPlatformOperatorId         Notification[]                 @relation("Notification_recipientPlatformOperatorId")
+  platformRoleAssignmentByPlatformOperatorId        PlatformRoleAssignment[]       @relation("PlatformRoleAssignment_platformOperatorId")
+  platformRoleAssignmentByAssignedByOperatorId      PlatformRoleAssignment[]       @relation("PlatformRoleAssignment_assignedByOperatorId")
+  platformInvitationByInvitedByOperatorId           PlatformInvitation[]           @relation("PlatformInvitation_invitedByOperatorId")
+  platformInvitationByActivatedOperatorId           PlatformInvitation[]           @relation("PlatformInvitation_activatedOperatorId")
+  platformMfaFactorByPlatformOperatorId             PlatformMFAFactor[]            @relation("PlatformMFAFactor_platformOperatorId")
+  platformMfaRecoveryCodeByPlatformOperatorId       PlatformMFARecoveryCode[]      @relation("PlatformMFARecoveryCode_platformOperatorId")
+  platformAuthSessionByPlatformOperatorId           PlatformAuthSession[]          @relation("PlatformAuthSession_platformOperatorId")
+  supportTicketByAssignedToOperatorId               SupportTicket[]                @relation("SupportTicket_assignedToOperatorId")
+  supportTicketMessageByAuthorOperatorId            SupportTicketMessage[]         @relation("SupportTicketMessage_authorOperatorId")
+  recoveryCaseByTargetPlatformOperatorId            RecoveryCase[]                 @relation("RecoveryCase_targetPlatformOperatorId")
+  recoveryCaseByVerifiedByOperatorId                RecoveryCase[]                 @relation("RecoveryCase_verifiedByOperatorId")
+  recoveryCaseByApprovedByPlatformOperatorId        RecoveryCase[]                 @relation("RecoveryCase_approvedByPlatformOperatorId")
+  operationalIncidentByAcknowledgedByOperatorId     OperationalIncident[]          @relation("OperationalIncident_acknowledgedByOperatorId")
+  operationalIncidentByResolvedByOperatorId         OperationalIncident[]          @relation("OperationalIncident_resolvedByOperatorId")
+  incidentUpdateByAuthorOperatorId                  IncidentUpdate[]               @relation("IncidentUpdate_authorOperatorId")
+  tenantDeletionRequestByRequestedByOperatorId      TenantDeletionRequest[]        @relation("TenantDeletionRequest_requestedByOperatorId")
+  tenantDeletionRequestByApprovedByOperatorId       TenantDeletionRequest[]        @relation("TenantDeletionRequest_approvedByOperatorId")
+  tenantDeletionRetentionCheckByCheckedByOperatorId TenantDeletionRetentionCheck[] @relation("TenantDeletionRetentionCheck_checkedByOperatorId")
 }
+
 model PlatformRoleAssignment {
- id String @db.Uuid @id @default(uuid())
- platformOperatorId String @db.Uuid
- assignedByOperatorId String? @db.Uuid
- role PlatformRole
- status String @db.VarChar(24)
- effectiveFrom DateTime @db.Timestamptz(6)
- effectiveTo DateTime? @db.Timestamptz(6)
- platformOperatorByPlatformOperatorId PlatformOperator @relation("PlatformRoleAssignment_platformOperatorId", fields: [platformOperatorId], references: [id], onDelete: Restrict)
- platformOperatorByAssignedByOperatorId PlatformOperator? @relation("PlatformRoleAssignment_assignedByOperatorId", fields: [assignedByOperatorId], references: [id], onDelete: Restrict)
- platformRoleAssignmentScopeByPlatformRoleAssignmentId PlatformRoleAssignmentScope[] @relation("PlatformRoleAssignmentScope_platformRoleAssignmentId")
- @@index([platformOperatorId])
- @@index([assignedByOperatorId])
+  id                                                    String                        @id @default(uuid()) @db.Uuid
+  platformOperatorId                                    String                        @db.Uuid
+  assignedByOperatorId                                  String?                       @db.Uuid
+  role                                                  PlatformRole
+  status                                                String                        @db.VarChar(24)
+  effectiveFrom                                         DateTime                      @db.Timestamptz(6)
+  effectiveTo                                           DateTime?                     @db.Timestamptz(6)
+  platformOperatorByPlatformOperatorId                  PlatformOperator              @relation("PlatformRoleAssignment_platformOperatorId", fields: [platformOperatorId], references: [id], onDelete: Restrict)
+  platformOperatorByAssignedByOperatorId                PlatformOperator?             @relation("PlatformRoleAssignment_assignedByOperatorId", fields: [assignedByOperatorId], references: [id], onDelete: Restrict)
+  platformRoleAssignmentScopeByPlatformRoleAssignmentId PlatformRoleAssignmentScope[] @relation("PlatformRoleAssignmentScope_platformRoleAssignmentId")
+
+  @@index([platformOperatorId])
+  @@index([assignedByOperatorId])
 }
+
 model PlatformRoleAssignmentScope {
- id String @db.Uuid @id @default(uuid())
- platformRoleAssignmentId String @db.Uuid
- tenantId String? @db.Uuid
- scopeType PlatformScopeType
- createdAt DateTime @db.Timestamptz(6)
- platformRoleAssignmentByPlatformRoleAssignmentId PlatformRoleAssignment @relation("PlatformRoleAssignmentScope_platformRoleAssignmentId", fields: [platformRoleAssignmentId], references: [id], onDelete: Restrict)
- tenantByTenantId Tenant? @relation("PlatformRoleAssignmentScope_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
- @@index([platformRoleAssignmentId])
- @@index([tenantId])
+  id                                               String                 @id @default(uuid()) @db.Uuid
+  platformRoleAssignmentId                         String                 @db.Uuid
+  tenantId                                         String?                @db.Uuid
+  scopeType                                        PlatformScopeType
+  createdAt                                        DateTime               @db.Timestamptz(6)
+  platformRoleAssignmentByPlatformRoleAssignmentId PlatformRoleAssignment @relation("PlatformRoleAssignmentScope_platformRoleAssignmentId", fields: [platformRoleAssignmentId], references: [id], onDelete: Restrict)
+  tenantByTenantId                                 Tenant?                @relation("PlatformRoleAssignmentScope_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([platformRoleAssignmentId])
+  @@index([tenantId])
 }
+
 model PlatformInvitation {
- id String @db.Uuid @id @default(uuid())
- invitedByOperatorId String @db.Uuid
- activatedOperatorId String? @db.Uuid
- inviteeEmail String @db.VarChar(255)
- intendedRole PlatformRole
- tokenHash String @db.VarChar(255) // one-time token hash only
- expiresAt DateTime @db.Timestamptz(6)
- consumedAt DateTime? @db.Timestamptz(6)
- status String @db.VarChar(24)
- platformOperatorByInvitedByOperatorId PlatformOperator @relation("PlatformInvitation_invitedByOperatorId", fields: [invitedByOperatorId], references: [id], onDelete: Restrict)
- platformOperatorByActivatedOperatorId PlatformOperator? @relation("PlatformInvitation_activatedOperatorId", fields: [activatedOperatorId], references: [id], onDelete: Restrict)
- @@index([invitedByOperatorId])
- @@index([activatedOperatorId])
+  id                                    String            @id @default(uuid()) @db.Uuid
+  invitedByOperatorId                   String            @db.Uuid
+  activatedOperatorId                   String?           @db.Uuid
+  inviteeEmail                          String            @db.VarChar(255)
+  intendedRole                          PlatformRole
+  tokenHash                             String            @db.VarChar(255) // one-time token hash only
+  expiresAt                             DateTime          @db.Timestamptz(6)
+  consumedAt                            DateTime?         @db.Timestamptz(6)
+  status                                String            @db.VarChar(24)
+  platformOperatorByInvitedByOperatorId PlatformOperator  @relation("PlatformInvitation_invitedByOperatorId", fields: [invitedByOperatorId], references: [id], onDelete: Restrict)
+  platformOperatorByActivatedOperatorId PlatformOperator? @relation("PlatformInvitation_activatedOperatorId", fields: [activatedOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([invitedByOperatorId])
+  @@index([activatedOperatorId])
 }
+
 model PlatformMFAFactor {
- id String @db.Uuid @id @default(uuid())
- platformOperatorId String @db.Uuid
- factorType String @db.VarChar(16) @default("TOTP")
- encryptedSecret Bytes @db.ByteA // encrypted at application layer
- status String @db.VarChar(20)
- enrolledAt DateTime? @db.Timestamptz(6)
- lastVerifiedAt DateTime? @db.Timestamptz(6)
- platformOperatorByPlatformOperatorId PlatformOperator @relation("PlatformMFAFactor_platformOperatorId", fields: [platformOperatorId], references: [id], onDelete: Restrict)
- @@index([platformOperatorId])
+  id                                   String           @id @default(uuid()) @db.Uuid
+  platformOperatorId                   String           @db.Uuid
+  factorType                           String           @default("TOTP") @db.VarChar(16)
+  encryptedSecret                      Bytes            @db.ByteA // encrypted at application layer
+  status                               String           @db.VarChar(20)
+  enrolledAt                           DateTime?        @db.Timestamptz(6)
+  lastVerifiedAt                       DateTime?        @db.Timestamptz(6)
+  platformOperatorByPlatformOperatorId PlatformOperator @relation("PlatformMFAFactor_platformOperatorId", fields: [platformOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([platformOperatorId])
 }
+
 model PlatformMFARecoveryCode {
- id String @db.Uuid @id @default(uuid())
- platformOperatorId String @db.Uuid
- codeHash String @db.VarChar(255) // one-way hash only
- issuedAt DateTime @db.Timestamptz(6)
- usedAt DateTime? @db.Timestamptz(6)
- platformOperatorByPlatformOperatorId PlatformOperator @relation("PlatformMFARecoveryCode_platformOperatorId", fields: [platformOperatorId], references: [id], onDelete: Restrict)
- @@index([platformOperatorId])
+  id                                   String           @id @default(uuid()) @db.Uuid
+  platformOperatorId                   String           @db.Uuid
+  codeHash                             String           @db.VarChar(255) // one-way hash only
+  issuedAt                             DateTime         @db.Timestamptz(6)
+  usedAt                               DateTime?        @db.Timestamptz(6)
+  platformOperatorByPlatformOperatorId PlatformOperator @relation("PlatformMFARecoveryCode_platformOperatorId", fields: [platformOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([platformOperatorId])
 }
+
 model PlatformAuthSession {
- id String @db.Uuid @id @default(uuid())
- platformOperatorId String @db.Uuid
- sessionTokenHash String @db.VarChar(255)
- createdAt DateTime @db.Timestamptz(6)
- expiresAt DateTime @db.Timestamptz(6)
- mfaVerifiedAt DateTime @db.Timestamptz(6)
- lastSeenAt DateTime? @db.Timestamptz(6)
- revokedAt DateTime? @db.Timestamptz(6)
- platformOperatorByPlatformOperatorId PlatformOperator @relation("PlatformAuthSession_platformOperatorId", fields: [platformOperatorId], references: [id], onDelete: Restrict)
- @@index([platformOperatorId])
+  id                                   String           @id @default(uuid()) @db.Uuid
+  platformOperatorId                   String           @db.Uuid
+  sessionTokenHash                     String           @db.VarChar(255)
+  createdAt                            DateTime         @db.Timestamptz(6)
+  expiresAt                            DateTime         @db.Timestamptz(6)
+  mfaVerifiedAt                        DateTime         @db.Timestamptz(6)
+  lastSeenAt                           DateTime?        @db.Timestamptz(6)
+  revokedAt                            DateTime?        @db.Timestamptz(6)
+  platformOperatorByPlatformOperatorId PlatformOperator @relation("PlatformAuthSession_platformOperatorId", fields: [platformOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([platformOperatorId])
 }
+
 model SupportTicket {
- id String @db.Uuid @id @default(uuid())
- tenantId String @db.Uuid
- createdByUserId String @db.Uuid
- assignedToOperatorId String? @db.Uuid
- category String @db.VarChar(40)
- priority String @db.VarChar(20)
- status String @db.VarChar(24)
- subject String @db.VarChar(200)
- description String @db.Text
- createdAt DateTime @db.Timestamptz(6)
- closedAt DateTime? @db.Timestamptz(6)
- tenantByTenantId Tenant @relation("SupportTicket_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
- userByCreatedByUserId User @relation("SupportTicket_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
- platformOperatorByAssignedToOperatorId PlatformOperator? @relation("SupportTicket_assignedToOperatorId", fields: [assignedToOperatorId], references: [id], onDelete: Restrict)
- supportTicketMessageBySupportTicketId SupportTicketMessage[] @relation("SupportTicketMessage_supportTicketId")
- recoveryCaseBySupportTicketId RecoveryCase? @relation("RecoveryCase_supportTicketId")
- @@index([tenantId])
- @@index([createdByUserId])
- @@index([assignedToOperatorId])
+  id                                     String                 @id @default(uuid()) @db.Uuid
+  tenantId                               String                 @db.Uuid
+  createdByUserId                        String                 @db.Uuid
+  assignedToOperatorId                   String?                @db.Uuid
+  category                               String                 @db.VarChar(40)
+  priority                               String                 @db.VarChar(20)
+  status                                 String                 @db.VarChar(24)
+  subject                                String                 @db.VarChar(200)
+  description                            String                 @db.Text
+  createdAt                              DateTime               @db.Timestamptz(6)
+  closedAt                               DateTime?              @db.Timestamptz(6)
+  tenantByTenantId                       Tenant                 @relation("SupportTicket_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                  User                   @relation("SupportTicket_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  platformOperatorByAssignedToOperatorId PlatformOperator?      @relation("SupportTicket_assignedToOperatorId", fields: [assignedToOperatorId], references: [id], onDelete: Restrict)
+  supportTicketMessageBySupportTicketId  SupportTicketMessage[] @relation("SupportTicketMessage_supportTicketId")
+  recoveryCaseBySupportTicketId          RecoveryCase?          @relation("RecoveryCase_supportTicketId")
+
+  @@index([tenantId])
+  @@index([createdByUserId])
+  @@index([assignedToOperatorId])
 }
+
 model SupportTicketMessage {
- id String @db.Uuid @id @default(uuid())
- supportTicketId String @db.Uuid
- authorUserId String? @db.Uuid
- authorOperatorId String? @db.Uuid
- body String @db.Text
- createdAt DateTime @db.Timestamptz(6)
- supportTicketBySupportTicketId SupportTicket @relation("SupportTicketMessage_supportTicketId", fields: [supportTicketId], references: [id], onDelete: Restrict)
- userByAuthorUserId User? @relation("SupportTicketMessage_authorUserId", fields: [authorUserId], references: [id], onDelete: Restrict)
- platformOperatorByAuthorOperatorId PlatformOperator? @relation("SupportTicketMessage_authorOperatorId", fields: [authorOperatorId], references: [id], onDelete: Restrict)
- @@index([supportTicketId])
- @@index([authorUserId])
- @@index([authorOperatorId])
+  id                                 String            @id @default(uuid()) @db.Uuid
+  supportTicketId                    String            @db.Uuid
+  authorUserId                       String?           @db.Uuid
+  authorOperatorId                   String?           @db.Uuid
+  body                               String            @db.Text
+  createdAt                          DateTime          @db.Timestamptz(6)
+  supportTicketBySupportTicketId     SupportTicket     @relation("SupportTicketMessage_supportTicketId", fields: [supportTicketId], references: [id], onDelete: Restrict)
+  userByAuthorUserId                 User?             @relation("SupportTicketMessage_authorUserId", fields: [authorUserId], references: [id], onDelete: Restrict)
+  platformOperatorByAuthorOperatorId PlatformOperator? @relation("SupportTicketMessage_authorOperatorId", fields: [authorOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([supportTicketId])
+  @@index([authorUserId])
+  @@index([authorOperatorId])
 }
+
 model RecoveryCase {
- id String @db.Uuid @id @default(uuid())
- supportTicketId String @db.Uuid @unique
- targetUserId String? @db.Uuid
- targetPlatformOperatorId String? @db.Uuid
- verifiedByOperatorId String? @db.Uuid
- approvedByCustomerSuperAdminUserId String? @db.Uuid
- approvedByPlatformOperatorId String? @db.Uuid
- verificationMethod String @db.VarChar(40)
- verifiedAt DateTime? @db.Timestamptz(6)
- verificationStatus String @db.VarChar(24)
- caseStatus String @db.VarChar(24)
- openedAt DateTime @db.Timestamptz(6)
- closedAt DateTime? @db.Timestamptz(6)
- supportTicketBySupportTicketId SupportTicket @relation("RecoveryCase_supportTicketId", fields: [supportTicketId], references: [id], onDelete: Restrict)
- userByTargetUserId User? @relation("RecoveryCase_targetUserId", fields: [targetUserId], references: [id], onDelete: Restrict)
- platformOperatorByTargetPlatformOperatorId PlatformOperator? @relation("RecoveryCase_targetPlatformOperatorId", fields: [targetPlatformOperatorId], references: [id], onDelete: Restrict)
- platformOperatorByVerifiedByOperatorId PlatformOperator? @relation("RecoveryCase_verifiedByOperatorId", fields: [verifiedByOperatorId], references: [id], onDelete: Restrict)
- userByApprovedByCustomerSuperAdminUserId User? @relation("RecoveryCase_approvedByCustomerSuperAdminUserId", fields: [approvedByCustomerSuperAdminUserId], references: [id], onDelete: Restrict)
- platformOperatorByApprovedByPlatformOperatorId PlatformOperator? @relation("RecoveryCase_approvedByPlatformOperatorId", fields: [approvedByPlatformOperatorId], references: [id], onDelete: Restrict)
- recoveryActionByRecoveryCaseId RecoveryAction[] @relation("RecoveryAction_recoveryCaseId")
- @@index([targetUserId])
- @@index([targetPlatformOperatorId])
- @@index([verifiedByOperatorId])
- @@index([approvedByCustomerSuperAdminUserId])
- @@index([approvedByPlatformOperatorId])
+  id                                             String            @id @default(uuid()) @db.Uuid
+  supportTicketId                                String            @unique @db.Uuid
+  targetUserId                                   String?           @db.Uuid
+  targetPlatformOperatorId                       String?           @db.Uuid
+  verifiedByOperatorId                           String?           @db.Uuid
+  approvedByCustomerSuperAdminUserId             String?           @db.Uuid
+  approvedByPlatformOperatorId                   String?           @db.Uuid
+  verificationMethod                             String            @db.VarChar(40)
+  verifiedAt                                     DateTime?         @db.Timestamptz(6)
+  verificationStatus                             String            @db.VarChar(24)
+  caseStatus                                     String            @db.VarChar(24)
+  openedAt                                       DateTime          @db.Timestamptz(6)
+  closedAt                                       DateTime?         @db.Timestamptz(6)
+  supportTicketBySupportTicketId                 SupportTicket     @relation("RecoveryCase_supportTicketId", fields: [supportTicketId], references: [id], onDelete: Restrict)
+  userByTargetUserId                             User?             @relation("RecoveryCase_targetUserId", fields: [targetUserId], references: [id], onDelete: Restrict)
+  platformOperatorByTargetPlatformOperatorId     PlatformOperator? @relation("RecoveryCase_targetPlatformOperatorId", fields: [targetPlatformOperatorId], references: [id], onDelete: Restrict)
+  platformOperatorByVerifiedByOperatorId         PlatformOperator? @relation("RecoveryCase_verifiedByOperatorId", fields: [verifiedByOperatorId], references: [id], onDelete: Restrict)
+  userByApprovedByCustomerSuperAdminUserId       User?             @relation("RecoveryCase_approvedByCustomerSuperAdminUserId", fields: [approvedByCustomerSuperAdminUserId], references: [id], onDelete: Restrict)
+  platformOperatorByApprovedByPlatformOperatorId PlatformOperator? @relation("RecoveryCase_approvedByPlatformOperatorId", fields: [approvedByPlatformOperatorId], references: [id], onDelete: Restrict)
+  recoveryActionByRecoveryCaseId                 RecoveryAction[]  @relation("RecoveryAction_recoveryCaseId")
+
+  @@index([targetUserId])
+  @@index([targetPlatformOperatorId])
+  @@index([verifiedByOperatorId])
+  @@index([approvedByCustomerSuperAdminUserId])
+  @@index([approvedByPlatformOperatorId])
 }
+
 model RecoveryAction {
- id String @db.Uuid @id @default(uuid())
- recoveryCaseId String @db.Uuid
- actionTokenHash String @db.VarChar(255) // one-time action token hash only
- issuedAt DateTime @db.Timestamptz(6)
- expiresAt DateTime @db.Timestamptz(6)
- usedAt DateTime? @db.Timestamptz(6)
- status String @db.VarChar(24)
- recoveryCaseByRecoveryCaseId RecoveryCase @relation("RecoveryAction_recoveryCaseId", fields: [recoveryCaseId], references: [id], onDelete: Restrict)
- @@index([recoveryCaseId])
+  id                           String       @id @default(uuid()) @db.Uuid
+  recoveryCaseId               String       @db.Uuid
+  actionTokenHash              String       @db.VarChar(255) // one-time action token hash only
+  issuedAt                     DateTime     @db.Timestamptz(6)
+  expiresAt                    DateTime     @db.Timestamptz(6)
+  usedAt                       DateTime?    @db.Timestamptz(6)
+  status                       String       @db.VarChar(24)
+  recoveryCaseByRecoveryCaseId RecoveryCase @relation("RecoveryAction_recoveryCaseId", fields: [recoveryCaseId], references: [id], onDelete: Restrict)
+
+  @@index([recoveryCaseId])
 }
+
 model OperationalIncident {
- id String @db.Uuid @id @default(uuid())
- acknowledgedByOperatorId String? @db.Uuid
- resolvedByOperatorId String? @db.Uuid
- serviceName String @db.VarChar(80)
- severity String @db.VarChar(20)
- status String @db.VarChar(24)
- title String @db.VarChar(200)
- openedAt DateTime @db.Timestamptz(6)
- resolvedAt DateTime? @db.Timestamptz(6)
- platformOperatorByAcknowledgedByOperatorId PlatformOperator? @relation("OperationalIncident_acknowledgedByOperatorId", fields: [acknowledgedByOperatorId], references: [id], onDelete: Restrict)
- platformOperatorByResolvedByOperatorId PlatformOperator? @relation("OperationalIncident_resolvedByOperatorId", fields: [resolvedByOperatorId], references: [id], onDelete: Restrict)
- incidentUpdateByIncidentId IncidentUpdate[] @relation("IncidentUpdate_incidentId")
- @@index([acknowledgedByOperatorId])
- @@index([resolvedByOperatorId])
+  id                                         String            @id @default(uuid()) @db.Uuid
+  acknowledgedByOperatorId                   String?           @db.Uuid
+  resolvedByOperatorId                       String?           @db.Uuid
+  serviceName                                String            @db.VarChar(80)
+  severity                                   String            @db.VarChar(20)
+  status                                     String            @db.VarChar(24)
+  title                                      String            @db.VarChar(200)
+  openedAt                                   DateTime          @db.Timestamptz(6)
+  resolvedAt                                 DateTime?         @db.Timestamptz(6)
+  platformOperatorByAcknowledgedByOperatorId PlatformOperator? @relation("OperationalIncident_acknowledgedByOperatorId", fields: [acknowledgedByOperatorId], references: [id], onDelete: Restrict)
+  platformOperatorByResolvedByOperatorId     PlatformOperator? @relation("OperationalIncident_resolvedByOperatorId", fields: [resolvedByOperatorId], references: [id], onDelete: Restrict)
+  incidentUpdateByIncidentId                 IncidentUpdate[]  @relation("IncidentUpdate_incidentId")
+
+  @@index([acknowledgedByOperatorId])
+  @@index([resolvedByOperatorId])
 }
+
 model IncidentUpdate {
- id String @db.Uuid @id @default(uuid())
- incidentId String @db.Uuid
- authorOperatorId String @db.Uuid
- updateType String @db.VarChar(24)
- note String @db.Text
- createdAt DateTime @db.Timestamptz(6)
- operationalIncidentByIncidentId OperationalIncident @relation("IncidentUpdate_incidentId", fields: [incidentId], references: [id], onDelete: Restrict)
- platformOperatorByAuthorOperatorId PlatformOperator @relation("IncidentUpdate_authorOperatorId", fields: [authorOperatorId], references: [id], onDelete: Restrict)
- @@index([incidentId])
- @@index([authorOperatorId])
+  id                                 String              @id @default(uuid()) @db.Uuid
+  incidentId                         String              @db.Uuid
+  authorOperatorId                   String              @db.Uuid
+  updateType                         String              @db.VarChar(24)
+  note                               String              @db.Text
+  createdAt                          DateTime            @db.Timestamptz(6)
+  operationalIncidentByIncidentId    OperationalIncident @relation("IncidentUpdate_incidentId", fields: [incidentId], references: [id], onDelete: Restrict)
+  platformOperatorByAuthorOperatorId PlatformOperator    @relation("IncidentUpdate_authorOperatorId", fields: [authorOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([incidentId])
+  @@index([authorOperatorId])
 }
+
 model Tenant {
- id String @db.Uuid @id @default(uuid())
- tenantCode String @db.VarChar(40) @unique
- contactEmail String @db.VarChar(255)
- lifecycleState TenantState
- suspensionReason String? @db.VarChar(40)
- createdAt DateTime @db.Timestamptz(6)
- activatedAt DateTime? @db.Timestamptz(6)
- deactivatedAt DateTime? @db.Timestamptz(6)
- subscriptionByTenantId Subscription[] @relation("Subscription_tenantId")
- auditEventByTenantId AuditEvent[] @relation("AuditEvent_tenantId")
- organizationByTenantId Organization? @relation("Organization_tenantId")
- platformRoleAssignmentScopeByTenantId PlatformRoleAssignmentScope[] @relation("PlatformRoleAssignmentScope_tenantId")
- supportTicketByTenantId SupportTicket[] @relation("SupportTicket_tenantId")
- tenantProvisioningAttemptByTenantId TenantProvisioningAttempt[] @relation("TenantProvisioningAttempt_tenantId")
- tenantDeletionRequestByTenantId TenantDeletionRequest[] @relation("TenantDeletionRequest_tenantId")
+  id                                    String                        @id @default(uuid()) @db.Uuid
+  tenantCode                            String                        @unique @db.VarChar(40)
+  contactEmail                          String                        @db.VarChar(255)
+  lifecycleState                        TenantState
+  suspensionReason                      String?                       @db.VarChar(40)
+  createdAt                             DateTime                      @db.Timestamptz(6)
+  activatedAt                           DateTime?                     @db.Timestamptz(6)
+  deactivatedAt                         DateTime?                     @db.Timestamptz(6)
+  subscriptionByTenantId                Subscription[]                @relation("Subscription_tenantId")
+  auditEventByTenantId                  AuditEvent[]                  @relation("AuditEvent_tenantId")
+  organizationByTenantId                Organization?                 @relation("Organization_tenantId")
+  platformRoleAssignmentScopeByTenantId PlatformRoleAssignmentScope[] @relation("PlatformRoleAssignmentScope_tenantId")
+  supportTicketByTenantId               SupportTicket[]               @relation("SupportTicket_tenantId")
+  tenantProvisioningAttemptByTenantId   TenantProvisioningAttempt[]   @relation("TenantProvisioningAttempt_tenantId")
+  tenantDeletionRequestByTenantId       TenantDeletionRequest[]       @relation("TenantDeletionRequest_tenantId")
 }
+
 model TenantProvisioningAttempt {
- id String @db.Uuid @id @default(uuid())
- tenantId String @db.Uuid
- attemptNo Int
- state String @db.VarChar(24)
- startedAt DateTime @db.Timestamptz(6)
- completedAt DateTime? @db.Timestamptz(6)
- errorCode String? @db.VarChar(80)
- retryAt DateTime? @db.Timestamptz(6)
- tenantByTenantId Tenant @relation("TenantProvisioningAttempt_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
- @@index([tenantId])
- @@unique([tenantId, attemptNo])
+  id               String    @id @default(uuid()) @db.Uuid
+  tenantId         String    @db.Uuid
+  attemptNo        Int
+  state            String    @db.VarChar(24)
+  startedAt        DateTime  @db.Timestamptz(6)
+  completedAt      DateTime? @db.Timestamptz(6)
+  errorCode        String?   @db.VarChar(80)
+  retryAt          DateTime? @db.Timestamptz(6)
+  tenantByTenantId Tenant    @relation("TenantProvisioningAttempt_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@unique([tenantId, attemptNo])
+  @@index([tenantId])
 }
+
 model TenantDeletionRequest {
- id String @db.Uuid @id @default(uuid())
- tenantId String @db.Uuid
- requestedByOperatorId String @db.Uuid
- approvedByOperatorId String? @db.Uuid
- reason String @db.Text
- status String @db.VarChar(24)
- requestedAt DateTime @db.Timestamptz(6)
- approvedAt DateTime? @db.Timestamptz(6)
- executionGate String @db.VarChar(40) @default("BLOCKED_UNTIL_RETENTION_POLICY_APPROVED")
- tenantByTenantId Tenant @relation("TenantDeletionRequest_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
- platformOperatorByRequestedByOperatorId PlatformOperator @relation("TenantDeletionRequest_requestedByOperatorId", fields: [requestedByOperatorId], references: [id], onDelete: Restrict)
- platformOperatorByApprovedByOperatorId PlatformOperator? @relation("TenantDeletionRequest_approvedByOperatorId", fields: [approvedByOperatorId], references: [id], onDelete: Restrict)
- tenantDeletionRetentionCheckByDeletionRequestId TenantDeletionRetentionCheck[] @relation("TenantDeletionRetentionCheck_deletionRequestId")
- @@index([tenantId])
- @@index([requestedByOperatorId])
- @@index([approvedByOperatorId])
+  id                                              String                         @id @default(uuid()) @db.Uuid
+  tenantId                                        String                         @db.Uuid
+  requestedByOperatorId                           String                         @db.Uuid
+  approvedByOperatorId                            String?                        @db.Uuid
+  reason                                          String                         @db.Text
+  status                                          String                         @db.VarChar(24)
+  requestedAt                                     DateTime                       @db.Timestamptz(6)
+  approvedAt                                      DateTime?                      @db.Timestamptz(6)
+  executionGate                                   String                         @default("BLOCKED_UNTIL_RETENTION_POLICY_APPROVED") @db.VarChar(40)
+  tenantByTenantId                                Tenant                         @relation("TenantDeletionRequest_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+  platformOperatorByRequestedByOperatorId         PlatformOperator               @relation("TenantDeletionRequest_requestedByOperatorId", fields: [requestedByOperatorId], references: [id], onDelete: Restrict)
+  platformOperatorByApprovedByOperatorId          PlatformOperator?              @relation("TenantDeletionRequest_approvedByOperatorId", fields: [approvedByOperatorId], references: [id], onDelete: Restrict)
+  tenantDeletionRetentionCheckByDeletionRequestId TenantDeletionRetentionCheck[] @relation("TenantDeletionRetentionCheck_deletionRequestId")
+
+  @@index([tenantId])
+  @@index([requestedByOperatorId])
+  @@index([approvedByOperatorId])
 }
+
 model TenantDeletionRetentionCheck {
- id String @db.Uuid @id @default(uuid())
- deletionRequestId String @db.Uuid
- checkedByOperatorId String @db.Uuid
- dataCategory String @db.VarChar(80)
- outcome String @db.VarChar(24)
- policyVersion String? @db.VarChar(40)
- checkedAt DateTime @db.Timestamptz(6)
- summary String? @db.Text
- tenantDeletionRequestByDeletionRequestId TenantDeletionRequest @relation("TenantDeletionRetentionCheck_deletionRequestId", fields: [deletionRequestId], references: [id], onDelete: Restrict)
- platformOperatorByCheckedByOperatorId PlatformOperator @relation("TenantDeletionRetentionCheck_checkedByOperatorId", fields: [checkedByOperatorId], references: [id], onDelete: Restrict)
- @@index([deletionRequestId])
- @@index([checkedByOperatorId])
+  id                                       String                @id @default(uuid()) @db.Uuid
+  deletionRequestId                        String                @db.Uuid
+  checkedByOperatorId                      String                @db.Uuid
+  dataCategory                             String                @db.VarChar(80)
+  outcome                                  String                @db.VarChar(24)
+  policyVersion                            String?               @db.VarChar(40)
+  checkedAt                                DateTime              @db.Timestamptz(6)
+  summary                                  String?               @db.Text
+  tenantDeletionRequestByDeletionRequestId TenantDeletionRequest @relation("TenantDeletionRetentionCheck_deletionRequestId", fields: [deletionRequestId], references: [id], onDelete: Restrict)
+  platformOperatorByCheckedByOperatorId    PlatformOperator      @relation("TenantDeletionRetentionCheck_checkedByOperatorId", fields: [checkedByOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([deletionRequestId])
+  @@index([checkedByOperatorId])
 }
