@@ -1,0 +1,15 @@
+{
+  "model_count": 81,
+  "expected_model_count": 81,
+  "enum_count": 29,
+  "foreign_key_fields_expected": 180,
+  "foreign_key_relation_definitions": 180,
+  "named_relation_pairs": 180,
+  "relationship_register_pairs": 156,
+  "matched_relationship_pairs": 156,
+  "manual_sql_tables_checked": 18,
+  "errors": [],
+  "status": "PASS",
+  "prisma_cli_validate": "NOT RUN - npm install timed out; no Prisma CLI available in this environment",
+  "database_migration": "NOT RUN - no disposable PostgreSQL database provisioned"
+}
