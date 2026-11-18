@@ -8,7 +8,7 @@
 - Entities: **81**
 - Relationships in register: **156**
 - Diagram sheets: **10 pages** (one overview + nine domain sheets)
-- Editable Graphviz source sheets: **10**
+- Editable diagrams.net (draw.io) sheets: **10**
 
 ## Static checks performed
 
