@@ -1,0 +1,21 @@
+{
+  "file": "NUWERAA_v1.5_Canonical_Master_ERD.drawio",
+  "format": "diagrams.net native XML with compressed page payloads",
+  "pages": 10,
+  "page_names": [
+    "01 - Master Domain Overview",
+    "02 - Tenant, Organization Binding, Subscription & Billing",
+    "03 - Customer Identity, Organization Structure & Authorization",
+    "04 - Platform Identity, Support, Recovery & Operations",
+    "05 - Organization-Owned Data Sources, Validation & Semantic Mapping",
+    "06 - Deterministic KPI Definition, Assignment, Target, Observation & Breach",
+    "07 - Alerts, Escalation, Root Cause & Follow-up",
+    "08 - Team Activities, Comments, Evidence & Notifications",
+    "09 - Advisory AI Insights, Anomaly Explanations & Structure Drafts",
+    "10 - Exports, Audit & Cross-Domain Governance"
+  ],
+  "bytes": 49445,
+  "sha256": "09bc963c93b0ae8ccc9fd3bece4123024d3581e356ef295046555ee43e42a7b2",
+  "payload_roundtrip_check": "PASS",
+  "note": "Every page payload was decompressed and parsed back to mxGraphModel XML. The file remains editable in diagrams.net."
+}
