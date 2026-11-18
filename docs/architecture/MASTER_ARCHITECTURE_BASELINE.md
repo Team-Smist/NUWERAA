@@ -7,7 +7,7 @@
 
 ## 1. Governing source and scope
 
-This document organizes implementation boundaries from the preserved `NUWERAA_Blueprint_Pack_v1.4.zip` and the uploaded audited five-member work distribution. It does not replace the source pack or close any open decision. See [Source of Truth](../source-of-truth/README.md).
+This document organizes implementation boundaries from the preserved `NUWERAA_Blueprint_Pack_v1.4.zip`, the audited five-member work distribution and the finalization decision log D-032–D-052. It supplements but does not modify the archived source pack. Current decision status is maintained in [Open Decision Register](OPEN_DECISIONS_v1.4.md). See [Source of Truth](../source-of-truth/README.md).
 
 The system must preserve the functional backbone:
 
@@ -110,7 +110,7 @@ All permissions are default-deny, scope-checked and audited.
 
 Use dynamic `Organization → OrganizationUnit(parent/child) → Team`. `OrganizationUnit` is self-referential. Prevent cycles and cross-organization parent links. Do not hard-code Branch/Division/Department. A Team belongs within an OrganizationUnit and remains organization-bound. D-032 fixes MVP cardinality at one Tenant to one Organization; enforce the association with a unique foreign key while keeping Tenant lifecycle separate from Organization business structure.
 
-`RoleAssignment` is the source for role and administrative scope. `TeamLeaderAssignment` and `TeamMembership` represent operational Team relations. MVP cardinality: one active Team per Team Leader and one primary active Team per Member; preserve ended membership/transfer history.
+`RoleAssignment` records a customer's role and effective dates. `RoleAssignmentScope` child records hold an Admin's assigned OrganizationUnit scopes, with descendant inheritance. Customer Super Admin has organization-wide scope through policy rather than duplicate scope rows. `TeamLeaderAssignment` separately enforces one active Team per Team Leader; `TeamMembership` separately enforces one primary active Team per Member and preserves ended membership/transfer history. Do not add a competing generic `ScopeAssignment` model for the same customer-scope semantics.
 
 ### 5.2 Tenant lifecycle
 
@@ -134,7 +134,7 @@ D-033 permits previously authorized roles to read only KPI values, KPI statuses,
 
 ### 6.1 Customer identity and organization
 
-Logical source entities include `Organization`, `OrganizationUnit`, `Team`, `User`, `RoleAssignment`, `Invitation`, `AdminCoverageAssignment`, `TeamLeaderAssignment` and `TeamMembership`. MFA credentials/recovery metadata must be represented in the physical design in line with the MFA specification. Invitations are single-use, 24-hour, token-hash-backed, rate-limited, and activate only after password setup and verified TOTP.
+Logical source entities include `Tenant`, `Organization`, `OrganizationUnit`, `Team`, `User`, `RoleAssignment`, `RoleAssignmentScope`, `Invitation`, `AdminCoverageAssignment`, `TeamLeaderAssignment` and `TeamMembership`. `Tenant` has a unique one-to-one association to `Organization`. Platform operator identities/role assignments remain separate from customer identities/roles. Add the shared `AuditEvent` entity for CUSTOMER, PLATFORM and SYSTEM event domains. MFA credentials/recovery metadata must be represented in the physical design in line with the MFA specification. Invitations are single-use, 24-hour, token-hash-backed, rate-limited, and activate only after password setup and verified TOTP.
 
 ### 6.2 KPI truth
 
@@ -160,23 +160,19 @@ Evidence types: PDF/PNG/JPG/CSV/TXT, max 10 MB/file; private storage, malware sc
 - D-041 accepts LKR payout/settlement while customer subscription charges are denominated in USD.
 - Payment requests are server-side. Provider notifications/checksum/signature are verified; verified server notification is authoritative, not browser return URL. Duplicate notifications are idempotent.
 - The team reports merchant, sandbox and USD recurring eligibility confirmed. Account-specific payment/trial/reconciliation verification remains a production gate.
-- Customer support tickets are managed in Control Console. Recovery workflow requires identity verification, approval where policy requires, a time-limited recovery action and audit. Support workflow cannot bypass identity/recovery authorization.
+- Customer support tickets are managed in Control Console. D-037 sets role-based recovery evidence/approval, single-use recovery actions and a 30-minute expiry. Support Agent coordinates cases but cannot directly change credentials, bypass identity verification or expose authentication secrets.
 - Platform health covers application health, DB connectivity, worker/scheduler, errors and incidents. MVP notifications are in-app/email with up to three retries.
-- Platform audit exposes authorized/masked tenant audit metadata. Customer business data is default-deny for platform operators; exceptional incident/support access must be explicit, scoped, time-limited and audited.
+- Platform audit exposes authorized/masked tenant audit metadata. Customer business data is default-deny for platform operators; exceptional incident/support access must be explicit, scoped, time-limited and audited. Platform role capabilities are bounded by D-034.
 - Permanent tenant deletion requires Platform Super Admin approval and retention checks. No independent second approver is required for MVP. Evidence retention remains 12 months after case resolution; audit retention is configurable with a one-year default; backups are retained for 30 days. Other data-category retention periods, legal holds and deletion-verification policy are deferred; therefore irreversible deletion execution remains disabled until D-035 is completed. Deletion is separate from suspension/deactivation and must be audited, retry-safe and retention-aware.
 - D-042: payment-related suspension may be reversed only after verified payment and restored eligibility; manual suspension requires authorized Platform Super Admin action; DEACTIVATED is terminal.
 
 ## 8. AI and audit boundaries
 
-D-049 selects OpenAI through the shared configurable adapter. MVP AI includes dashboard summaries, KPI explanations, possible root-cause hypotheses, anomaly explanations and OrganizationUnit/Team hierarchy drafts. Hierarchy drafts are for Customer Super Admin review only; persistence requires explicit human confirmation, independent deterministic validation and audit. AI remains advisory and cannot change KPI truth, grant permissions, approve transfers/deletion or autonomously resolve alerts/cases.
+D-049 selects OpenAI through the shared configurable adapter. MVP AI includes dashboard summaries, KPI explanations, possible root-cause hypotheses, anomaly explanations and OrganizationUnit/Team hierarchy drafts. Hierarchy drafts are for Customer Super Admin review only; persistence requires explicit human confirmation, independent deterministic validation and audit. Authorize every AI request before the model call, pass only minimum necessary and scope-authorized context, treat model output as untrusted, and retain a manual fallback. AI remains advisory and cannot change KPI truth, grant permissions, configure formulas/targets, approve transfers/deletion or autonomously resolve alerts/cases.
 
 ### 8.1 Canonical audit event
 
-D-044 selects one canonical append-only `AuditEvent` model for CUSTOMER, PLATFORM and SYSTEM actor domains. The envelope includes actor domain/identity, nullable tenant/organization references, action, resource type/identifier, outcome, reason where required, UTC timestamp, correlation ID and masked metadata. Platform-wide events need not carry a tenant ID. Never put passwords, tokens, TOTP/recovery secrets, raw evidence or unnecessary sensitive payloads into audit metadata. Every feature owner emits its own domain mutation events; Member 04 owns shared conventions, queries and views.
-
-AI capabilities are dashboard summaries, KPI explanations, possible root-cause hypotheses and basic anomaly insights for human review. AI may draft an OrganizationUnit/Team hierarchy for Super Admin review only; persistence requires explicit human confirmation plus independent deterministic validation and audit. AI cannot calculate/change KPI truth, configure KPI formulas/targets, grant permissions, approve transfers/deletion, mutate alert lifecycle or autonomously resolve customer cases. Authorize before model calls, minimize context, never send credentials/raw evidence/unnecessary personal data, and treat model output as untrusted.
-
-Every feature owner emits complete audit events for its own mutations. Member 04 owns shared event schema conventions and audit views; this does not make Member 04 the producer of facts owned by other modules.
+D-044 selects one canonical append-only `AuditEvent` model for CUSTOMER, PLATFORM and SYSTEM actor domains. The envelope includes actor domain/identity, nullable tenant/organization references, action, resource type/identifier, outcome, reason where required, UTC timestamp, correlation ID and masked metadata. Platform-wide events need not carry a tenant ID. Never put passwords, tokens, TOTP/recovery secrets, raw evidence or unnecessary sensitive payloads into audit metadata. Every feature owner emits its own domain mutation events; Member 04 owns shared conventions, queries and views. Audit reads/exports are themselves authorized and audited.
 
 ## 9. Five-member implementation boundaries
 
