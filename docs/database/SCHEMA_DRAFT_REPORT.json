@@ -1,0 +1,30 @@
+{
+  "artifact": "NUWERAA v1.5 Canonical Prisma Schema Draft",
+  "source": "User-approved NUWERAA v1.5 Canonical Master ERD",
+  "approval": "User approved the Master ERD as baseline for Prisma schema development on 2026-11-18",
+  "models_expected_from_erd": 81,
+  "models_generated": 81,
+  "fk_fields_mapped": 180,
+  "relations_generated": 180,
+  "relationship_register_pairs_expected": 156,
+  "relationship_register_pairs_matched": 156,
+  "relationship_register_reconciliation": "PASS",
+  "enum_types": 29,
+  "composite_unique_constraints_in_draft": 17,
+  "manual_candidate_invariants": "CHECK constraints and partial unique indexes supplied; review register must be resolved before migration",
+  "toolchain": "Prisma ORM 7.10.1 stable line; Prisma 8 release candidate excluded",
+  "static_validation": "PASS - source-derived structural checks only",
+  "prisma_cli_validation": "NOT RUN - npm dependency installation timed out; no Prisma CLI available in this environment",
+  "database_migration": "NOT RUN - no disposable PostgreSQL database provisioned",
+  "application_tests": "NOT RUN - no implementation/repository integration performed",
+  "not_a_migration": true,
+  "not_committed_to_github": false,
+  "github_status": "Committed to feature branch feat/canonical-erd-prisma-baseline-v1.5; awaiting pull-request review and merge.",
+  "notes": [
+    "No historical 46-model schema used",
+    "The schema draft is derived from the approved 81-entity Canonical Master ERD",
+    "Manual PostgreSQL invariants are candidate statements and must be reviewed before inclusion in the single migration stream",
+    "Tenant data consistency and lifecycle rules require backend authorization and service/database tests",
+    "This artifact is on the integration branch and is not yet merged into main"
+  ]
+}
