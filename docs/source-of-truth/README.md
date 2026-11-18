@@ -19,11 +19,11 @@ The detailed five-member allocation is based on the separately uploaded `NUWERAA
 
 - v1.2 Decision Log: explicitly records 15 decision groups as approved by the project owner.
 - v1.3 addendum: records project-user decisions D-016–D-019; its release metadata still identifies supervisor/team approval as pending.
-- v1.4 addendum: records project-user decisions D-020–D-031; the v1.4 source ZIP is preserved unchanged.
+- v1.4 addendum: records project-user decisions D-020–D-031; the original v1.4 source ZIP is preserved unchanged. Its own release metadata records the approval status at the time that archive was produced; the later 18 November 2026 project-team approval report is recorded separately as D-052.
 - The 18 November 2026 finalization log records D-032–D-052, including explicit decisions on v1.4 open items. The team reported that supervisor/team approval was formally given; meeting minutes or signed evidence were not attached, so repository wording records this as user-reported.
 - CL-OPEN-03 (complete retention schedule), CL-OPEN-09 (commercial values/tax treatment), CL-OPEN-10 (production hosting/providers/runbook) remain partially deferred. CL-OPEN-12 remains a verification gate.
 - The uploaded audited work distribution explicitly says it is a revised implementation-planning proposal, not supervisor approval, and does not claim implementation or testing.
-- The team may adopt the exact ZIP as its implementation source baseline. That adoption must not be misrepresented as a recorded supervisor sign-off unless separately documented.
+- The team has reported formal supervisor/team approval of the consolidated v1.4 architecture and audited work distribution. Until minutes, an approval email or signed record is attached, describe that status as user-reported rather than independently evidenced.
 
 ## Integrity audit of the supplied archive
 
