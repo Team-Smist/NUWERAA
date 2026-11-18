@@ -3,7 +3,7 @@
 **Project:** AI-Enabled Unified Multi-Source KPI Dashboard Platform  
 **Team:** SMIST, University of Moratuwa  
 **Purpose:** Derived engineering baseline for the clean rebuild  
-**Status:** Architecture consolidation for team review; not a supervisor sign-off, implementation result or runtime verification.
+**Status:** Team-approved v1.4 engineering decision baseline incorporating finalization decisions D-032–D-052 dated 18 November 2026. Supervisor/team formal approval is user-reported; supporting minutes were not attached to the repository. This document is not an implementation result or runtime verification.
 
 ## 1. Governing source and scope
 
@@ -98,13 +98,17 @@ Co-Super Admin is a UI/account designation for the same customer `SUPER_ADMIN` r
 | Support Agent | Support ticket triage/assignment/update/closure and permitted recovery workflows. |
 | Operations Agent | Application/database/worker/scheduler health, incident visibility and permitted operational follow-up. |
 
-The exact Platform Role + Scope + Permission matrix is `CL-OPEN-02`; do not invent it during implementation.
+The approved Platform Role + Scope + Permission matrix is recorded in [Decision Log D-034](DECISION_LOG_v1.4_FINALIZATION_2026-11-18.md#d-034--platform-role--scope--permission-matrix):
+- **Platform Super Admin:** platform-wide governance, platform operator management, tenant lifecycle, plans/subscriptions, deletion approval and platform audit oversight.
+- **Support Agent:** authorized support queue/cases; intake, triage, assignment, update and closure; recovery coordination only. Cannot expose credentials or bypass Member 01 identity enforcement.
+- **Operations Agent:** authorized app/database/worker/scheduler health and incidents; acknowledge/update incidents and execute allowlisted worker/scheduler retry/restart actions. No default access to customer business data, raw records, evidence or credentials.
+All permissions are default-deny, scope-checked and audited.
 
 ## 5. Organization and tenant boundaries
 
 ### 5.1 Customer organization model
 
-Use dynamic `Organization → OrganizationUnit(parent/child) → Team`. `OrganizationUnit` is self-referential. Prevent cycles and cross-organization parent links. Do not hard-code Branch/Division/Department. A Team belongs within an OrganizationUnit and remains organization-bound.
+Use dynamic `Organization → OrganizationUnit(parent/child) → Team`. `OrganizationUnit` is self-referential. Prevent cycles and cross-organization parent links. Do not hard-code Branch/Division/Department. A Team belongs within an OrganizationUnit and remains organization-bound. D-032 fixes MVP cardinality at one Tenant to one Organization; enforce the association with a unique foreign key while keeping Tenant lifecycle separate from Organization business structure.
 
 `RoleAssignment` is the source for role and administrative scope. `TeamLeaderAssignment` and `TeamMembership` represent operational Team relations. MVP cardinality: one active Team per Team Leader and one primary active Team per Member; preserve ended membership/transfer history.
 
@@ -120,7 +124,11 @@ Canonical tenant states: `PENDING → PROVISIONING → ACTIVE → SUSPENDED → 
 - Failed payment receives a separate 7-day grace period; if unpaid at expiry, the tenant is suspended.
 - Suspension/cancellation/non-payment never deletes tenant data or alters KPI truth.
 
-The complete tenant transition/authorization matrix remains `CL-OPEN-08`. Tenant-to-Organization cardinality and exact linkage constraints must be resolved explicitly before schema migration; do not infer a one-to-one or one-to-many relationship without a recorded decision.
+The tenant transition/authorization matrix is resolved by D-042. Payment-related suspension can be reversed after verified payment and restored eligibility; manual/platform-policy suspension requires an authorized Platform Super Admin action; `DEACTIVATED` is terminal and cannot be reactivated. Provisioning failure/retry remains separate attempt/error metadata. Tenant-to-Organization one-to-one cardinality is fixed by D-032 and must be enforced in the relational schema.
+
+### 5.3 Suspended-tenant visibility and masking
+
+D-033 permits previously authorized roles to read only KPI values, KPI statuses, targets, trends/history and non-sensitive quality summaries, always under their existing role/scope. Mask full names, email, phone, postal address, national identifiers and financial identifiers. Withhold raw source records, private evidence, connector credentials, passwords, TOTP secrets and recovery codes. Block mutations, exports, evidence retrieval, uploads and AI requests. Enforce this in API/query serializers, background jobs and export paths, not only in the UI.
 
 ## 6. Canonical data and workflow domains
 
@@ -132,11 +140,11 @@ Logical source entities include `Organization`, `OrganizationUnit`, `Team`, `Use
 
 Keep separate `KPIDefinition`, `KPIAssignment`, `KPITarget`, `KPIObservation`, `KPIStatus` and `KPIBreach` entities. Every assignment requires explicit effective-dated/versioned target configuration; no implicit target inheritance. Formula references use semantic variables and a restricted DSL with allowlisted arithmetic and `SUM`, `AVG`, `MIN`, `MAX`, `COUNT`; never use unrestricted `eval()`.
 
-Canonical statuses are `ON_TRACK`, `WARNING`, `CRITICAL`, `NO_DATA`, and `STALE`. `WARNING`/`CRITICAL` are not automatically `TARGET_MISSED`. Unavailable required input maps to `NO_DATA`; outdated input maps to `STALE`; formula execution failure is a processing error, not a business performance result. KPIStatus must be addressable by assignment + period and must support NO_DATA without requiring an observation.
+Canonical statuses are `ON_TRACK`, `WARNING`, `CRITICAL`, `NO_DATA`, and `STALE`. `WARNING`/`CRITICAL` are not automatically `TARGET_MISSED`. Unavailable required input maps to `NO_DATA`; outdated input maps to `STALE`; formula execution failure is a processing error, not a business performance result. KPIStatus must be addressable by assignment + period and must support NO_DATA without requiring an observation. D-047 sets daily/weekly/monthly periods, internal decimal precision using decimal arithmetic (proposed `NUMERIC(20,6)`) and two-decimal default display. Target configuration supports an explicit absolute or percentage threshold mode, comparison operator, direction, warning/critical thresholds, inclusive/exclusive semantics and effective-dated versioning. D-048 selects rolling median + MAD for numerical anomaly detection (at least 20 prior observations; modified Z-score threshold 3.5; exclude the current observation from the reference window). Anomaly results remain advisory and never alter KPI truth.
 
 ### 6.3 Sources and semantic mapping
 
-Data sources are organization-owned; access is granted separately by scope. Lifecycle: `DRAFT → TESTING → ACTIVE`, with `FAILED` and `DISABLED`. Only ACTIVE sources feed KPI processing. Final activation/deactivation is Super Admin-controlled. Activation requires connection success, required mappings, valid validation configuration, configured quality thresholds, acceptable quality and authorization. Map `Physical Field → Semantic Variable → KPI Formula`; one KPI can combine semantic variables from multiple sources.
+Data sources are organization-owned; access is granted separately by scope. Lifecycle: `DRAFT → TESTING → ACTIVE`, with `FAILED` and `DISABLED`. Only ACTIVE sources feed KPI processing. Final activation/deactivation is Super Admin-controlled. Activation requires connection success, required mappings, valid validation configuration, configured quality thresholds, acceptable quality and authorization. Map `Physical Field → Semantic Variable → KPI Formula`; one KPI can combine semantic variables from multiple sources. D-045 includes CSV, Excel, PostgreSQL, MySQL, Microsoft SQL Server, REST API and Google Sheets; first implementation wave is CSV/Excel/PostgreSQL/REST, followed by MySQL/SQL Server/Google Sheets. MVP ingestion is manual upload plus daily scheduled ingestion; hourly scheduling may follow, near-real-time is deferred. D-046 initial configurable quality defaults are 95% completeness, 98% validity/type, zero duplicate primary/business keys, source-specific freshness, and Admin-configured range rules within Super Admin policy.
 
 ### 6.4 Alerts and supporting evidence
 
@@ -146,16 +154,25 @@ Evidence types: PDF/PNG/JPG/CSV/TXT, max 10 MB/file; private storage, malware sc
 
 ## 7. Control Layer commercial and operational workflows
 
-- PayHere is the selected payment provider; USD monthly/annual billing, configurable trial, payment method setup at trial start, and trial-end charge only with explicit customer consent.
-- Seven-day payment failure grace period is a NUWERAA policy independent of provider retry defaults.
-- Payment requests are created server-side. Provider notifications/checksum/signature are verified; payment-state source of truth is verified server notification, not browser return URL. Duplicate notifications must be idempotent.
-- Live merchant eligibility and exact USD recurring/trial behavior require verification with the actual merchant account before production.
+- PayHere is the selected provider. D-038 fixes a seven-day trial, payment-method setup through the provider-controlled flow at trial start, and explicit consent to the post-trial recurring charge. The approved integration direction is PayHere Recurring API for monthly/annual USD subscriptions. NUWERAA must not collect/store raw card numbers, CVV, bank-login credentials or equivalent payment secrets.
+- D-039 fixes a seven-day read-only grace period after failed trial-end/renewal payment; retry cadence/max attempts are configurable and must match verified provider behavior; refunds and chargebacks use manual review in MVP.
+- D-040 fixes upgrade/downgrade at the next billing period with no proration; cancellation preserves paid access to period end. Exact plan names, prices, feature/usage limits and tax policy remain deferred/configurable.
+- D-041 accepts LKR payout/settlement while customer subscription charges are denominated in USD.
+- Payment requests are server-side. Provider notifications/checksum/signature are verified; verified server notification is authoritative, not browser return URL. Duplicate notifications are idempotent.
+- The team reports merchant, sandbox and USD recurring eligibility confirmed. Account-specific payment/trial/reconciliation verification remains a production gate.
 - Customer support tickets are managed in Control Console. Recovery workflow requires identity verification, approval where policy requires, a time-limited recovery action and audit. Support workflow cannot bypass identity/recovery authorization.
 - Platform health covers application health, DB connectivity, worker/scheduler, errors and incidents. MVP notifications are in-app/email with up to three retries.
 - Platform audit exposes authorized/masked tenant audit metadata. Customer business data is default-deny for platform operators; exceptional incident/support access must be explicit, scoped, time-limited and audited.
-- Permanent tenant deletion requires Platform Super Admin approval and retention checks. Deletion is separate from suspension/deactivation and must be audited, retry-safe and retention-aware.
+- Permanent tenant deletion requires Platform Super Admin approval and retention checks. No independent second approver is required for MVP. Evidence retention remains 12 months after case resolution; audit retention is configurable with a one-year default; backups are retained for 30 days. Other data-category retention periods, legal holds and deletion-verification policy are deferred; therefore irreversible deletion execution remains disabled until D-035 is completed. Deletion is separate from suspension/deactivation and must be audited, retry-safe and retention-aware.
+- D-042: payment-related suspension may be reversed only after verified payment and restored eligibility; manual suspension requires authorized Platform Super Admin action; DEACTIVATED is terminal.
 
 ## 8. AI and audit boundaries
+
+D-049 selects OpenAI through the shared configurable adapter. MVP AI includes dashboard summaries, KPI explanations, possible root-cause hypotheses, anomaly explanations and OrganizationUnit/Team hierarchy drafts. Hierarchy drafts are for Customer Super Admin review only; persistence requires explicit human confirmation, independent deterministic validation and audit. AI remains advisory and cannot change KPI truth, grant permissions, approve transfers/deletion or autonomously resolve alerts/cases.
+
+### 8.1 Canonical audit event
+
+D-044 selects one canonical append-only `AuditEvent` model for CUSTOMER, PLATFORM and SYSTEM actor domains. The envelope includes actor domain/identity, nullable tenant/organization references, action, resource type/identifier, outcome, reason where required, UTC timestamp, correlation ID and masked metadata. Platform-wide events need not carry a tenant ID. Never put passwords, tokens, TOTP/recovery secrets, raw evidence or unnecessary sensitive payloads into audit metadata. Every feature owner emits its own domain mutation events; Member 04 owns shared conventions, queries and views.
 
 AI capabilities are dashboard summaries, KPI explanations, possible root-cause hypotheses and basic anomaly insights for human review. AI may draft an OrganizationUnit/Team hierarchy for Super Admin review only; persistence requires explicit human confirmation plus independent deterministic validation and audit. AI cannot calculate/change KPI truth, configure KPI formulas/targets, grant permissions, approve transfers/deletion, mutate alert lifecycle or autonomously resolve customer cases. Authorize before model calls, minimize context, never send credentials/raw evidence/unnecessary personal data, and treat model output as untrusted.
 
@@ -173,11 +190,21 @@ Every feature owner emits complete audit events for its own mutations. Member 04
 
 Every member owns frontend, API/backend, database migrations in their bounded domain, integration, tests, documentation and demo evidence. Shared contracts require named review and do not mean shared/unowned responsibility.
 
-## 10. Open decisions and design gates
+## 10. Development baseline and deferred production configuration
 
-The source pack explicitly leaves CL-OPEN-01 through CL-OPEN-12 unresolved. See [Open Decisions](OPEN_DECISIONS_v1.4.md). In addition, Tenant-to-Organization mapping/cardinality must be recorded before physical schema design; platform audit/event contracts and the full cross-role v1.4 integration must be completed. Do not silently fill these gaps.
+D-050 selects React + Vite + TypeScript for separate `customer-web` and `control-console` frontends, NestJS modular-monolith REST API, PostgreSQL, one Prisma schema/migration stream and a worker/scheduler sharing domain contracts. Local development first. Use PostgreSQL, OpenMetadata integration, Mailpit, MinIO and ClamAV in the local development/test stack; use an OpenAI adapter with environment-managed credentials. Never commit local environment files/secrets. Hosting, production email, managed secrets, monitoring targets and deployment runbook remain deferred.
 
-## 11. Implementation acceptance gates
+All five developers reported the required tools are available. Initial pilot sizing assumptions (not capacity guarantees): 5 organizations, 50 users/organization, 5 sources/organization, 20 KPI assignments/organization, 50,000 records/organization/day and 20 concurrent users. Validate with performance tests.
+
+Use synthetic demo data for Retail & Supermarket as the primary end-to-end domain and for Manufacturing, Healthcare, Banking & Finance, Logistics & Supply Chain, Hospitality & Tourism, Education and IT & Software Services. Target 3–5 sample KPIs per domain.
+
+## 11. Open decisions and design gates
+
+See [Open Decision Register](OPEN_DECISIONS_v1.4.md) and [Finalization Decision Log](DECISION_LOG_v1.4_FINALIZATION_2026-11-18.md). CL-OPEN-01, 02, 04, 05, 08 are resolved as policy decisions. CL-OPEN-06 is resolved as a project decision but retains a production verification gate. CL-OPEN-07 is resolved for MVP policy subject to provider retry verification. CL-OPEN-11 is user-reported approval; evidence has not been stored. CL-OPEN-12 remains a UML/runtime QA gate. CL-OPEN-03, 09 and 10 remain partially resolved/deferred as shown in the register.
+
+The integrated Control Layer entities, detailed APIs, Master ERD, updated UML diagrams, RTM and canonical Prisma schema still need to be authored and validated; this decision baseline does not claim those artefacts already exist.
+
+## 12. Implementation acceptance gates
 
 No feature is complete based only on UI presence. Require unit, integration/API, security and end-to-end tests. Cross-cutting tests include role/scope/permission denials, cross-tenant IDOR/BOLA, tenant-context spoofing, invitation expiry/replay, TOTP/recovery, lifecycle transitions, suspended read-only/masking/export denial, PayHere signature/checksum and webhook idempotency, deletion retention/approval, audit completeness, background/export access gating and KPI truth preservation.
 
