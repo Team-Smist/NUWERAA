@@ -14,9 +14,9 @@
     "09 - Advisory AI Insights, Anomaly Explanations &amp; Structure Drafts",
     "10 - Exports, Audit &amp; Cross-Domain Governance"
   ],
-  "bytes": 49447,
-  "sha256": "b657e887282208aad12e77b76e50bf229db95e56de4f51d3d37115076970fb04",
-  "xml_structure_check": "PASS - 10 unique diagram IDs, 10 diagram elements and valid Base64 characters after whitespace normalization",
-  "payload_roundtrip_check": "NOT RE-RUN AFTER GITHUB BRANCH REASSEMBLY; source-build round-trip check had passed before integration",
+  "bytes": 49446,
+  "sha256": "b147c18cff2ff9e3c3bad8ee8bd9194133d7944b2c235793ac5dd8dfd006a76a",
+  "xml_structure_check": "PASS - 10 unique diagram IDs, 10 diagram elements, base64 payloads contain no whitespace and have valid alphabet",
+  "payload_roundtrip_check": "NOT RE-RUN AFTER GITHUB BRANCH INTEGRATION; source build round-trip check passed before integration",
   "note": "The GitHub branch contains all ten pages in canonical order. Open in diagrams.net for final client-side compatibility confirmation."
 }
