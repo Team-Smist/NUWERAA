@@ -6,6 +6,7 @@ This directory contains the approved logical data model and the initial physical
 
 - [Editable Canonical Master ERD (draw.io, 10 pages)](NUWERAA_v1.5_Canonical_Master_ERD.drawio)
 - [Machine-readable Entity Inventory (81 entities)](erd/MODEL_INVENTORY.json)
+- [Relationship Register (156 parent-child pairs)](erd/RELATIONSHIP_REGISTER.md)
 - [User-approved ERD Clarifications ERD-CL-01–ERD-CL-07](erd/ERD_DESIGN_CLARIFICATIONS_USER_APPROVED.md)
 - [Source Reconciliation and Discrepancy Register](erd/SOURCE_RECONCILIATION_AND_DISCREPANCY_REGISTER.md)
 - [ERD Model Validation Report](ERD_MODEL_VALIDATION_REPORT.md)
