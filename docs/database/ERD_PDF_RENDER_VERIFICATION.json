@@ -1,0 +1,14 @@
+{
+  "pdf": "NUWERAA_v1.5_Canonical_Master_ERD.pdf",
+  "sha256": "952bcc62d7d25b3f7d882b95877c71105702a2941a0af9b49690153133c3fecf",
+  "size_bytes": 284010,
+  "page_count": 10,
+  "rendered_page_images": 10,
+  "render_dpi": 110,
+  "searchable_text_lines": 913,
+  "required_entity_names_found": 17,
+  "required_entity_names_total": 17,
+  "missing_entity_names": [],
+  "render_verification": "PASS",
+  "visual_review": "All 10 rendered pages inspected; no clipped entity boxes or broken-glyph artefacts observed. Some long Crow's Foot connector paths are inherent to the dense relational model and should be zoomed in when reviewed."
+}
