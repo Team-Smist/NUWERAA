@@ -216,7 +216,7 @@ model AIInsight {
   limitations                       String?                @db.Text
   createdAt                         DateTime               @db.Timestamptz(6)
   organizationByOrganizationId      Organization           @relation("AIInsight_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  userByRequestedByUserId           User?                  @relation("AIInsight_requestedByUserId", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  userByRequestedByUserId           User?                  @relation("AIInsight_requestedByUserId", fields: [requestedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   aiInsightObservationByAiInsightId AIInsightObservation[] @relation("AIInsightObservation_aiInsightId")
   aiInsightAnomalyByAiInsightId     AIInsightAnomaly[]     @relation("AIInsightAnomaly_aiInsightId")
   aiInsightAlertByAiInsightId       AIInsightAlert[]       @relation("AIInsightAlert_aiInsightId")
@@ -274,8 +274,8 @@ model OrganizationStructureDraft {
   createdAt                    DateTime                         @db.Timestamptz(6)
   confirmedAt                  DateTime?                        @db.Timestamptz(6)
   organizationByOrganizationId Organization                     @relation("OrganizationStructureDraft_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  userByCreatedByUserId        User                             @relation("OrganizationStructureDraft_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  userByConfirmedByUserId      User?                            @relation("OrganizationStructureDraft_confirmedByUserId", fields: [confirmedByUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId        User                             @relation("OrganizationStructureDraft_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByConfirmedByUserId      User?                            @relation("OrganizationStructureDraft_confirmedByUserId", fields: [confirmedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId])
   @@index([createdByUserId])
@@ -500,6 +500,7 @@ model User {
   recoveryCaseByTargetUserId                       RecoveryCase[]                @relation("RecoveryCase_targetUserId")
   recoveryCaseByApprovedByCustomerSuperAdminUserId RecoveryCase[]                @relation("RecoveryCase_approvedByCustomerSuperAdminUserId")
 
+  @@unique([id, organizationId])
   @@index([organizationId])
 }
 
@@ -549,9 +550,9 @@ model CustomerInvitation {
   consumedAt                            DateTime?                 @db.Timestamptz(6)
   status                                String                    @db.VarChar(24)
   organizationByOrganizationId          Organization              @relation("CustomerInvitation_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  userByInvitedByUserId                 User                      @relation("CustomerInvitation_invitedByUserId", fields: [invitedByUserId], references: [id], onDelete: Restrict)
-  userByAcceptedUserId                  User?                     @relation("CustomerInvitation_acceptedUserId", fields: [acceptedUserId], references: [id], onDelete: Restrict)
-  teamByInitialTeamId                   Team?                     @relation("CustomerInvitation_initialTeamId", fields: [initialTeamId], references: [id], onDelete: Restrict)
+  userByInvitedByUserId                 User                      @relation("CustomerInvitation_invitedByUserId", fields: [invitedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByAcceptedUserId                  User?                     @relation("CustomerInvitation_acceptedUserId", fields: [acceptedUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  teamByInitialTeamId                   Team?                     @relation("CustomerInvitation_initialTeamId", fields: [initialTeamId, organizationId], references: [id, organizationId], onDelete: Restrict)
   customerInvitationScopeByInvitationId CustomerInvitationScope[] @relation("CustomerInvitationScope_invitationId")
 
   @@index([organizationId])
@@ -625,7 +626,7 @@ model AdminCoverageAssignment {
   organizationByOrganizationId                  Organization              @relation("AdminCoverageAssignment_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
   roleAssignmentByAbsentAdminRoleAssignmentId   RoleAssignment            @relation("AdminCoverageAssignment_absentAdminRoleAssignmentId", fields: [absentAdminRoleAssignmentId], references: [id], onDelete: Restrict)
   roleAssignmentByCoveringAdminRoleAssignmentId RoleAssignment            @relation("AdminCoverageAssignment_coveringAdminRoleAssignmentId", fields: [coveringAdminRoleAssignmentId], references: [id], onDelete: Restrict)
-  userByCreatedByUserId                         User                      @relation("AdminCoverageAssignment_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                         User                      @relation("AdminCoverageAssignment_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   adminCoverageScopeByCoverageAssignmentId      AdminCoverageScope[]      @relation("AdminCoverageScope_coverageAssignmentId")
   adminCoveragePermissionByCoverageAssignmentId AdminCoveragePermission[] @relation("AdminCoveragePermission_coverageAssignmentId")
   alertEscalationByCoverageAssignmentId         AlertEscalation[]         @relation("AlertEscalation_coverageAssignmentId")
@@ -672,8 +673,8 @@ model DataSource {
   activatedAt                               DateTime?                     @db.Timestamptz(6)
   disabledAt                                DateTime?                     @db.Timestamptz(6)
   organizationByOrganizationId              Organization                  @relation("DataSource_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  userByCreatedByUserId                     User                          @relation("DataSource_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
-  userByActivatedByUserId                   User?                         @relation("DataSource_activatedByUserId", fields: [activatedByUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                     User                          @relation("DataSource_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByActivatedByUserId                   User?                         @relation("DataSource_activatedByUserId", fields: [activatedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   dataSourceAccessGrantByDataSourceId       DataSourceAccessGrant[]       @relation("DataSourceAccessGrant_dataSourceId")
   dataSourceActivationRequestByDataSourceId DataSourceActivationRequest[] @relation("DataSourceActivationRequest_dataSourceId")
   ingestionRunByDataSourceId                IngestionRun[]                @relation("IngestionRun_dataSourceId")
@@ -875,7 +876,7 @@ model ExportJob {
   completedAt                  DateTime?    @db.Timestamptz(6)
   expiresAt                    DateTime?    @db.Timestamptz(6)
   organizationByOrganizationId Organization @relation("ExportJob_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  userByRequestedByUserId      User         @relation("ExportJob_requestedByUserId", fields: [requestedByUserId], references: [id], onDelete: Restrict)
+  userByRequestedByUserId      User         @relation("ExportJob_requestedByUserId", fields: [requestedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([organizationId])
   @@index([requestedByUserId])
@@ -897,7 +898,7 @@ model AuditEvent {
   correlationId                             String            @db.Uuid
   metadata                                  Json              @db.JsonB
   occurredAt                                DateTime          @db.Timestamptz(6)
-  userByActorUserId                         User?             @relation("AuditEvent_actorUserId", fields: [actorUserId], references: [id], onDelete: Restrict)
+  userByActorUserId                         User?             @relation("AuditEvent_actorUserId", fields: [actorUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   platformOperatorByActorPlatformOperatorId PlatformOperator? @relation("AuditEvent_actorPlatformOperatorId", fields: [actorPlatformOperatorId], references: [id], onDelete: Restrict)
   tenantByTenantId                          Tenant?           @relation("AuditEvent_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
   organizationByOrganizationId              Organization?     @relation("AuditEvent_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
@@ -919,10 +920,11 @@ model KPIDefinition {
   status                                String                 @db.VarChar(24)
   createdAt                             DateTime               @db.Timestamptz(6)
   organizationByOrganizationId          Organization           @relation("KPIDefinition_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  userByCreatedByUserId                 User                   @relation("KPIDefinition_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                 User                   @relation("KPIDefinition_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   kpiDefinitionVersionByKpiDefinitionId KPIDefinitionVersion[] @relation("KPIDefinitionVersion_kpiDefinitionId")
   kpiAssignmentByKpiDefinitionId        KPIAssignment[]        @relation("KPIAssignment_kpiDefinitionId")
 
+  @@unique([id, organizationId])
   @@index([organizationId])
   @@index([createdByUserId])
 }
@@ -972,12 +974,12 @@ model KPIAssignment {
   effectiveFrom                              DateTime          @db.Timestamptz(6)
   effectiveTo                                DateTime?         @db.Timestamptz(6)
   organizationByOrganizationId               Organization      @relation("KPIAssignment_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  kpiDefinitionByKpiDefinitionId             KPIDefinition     @relation("KPIAssignment_kpiDefinitionId", fields: [kpiDefinitionId], references: [id], onDelete: Restrict)
-  organizationUnitByTargetOrganizationUnitId OrganizationUnit? @relation("KPIAssignment_targetOrganizationUnitId", fields: [targetOrganizationUnitId], references: [id], onDelete: Restrict)
-  teamByTargetTeamId                         Team?             @relation("KPIAssignment_targetTeamId", fields: [targetTeamId], references: [id], onDelete: Restrict)
-  userByTargetMemberUserId                   User?             @relation("KPIAssignment_targetMemberUserId", fields: [targetMemberUserId], references: [id], onDelete: Restrict)
-  userByTargetTeamLeaderUserId               User?             @relation("KPIAssignment_targetTeamLeaderUserId", fields: [targetTeamLeaderUserId], references: [id], onDelete: Restrict)
-  userByCreatedByUserId                      User              @relation("KPIAssignment_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  kpiDefinitionByKpiDefinitionId             KPIDefinition     @relation("KPIAssignment_kpiDefinitionId", fields: [kpiDefinitionId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  organizationUnitByTargetOrganizationUnitId OrganizationUnit? @relation("KPIAssignment_targetOrganizationUnitId", fields: [targetOrganizationUnitId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  teamByTargetTeamId                         Team?             @relation("KPIAssignment_targetTeamId", fields: [targetTeamId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByTargetMemberUserId                   User?             @relation("KPIAssignment_targetMemberUserId", fields: [targetMemberUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByTargetTeamLeaderUserId               User?             @relation("KPIAssignment_targetTeamLeaderUserId", fields: [targetTeamLeaderUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByCreatedByUserId                      User              @relation("KPIAssignment_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   kpiTargetByAssignmentId                    KPITarget[]       @relation("KPITarget_assignmentId")
   kpiObservationByAssignmentId               KPIObservation[]  @relation("KPIObservation_assignmentId")
   kpiStatusByAssignmentId                    KPIStatus[]       @relation("KPIStatus_assignmentId")
@@ -1154,7 +1156,7 @@ model RootCauseCategory {
   status                       RootCauseCategoryStatus
   createdAt                    DateTime                @db.Timestamptz(6)
   organizationByOrganizationId Organization            @relation("RootCauseCategory_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  userByCreatedByUserId        User?                   @relation("RootCauseCategory_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId        User?                   @relation("RootCauseCategory_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   rootCauseRecordByCategoryId  RootCauseRecord[]       @relation("RootCauseRecord_categoryId")
 
   @@index([organizationId])
@@ -1207,9 +1209,9 @@ model TeamActivity {
   createdAt                    DateTime     @db.Timestamptz(6)
   completedAt                  DateTime?    @db.Timestamptz(6)
   organizationByOrganizationId Organization @relation("TeamActivity_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  teamByTeamId                 Team         @relation("TeamActivity_teamId", fields: [teamId], references: [id], onDelete: Restrict)
-  userByOwnerUserId            User         @relation("TeamActivity_ownerUserId", fields: [ownerUserId], references: [id], onDelete: Restrict)
-  userByCreatedByUserId        User         @relation("TeamActivity_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  teamByTeamId                 Team         @relation("TeamActivity_teamId", fields: [teamId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByOwnerUserId            User         @relation("TeamActivity_ownerUserId", fields: [ownerUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByCreatedByUserId        User         @relation("TeamActivity_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   commentByTeamActivityId      Comment[]    @relation("Comment_teamActivityId")
   evidenceByTeamActivityId     Evidence[]   @relation("Evidence_teamActivityId")
 
@@ -1344,7 +1346,7 @@ model OrganizationUnit {
   status                                      String                    @db.VarChar(24)
   createdAt                                   DateTime                  @db.Timestamptz(6)
   organizationByOrganizationId                Organization              @relation("OrganizationUnit_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  parentUnit                                  OrganizationUnit?         @relation("OrganizationUnit_parentUnitId", fields: [parentUnitId], references: [id], onDelete: Restrict)
+  parentUnit                                  OrganizationUnit?         @relation("OrganizationUnit_parentUnitId", fields: [parentUnitId, organizationId], references: [id, organizationId], onDelete: Restrict)
   roleAssignmentScopeByOrganizationUnitId     RoleAssignmentScope[]     @relation("RoleAssignmentScope_organizationUnitId")
   customerInvitationScopeByOrganizationUnitId CustomerInvitationScope[] @relation("CustomerInvitationScope_organizationUnitId")
   adminCoverageScopeByOrganizationUnitId      AdminCoverageScope[]      @relation("AdminCoverageScope_organizationUnitId")
@@ -1353,6 +1355,7 @@ model OrganizationUnit {
   childUnits                                  OrganizationUnit[]        @relation("OrganizationUnit_parentUnitId")
   teamByOrganizationUnitId                    Team[]                    @relation("Team_organizationUnitId")
 
+  @@unique([id, organizationId])
   @@index([organizationId])
   @@index([parentUnitId])
 }
@@ -1365,7 +1368,7 @@ model Team {
   status                               String                  @db.VarChar(24)
   createdAt                            DateTime                @db.Timestamptz(6)
   organizationByOrganizationId         Organization            @relation("Team_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  organizationUnitByOrganizationUnitId OrganizationUnit        @relation("Team_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
+  organizationUnitByOrganizationUnitId OrganizationUnit        @relation("Team_organizationUnitId", fields: [organizationUnitId, organizationId], references: [id, organizationId], onDelete: Restrict)
   customerInvitationByInitialTeamId    CustomerInvitation[]    @relation("CustomerInvitation_initialTeamId")
   dataSourceAccessGrantByTeamId        DataSourceAccessGrant[] @relation("DataSourceAccessGrant_teamId")
   kpiAssignmentByTargetTeamId          KPIAssignment[]         @relation("KPIAssignment_targetTeamId")
@@ -1375,6 +1378,7 @@ model Team {
   transferRequestBySourceTeamId        TransferRequest[]       @relation("TransferRequest_sourceTeamId")
   transferRequestByDestinationTeamId   TransferRequest[]       @relation("TransferRequest_destinationTeamId")
 
+  @@unique([id, organizationId])
   @@index([organizationId])
   @@index([organizationUnitId])
 }
