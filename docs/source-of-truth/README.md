@@ -8,7 +8,7 @@ The detailed five-member allocation is based on the separately uploaded `NUWERAA
 
 ## Source precedence
 
-1. Newest explicit project-owner/team decision, recorded in a versioned decision log.
+1. Newest explicit project-owner/team decision, recorded in [the 18 November 2026 v1.4 finalization decision log](../architecture/DECISION_LOG_v1.4_FINALIZATION_2026-11-18.md).
 2. The v1.4 Control Layer addendum for Control Layer scope, without silently rewriting historic decisions.
 3. The closed and approved v1.2 decision groups.
 4. The carried-forward v1.3 customer-role blueprints and decisions D-016–D-019.
@@ -19,7 +19,9 @@ The detailed five-member allocation is based on the separately uploaded `NUWERAA
 
 - v1.2 Decision Log: explicitly records 15 decision groups as approved by the project owner.
 - v1.3 addendum: records project-user decisions D-016–D-019; its release metadata still identifies supervisor/team approval as pending.
-- v1.4 addendum: records project-user decisions D-020–D-031; the v1.4 README/manifest say supervisor/team approval and external verification remain pending.
+- v1.4 addendum: records project-user decisions D-020–D-031; the v1.4 source ZIP is preserved unchanged.
+- The 18 November 2026 finalization log records D-032–D-052, including explicit decisions on v1.4 open items. The team reported that supervisor/team approval was formally given; meeting minutes or signed evidence were not attached, so repository wording records this as user-reported.
+- CL-OPEN-03 (complete retention schedule), CL-OPEN-09 (commercial values/tax treatment), CL-OPEN-10 (production hosting/providers/runbook) remain partially deferred. CL-OPEN-12 remains a verification gate.
 - The uploaded audited work distribution explicitly says it is a revised implementation-planning proposal, not supervisor approval, and does not claim implementation or testing.
 - The team may adopt the exact ZIP as its implementation source baseline. That adoption must not be misrepresented as a recorded supervisor sign-off unless separately documented.
 
