@@ -2,7 +2,7 @@
 
 ## Source and derivation
 
-Derived from the user-approved `NUWERAA v1.5 Canonical Master ERD` and its entity catalogue, approved ERD clarifications, source reconciliation register and ERD validation report. The approved ERD is the entity/relationship baseline. The historical 46-model Prisma draft is explicitly excluded.
+Derived from the user-approved `NUWERAA v1.5 Canonical Master ERD`, machine-readable entity inventory, 156-pair relationship register, approved ERD clarifications, source reconciliation register and ERD validation report. The approved ERD is the entity/relationship baseline. The historical 46-model Prisma draft is explicitly excluded.
 
 ## Draft inventory
 
