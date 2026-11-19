@@ -1,19 +1,26 @@
 name: CI
+
 on:
   pull_request:
   push:
     branches: [main]
+    # Generated status commits must not create a CI → status → CI loop.
+    paths-ignore:
+      - 'docs/project-control/**'
+
 permissions:
   contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # actions/checkout main snapshot reviewed 2026-11-19
+      - uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388 # actions/setup-node main snapshot reviewed 2026-11-19
         with:
           node-version: 24
           cache: npm
+          package-manager-cache: false
       - name: Install locked dependencies
         run: npm ci
       - name: Validate Prisma schema
@@ -22,5 +29,5 @@ jobs:
         run: npm run typecheck
       - name: Build workspaces
         run: npm run build
-      - name: Run shared contract tests
+      - name: Run tests
         run: npm test
