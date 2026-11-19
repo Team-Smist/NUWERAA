@@ -54,7 +54,7 @@ In particular, confirm that KPI recalculation/history does not require multiple 
 13. **Retention/deletion:** `TenantDeletionRequest` and checks can be recorded, but irreversible deletion must remain blocked pending D-035 completion.
 14. **Financial columns:** currency values/amount scale and settlement metadata are provisional only where specified by the ERD; no exact plan price/limits/tax values are invented.
 15. **Date interval constraints:** the ERD implies bounded validity periods; review proposed `startsAt < endsAt` and KPI period ordering checks before migration.
-16. **Prisma CLI compatibility:** the static validator is not a substitute for the Prisma 7.10.1 CLI. `format`, `validate` and `generate` remain blocking gates before baseline migration.
+16. **Prisma CLI compatibility:** the static validator is not a substitute for the Prisma 7.10.1 CLI. The CLI `format`, `validate` and `generate` gates passed in a contributor-reported local environment on 19 November 2026 (Node.js 24.22.0, npm 11.19.1, Prisma 7.10.1). This closes the local CLI gate only; PostgreSQL migration generation/replay and database constraint tests remain blocking.
 
 ## Known omissions from the ERD that must not be silently invented here
 
@@ -66,3 +66,25 @@ In particular, confirm that KPI recalculation/history does not require multiple 
 ## Validation boundary
 
 The accompanying `SCHEMA_STATIC_VALIDATION.json` reports PASS for source-derived structural checks only: model count, FK-to-relation mapping, named relation pairing, relationship-register reconciliation, and manual SQL table/column references. Prisma compiler validation and database migration validation have not been run.
+
+
+## Verification update — 19 November 2026
+
+### Completed locally
+
+- npm ci completed using the committed package-lock.json.
+- npm audit reported zero vulnerabilities in that installation.
+- npm run db:format passed.
+- npm run db:validate passed: the schema was reported valid by Prisma 7.10.1.
+- npm run db:generate passed and generated the Prisma Client locally.
+- git diff --check passed. The formatting-only change to prisma/schema.prisma was restored; no schema modification was retained by this validation step.
+
+### Still blocking the first migration
+
+- Review/disposition of the candidate uniqueness and CHECK invariants above.
+- Approved ownership-chain and SupportTicket tenant consistency enforcement.
+- Inspection/classification of the already existing local nuweraa database.
+- Initial migration generation and replay on a disposable PostgreSQL database.
+- Two-tenant negative tests plus valid same-tenant positive tests.
+
+Local CLI success does not prove that PostgreSQL has installed/enforces the intended constraints. Do not use the existing database for migration experiments until its content/data status is known.
