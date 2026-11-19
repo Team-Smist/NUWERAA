@@ -37,7 +37,7 @@ See the schema review register, schema status, tenant integrity review and datab
 
 1. Resolve or explicitly disposition the items in docs/database/SCHEMA_REVIEW_AND_OPEN_ITEMS.md, including provisional composite unique constraints, tenant consistency, temporal rules, alert escalation recipient semantics, recovery, evidence and audit invariants.
 2. Confirm the existing local database's contents/data status without dropping or resetting it; provision a separate disposable PostgreSQL database for migration replay.
-3. Record the already completed local Prisma format/validate/generate checks; repeat in CI after the workflow is implemented.
+3. Record the local Prisma format/validate/generate checks. The GitHub Actions workflow is now implemented; PR #33 CI run #6 passed Prisma validation. Continue running the checks in CI for every schema change.
 4. Review and select candidate statements in manual-invariants.candidate.sql; do not apply the whole file blindly.
 5. Approve an enforcement design for the remaining ownership-chain relations and SupportTicket creator/tenant consistency.
 6. Generate the initial migration and replay it against the disposable PostgreSQL database. Verify constraints, indexes, same-tenant allowed writes and cross-tenant rejected writes.
@@ -60,3 +60,8 @@ npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script -
 Review the SQL before replay. Use a separate disposable database such as `nuweraa_migration_test`; never point the migration experiment at the existing `nuweraa` database. Prisma ORM 7 uses `--to-schema`; the older `--to-schema-datamodel` option is not the v7 syntax. See the [Prisma CLI v7 migrate diff reference](https://www.prisma.io/docs/cli/v7/migrate/diff).
 
 See [Accelerated Development Start Pack](../architecture/ACCELERATED_DEVELOPMENT_START_PACK_2026-11-19.md) for the complete gate and member hand-off plan.
+
+
+## Shared workspace CI update — 19 November 2026
+
+The shared npm workspace and GitHub Actions workflow were merged through PR #32, with the Vite development fix in PR #33. [CI run #6](https://github.com/Team-Smist/NUWERAA/actions/runs/44474159002) passed locked dependency installation, Prisma validation, workspace typecheck, API/frontend builds and the three shared-contract smoke tests. This is not evidence of a PostgreSQL migration: no migration has been generated or applied, and no database tenant-integrity tests have run. Preserve the existing local nuweraa database; use a separate disposable database for migration replay.
