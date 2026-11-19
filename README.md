@@ -15,7 +15,7 @@ The approved NUWERAA v1.5 Canonical Master ERD and 81-model Prisma schema remain
 - [Status Update Rules](docs/project-control/STATUS_UPDATE_RULES.md)
 - [Project-Control Automation Guide](docs/project-control/README.md)
 
-The generator reads the latest `main` commit, assigned member issues #24–#28 and #30, recent PR metadata, CI runs and the maintainer-reviewed release-gate evidence ledger. It never infers implementation progress from issue state, commit counts or activity. If the generated state is missing, stale or the workflow has failed, inspect the underlying GitHub evidence rather than assuming the old ZIP snapshot is current.
+The generator reads the latest `main` commit, member tracking issues #24–#28 and #30, recent PR metadata, CI runs and the maintainer-reviewed release-gate evidence ledger. It never infers implementation progress from issue state, commit counts or activity. If the generated state is missing, stale or the workflow has failed, inspect the underlying GitHub evidence rather than assuming the old ZIP snapshot is current.
 
 ## Shared development foundation
 
@@ -43,11 +43,11 @@ Start each application in a separate terminal:
 
 Default local URLs:
 - API liveness: http://127.0.0.1:3000/api/v1/health/live
-- API readiness : http://127.0.0.1:3000/api/v1/health/ready (currently returns HTTP 503 until database and worker dependency checks are integrated)
+- API readiness: http://127.0.0.1:3000/api/v1/health/ready (currently returns HTTP 503 until database and worker dependency checks are integrated)
 - Customer Web: http://127.0.0.1:5173
 - Control Console: http://127.0.0.1:5174
 
-Feature directories and dependency links: for example docs/project-control/CONTRIBUTOR_PROGRESS.md. See [Local Development Guide](docs/development/LOCAL_DEVELOPMENT_GUIDE.md) and [Shared Foundation Verification Record](docs/development/SHARED_FOUNDATION_VERIFICATION_2026-11-19.md).
+See [Local Development Guide](docs/development/LOCAL_DEVELOPMENT_GUIDE.md) and [Shared Foundation Verification Record](docs/development/SHARED_FOUNDATION_VERIFICATION_2026-11-19.md).
 
 ## Database safety
 

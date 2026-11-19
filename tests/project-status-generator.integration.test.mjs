@@ -138,4 +138,21 @@ test('integration: renders status from GitHub API, preserves unchanged timestamp
   for (const name of names) {
     const content = await readFile(join(docsDir, name), 'utf8');
     assert.ok(content.length > 100, `${name} should be populated`);
-    initial.set(name, content¤ì(€ô(€…ÍÍ•ÉÐ¹µ…Ñ ¡¥¹¥Ñ¥…°¹•Ð UII9Q}AI=)Q}MQQ¹µœ¤°€½Í½ÕÉ”µÍ¡„¼¤ì(€…ÍÍ•ÉÐ¹µ…Ñ ¡¥¹¥Ñ¥…°¹•Ð 55	I}AI=IML¹µœ¤°€½=A8ƒŠPÁÉ½É•ÍÌ¥Ì¹½Ð¥¹™•ÉÉ•¼¤ì(€…ÍÍ•ÉÐ¹µ…Ñ ¡¥¹¥Ñ¥…°¹•Ð 5%1MQ=9}MQQUL¹µœ¤°€½=5A1Qp¼YI%%¼¤ì((€½¹ÍÐÍÑ…Ñ•A…Ñ €ô©½¥¸¡‘½Í¥È°€UII9Q}AI=)Q}MQQ¹µœ¤ì(€½¹ÍÐ™¥ÉÍÑMÑ…Ð€ô…Ý…¥ÐÍÑ…Ð¡ÍÑ…Ñ•A…Ñ ¤ì(€…Ý…¥Ð¹•ÜAÉ½µ¥Í”¡É•Í½±Ù”€ôøÍ•ÑQ¥µ•½ÕÐ¡É•Í½±Ù”°€ÄÄÀÀ¤¤ì(€…Ý…¥ÐÉÕ¹•¹•É…Ñ½È¡ÍÉ¥ÁÐ°…Á¥UÉ°¤ì(€½¹ÍÐÍ•½¹‘MÑ…Ð€ô…Ý…¥ÐÍÑ…Ð¡ÍÑ…Ñ•A…Ñ ¤ì(€…ÍÍ•ÉÐ¹•ÅÕ…°¡…Ý…¥ÐÉ•…‘¥±”¡ÍÑ…Ñ•A…Ñ °€ÕÑ˜àœ¤°¥¹¥Ñ¥…°¹•Ð UII9Q}AI=)Q}MQQ¹µœ¤¤ì(€…ÍÍ•ÉÐ¹•ÅÕ…°¡Í•½¹‘MÑ…Ð¹µÑ¥µ•5Ì°™¥ÉÍÑMÑ…Ð¹µÑ¥µ•5Ì°€Õ¹¡…¹•¥¹ÁÕÑÌµÕÍÐ¹½ÐÉ•ÝÉ¥Ñ”Ñ¡”™¥±”œ¤ì((€™…¥±%ÍÍÕ•Ì€ôÑÉÕ”ì(€…Ý…¥Ð…ÍÍ•ÉÐ¹É•©•ÑÌ¡ÉÕ¹•¹•É…Ñ½È¡ÍÉ¥ÁÐ°…Á¥UÉ°¤°€½¥Ñ!ÕˆA$€ÔÀÌ¼¤ì(€…ÍÍ•ÉÐ¹•ÅÕ…°¡…Ý…¥ÐÉ•…‘¥±”¡ÍÑ…Ñ•A…Ñ °€ÕÑ˜àœ¤°¥¹¥Ñ¥…°¹•Ð UII9Q}AI=)Q}MQQ¹µœ¤°€A$™…¥±ÕÉ”µÕÍÐÁÉ•Í•ÉÙ”ÁÉ¥½ÈÉ•Á½ÉÐœ¤ì)ô¤ì(
+    initial.set(name, content);
+  }
+  assert.match(initial.get('CURRENT_PROJECT_STATE.md'), /source-sha/);
+  assert.match(initial.get('MEMBER_PROGRESS.md'), /OPEN â€” progress is not inferred/);
+  assert.match(initial.get('MILESTONE_STATUS.md'), /COMPLETED \/ VERIFIED/);
+
+  const statePath = join(docsDir, 'CURRENT_PROJECT_STATE.md');
+  const firstStat = await stat(statePath);
+  await new Promise(resolve => setTimeout(resolve, 1100));
+  await runGenerator(script, apiUrl);
+  const secondStat = await stat(statePath);
+  assert.equal(await readFile(statePath, 'utf8'), initial.get('CURRENT_PROJECT_STATE.md'));
+  assert.equal(secondStat.mtimeMs, firstStat.mtimeMs, 'unchanged inputs must not rewrite the file');
+
+  failIssues = true;
+  await assert.rejects(runGenerator(script, apiUrl), /GitHub API 503/);
+  assert.equal(await readFile(statePath, 'utf8'), initial.get('CURRENT_PROJECT_STATE.md'), 'API failure must preserve prior report');
+});
