@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 489797922af2df18415953dc4bd25164a68493c1ce8b10240dee47f9c42c6b0a -->
-<!-- generated-at: 2026-11-19T15:10:51.136Z -->
+<!-- data-fingerprint: 543a47d2e0b0177dac03852c993643d4e8806498be4577a9d5fa8f2b3e27278c -->
+<!-- generated-at: 2026-11-19T15:20:00.753Z -->
 <!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
 
-- **Generated at:** 2026-11-19T15:10:51.136Z
+- **Generated at:** 2026-11-19T15:20:00.753Z
 - **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
 - **Source commit date:** 2026-11-19 15:07:12 UTC
 - **Member tracking issues open:** 5 of 6
@@ -34,7 +34,7 @@
 
 | Owner | Issue | GitHub state | Assignees | Labels | Last updated | Latest progress note |
 |---|---:|---|---|---|---|---|
-| Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | Unassigned | — | 2026-11-19 04:57:52 UTC | No progress comment recorded |
+| Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | Ishara2004 | — | 2026-11-19 15:19:47 UTC | No progress comment recorded |
 | Member 02 | [#26](https://github.com/Team-Smist/NUWERAA/issues/26) | OPEN | Unassigned | — | 2026-11-19 04:57:54 UTC | No progress comment recorded |
 | Member 03 | [#27](https://github.com/Team-Smist/NUWERAA/issues/27) | OPEN | Unassigned | — | 2026-11-19 04:57:55 UTC | No progress comment recorded |
 | Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | Unassigned | — | 2026-11-19 04:57:57 UTC | No progress comment recorded |
