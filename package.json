@@ -3,18 +3,29 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
+    "dev:api": "npm run start:dev --workspace @nuweraa/api",
+    "dev:customer": "npm run dev --workspace @nuweraa/customer-web",
+    "dev:control": "npm run dev --workspace @nuweraa/control-console",
+    "build:shared": "npm run build --workspace @nuweraa/shared",
+    "build": "npm run build:shared && npm run build --workspaces --if-present",
+    "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
+    "test": "npm run build:shared && node --test tests/*.test.mjs",
     "db:format": "prisma format",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
     "db:migrate:dev": "prisma migrate dev"
   },
   "devDependencies": {
-    "prisma": "7.10.1"
+    "prisma": "7.10.1",
+    "typescript": "~5.9.2"
   },
   "dependencies": {
     "@prisma/client": "7.10.1",
