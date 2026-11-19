@@ -1,10 +1,11 @@
 # Architecture Documentation
 
-Use the v1.4 source pack as the requirements source. The following documents organize the clean rebuild without changing source decisions:
+Use the preserved v1.4 source pack and the recorded decision log as requirements sources. The following derived engineering documents organize the clean rebuild without modifying closed decisions:
 
 - [Master Architecture Baseline](MASTER_ARCHITECTURE_BASELINE.md) – application boundaries, domain modules, security, tenant model and five-member ownership.
-- [Open Decisions v1.4](OPEN_DECISIONS_v1.4.md) – CL-OPEN-01 through CL-OPEN-12, kept unresolved.
-- [Repository and Specification Gap Register](REPOSITORY_AND_SPEC_GAP_REGISTER.md) – verified current gaps and acceptance gates.
-- [Dependency-Ordered Implementation Plan](IMPLEMENTATION_SEQUENCE.md) – source/governance, architecture, ERD, infrastructure, security, feature implementation and release validation.
+- [Open Decisions v1.4](OPEN_DECISIONS_v1.4.md) – current status of CL-OPEN-01 through CL-OPEN-12 and related decisions.
+- [Repository and Specification Gap Register](REPOSITORY_AND_SPEC_GAP_REGISTER.md) – latest verified repository gaps and acceptance gates.
+- [Dependency-Ordered Implementation Plan](IMPLEMENTATION_SEQUENCE.md) – source/governance, architecture, ERD, infrastructure, security, parallel feature implementation and release validation.
+- [Implementation Readiness and Parallelization](IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md) – 19 November 2026 assessment of whether the five members can start full parallel feature implementation and the bounded work that can proceed now.
 
-These are derived engineering documents. They do not supersede the original v1.2/v1.3/v1.4 source files or claim supervisor approval, runtime validation or implementation completion.
+These are derived engineering documents. They do not supersede original v1.2/v1.3/v1.4 sources, do not reopen closed decisions and do not claim runtime validation or implementation completion. Supervisor/team approval provenance remains as recorded in the source-of-truth register.
