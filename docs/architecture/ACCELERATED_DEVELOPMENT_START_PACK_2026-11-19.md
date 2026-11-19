@@ -50,9 +50,9 @@ These are the blockers to database-dependent full feature integration. They do n
 
 ## 3. Fastest safe execution order
 
-### Workstream A — shared development foundation (Member 05 accountable)
+### Workstream A — shared development foundation (Team Lead / Member 01 accountable)
 
-Create the agreed workspace without changing the canonical ERD or duplicating domain tables:
+The Team Lead (who is also carrying Member 01) personally owns and implements the initial shared workspace foundation. Member 05 integrates against the contracts and scaffold produced here. Create the agreed workspace without changing the canonical ERD or duplicating domain tables:
 
 - `apps/api`: NestJS modular-monolith REST API.
 - `apps/customer-web`: React + Vite + TypeScript.
@@ -65,7 +65,7 @@ Create the agreed workspace without changing the canonical ERD or duplicating do
 
 Do not introduce Kafka, Redis, a warehouse or multiple microservices. Keep the backend a modular monolith.
 
-### Workstream B — database and tenant integrity (Member 01 accountable; affected domain owners review)
+### Workstream B — database and tenant integrity (Team Lead / Member 01 accountable; affected domain owners review)
 
 1. Reconcile every tenant ownership path against the approved ERD and current Prisma schema.
 2. Preserve the 24 composite relations already added by PR #22; verify they generate the intended PostgreSQL foreign keys.
@@ -84,13 +84,13 @@ Members 02–04 can start pure logic, interface proposals, synthetic fixtures an
 
 | Owner | Start now | First reviewable deliverable | Must not do |
 |---|---|---|---|
-| **Member 01 — Identity, Access, Organization & Tenant Lifecycle** | Own the ownership-chain matrix, server-derived actor/tenant contract, customer/platform identity boundaries, Role + Scope + Permission and default-deny acceptance matrix. Coordinate DB consistency design with Members 02–04. | Ownership-chain decision table + API authorization contract + tenant-scoping/security test matrix; then implement the identity/tenant foundation in the shared API. | Do not add tenant columns, generic triggers or RLS by assumption; do not trust client tenant IDs. |
+| **Member 01 + Team Lead — Identity, Access, Organization & Tenant Lifecycle + Shared Foundation** | Personally implement the initial shared workspace: NestJS API shell, both React/Vite apps, shared package, root scripts, environment/configuration pattern, health endpoint and CI/test scaffold. In parallel own the ownership-chain matrix, server-derived actor/tenant contract, customer/platform identity boundaries, Role + Scope + Permission and default-deny acceptance matrix. Coordinate DB consistency design with Members 02–04. | Runnable shared workspace + common contract baseline + CI smoke checks; plus ownership-chain decision table, API authorization contract and tenant-scoping/security test matrix. | Do not add tenant columns, generic triggers or RLS by assumption; do not trust client tenant IDs. |
 | **Member 02 — Data Sources, Semantic Mapping, Data Quality & Support** | Define connector and source lifecycle interfaces; create synthetic CSV/Excel fixtures; define Physical Field → Semantic Variable mapping and completeness/validity/duplicates/freshness/range test cases. Coordinate SupportTicket tenant path with Member 01. | Connector/mapping contract + fixtures + validation test suite; then implement owned source and support modules. | Do not let non-ACTIVE sources feed KPIs; do not own Member 01 identity/recovery enforcement. |
 | **Member 03 — KPI Engine, Dashboards & Subscription/Billing** | Define the restricted formula DSL grammar and test vectors; write parser/evaluator design using allowlisted arithmetic and SUM/AVG/MIN/MAX/COUNT; prepare NO_DATA/STALE/target/breach cases and mocked PayHere webhook tests. | Formula DSL contract + parser test vectors + deterministic KPI acceptance matrix; then implement KPI and billing modules. | Never use `eval()`; AI must not determine KPI truth; do not mutate tenant lifecycle independently. |
 | **Member 04 — Alerts, Root Cause, Follow-up, Reports & Audit** | Specify the OPEN → ACKNOWLEDGED → RESOLVED state-machine matrix, escalation timings, resolution invariants, canonical audit event envelope and export authorization tests. Coordinate AuditEvent tenant/actor coherence with Member 01. | Alert transition matrix + audit/event contract + notification/export test cases; then implement alert/report/audit modules. | Do not allow OPEN → RESOLVED; Members cannot resolve; do not make audit records mutable or omit other members' event facts. |
 | **Member 05 — Shared AI Adapter, Control Console & Platform Operations** | Own the shared workspace scaffold and package scripts; define shared contracts with Members 01–04; create the Control Console shell, health/readiness interfaces and safe AI adapter contract. | Runnable API + both frontend shells + shared package + CI/test scaffold, with clean install/build evidence. | Do not duplicate Members 01–04 domain tables; AI cannot grant permissions, alter KPI truth or resolve alerts. |
 
-Each member continues to own frontend, backend/API, bounded database changes, integration, tests, documentation and demo evidence inside their feature area. The table above defines the earliest unblocker deliverables, not a reduction of that ownership.
+Each member continues to own frontend, backend/API, bounded database changes, integration, tests, documentation and demo evidence inside their feature area. The table above defines the earliest unblocker deliverables, not a reduction of that ownership. The Team Lead carries both the Member 01 feature allocation and the shared-foundation implementation. Member 05 consumes that shared foundation rather than independently creating a competing scaffold.
 
 ## 5. Migration generation and replay — safe procedure
 
