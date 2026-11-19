@@ -1,0 +1,77 @@
+name: Project Status Automation
+
+on:
+  schedule:
+    # 12:00 UTC = 17:30 Sri Lanka time (UTC+05:30).
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/project-control/**'
+  issues:
+    types: [opened, edited, closed, reopened, assigned, unassigned, labeled, unlabeled]
+  issue_comment:
+    types: [created, edited, deleted]
+  # pull_request_target runs the trusted base-branch workflow. This job only
+  # checks out main and reads PR metadata; it never checks out or executes PR code.
+  pull_request_target:
+    branches: [main]
+    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft, closed]
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+  actions: read
+
+concurrency:
+  group: project-status-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    # Uses the trusted base-branch workflow and checks out main only. Never execute PR head code.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out main
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # actions/checkout main snapshot reviewed 2026-11-19
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388 # actions/setup-node main snapshot reviewed 2026-11-19
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Generate GitHub-backed project status
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_API_URL: ${{ github.api_url }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+        run: node scripts/generate-project-status.mjs
+
+      - name: Commit changed status documents only
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/project-control/CURRENT_PROJECT_STATE.md \
+            docs/project-control/MEMBER_PROGRESS.md \
+            docs/project-control/MILESTONE_STATUS.md \
+            docs/project-control/STATUS_UPDATE_RULES.md
+          if git diff --cached --quiet; then
+            echo "Project status is unchanged; no commit is required."
+            exit 0
+          fi
+          git commit -m "chore(project-status): refresh generated project status"
+          git push origin HEAD:main
