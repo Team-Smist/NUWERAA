@@ -381,26 +381,29 @@ This allocation is an implementation-planning proposal derived from the uploaded
 
 ## 12. Implementation-readiness status addendum — 19 November 2026
 
-This addendum records repository execution status only. It does not change the five members' ownership boundaries above.
+This is the original pre-scaffold status note and is retained as historical context. Its statements that the shared app/API scaffolds, shared contracts, CI and test harness were absent were superseded by PR #32 and PR #33, merged later on 19 November 2026. The latest authoritative position is recorded in Section 14 and in docs/development/SHARED_FOUNDATION_VERIFICATION_2026-11-19.md.
 
-**Full parallel feature implementation: NOT YET UNBLOCKED.** The v1.5 ERD and initial Prisma schema are present, PR #22 is merged, and Prisma 7.10.1 format/validate/generate passed in a contributor-reported local environment. However, no initial PostgreSQL migration has been generated/replayed; remaining ownership-chain and SupportTicket tenant checks are pending; shared app/API scaffolds, shared contracts, CI and test harness are not present; and the Phase 3 security/tenancy acceptance gate has not been met.
-
-**Parallel preparation is permitted within ownership boundaries:**
-- Member 01: tenant-context and authorization contract proposals; organization/role/membership ownership-chain review; coordinate database integrity design with affected members.
-- Member 02: data-source API contracts, synthetic CSV/Excel fixtures, validation and quality test cases; coordinate SupportTicket tenant consistency with Member 01.
-- Member 03: formula DSL contract/test vectors, deterministic KPI calculation acceptance cases, and mocked payment/webhook test scenarios.
-- Member 04: alert state-machine test matrix, audit/event and export contract proposals, notification retry acceptance cases.
-- Member 05: shared workspace/scaffold plan, AI adapter contract and operational health interface proposals; avoid creating duplicate domain schemas or assuming the API/shared contracts are finalized.
-
-These are preparation tasks, not permission to create competing schemas or start dependent feature integrations ahead of the common foundation. Full Phase 4 domain implementation starts only after Phase 2 and Phase 3 exit gates in docs/architecture/IMPLEMENTATION_SEQUENCE.md are satisfied. See docs/architecture/IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md.
-
+At the time this original note was prepared, the v1.5 ERD and initial Prisma schema were present, PR #22 was merged, and Prisma 7.10.1 format/validate/generate passed in a contributor-reported local environment. No initial PostgreSQL migration had been generated/replayed; remaining ownership-chain and SupportTicket tenant checks were pending; and the Phase 3 security/tenancy acceptance gate had not been met.
 
 ## 13. Team-lead shared-foundation ownership overlay — 19 November 2026
 
 The project owner has explicitly confirmed they are Member 01 and the Team Lead, and will personally own and implement the Shared Development Foundation in addition to Member 01's feature work. This latest execution assignment supersedes the earlier readiness-only suggestion that Member 05 prepare the shared scaffold; it does not alter the canonical ERD, closed decisions or underlying domain ownership.
 
-- **Team Lead / Member 01:** implement the initial monorepo/workspace, NestJS modular-monolith API shell, React/Vite customer-web and control-console shells, shared contracts package, root scripts, safe environment pattern, health/readiness endpoint and CI/test scaffold. Then implement identity, access control, organization and tenant lifecycle/security.
+- **Team Lead / Member 01:** the initial monorepo/workspace, NestJS modular-monolith API shell, React/Vite customer-web and control-console shells, shared contracts package, root scripts, safe environment pattern, health/readiness endpoint and CI/test scaffold are now implemented and merged through PR #32/#33. The next ownership focus is identity, access control, organization and tenant lifecycle/security.
 - **Member 05:** implement the configurable AI adapter, safe AI integration, Control Console operational functionality, health/incident features and tests on top of the shared foundation. Do not create a competing scaffold or duplicate Members 01–04 domain tables.
 - **Members 02–04:** retain their existing domain ownership and may proceed with independent contracts, pure logic, fixtures and test matrices while the shared foundation and security gates are built.
 
 The original work-distribution allocation above remains preserved as source history. This dated overlay is the latest explicit implementation ownership update.
+
+
+## 14. Shared foundation completion and remaining gates — 19 November 2026
+
+**Completed:** PR #32 merged the initial shared application scaffold; PR #33 merged the linked CommonJS/Vite development fix. CI run #6 passed install, Prisma validation, workspace typecheck, API and frontend builds, and all three shared-contract smoke tests. Contributor screenshots confirm local npm test 3/3, API startup/liveness and both frontend screens rendering. See [Shared Foundation Verification Record](../development/SHARED_FOUNDATION_VERIFICATION_2026-11-19.md).
+
+**Team Lead / Member 01:** scaffold ownership is fulfilled for the first workspace baseline. The current primary work moves to tenant ownership integrity, customer/platform authentication, invitation activation, MFA/recovery, backend Role + Scope + Permission, server-derived tenant context, organization structure and tenant lifecycle.
+
+**Member 05:** implement the approved AI adapter, Control Console operational features, platform health/incident operations and associated tests on the merged scaffold. Do not create a second app/API/shared workspace.
+
+**Members 02–04:** continue their allocated domain logic, fixtures, contracts and tests. Integrate persistent/database-dependent modules through the canonical schema, one ordered migration stream and Member 01's authorization/tenant boundary.
+
+**Still not complete:** initial PostgreSQL migration/replay, candidate invariant disposition, ownership-chain and SupportTicket/AuditEvent enforcement, two-tenant database/API tests, authentication/MFA, runtime authorization, tenant lifecycle and full feature modules. Shared scaffold completion does not open the Phase 4 database/security gates by itself.
