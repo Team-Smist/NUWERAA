@@ -18,7 +18,7 @@ This plan sequences implementation using the approved v1.2 customer baseline, th
 
 The simplified project roadmap's Phase C (parallel feature implementation) must not be treated as open solely because the ERD and Prisma CLI checks exist. Under this dependency-ordered plan, Phase 4 starts only after the Phase 2 exit gate **and** Phase 3 security/tenancy exit gate are satisfied. Members may perform bounded design, contract, fixture and test-planning tasks in parallel before then; see [Implementation Readiness and Parallelization](IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md).
 
-The project owner has reported an existing local database named nuweraa. Its tables, data, constraints and migration history have not yet been inspected. Do not drop, reset or migrate it until it has been classified and a disposable replay database is available.
+The contributor inspected the existing local `nuweraa` database read-only on 19 November 2026: it has zero application tables and no Prisma migration table; local Prisma SELECT connectivity succeeded. Preserve it. Generate/replay the initial migration only against a separate disposable PostgreSQL database.
 
 ## Phase 0 – Source and governance baseline
 
@@ -97,3 +97,6 @@ All members own UI, API/backend, bounded database changes, integrations, tests, 
 - Feature owners own their domain migrations; shared schema changes require review from affected owners and one ordered migration workflow.
 - Use one canonical Prisma schema and one migration stream; never create competing schema files for each member.
 - Keep credentials/secrets out of source control. Never use destructive Git or database reset commands as routine cleanup.
+
+
+**Accelerated start update — 19 November 2026:** the local database inspection prerequisite is now complete. The remaining shared foundation and Phase 3 security/tenancy acceptance gates still apply. Members 02–04 may immediately implement independent pure logic, contracts, fixtures and tests; Member 05 owns the shared workspace scaffold; Member 01 owns tenant integrity and the security foundation. See [Accelerated Development Start Pack](ACCELERATED_DEVELOPMENT_START_PACK_2026-11-19.md) for the exact first deliverables and order.

@@ -29,7 +29,7 @@ The ERD-to-schema static reconciliation passes (81/81 models, 180/180 foreign-ke
 
 Prisma CLI format, validate and generate passed in a contributor-reported local environment on 19 November 2026 using Node.js 24.22.0, npm 11.19.1 and Prisma 7.10.1. npm ci and git diff --check also passed; npm audit reported zero vulnerabilities. This is not a CI result.
 
-No PostgreSQL migration has been generated or applied. Ownership-chain enforcement, SupportTicket tenant consistency, candidate invariant approval, disposable-database replay and two-tenant negative/positive tests remain pending. The existing local nuweraa database reported by the project owner has not yet been inspected.
+No PostgreSQL migration has been generated or applied. Ownership-chain enforcement, SupportTicket tenant consistency, candidate invariant approval, disposable-database replay and two-tenant negative/positive tests remain pending. The contributor inspected the existing local `nuweraa` database read-only on 19 November 2026: zero application tables, no Prisma migration table, and the local Prisma SELECT connection succeeded. Preserve this database; migration replay must use a separate disposable database.
 
 See the schema review register, schema status, tenant integrity review and database engineering baseline in docs/database.
 
@@ -46,3 +46,17 @@ See the schema review register, schema status, tenant integrity review and datab
 ## Shared ownership
 
 There is one canonical schema.prisma and one ordered migration history for all five feature owners. Domain-specific migration contributions must go through reviewed PRs. Shared tenant-boundary changes require review by affected owners (including Member 01 and the corresponding domain owner) and must be integrated into the one ordered stream.
+
+
+## Migration generation note — Prisma ORM 7
+
+After the schema and selected manual invariants are reviewed/approved, generate an initial SQL draft from the schema without connecting to the existing local database:
+
+```powershell
+New-Item -ItemType Directory -Force prisma/migrations/202611190001_init | Out-Null
+npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script --output prisma/migrations/202611190001_init/migration.sql
+```
+
+Review the SQL before replay. Use a separate disposable database such as `nuweraa_migration_test`; never point the migration experiment at the existing `nuweraa` database. Prisma ORM 7 uses `--to-schema`; the older `--to-schema-datamodel` option is not the v7 syntax. See the [Prisma CLI v7 migrate diff reference](https://www.prisma.io/docs/cli/v7/migrate/diff).
+
+See [Accelerated Development Start Pack](../architecture/ACCELERATED_DEVELOPMENT_START_PACK_2026-11-19.md) for the complete gate and member hand-off plan.

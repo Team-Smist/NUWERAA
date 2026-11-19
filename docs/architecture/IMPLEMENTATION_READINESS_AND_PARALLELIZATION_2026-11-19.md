@@ -2,7 +2,7 @@
 
 **Assessment date:** 19 November 2026  
 **Repository:** Team-Smist/NUWERAA  
-**Verified main:** 11a6860822c9949161206ef01385478d58c04a3b  
+**Verified main before this documentation PR:** 48d646036f2c5b3e4296dabba9e84cc691a2435e (PR #23 merge)  
 **Scope:** Read-only audit of current GitHub main, architecture/database/work-distribution documents, schema and PR history, plus Prisma CLI results reported by the project contributor in the current engineering session.
 
 ## 1. Executive decision
@@ -21,7 +21,7 @@ However, the shared implementation foundation is not ready:
 - No initial PostgreSQL migration has been generated or replayed.
 - Remaining ownership-chain and SupportTicket tenant-consistency rules have not been implemented or tested in PostgreSQL.
 - Candidate CHECK and partial-unique invariants still require review and explicit disposition.
-- The existing local database named nuweraa has been reported by the project owner, but its tables, data and migration state have not yet been inspected.
+- The contributor subsequently inspected the local `nuweraa` database read-only on 19 November 2026: zero application tables, no `public._prisma_migrations`, PostgreSQL 18.7, and the `nuweraa_app` basic CONNECT/USAGE/CREATE permissions were present; a Prisma SELECT connection test succeeded. Keep this database intact and use a separate disposable database for migration replay.
 - Customer-web, control-console, API, shared package and tests folders are README placeholders, not runnable application packages.
 - Detailed shared API/event/tenant-context contracts, CI and the automated test harness are absent.
 - The Phase 3 security/tenancy implementation and acceptance gate has not been met.
@@ -155,3 +155,10 @@ The C-prep row can run alongside Gates A and B. The C-full domain implementation
 - [Finalization Decision Log D-032–D-052](DECISION_LOG_v1.4_FINALIZATION_2026-11-18.md)
 
 This is an implementation-readiness assessment, not a claim that any pending engineering gate has been completed.
+
+
+## 13. Local database inspection update — 19 November 2026
+
+The contributor completed the previously pending read-only inspection of the existing local database and provided pgAdmin screenshots. The database is `nuweraa`; the application-table query returned zero rows; `public."_prisma_migrations"` was not found; PostgreSQL reported version 18.7. The `nuweraa_app` role exists with LOGIN=true and SUPERUSER/CREATEDB/CREATEROLE=false, and the inspected CONNECT, public-schema USAGE and CREATE privileges were true. A Prisma `SELECT current_database(), current_user` execution using the local project configuration succeeded. These observations close the local-database-inspection item only. They do not constitute a migration replay, tenant-integrity test or application runtime result. Preserve `nuweraa`; use a separate disposable `nuweraa_migration_test` database for replay.
+
+See [Accelerated Development Start Pack](ACCELERATED_DEVELOPMENT_START_PACK_2026-11-19.md) for the revised five-member execution sequence and first deliverables.
