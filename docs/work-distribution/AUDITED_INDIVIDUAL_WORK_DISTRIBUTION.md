@@ -393,3 +393,14 @@ This addendum records repository execution status only. It does not change the f
 - Member 05: shared workspace/scaffold plan, AI adapter contract and operational health interface proposals; avoid creating duplicate domain schemas or assuming the API/shared contracts are finalized.
 
 These are preparation tasks, not permission to create competing schemas or start dependent feature integrations ahead of the common foundation. Full Phase 4 domain implementation starts only after Phase 2 and Phase 3 exit gates in docs/architecture/IMPLEMENTATION_SEQUENCE.md are satisfied. See docs/architecture/IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md.
+
+
+## 13. Team-lead shared-foundation ownership overlay — 19 November 2026
+
+The project owner has explicitly confirmed they are Member 01 and the Team Lead, and will personally own and implement the Shared Development Foundation in addition to Member 01's feature work. This latest execution assignment supersedes the earlier readiness-only suggestion that Member 05 prepare the shared scaffold; it does not alter the canonical ERD, closed decisions or underlying domain ownership.
+
+- **Team Lead / Member 01:** implement the initial monorepo/workspace, NestJS modular-monolith API shell, React/Vite customer-web and control-console shells, shared contracts package, root scripts, safe environment pattern, health/readiness endpoint and CI/test scaffold. Then implement identity, access control, organization and tenant lifecycle/security.
+- **Member 05:** implement the configurable AI adapter, safe AI integration, Control Console operational functionality, health/incident features and tests on top of the shared foundation. Do not create a competing scaffold or duplicate Members 01–04 domain tables.
+- **Members 02–04:** retain their existing domain ownership and may proceed with independent contracts, pure logic, fixtures and test matrices while the shared foundation and security gates are built.
+
+The original work-distribution allocation above remains preserved as source history. This dated overlay is the latest explicit implementation ownership update.
