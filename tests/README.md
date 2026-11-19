@@ -16,3 +16,10 @@ Use a disposable database for tenant-integrity migration tests. Preserve the
 existing local `nuweraa` database; its read-only inspection found zero
 application tables and no Prisma migration table, but that does not make it a
 disposable target.
+
+
+## Current smoke-test evidence — 19 November 2026
+
+The current executable suite contains three shared-contract smoke tests: API contract version, customer/platform role separation and the approved permission vocabulary. The contributor supplied local output with 3 passed and 0 failed. GitHub Actions PR #33 run #6 also passed the shared-contract test step after successful workspace builds.
+
+These tests do not yet test login/MFA, backend permissions, tenant isolation, tenant lifecycle, database constraints, migration replay or domain workflows. Add those as their owned modules are implemented.
