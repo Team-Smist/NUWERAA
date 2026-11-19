@@ -4,8 +4,8 @@
   "private": true,
   "type": "commonjs",
   "scripts": {
-    "start:dev": "nest start --watch",
-    "build": "nest build",
+    "start:dev": "tsc -p tsconfig.json && node dist/main.js",
+    "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
@@ -15,10 +15,10 @@
     "@nestjs/platform-express": "^10.4.15",
     "@prisma/client": "7.10.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "dotenv": "^17.2.3"
   },
   "devDependencies": {
-    "@nestjs/cli": "^10.4.9",
     "@types/node": "^26.0.0",
     "typescript": "~5.9.2"
   }
