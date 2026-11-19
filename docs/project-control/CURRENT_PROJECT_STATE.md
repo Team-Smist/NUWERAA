@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 6673d1e1e5f3c3c8afb10202c4b0d344c12bbea301110b3b0d9f3bbe44d61d89 -->
-<!-- generated-at: 2026-11-19T15:20:56.615Z -->
+<!-- data-fingerprint: 7f4aea53d2d31c70bd804d82a2ecf12118c80d09d2c91ab1420baeb3591ebf31 -->
+<!-- generated-at: 2026-11-19T15:23:22.976Z -->
 <!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
 
-- **Generated at:** 2026-11-19T15:20:56.615Z
+- **Generated at:** 2026-11-19T15:23:22.976Z
 - **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
 - **Source commit date:** 2026-11-19 15:07:12 UTC
 - **Member tracking issues open:** 5 of 6
@@ -37,7 +37,7 @@
 | Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | Ishara2004 | — | 2026-11-19 15:19:47 UTC | No progress comment recorded |
 | Member 02 | [#26](https://github.com/Team-Smist/NUWERAA/issues/26) | OPEN | sithiraRandula | — | 2026-11-19 15:20:04 UTC | No progress comment recorded |
 | Member 03 | [#27](https://github.com/Team-Smist/NUWERAA/issues/27) | OPEN | Madhuravishan | — | 2026-11-19 15:20:22 UTC | No progress comment recorded |
-| Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | Unassigned | — | 2026-11-19 04:57:57 UTC | No progress comment recorded |
+| Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | Thiseni-Nuda | — | 2026-11-19 15:23:09 UTC | No progress comment recorded |
 | Member 05 | [#24](https://github.com/Team-Smist/NUWERAA/issues/24) | OPEN | Sahanmi2022 | — | 2026-11-19 15:20:39 UTC | No progress comment recorded |
 | Team Lead — Shared Foundation | [#30](https://github.com/Team-Smist/NUWERAA/issues/30) | CLOSED | Unassigned | — | 2026-11-19 06:59:03 UTC | [comment 2026-11-19 05:35:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/30#issuecomment-7000753913) |
 
