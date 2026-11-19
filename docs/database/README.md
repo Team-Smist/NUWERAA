@@ -1,6 +1,6 @@
 # NUWERAA Database Engineering Baseline
 
-This directory contains the approved logical data model and the initial physical Prisma schema draft derived from it.
+This directory contains the approved logical data model and the initial physical Prisma schema draft derived from it. The initial schema has passed local Prisma CLI checks, but it is not yet a migration-approved or production-ready database baseline.
 
 ## Canonical logical model
 
@@ -17,24 +17,27 @@ The editable Master ERD is the canonical logical source for entity attributes, P
 
 ## Physical schema draft
 
-The first ERD-derived Prisma draft is maintained in [`/prisma/schema.prisma`](../../prisma/schema.prisma). Candidate PostgreSQL constraints/indexes are separately maintained in [`/prisma/manual-invariants.candidate.sql`](../../prisma/manual-invariants.candidate.sql).
+The first ERD-derived Prisma draft is maintained in prisma/schema.prisma. Candidate PostgreSQL constraints/indexes are separately maintained in prisma/manual-invariants.candidate.sql.
 
-Review blockers and validation boundaries are listed in [Schema Review and Open Items](SCHEMA_REVIEW_AND_OPEN_ITEMS.md), [Static Validation](SCHEMA_STATIC_VALIDATION.json) and [Schema Draft Report](SCHEMA_DRAFT_REPORT.json).
+Review blockers and validation boundaries are listed in Schema Review and Open Items, Static Validation, Schema Draft Report and Tenant Isolation Integrity Review.
 
-## Current validation boundary
+## Current verified status — 19 November 2026
 
-- Logical ERD static model checks: **PASS** for the checks enumerated in the ERD report.
-- Prisma static source reconciliation: **PASS** (81/81 models, 180/180 FK mappings, 156/156 relationship pairs).
-- Prisma CLI `format`, `validate` and `generate`: **NOT RUN / NOT VERIFIED**.
-- PostgreSQL initial migration generation and replay: **NOT RUN**.
-- Backend/API integration and runtime tests: **NOT RUN**.
+- Logical ERD static model checks: PASS for the checks enumerated in the ERD report.
+- Prisma static source reconciliation: PASS (81/81 models, 180/180 FK mappings, 156/156 relationship pairs).
+- Prisma schema inventory: 81 models and 29 enums.
+- PR #22 merged: 24 organization-scoped composite relation fields are present in 13 child models.
+- Prisma CLI format, validate and generate: PASS in a contributor-reported local environment on 19 November 2026 using Prisma 7.10.1, Node.js 24.22.0 and npm 11.19.1. This was not a CI run.
+- PostgreSQL initial migration generation/replay: NOT RUN.
+- Ownership-chain enforcement and two-tenant database negative/positive tests: NOT RUN.
+- Existing local database named nuweraa was reported by the project owner but has not yet been inspected in this session.
 
-Therefore, the Prisma schema is an initial physical-schema draft, not a migration-approved or production-ready database baseline. Do not apply the candidate SQL directly. Resolve the open review items and run the CLI/database gates before creating the first migration.
+Therefore the physical schema remains a draft pending schema review, PostgreSQL migration generation/replay and database-level tenant-isolation tests. Do not apply the candidate SQL directly. Do not drop/reset the existing nuweraa database or point migration experiments at it until its contents and data status have been inspected.
 
 ## Shared ownership rule
 
-There is one canonical `prisma/schema.prisma` and one ordered migration history for all five feature owners. Members may contribute bounded domain changes through reviewed PRs; do not create separate competing Prisma schemas or independently applied migration histories.
+There is one canonical prisma/schema.prisma and one ordered migration history for all five feature owners. Members may contribute bounded domain changes through reviewed PRs; shared schema changes require affected-owner review. Never create competing Prisma schemas or independently applied migration histories.
 
 ## Obsolete sources
 
-The historical 46-model Prisma draft is obsolete and is not part of this repository baseline. Do not restore or use it as canonical. The approved v1.5 decision log and source precedence remain controlling where requirements or historic role diagrams differ.
+The historical 46-model Prisma draft is obsolete and is not part of this repository baseline. Do not restore or use it as canonical. The approved v1.5 ERD, decision log and source precedence remain controlling where requirements or historic role diagrams differ.
