@@ -2,6 +2,11 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 export default defineConfig({
+  // Vite treats linked workspace packages as source. This package is CommonJS,
+  // so pre-bundle it during dev to provide reliable ESM named-export interop.
+  optimizeDeps: {
+    include: ["@nuweraa/shared"],
+  },
   plugins: [react()],
   server: { host: "127.0.0.1", port: 5174, strictPort: true },
   build: {
