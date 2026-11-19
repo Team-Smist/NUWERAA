@@ -9,7 +9,27 @@
   "matched_relationship_pairs": 156,
   "manual_sql_tables_checked": 18,
   "errors": [],
-  "status": "PASS",
-  "prisma_cli_validate": "NOT RUN - npm install timed out; no Prisma CLI available in this environment",
-  "database_migration": "NOT RUN - no disposable PostgreSQL database provisioned"
+  "status": "PASS - source-derived static checks only",
+  "pr_22_composite_relations": {
+    "status": "PRESENT IN PRISMA SCHEMA",
+    "relation_fields": 24,
+    "child_models": 13,
+    "migration_installed": false
+  },
+  "prisma_cli_validation": {
+    "status": "PASS - contributor-reported local run",
+    "date": "2026-11-19",
+    "node": "24.22.0",
+    "npm": "11.19.1",
+    "prisma": "7.10.1",
+    "format": "PASS",
+    "validate": "PASS",
+    "generate": "PASS",
+    "git_diff_check": "PASS",
+    "ci_verified": false
+  },
+  "postgres_migration_generation": "NOT RUN",
+  "postgres_migration_replay": "NOT RUN",
+  "tenant_isolation_runtime_tests": "NOT RUN",
+  "application_tests": "NOT RUN"
 }
