@@ -1,56 +1,73 @@
 # NUWERAA Clean Rebuild – Repository and Specification Gap Register
 
-**Audit date:** 18 November 2026  
+**Latest status review:** 19 November 2026  
 **Repository:** Team-Smist/NUWERAA  
-**Scope:** Read-only source/repository review; no runtime build, DB migration, PlantUML render or security test is claimed.
+**Verified main:** 11a6860822c9949161206ef01385478d58c04a3b  
+**Review type:** Read-only GitHub repository audit plus contributor-reported local Prisma command results. No PostgreSQL migration, application runtime, API/security test, CI run or PlantUML compile is claimed.
 
-## 1. Repository state verified
+## 1. Current repository state
 
-- Repository is private; default branch is `main`.
-- Clean scaffold was merged through PR #13 (`chore: initialize clean NUWERAA project baseline`).
-- The source ZIP is stored at `docs/source-of-truth/NUWERAA_Blueprint_Pack_v1.4.zip` on `main`.
-- Main contains initial directories for `apps/api`, `apps/customer-web`, `apps/control-console`, `packages/shared`, `prisma`, `docs` and `tests`.
-- Those app/package folders are README placeholders, not runnable applications.
-- The clean-rebuild branch predates the later source-ZIP addition; new feature branches must be based on current `main`.
-- `main` has no branch protection / required status checks enabled at audit time.
-- No current CI workflow is present in the clean tree; no open PR was present at audit time.
+- Private repository; default branch main.
+- Latest verified main commit is 11a6860, the merge commit for PR #22.
+- Pull requests #1–#22 are closed/merged; no open PR returned by the repository listing at this review.
+- Main tree has 58 entries. Twenty remote branches were listed; none was marked protected. Main branch protection/required checks are not enabled.
+- The v1.4 Blueprint Pack is preserved under docs/source-of-truth.
+- The v1.5 Canonical Master ERD is present: 81 entities, 156 relationship pairs and 10 draw.io pages.
+- The initial Prisma schema is present: 81 models, 180 FK relation definitions and 29 enums. PR #22 adds 24 organization-scoped composite relation fields in 13 child models.
+- Prisma 7.10.1 format, validate and generate were successfully run in a contributor-reported local environment on 19 November 2026 with Node.js 24.22.0 and npm 11.19.1. npm ci and git diff --check also passed; npm audit reported zero vulnerabilities. These are not CI results.
+- The apps/api, apps/customer-web, apps/control-console, packages/shared and tests directories contain README placeholders only. There are no application manifests in those directories and no runnable application implementation in the current main tree.
+- No prisma/migrations directory, generated initial migration, docker-compose/local-service orchestration file, GitHub Actions workflow or automated test files are present in the current main tree.
+- The project owner has reported an existing local database named nuweraa. Its contents, ownership, migration history and data status have not been inspected in this audit.
 
-## 2. Priority findings
+## 2. Current priority gaps and gates
 
-| Priority | Finding | Required correction / gate |
+| Priority | Finding | Required action / exit gate |
 |---|---|---|
-| P0 | Source ZIP had no source index or extracted-reference navigation. | Preserve archive unchanged; add source index, manifest-validation record and diagram inventory. |
-| P0 | v1.4 Control Layer is not fully propagated into the four customer-role blueprints, detailed API contracts, complete database model and all affected role UML. | Create integrated cross-layer contracts; do not silently modify carried-forward source diagrams. |
-| P0 | Tenant-to-Organization mapping/cardinality is not physically specified. | Record explicit relationship decision before Prisma schema/migrations. |
-| P0 | Platform Role + Scope + Permission remains open (`CL-OPEN-02`). | Do not implement speculative platform permissions. |
-| P0 | Tenant suspended visibility/masking details remain open (`CL-OPEN-01`). | Keep gate policy fail-closed; finalize field categories before enabling read-only data paths. |
-| P1 | No canonical Prisma schema/migration workflow exists in clean baseline. | Produce integrated ERD and one schema/migration stream after design review. |
-| P1 | No runnable backend/frontend manifests or root scripts exist. | Approve toolchain/versions; add reproducible workspace manifests and scripts. |
-| P1 | No Docker Compose database or environment template exists in clean baseline. | Add documented local PostgreSQL environment after port/version/user choices are confirmed. Never commit secrets. |
-| P1 | No automated CI/test workflow exists in clean baseline. | Add schema validation, typecheck, build, unit/integration tests and PR checks after commands exist. |
-| P1 | `main` has no required review/status protection. | Configure PR-only merge, required review(s) and required CI after workflow is stable. |
-| P1 | Control Layer v1.4 supplies only high-level architecture and conceptual tenant lifecycle diagrams. | Add detailed platform use cases, operator invitation/MFA, onboarding/provisioning, subscription/payment, support/recovery, deletion and audit workflows after open decisions are resolved. |
-| P2 | UML source is present in ZIP but is not compiled/rendered. | Compile and visually inspect all 42 diagrams; update source/report only after results are recorded. |
-| P2 | Figma work is explicitly deferred by source pack. | Do not treat missing Figma parity as a v1.4 failure; schedule later if required. |
-| P2 | Stale member branches remain in the remote repository. | Freeze them as historical; create new member branches only from current `main`. Delete old branches only by explicit team decision. |
+| P0 | PostgreSQL migration baseline is absent. | Review schema/open items; generate the first migration; replay it on a disposable PostgreSQL database; record exact versions and evidence. Do not reset an existing/shared database. |
+| P0 | Tenant isolation is only partially represented in Prisma relations. | PR #22 covers 24 composite relations. Review the remaining 61 ownership-chain edges and the SupportTicket tenant-to-organization creator consistency rule; approve the database-side enforcement strategy and run two-tenant negative plus same-tenant positive tests. |
+| P0 | No runnable customer identity/tenant security implementation. | Member 01 and affected owners must implement server-derived tenant context, Role + Scope + Permission, default deny and tenant lifecycle/access gates; prove API/query behavior with negative tests. |
+| P1 | Shared application foundation is absent. | Create React/Vite/TypeScript customer-web and control-console packages, NestJS modular-monolith API, shared contracts, environment handling, health/readiness and reproducible workspace scripts. |
+| P1 | Detailed API and cross-member contracts remain incomplete. | Define actor/tenant context, errors/validation, pagination, audit/event envelopes, notification, subscription eligibility and AI adapter contracts before dependent feature integrations. |
+| P1 | No automated CI/test harness. | Add CI for install, Prisma validation, typecheck/build, unit and integration/security tests once runnable package commands exist. |
+| P1 | Main/feature branches are unprotected. | Configure PR review and required checks once CI is stable; create implementation branches from current main. |
+| P1 | Candidate SQL contains unapproved invariants. | Review each CHECK/partial unique index against ERD clarifications and SCHEMA_REVIEW_AND_OPEN_ITEMS.md. Do not execute the candidate file wholesale. |
+| P1 | Current implementation roadmap gates are not met. | Complete Phase 2 database/infrastructure exit criteria and Phase 3 security/tenancy exit criteria before Phase 4 parallel domain implementation. |
+| P2 | 42 PlantUML diagrams are statically inventoried but not compiler-rendered/visually inspected. | Compile/render and review all 42 diagrams; update evidence only after completion. |
+| P2 | Detailed Control Layer workflows and complete RTM are incomplete. | Add versioned derived documents after implementing the resolved decisions; preserve the archived source ZIP byte-for-byte. |
+| P2 | Production configuration remains deferred. | Keep hosting, production email, managed secrets, monitoring/runbook, full retention schedule and exact commercial values as explicit gates per the open-decision register. |
 
-## 3. UML validation evidence
+## 3. Database status
 
-- ZIP manifest: 59/59 listed files verified against byte count and SHA-256.
-- Standalone PlantUML files: 42.
-- Embedded v1.3 PlantUML blocks: 40; all 40 matched an exact standalone file.
-- All 42 standalone diagrams contain exactly one `@startuml` and one `@enduml` marker.
-- Static scan found no `<<includes>>` or `<<exclude>>` typo.
-- No duplicate standalone diagram contents were found.
-- Actual PlantUML compilation/rendering was not run. Static markers/parity do not prove compiler success or visual correctness.
+- Canonical logical ERD: static model and PDF render checks recorded as PASS in the ERD reports.
+- Prisma source reconciliation: 81/81 models, 180/180 FK mappings and 156/156 relationship pairs recorded as PASS.
+- PR #22: merged; Prisma schema contains the first 24 organization-scoped composite relation changes.
+- Prisma CLI: local contributor-reported PASS for format, validate and generate on 19 November 2026.
+- PostgreSQL migration generation/replay: NOT RUN.
+- Remaining tenant ownership-chain design: pending review/approval.
+- Candidate SQL invariants: not approved for execution.
+- Two-tenant database negative/positive tests: NOT RUN.
 
-## 4. Source-version / approval interpretation
+A Prisma schema relation and a PostgreSQL constraint installed by migration are different validation layers. Local Prisma validate/generate does not prove that the actual database rejects cross-tenant writes.
 
-- v1.2 decision log states 15 groups were approved by the project owner on 16 October 2026.
-- v1.3 records project-user decisions D-016–D-019 and explicitly leaves supervisor/team approval pending.
-- v1.4 records project-user decisions D-020–D-031. Its README/manifest/cross-validation report say the consolidated pack is for review and supervisor/team approval/external verification remain pending.
-- The team may select this exact ZIP as its implementation source baseline. Do not report formal supervisor sign-off unless separately evidenced.
+## 4. UML and source integrity
 
-## 5. No implementation claims
+- Source ZIP audit records 59/59 manifest-listed payload files matching recorded byte counts and SHA-256 hashes.
+- 42 standalone PlantUML files; 40 embedded v1.3 blocks match standalone files exactly.
+- Static marker/typo/duplicate-content checks are recorded in the source audit.
+- Actual PlantUML compilation/rendering and full visual inspection remain open.
+- The v1.5 Master ERD has a separate 10-page PDF render/visual-inspection verification record. This does not validate the 42 PlantUML diagrams.
 
-The clean scaffold currently has no runnable customer app, control console, API implementation, canonical Prisma schema, migrations, database service, tests or CI. A README placeholder is not a working application. This audit does not claim compilation, rendering, runtime security, payment-provider eligibility or deployment success.
+## 5. Decision and approval provenance
+
+- The 15 v1.2 decision groups remain closed; do not reopen them without an explicit project-owner request.
+- D-032–D-052 are recorded in the 18 November 2026 finalization decision log.
+- CL-OPEN-01 and CL-OPEN-02 are closed as policy decisions by D-033 and D-034; implementation/tests remain required.
+- CL-OPEN-03, CL-OPEN-09 and CL-OPEN-10 remain partially deferred; CL-OPEN-12 remains a verification gate.
+- D-052 records supervisor/team approval as user-reported. Supporting minutes, approval email or signed evidence are not attached to the repository; do not describe it as independently evidenced.
+- This gap register is a derived engineering status document and does not alter the approved source pack or project decisions.
+
+## 6. Implementation and parallelization conclusion
+
+Full five-member feature implementation is **not yet unblocked**. Bounded preparation work (contracts, interface design, synthetic fixtures, test matrices and non-conflicting scaffold preparation) may proceed in parallel. Domain implementation that depends on the shared database, API, authorization or tenant context must wait for the Phase 2 and Phase 3 exit gates.
+
+See [Implementation Readiness and Parallelization](IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md) and [Dependency-Ordered Implementation Plan](IMPLEMENTATION_SEQUENCE.md).
