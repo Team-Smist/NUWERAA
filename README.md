@@ -3,42 +3,70 @@
 **AI-Enabled Unified Multi-Source KPI Dashboard Platform**  
 **Team:** SMIST · University of Moratuwa
 
-## Project status — 19 November 2026
+## Engineering foundation
 
-The repository has an approved NUWERAA v1.5 Canonical Master ERD and an initial ERD-derived Prisma schema on main. PR #22 is merged at commit 11a6860 and adds the first organization-scoped composite relation slice.
+The approved NUWERAA v1.5 Canonical Master ERD and 81-model Prisma schema
+remain the design baseline. The shared workspace is being implemented as:
 
-The Prisma toolchain was successfully run in a project contributor's local environment on 19 November 2026 using Node.js 24.22.0, npm 11.19.1 and Prisma 7.10.1: npm ci, db:format, db:validate, db:generate and git diff --check passed. This is local validation evidence, not a GitHub Actions/CI result.
+- React + Vite + TypeScript Customer Web and Platform Control Console.
+- NestJS modular-monolith REST API.
+- One PostgreSQL database, one canonical Prisma schema and one ordered migration stream.
+- Shared TypeScript contracts for role vocabularies, permission verbs, actor context, API errors and audit events.
+- Background worker/scheduler and approved external adapters as later integration work.
 
-This is **not yet a runnable application or migration-approved database release**. No initial PostgreSQL migration has been generated or replayed. Ownership-chain database enforcement and two-tenant negative tests remain pending. The customer-web, control-console, API, shared package and tests directories are still README placeholders; no CI workflow is present.
+The scaffold does not yet implement authentication/MFA, authorization guards,
+tenant lifecycle, ingestion, deterministic KPI calculation, alerts, AI, worker
+or platform incident operations. API readiness remains fail-closed until
+dependency checks are integrated.
 
-**Parallel development verdict:** bounded preparation work can proceed in parallel, but full five-member feature implementation is not yet unblocked. Complete the database foundation, shared development foundation and Phase 3 security/tenancy exit gate before Phase 4 domain implementation. See [Implementation Readiness and Parallelization](docs/architecture/IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md).
+## Install and run
 
-## System direction
+Requirements: Node.js 24 or later and npm 10 or later.
 
-- Customer Application and Platform Control Console are separate frontend entry points.
-- Both use one modular-monolith REST backend.
-- One PostgreSQL database with one canonical Prisma schema/migration stream.
-- Background worker/scheduler within the same solution boundary.
-- OpenMetadata profiling, approved configurable AI adapter, PayHere server-side payment flow, in-app/email notifications and private evidence storage are integrated where required.
-- Customer and platform identity/authorization boundaries remain separate.
+```powershell
+npm ci
+npm run db:validate
+npm run db:generate
+npm run typecheck
+npm run build
+npm test
+```
 
-## Requirements source
+Start each application in a separate terminal:
 
-See [Source of Truth](docs/source-of-truth/README.md) and the preserved v1.4 ZIP. The v1.2 15 decision groups are the approved customer baseline; v1.3 and v1.4 decision/status distinctions and open items remain explicit. Follow the v1.5 package source precedence and decision log. Do not silently resolve deferred or open decisions.
+```powershell
+npm run dev:api
+npm run dev:customer
+npm run dev:control
+```
 
-## Engineering documentation
+Default local URLs:
+- API liveness: http://127.0.0.1:3000/api/v1/health/live
+- API readiness: http://127.0.0.1:3000/api/v1/health/ready (HTTP 503 until dependencies are integrated)
+- Customer Web: http://127.0.0.1:5173
+- Control Console: http://127.0.0.1:5174
+
+See [Local Development Guide](docs/development/LOCAL_DEVELOPMENT_GUIDE.md).
+
+## Database safety
+
+The contributor inspected the local `nuweraa` database read-only: zero
+application tables, no `public._prisma_migrations`, PostgreSQL 18.7, and
+Prisma SELECT connectivity succeeded. Preserve it. Replay the initial migration
+only against a separate disposable PostgreSQL database after schema invariants
+and tenant-ownership checks are reviewed.
+
+## Architecture and governance
 
 - [Master Architecture Baseline](docs/architecture/MASTER_ARCHITECTURE_BASELINE.md)
-- [Implementation Readiness and Parallelization](docs/architecture/IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md)
+- [Implementation Sequence](docs/architecture/IMPLEMENTATION_SEQUENCE.md)
+- [Accelerated Development Start Pack](docs/architecture/ACCELERATED_DEVELOPMENT_START_PACK_2026-11-19.md)
+- [Implementation Readiness](docs/architecture/IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md)
 - [Repository and Specification Gap Register](docs/architecture/REPOSITORY_AND_SPEC_GAP_REGISTER.md)
-- [Open Decisions Register](docs/architecture/OPEN_DECISIONS_v1.4.md)
-- [Dependency-Ordered Implementation Plan](docs/architecture/IMPLEMENTATION_SEQUENCE.md)
-- [Canonical ERD and Database Engineering Baseline](docs/database/README.md)
-- [Prisma Schema Draft and Migration Gate](prisma/README.md)
-- [API Design](docs/api/README.md)
-- [UML Inventory and Validation](docs/uml/README.md)
+- [Canonical ERD / Database Baseline](docs/database/README.md)
+- [Prisma Schema and Migration Gate](prisma/README.md)
 - [Five-Member Work Distribution](docs/work-distribution/README.md)
 
-## Development policy
-
-Create new member branches from current main, use pull requests, enforce backend/query authorization, keep migrations reviewed, and attach tests/evidence to each feature. Maintain one canonical schema and one ordered migration stream. Never commit .env files or production secrets.
+All feature changes enter main through reviewed pull requests. Customer and
+platform identities remain separate. Derive tenant context on the backend and
+enforce Role + Scope + Permission at API/query level.

@@ -1,0 +1,24 @@
+:root { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #172d40; background: #f4f6f8; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+.console-shell { min-height: 100vh; display: grid; grid-template-columns: 250px 1fr; }
+.sidebar { padding: 28px 20px; background: #102b46; color: #eaf2f7; display: flex; flex-direction: column; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .08em; }
+.brand span { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid #78b8cc; border-radius: 9px; color: #a7dce9; }
+.nav-label { margin: 52px 8px 14px; color: #86a2b5; font-size: 10px; letter-spacing: .16em; font-weight: 800; }
+.nav-item { padding: 12px; border-radius: 8px; color: #c7d5df; font-size: 13px; margin: 2px 0; }
+.nav-item.active { background: #24445f; color: white; }
+.sidebar-note { margin-top: auto; padding: 14px; border: 1px solid #3d5d75; border-radius: 10px; color: #b4c7d4; font-size: 11px; line-height: 1.6; }
+.content { min-width: 0; }
+.content header { height: 68px; display: flex; justify-content: space-between; align-items: center; padding: 0 5vw; background: white; border-bottom: 1px solid #e4e9ed; font-size: 13px; font-weight: 650; }
+.env-tag { color: #638093; font-size: 10px; letter-spacing: .1em; }
+.welcome { max-width: 820px; padding: 8vh 5vw 4vh; }
+.eyebrow { color: #317b91; font-size: 11px; font-weight: 800; letter-spacing: .14em; }
+h1 { max-width: 700px; margin: 15px 0; color: #102b46; font-size: clamp(34px, 5vw, 56px); letter-spacing: -.04em; line-height: 1.08; }
+.welcome p:last-child { max-width: 650px; color: #647888; line-height: 1.7; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px 5vw; }
+article { padding: 20px; background: white; border: 1px solid #e1e8ed; border-radius: 12px; }
+article small { display: block; color: #738694; font-size: 10px; letter-spacing: .12em; font-weight: 800; }
+article strong { display: block; margin-top: 18px; color: #15344d; font-size: 23px; }
+article p { color: #738391; font-size: 12px; line-height: 1.6; }
+@media (max-width: 780px) { .console-shell { grid-template-columns: 1fr; } .sidebar { display: none; } .grid { grid-template-columns: 1fr; } }
