@@ -198,10 +198,21 @@ Use synthetic demo data for Retail & Supermarket as the primary end-to-end domai
 
 See [Open Decision Register](OPEN_DECISIONS_v1.4.md) and [Finalization Decision Log](DECISION_LOG_v1.4_FINALIZATION_2026-11-18.md). CL-OPEN-01, 02, 04, 05, 08 are resolved as policy decisions. CL-OPEN-06 is resolved as a project decision but retains a production verification gate. CL-OPEN-07 is resolved for MVP policy subject to provider retry verification. CL-OPEN-11 is user-reported approval; evidence has not been stored. CL-OPEN-12 remains a UML/runtime QA gate. CL-OPEN-03, 09 and 10 remain partially resolved/deferred as shown in the register.
 
-The integrated Control Layer entities, detailed APIs, Master ERD, updated UML diagrams, RTM and canonical Prisma schema still need to be authored and validated; this decision baseline does not claim those artefacts already exist.
+The v1.5 Canonical Master ERD and an initial ERD-derived Prisma schema now exist in the repository. The ERD static report records 81 entities and 156 relationship pairs; the Prisma schema contains 81 models and 180 FK relation definitions. The detailed cross-layer API contracts, complete RTM, detailed Control Layer workflow UML, PostgreSQL migration/replay and application implementation/testing remain incomplete. The presence of a logical ERD or initial Prisma draft is not evidence that database or application behavior is implemented.
 
 ## 12. Implementation acceptance gates
 
 No feature is complete based only on UI presence. Require unit, integration/API, security and end-to-end tests. Cross-cutting tests include role/scope/permission denials, cross-tenant IDOR/BOLA, tenant-context spoofing, invitation expiry/replay, TOTP/recovery, lifecycle transitions, suspended read-only/masking/export denial, PayHere signature/checksum and webhook idempotency, deletion retention/approval, audit completeness, background/export access gating and KPI truth preservation.
 
 The initial repository scaffold is not yet a runnable application. Package manifests, versions, environment templates, Prisma schema/migrations, database runtime, CI and deployment setup remain to be added after architecture and ownership contracts are reviewed.
+
+
+## 13. Implementation status snapshot — 19 November 2026
+
+- Main baseline: commit 11a6860; PR #22 is merged.
+- Prisma CLI format, validate and generate passed in a contributor-reported local environment with Prisma 7.10.1 on 19 November 2026. This has not been verified through CI.
+- PostgreSQL initial migration generation/replay and database-side ownership-chain tests remain outstanding.
+- The repository's app/API/shared/test directories are still README placeholders; no end-to-end runnable product is present.
+- Full Phase 4 parallel domain implementation remains gated by Phase 2 database/shared-infrastructure exit criteria and Phase 3 security/tenancy acceptance criteria. Bounded preparation work may proceed in parallel as described in the implementation-readiness report.
+
+See [Implementation Readiness and Parallelization](IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md) for the current member-by-member work boundaries and release gates.

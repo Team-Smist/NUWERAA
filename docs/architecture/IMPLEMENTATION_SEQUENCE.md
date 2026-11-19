@@ -5,6 +5,21 @@
 
 This plan sequences implementation using the approved v1.2 customer baseline, the v1.4 Control Layer requirements, the audited five-member allocation and the finalization decisions recorded on 18 November 2026. Deferred production-policy items remain visible and must not be silently invented.
 
+## Current progress snapshot — 19 November 2026
+
+| Plan area | Current evidence | Status |
+|---|---|---|
+| Phase 0 — Source/governance | v1.4 source ZIP, source audit, decision log, open-decision register and five-member owner map are in the repository. | Baseline present; ongoing change control |
+| Phase 1 — Integrated architecture/contracts | Master architecture, approved v1.5 ERD and work allocation are present. Detailed shared API/event/tenant-context contracts and the complete RTM are not yet complete. | Partial |
+| Phase 2 — Data model/infrastructure | 81-model Prisma schema is present; PR #22 adds 24 organization-scoped composite relation fields. Local Prisma 7.10.1 format/validate/generate passed on 19 Nov. No PostgreSQL migration/replay, disposable DB verification, shared app manifests, local service orchestration or CI exists yet. | Partial; exit gate not met |
+| Phase 3 — Security and tenancy foundation | No runnable identity/authorization APIs, server-derived tenant context, default-deny guards or two-tenant API/database tests are present in this repository snapshot. | Not started as runnable implementation |
+| Phase 4 — Domain implementation (parallel) | Five-member ownership is documented, but shared contracts/schema foundation and Phase 3 exit gate are not met. | Not yet unblocked |
+| Phase 5 — Integration/release evidence | Application, security, payment, performance and end-to-end suites are not present/run; UML rendering remains open. | Pending |
+
+The simplified project roadmap's Phase C (parallel feature implementation) must not be treated as open solely because the ERD and Prisma CLI checks exist. Under this dependency-ordered plan, Phase 4 starts only after the Phase 2 exit gate **and** Phase 3 security/tenancy exit gate are satisfied. Members may perform bounded design, contract, fixture and test-planning tasks in parallel before then; see [Implementation Readiness and Parallelization](IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md).
+
+The project owner has reported an existing local database named nuweraa. Its tables, data, constraints and migration history have not yet been inspected. Do not drop, reset or migrate it until it has been classified and a disposable replay database is available.
+
 ## Phase 0 – Source and governance baseline
 
 - Preserve the original v1.4 Blueprint Pack ZIP byte-for-byte.

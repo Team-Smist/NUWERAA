@@ -1,8 +1,12 @@
 # API Design
 
+**Status as of 19 November 2026:** API architecture and endpoint groups are documented as design requirements. The current repository does not yet contain a runnable NestJS API implementation, detailed endpoint contract set or automated API test suite.
+
 ## Source contracts
 
-Use the API contract baselines in the four v1.3 role blueprints and integrate the v1.4 Control Layer requirements. The role documents define role-specific features, API behavior, authorization, standard errors, acceptance criteria and tests. The v1.4 cross-validation report explicitly states that Control Layer requirements still need integration into affected APIs.
+Use the API contract baselines in the four v1.3 role blueprints and integrate the v1.4 Control Layer requirements. The role documents define role-specific features, API behavior, authorization, standard errors, acceptance criteria and tests. The v1.4 cross-validation report identifies the need to propagate Control Layer requirements into affected APIs.
+
+The platform permission policy decision is **CLOSED — D-034** in the 18 November 2026 decision log. Implementation of platform guards, scope checks and API/query tests remains required. Do not continue describing CL-OPEN-02 as unresolved.
 
 ## API architecture
 
@@ -21,4 +25,8 @@ Use the API contract baselines in the four v1.3 role blueprints and integrate th
 
 **Platform:** operator auth/invitations/MFA; tenant onboarding/provisioning/lifecycle; customer-app access gating; plans/subscriptions/payments/webhooks; support/recovery cases; deletion/retention workflow; platform health/incidents; platform audit metadata and operational notifications.
 
-The exact platform permission matrix remains CL-OPEN-02. Do not finalize protected platform endpoints before that decision and tenant transition rules are recorded.
+## Shared contracts and implementation gate
+
+Before dependent member APIs are implemented, define and version the authenticated actor context, tenant context, Role + Scope + Permission evaluation, common validation/error response, pagination, audit-event envelope, domain-event/notification contract, subscription-eligibility contract and AI adapter request/response contract.
+
+The exact policy direction is recorded in D-034 and D-042; the remaining work is implementation and evidence, not reopening those decisions. The full API/runtime work remains behind the Phase 2 shared foundation and Phase 3 security/tenancy gates in [Implementation Sequence](../architecture/IMPLEMENTATION_SEQUENCE.md).

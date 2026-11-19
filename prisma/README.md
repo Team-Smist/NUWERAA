@@ -2,44 +2,47 @@
 
 ## Canonical schema location
 
-- `schema.prisma` — initial physical-schema draft derived from the user-approved NUWERAA v1.5 Canonical Master ERD.
-- `manual-invariants.candidate.sql` — candidate PostgreSQL CHECK constraints, partial unique indexes and audit immutability notes. This is **not an approved migration** and must not be run directly.
-- `migrations/` — the single ordered migration history will be created only after the schema review and Prisma/PostgreSQL validation gates pass.
+- schema.prisma — initial physical-schema draft derived from the user-approved NUWERAA v1.5 Canonical Master ERD.
+- manual-invariants.candidate.sql — candidate PostgreSQL CHECK constraints, partial unique indexes and audit immutability notes. This is NOT an approved migration and must not be run directly.
+- migrations/ — the single ordered migration history will be created only after schema review and PostgreSQL validation gates pass.
 
 ## Toolchain baseline
 
-The root workspace pins Prisma ORM, Prisma Client and the PostgreSQL adapter to **7.10.1**. The repository uses the root `prisma7.config.ts` configuration and the following scripts:
+The root workspace pins Prisma ORM, Prisma Client and the PostgreSQL adapter to 7.10.1. The repository includes package-lock.json and uses the root prisma7.config.ts configuration.
 
-```bash
-npm install
-npm run db:format
-npm run db:validate
-npm run db:generate
-```
+Run the following commands for a fresh local setup:
 
-For migration development, configure a local `DATABASE_URL` in an untracked `.env` file (start from the safe root `.env.example`), provision a disposable PostgreSQL database, then run:
+    npm ci
+    npm run db:format
+    npm run db:validate
+    npm run db:generate
 
-```bash
-npm run db:migrate:dev
-```
+For migration development, configure a local DATABASE_URL in an untracked .env file (start from the safe root .env.example), provision a disposable PostgreSQL database and then run:
 
-Never point schema experiments at shared or production databases. Do not commit `.env`, credentials, database dumps or generated client output. Generate and commit the lockfile through the agreed npm installation workflow so every developer uses a reproducible dependency tree.
+    npm run db:migrate:dev
 
-## Current status
+Never point schema experiments at shared or production databases. Do not commit .env, credentials, database dumps or generated client output. Use the committed lockfile with npm ci for reproducible dependency installation.
 
-The ERD-to-schema static reconciliation passes (81/81 models, 180/180 foreign-key mappings and 156/156 distinct relationship pairs). Prisma CLI `format`, `validate` and `generate` have not been verified, and no PostgreSQL migration has been generated or applied. No lockfile is included yet because dependency installation did not complete in the preparation environment.
+## Current status — 19 November 2026
 
-See [the schema review register](../docs/database/SCHEMA_REVIEW_AND_OPEN_ITEMS.md), [schema status](../docs/database/ERD_APPROVAL_AND_SCHEMA_STATUS.md) and [database engineering baseline](../docs/database/README.md).
+The ERD-to-schema static reconciliation passes (81/81 models, 180/180 foreign-key mappings and 156/156 distinct relationship pairs). PR #22 is merged and the current Prisma schema contains 24 organization-scoped composite relation fields across 13 child models.
+
+Prisma CLI format, validate and generate passed in a contributor-reported local environment on 19 November 2026 using Node.js 24.22.0, npm 11.19.1 and Prisma 7.10.1. npm ci and git diff --check also passed; npm audit reported zero vulnerabilities. This is not a CI result.
+
+No PostgreSQL migration has been generated or applied. Ownership-chain enforcement, SupportTicket tenant consistency, candidate invariant approval, disposable-database replay and two-tenant negative/positive tests remain pending. The existing local nuweraa database reported by the project owner has not yet been inspected.
+
+See the schema review register, schema status, tenant integrity review and database engineering baseline in docs/database.
 
 ## Required validation before the first migration
 
-1. Resolve or explicitly disposition all items in `docs/database/SCHEMA_REVIEW_AND_OPEN_ITEMS.md`, including provisional composite unique constraints, tenant consistency, temporal rules, alert escalation recipient semantics, recovery, evidence and audit invariants.
-2. Install dependencies using the repository's pinned workspace configuration and commit the generated `package-lock.json`.
-3. Run Prisma `format`, `validate` and `generate` against `schema.prisma` and record the exact tool versions/results.
-4. Review and select the candidate statements in `manual-invariants.candidate.sql`; do not apply the whole file blindly.
-5. Generate the initial migration and replay it against a disposable PostgreSQL database. Verify constraints, indexes and tenant-isolation negative cases.
-6. Commit the initial migration and test evidence through a pull request. Keep one ordered migration stream for the whole team.
+1. Resolve or explicitly disposition the items in docs/database/SCHEMA_REVIEW_AND_OPEN_ITEMS.md, including provisional composite unique constraints, tenant consistency, temporal rules, alert escalation recipient semantics, recovery, evidence and audit invariants.
+2. Confirm the existing local database's contents/data status without dropping or resetting it; provision a separate disposable PostgreSQL database for migration replay.
+3. Record the already completed local Prisma format/validate/generate checks; repeat in CI after the workflow is implemented.
+4. Review and select candidate statements in manual-invariants.candidate.sql; do not apply the whole file blindly.
+5. Approve an enforcement design for the remaining ownership-chain relations and SupportTicket creator/tenant consistency.
+6. Generate the initial migration and replay it against the disposable PostgreSQL database. Verify constraints, indexes, same-tenant allowed writes and cross-tenant rejected writes.
+7. Commit the initial migration and test evidence through a pull request. Keep one ordered migration stream for the whole team.
 
 ## Shared ownership
 
-There is one canonical `schema.prisma` and one ordered migration stream for all five feature owners. Domain-specific migration contributions must go through reviewed PRs and be integrated into this single history.
+There is one canonical schema.prisma and one ordered migration history for all five feature owners. Domain-specific migration contributions must go through reviewed PRs. Shared tenant-boundary changes require review by affected owners (including Member 01 and the corresponding domain owner) and must be integrated into the one ordered stream.

@@ -1,5 +1,7 @@
 {
   "artifact": "NUWERAA v1.5 Canonical Prisma Schema Draft",
+  "status_as_of": "2026-11-19",
+  "repository_baseline": "Team-Smist/NUWERAA main at 11a6860822c9949161206ef01385478d58c04a3b",
   "source": "User-approved NUWERAA v1.5 Canonical Master ERD",
   "approval": "User approved the Master ERD as baseline for Prisma schema development on 2026-11-18",
   "models_expected_from_erd": 81,
@@ -11,20 +13,42 @@
   "relationship_register_reconciliation": "PASS",
   "enum_types": 29,
   "composite_unique_constraints_in_draft": 17,
+  "pr_22": {
+    "status": "MERGED",
+    "merge_commit": "11a6860822c9949161206ef01385478d58c04a3b",
+    "change": "24 organization-scoped composite relation fields across 13 child models; parent composite keys on User, Team, KPIDefinition and OrganizationUnit",
+    "scope_boundary": "Does not implement remaining ownership-chain checks, SupportTicket tenant-to-organization consistency, PostgreSQL migration, triggers, RLS or database tests"
+  },
   "manual_candidate_invariants": "CHECK constraints and partial unique indexes supplied; review register must be resolved before migration",
-  "toolchain": "Prisma ORM 7.10.1 stable line; Prisma 8 release candidate excluded",
+  "toolchain": "Prisma ORM, Prisma Client and PostgreSQL adapter 7.10.1; Prisma 8 release candidate excluded",
   "static_validation": "PASS - source-derived structural checks only",
-  "prisma_cli_validation": "NOT RUN - npm dependency installation timed out; no Prisma CLI available in this environment",
-  "database_migration": "NOT RUN - no disposable PostgreSQL database provisioned",
-  "application_tests": "NOT RUN - no implementation/repository integration performed",
+  "prisma_cli_validation": {
+    "status": "PASS - contributor-reported local validation",
+    "date": "2026-11-19",
+    "node": "24.22.0",
+    "npm": "11.19.1",
+    "prisma": "7.10.1",
+    "commands": [
+      "npm ci",
+      "npm run db:format",
+      "npm run db:validate",
+      "npm run db:generate",
+      "git diff --check"
+    ],
+    "npm_audit_vulnerabilities_reported": 0,
+    "ci_verified": false
+  },
+  "database_migration": "NOT RUN - no initial migration generated or replayed on a disposable PostgreSQL database",
+  "database_tenant_isolation_tests": "NOT RUN - two-tenant negative and same-tenant positive tests remain pending",
+  "application_tests": "NOT RUN - runnable application packages and test harness are not present in main",
   "not_a_migration": true,
-  "not_committed_to_github": false,
-  "github_status": "Included in draft PR #17; not merged to main.",
+  "github_status": "Initial schema baseline merged through PR #17; subsequent composite tenant relations merged through PR #22",
   "notes": [
     "No historical 46-model schema used",
     "The schema draft is derived from the approved 81-entity Canonical Master ERD",
-    "Manual PostgreSQL invariants are candidate statements and must be reviewed before inclusion in the single migration stream",
-    "Tenant data consistency and lifecycle rules require backend authorization and service/database tests",
-    "The schema is committed to feat/canonical-erd-prisma-baseline-v1.5 and included in draft PR #17; main remains unchanged."
+    "PR #22 changes Prisma relation definitions but does not prove database-side enforcement until a migration is generated and replayed",
+    "Manual PostgreSQL invariants remain candidate statements and must be reviewed before inclusion in the one migration stream",
+    "Existing local nuweraa database reported by project owner has not been inspected",
+    "This report records local CLI validation reported on 19 November 2026; no CI result is claimed"
   ]
 }

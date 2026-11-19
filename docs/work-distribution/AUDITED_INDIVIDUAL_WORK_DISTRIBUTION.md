@@ -377,3 +377,19 @@ This allocation is an implementation-planning proposal derived from the uploaded
 - Corrected the original scope statement: Control Layer is a mandatory MVP module under NUW-D-020, not merely a proposed optional allocation.
 - Added distinct platform-side roles and operator MFA, tenant lifecycle and gating, PayHere-specific payment controls, deletion/retention workflow, platform audit, health and cross-tenant testing.
 - Retained the v1.2 customer-role boundaries and v1.3 AI capability split; no role permission was expanded by this work distribution.
+
+
+## 12. Implementation-readiness status addendum — 19 November 2026
+
+This addendum records repository execution status only. It does not change the five members' ownership boundaries above.
+
+**Full parallel feature implementation: NOT YET UNBLOCKED.** The v1.5 ERD and initial Prisma schema are present, PR #22 is merged, and Prisma 7.10.1 format/validate/generate passed in a contributor-reported local environment. However, no initial PostgreSQL migration has been generated/replayed; remaining ownership-chain and SupportTicket tenant checks are pending; shared app/API scaffolds, shared contracts, CI and test harness are not present; and the Phase 3 security/tenancy acceptance gate has not been met.
+
+**Parallel preparation is permitted within ownership boundaries:**
+- Member 01: tenant-context and authorization contract proposals; organization/role/membership ownership-chain review; coordinate database integrity design with affected members.
+- Member 02: data-source API contracts, synthetic CSV/Excel fixtures, validation and quality test cases; coordinate SupportTicket tenant consistency with Member 01.
+- Member 03: formula DSL contract/test vectors, deterministic KPI calculation acceptance cases, and mocked payment/webhook test scenarios.
+- Member 04: alert state-machine test matrix, audit/event and export contract proposals, notification retry acceptance cases.
+- Member 05: shared workspace/scaffold plan, AI adapter contract and operational health interface proposals; avoid creating duplicate domain schemas or assuming the API/shared contracts are finalized.
+
+These are preparation tasks, not permission to create competing schemas or start dependent feature integrations ahead of the common foundation. Full Phase 4 domain implementation starts only after Phase 2 and Phase 3 exit gates in docs/architecture/IMPLEMENTATION_SEQUENCE.md are satisfied. See docs/architecture/IMPLEMENTATION_READINESS_AND_PARALLELIZATION_2026-11-19.md.

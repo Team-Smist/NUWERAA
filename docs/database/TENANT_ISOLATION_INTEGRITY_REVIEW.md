@@ -1,7 +1,7 @@
 # NUWERAA v1.5 — Tenant Isolation Integrity Review
 
-**Status:** Initial static review — proposal only; team/architecture approval and implementation tests pending.
-**Baseline:** `main` branch `prisma/schema.prisma` (81 models), reviewed 19 November 2026.
+**Status:** Static review with a post-PR #22 schema-status addendum dated 19 November 2026. Ownership-chain enforcement design approval, PostgreSQL migration and runtime tests remain pending.
+**Baseline:** main commit 11a6860, prisma/schema.prisma (81 models), reviewed 19 November 2026.
 
 ## 1. Purpose and validation boundary
 
@@ -21,7 +21,7 @@ This is a static schema inspection, not proof of an exploitable runtime vulnerab
 
 ## 3. Candidate composite-FK edges
 
-These child tables already have `organizationId`, so they are candidates for a composite FK using child `(foreignKey, organizationId)` to parent `(id, organizationId)`. The referenced parent must expose a matching unique key, and the Prisma relation definitions must be updated consistently. This is a proposal, not an approved change.
+These child tables already have organizationId. The 24 relation fields listed below were converted to composite references by merged PR #22, using child (foreignKey, organizationId) to parent (id, organizationId). This confirms the Prisma schema declaration only; it does not prove that PostgreSQL has installed the corresponding constraints because no migration has been generated or replayed. Treat this table as the original candidate inventory and verify every listed relation against the current schema before migration approval.
 
 | Child model | Relation field | Parent model | Child FK field(s) |
 |---|---|---|---|
@@ -170,3 +170,22 @@ Each test must run against a disposable PostgreSQL database with two Organizatio
 - No canonical ERD or closed project decision group was reopened.
 
 **Next gate:** Team review of this report and approval of the enforcement approach. Only then implement selected composite relations/trigger SQL and test on the disposable local PostgreSQL database.
+
+## 10. Post-PR #22 and local-validation status — 19 November 2026
+
+PR #22 was merged to main at commit 11a6860. The merged schema includes:
+- Composite unique keys (id, organizationId) on User, Team, KPIDefinition and OrganizationUnit.
+- 24 organization-scoped composite relation fields across 13 child models.
+- No additional tenant columns.
+
+The local Prisma 7.10.1 commands format, validate and generate passed in a contributor-reported environment on 19 November 2026. This verifies Prisma schema/toolchain compatibility in that local environment; it does not verify SQL constraint installation or runtime tenant isolation.
+
+The static inventory in this report remains:
+- 86 relation edges to parents with organizationId.
+- 24 relation edges where the child already carries organizationId; these are represented as composite relation fields after PR #22.
+- 61 relation edges whose child has neither organizationId nor tenantId; their ownership-chain consistency still requires an approved database-side strategy.
+- 1 SupportTicket creator relation where the child carries tenantId but not organizationId; creator ownership must be checked by resolving User.organizationId to Organization.tenantId. Tenant UUID and Organization UUID must not be assumed equal.
+
+The remaining 61 ownership-chain edges and SupportTicket rule have not been implemented or tested in PostgreSQL. The review's proposed enforcement options still require team/affected-owner review; do not add tenant columns, generic triggers or RLS without explicit design approval.
+
+No initial migration has been generated or applied. The project owner reports an existing local database named nuweraa, but its tables, data and migration state have not yet been inspected. Any first migration replay must use a separate disposable database until the existing database is classified.
