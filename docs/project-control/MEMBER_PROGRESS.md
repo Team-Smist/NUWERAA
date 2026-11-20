@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 53e2701ccb9c710a70eaaa61d4bb9470849f091266332f4cd67ae2b80a1e20fe -->
-<!-- generated-at: 2026-11-20T15:59:06.916Z -->
+<!-- data-fingerprint: 226bc23d82deec530208d41086f9c5bd72e66789db168f18e91553ad7a432f56 -->
+<!-- generated-at: 2026-11-20T19:04:09.017Z -->
 <!-- source-main-commit: e98c99da15c0369feb1ec8fa7bb144729bccb4c1 -->
 
-- **Generated at:** 2026-11-20T15:59:06.916Z
+- **Generated at:** 2026-11-20T19:04:09.017Z
 - **Source main commit:** [e98c99da15c0369feb1ec8fa7bb144729bccb4c1](https://github.com/Team-Smist/NUWERAA/commit/e98c99da15c0369feb1ec8fa7bb144729bccb4c1)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | feature/member-05-ai-operations | 2026-11-20 19:03:54 UTC |
 | [#38 docs: add tenant isolation integrity findings register](https://github.com/Team-Smist/NUWERAA/pull/38) | MERGED | feature/member-01-tenant-isolation-review | 2026-11-20 15:33:30 UTC |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-20 10:08:02 UTC |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-20 07:03:48 UTC |
@@ -41,7 +42,6 @@
 | [#16 docs: record NUWERAA v1.4 finalization decisions](https://github.com/Team-Smist/NUWERAA/pull/16) | MERGED | docs/v1.4-final-decision-freeze-2026-11-18 | 2026-11-18 09:10:47 UTC |
 | [#15 docs: add audited five-member implementation allocation](https://github.com/Team-Smist/NUWERAA/pull/15) | MERGED | docs/audited-work-distribution-integration | 2026-11-18 05:04:54 UTC |
 | [#14 docs: integrate NUWERAA v1.4 source and clean-rebuild architecture](https://github.com/Team-Smist/NUWERAA/pull/14) | MERGED | docs/blueprint-v1.4-integration-baseline | 2026-11-17 20:53:12 UTC |
-| [#13 chore: initialize clean NUWERAA project baseline](https://github.com/Team-Smist/NUWERAA/pull/13) | MERGED | chore/clean-rebuild-baseline | 2026-11-17 20:01:02 UTC |
 
 ## Owner update protocol
 

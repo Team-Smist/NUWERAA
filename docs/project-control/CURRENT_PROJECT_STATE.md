@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 53e2701ccb9c710a70eaaa61d4bb9470849f091266332f4cd67ae2b80a1e20fe -->
-<!-- generated-at: 2026-11-20T15:59:06.916Z -->
+<!-- data-fingerprint: 226bc23d82deec530208d41086f9c5bd72e66789db168f18e91553ad7a432f56 -->
+<!-- generated-at: 2026-11-20T19:04:09.017Z -->
 <!-- source-main-commit: e98c99da15c0369feb1ec8fa7bb144729bccb4c1 -->
 
-- **Generated at:** 2026-11-20T15:59:06.916Z
+- **Generated at:** 2026-11-20T19:04:09.017Z
 - **Source main commit:** [e98c99da15c0369feb1ec8fa7bb144729bccb4c1](https://github.com/Team-Smist/NUWERAA/commit/e98c99da15c0369feb1ec8fa7bb144729bccb4c1)
 - **Source commit date:** 2026-11-20 15:33:29 UTC
 - **Member tracking issues open:** 5 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | No | 2026-11-20 19:03:54 UTC | [0fec2c84a32f](https://github.com/Team-Smist/NUWERAA/commit/0fec2c84a32f559746b89e421ed66faa1666c4b4) |
 | [#38 docs: add tenant isolation integrity findings register](https://github.com/Team-Smist/NUWERAA/pull/38) | CLOSED | Yes — 2026-11-20 15:33:29 UTC | 2026-11-20 15:33:30 UTC | [e98c99da15c0](https://github.com/Team-Smist/NUWERAA/commit/e98c99da15c0369feb1ec8fa7bb144729bccb4c1) |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN (draft) | No | 2026-11-20 10:08:02 UTC | [9884f0ed68b1](https://github.com/Team-Smist/NUWERAA/commit/9884f0ed68b1fb3ec0f61fe8b0ab37ea048ce7e8) |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-20 07:03:48 UTC | [0d1172de8547](https://github.com/Team-Smist/NUWERAA/commit/0d1172de85477b3bf3ad891966253244b16f11c4) |
@@ -56,7 +57,6 @@
 | [#29 docs: prepare accelerated five-member development start](https://github.com/Team-Smist/NUWERAA/pull/29) | CLOSED | Yes — 2026-11-19 05:02:11 UTC | 2026-11-19 05:02:11 UTC | [ba7a7d3c3278](https://github.com/Team-Smist/NUWERAA/commit/ba7a7d3c32787f4921511581cc391b564ce079c3) |
 | [#23 docs: update implementation readiness and repository status](https://github.com/Team-Smist/NUWERAA/pull/23) | CLOSED | Yes — 2026-11-19 04:27:28 UTC | 2026-11-19 04:27:28 UTC | [48d646036f2c](https://github.com/Team-Smist/NUWERAA/commit/48d646036f2c5b3e4296dabba9e84cc691a2435e) |
 | [#22 fix(database): add organization-scoped composite foreign keys](https://github.com/Team-Smist/NUWERAA/pull/22) | CLOSED | Yes — 2026-11-18 19:45:04 UTC | 2026-11-18 19:45:04 UTC | [11a6860822c9](https://github.com/Team-Smist/NUWERAA/commit/11a6860822c9949161206ef01385478d58c04a3b) |
-| [#21 docs(database): review tenant isolation integrity](https://github.com/Team-Smist/NUWERAA/pull/21) | CLOSED | Yes — 2026-11-18 19:07:09 UTC | 2026-11-18 19:07:09 UTC | [0c9a1624f07b](https://github.com/Team-Smist/NUWERAA/commit/0c9a1624f07b124a774e1c01ccab00942c661c90) |
 
 ## Interpretation rules
 
