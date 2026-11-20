@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 8e4d866d91805ba5234ff5bf8a8b2eca78d8403b75f8d711ec6c7a6243e43ff2 -->
-<!-- generated-at: 2026-11-20T10:08:15.787Z -->
+<!-- data-fingerprint: fbc0cc5f29dc295b696deb4b84bd11c860af0f98ea0e60e9211f55a9cc270c27 -->
+<!-- generated-at: 2026-11-20T15:31:22.086Z -->
 <!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
 
-- **Generated at:** 2026-11-20T10:08:15.787Z
+- **Generated at:** 2026-11-20T15:31:22.086Z
 - **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#38 docs: add tenant isolation integrity findings register](https://github.com/Team-Smist/NUWERAA/pull/38) | OPEN | feature/member-01-tenant-isolation-review | 2026-11-20 15:31:01 UTC |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-20 10:08:02 UTC |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-20 07:03:48 UTC |
 | [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
@@ -41,7 +42,6 @@
 | [#15 docs: add audited five-member implementation allocation](https://github.com/Team-Smist/NUWERAA/pull/15) | MERGED | docs/audited-work-distribution-integration | 2026-11-18 05:04:54 UTC |
 | [#14 docs: integrate NUWERAA v1.4 source and clean-rebuild architecture](https://github.com/Team-Smist/NUWERAA/pull/14) | MERGED | docs/blueprint-v1.4-integration-baseline | 2026-11-17 20:53:12 UTC |
 | [#13 chore: initialize clean NUWERAA project baseline](https://github.com/Team-Smist/NUWERAA/pull/13) | MERGED | chore/clean-rebuild-baseline | 2026-11-17 20:01:02 UTC |
-| [#12 docs(member-01): add initial architecture](https://github.com/Team-Smist/NUWERAA/pull/12) | MERGED | feature/ishara-kariyawasam-member-01 | 2026-11-17 18:47:07 UTC |
 
 ## Owner update protocol
 
