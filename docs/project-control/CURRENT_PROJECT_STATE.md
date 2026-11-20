@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 4b2fe476ac745d9e02df5a8265e4f44d5ff4feb90e68f1ba23cf634168d3839e -->
-<!-- generated-at: 2026-11-19T15:53:40.011Z -->
+<!-- data-fingerprint: d024b1d926e327b02aaadad7ffbf471e57c571204df4606b95bd970ade267cf5 -->
+<!-- generated-at: 2026-11-20T06:32:27.888Z -->
 <!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
 
-- **Generated at:** 2026-11-19T15:53:40.011Z
+- **Generated at:** 2026-11-20T06:32:27.888Z
 - **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
 - **Source commit date:** 2026-11-19 15:07:12 UTC
 - **Member tracking issues open:** 5 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-20 06:32:13 UTC | [8ae3225105cd](https://github.com/Team-Smist/NUWERAA/commit/8ae3225105cd663ea4fdbd506dcc300be294992a) |
 | [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | CLOSED | Yes — 2026-11-19 15:07:12 UTC | 2026-11-19 15:10:36 UTC | [dd3c010654a9](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce) |
 | [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | CLOSED | Yes — 2026-11-19 07:17:28 UTC | 2026-11-19 07:17:28 UTC | [75b686815e74](https://github.com/Team-Smist/NUWERAA/commit/75b686815e742a65d5e516df9c5057ab2fa557bf) |
 | [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | CLOSED | Yes — 2026-11-19 06:44:49 UTC | 2026-11-19 06:44:49 UTC | [0cf9ef887214](https://github.com/Team-Smist/NUWERAA/commit/0cf9ef887214c81f8e74e8c38894e6355a4fbe38) |
@@ -56,7 +57,6 @@
 | [#21 docs(database): review tenant isolation integrity](https://github.com/Team-Smist/NUWERAA/pull/21) | CLOSED | Yes — 2026-11-18 19:07:09 UTC | 2026-11-18 19:07:09 UTC | [0c9a1624f07b](https://github.com/Team-Smist/NUWERAA/commit/0c9a1624f07b124a774e1c01ccab00942c661c90) |
 | [#20 chore(database): approve Prisma install scripts](https://github.com/Team-Smist/NUWERAA/pull/20) | CLOSED | Yes — 2026-11-18 15:22:09 UTC | 2026-11-18 15:22:09 UTC | [0092a7ae358c](https://github.com/Team-Smist/NUWERAA/commit/0092a7ae358cd75313c4ca2e9da750e9128e62c6) |
 | [#19 chore(database): add lockfile and format Prisma schema](https://github.com/Team-Smist/NUWERAA/pull/19) | CLOSED | Yes — 2026-11-18 15:05:40 UTC | 2026-11-18 15:05:40 UTC | [6995968ad3f8](https://github.com/Team-Smist/NUWERAA/commit/6995968ad3f88442cae9ba6262ac480468df4b1a) |
-| [#18 fix(database): correct Prisma OrganizationUnit self-relation](https://github.com/Team-Smist/NUWERAA/pull/18) | CLOSED | Yes — 2026-11-18 14:19:45 UTC | 2026-11-18 14:19:45 UTC | [42ee65cb6e37](https://github.com/Team-Smist/NUWERAA/commit/42ee65cb6e37a30854a9e8338e43e07caab51475) |
 
 ## Interpretation rules
 

@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 4b2fe476ac745d9e02df5a8265e4f44d5ff4feb90e68f1ba23cf634168d3839e -->
-<!-- generated-at: 2026-11-19T15:53:40.011Z -->
+<!-- data-fingerprint: d024b1d926e327b02aaadad7ffbf471e57c571204df4606b95bd970ade267cf5 -->
+<!-- generated-at: 2026-11-20T06:32:27.888Z -->
 <!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
 
-- **Generated at:** 2026-11-19T15:53:40.011Z
+- **Generated at:** 2026-11-20T06:32:27.888Z
 - **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-20 06:32:13 UTC |
 | [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
 | [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | MERGED | docs/post-shared-foundation-verification-2026-11-19 | 2026-11-19 07:17:28 UTC |
 | [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | MERGED | fix/vite-dev-shared-package-optimization-2026-11-19 | 2026-11-19 06:44:49 UTC |
@@ -41,7 +42,6 @@
 | [#13 chore: initialize clean NUWERAA project baseline](https://github.com/Team-Smist/NUWERAA/pull/13) | MERGED | chore/clean-rebuild-baseline | 2026-11-17 20:01:02 UTC |
 | [#12 docs(member-01): add initial architecture](https://github.com/Team-Smist/NUWERAA/pull/12) | MERGED | feature/ishara-kariyawasam-member-01 | 2026-11-17 18:47:07 UTC |
 | [#11 Revert "Update README.md"](https://github.com/Team-Smist/NUWERAA/pull/11) | MERGED | copilot/revert-last-commit | 2026-10-30 12:08:20 UTC |
-| [#10 Feat/fullstack foundation 2026 10](https://github.com/Team-Smist/NUWERAA/pull/10) | MERGED | feat/fullstack-foundation-2026-10 | 2026-10-29 18:13:23 UTC |
 
 ## Owner update protocol
 
