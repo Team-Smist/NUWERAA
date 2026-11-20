@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "purpose": "Maintainer-reviewed release-gate ledger. Change only through a reviewed pull request.",
+  "reviewed_at": "2026-11-19",
+  "reviewed_by": "Team Lead / Project Owner",
+  "gates": [
+    {
+      "id": "shared-development-foundation",
+      "title": "Shared Development Foundation",
+      "status": "VERIFIED",
+      "owner": "Team Lead / Member 01",
+      "reviewed_at": "2026-11-19",
+      "summary": "The shared npm workspace, NestJS API shell, Customer Web, Control Console, shared contracts, scripts and CI foundation are merged. This verifies the scaffold only; it does not verify authentication, runtime authorization, tenant isolation or product feature readiness.",
+      "evidence": [
+        { "type": "pull_request", "number": 32 },
+        { "type": "pull_request", "number": 33 },
+        { "type": "pull_request", "number": 34 },
+        { "type": "workflow_run", "id": 44469527129 },
+        { "type": "workflow_run", "id": 44474159002 }
+      ]
+    },
+    {
+      "id": "database-foundation",
+      "title": "Phase 2 — Database Foundation",
+      "status": "OPEN",
+      "owner": "Member 01 / Team Lead with affected feature owners",
+      "reviewed_at": "2026-11-19",
+      "summary": "Candidate invariants, ownership-chain enforcement, SupportTicket/AuditEvent consistency, the initial migration, disposable replay and same-/cross-tenant database tests require explicit review and acceptance evidence.",
+      "evidence": [
+        { "type": "issue", "number": 25 }
+      ]
+    },
+    {
+      "id": "security-and-tenancy",
+      "title": "Phase 3 — Security and Tenancy",
+      "status": "OPEN",
+      "owner": "Member 01 / Team Lead",
+      "reviewed_at": "2026-11-19",
+      "summary": "Customer/platform identity separation, secure activation/MFA, sessions, server-derived tenant context, backend Role + Scope + Permission enforcement, tenant lifecycle and cross-tenant negative tests remain gated until implementation and acceptance evidence are reviewed.",
+      "evidence": [
+        { "type": "issue", "number": 25 }
+      ]
+    },
+    {
+      "id": "domain-implementation-and-integration",
+      "title": "Phase 4 — Domain Implementation and Integration",
+      "status": "OPEN",
+      "owner": "Members 02–05 with Team Lead integration ownership",
+      "reviewed_at": "2026-11-19",
+      "summary": "Members 02–05 may continue bounded contract, fixture and pure-logic work. Database-dependent cross-member integration remains gated by Phase 2 and Phase 3 acceptance.",
+      "evidence": [
+        { "type": "issue", "number": 24 },
+        { "type": "issue", "number": 26 },
+        { "type": "issue", "number": 27 },
+        { "type": "issue", "number": 28 }
+      ]
+    },
+    {
+      "id": "release-assurance",
+      "title": "Phase 5 — Release Assurance",
+      "status": "OPEN",
+      "owner": "Team Lead and all feature owners",
+      "reviewed_at": "2026-11-19",
+      "summary": "Full UML validation, integration/API/security/performance/E2E tests, worker/scheduler reliability, backup/restore, operational runbooks, provider integrations and required formal sign-off evidence remain open.",
+      "evidence": []
+    }
+  ]
+}
