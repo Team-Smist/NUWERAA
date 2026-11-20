@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 28fb2adb023c7e012c8f7b57b7ff9d9d04c2666e8a4d3c52dd0b3175c52edd50 -->
-<!-- generated-at: 2026-11-20T15:35:57.535Z -->
+<!-- data-fingerprint: 53e2701ccb9c710a70eaaa61d4bb9470849f091266332f4cd67ae2b80a1e20fe -->
+<!-- generated-at: 2026-11-20T15:59:06.916Z -->
 <!-- source-main-commit: e98c99da15c0369feb1ec8fa7bb144729bccb4c1 -->
 
-- **Generated at:** 2026-11-20T15:35:57.535Z
+- **Generated at:** 2026-11-20T15:59:06.916Z
 - **Source main commit:** [e98c99da15c0369feb1ec8fa7bb144729bccb4c1](https://github.com/Team-Smist/NUWERAA/commit/e98c99da15c0369feb1ec8fa7bb144729bccb4c1)
 - **Source commit date:** 2026-11-20 15:33:29 UTC
 - **Member tracking issues open:** 5 of 6
@@ -34,7 +34,7 @@
 
 | Owner | Issue | GitHub state | Assignees | Labels | Last updated | Latest progress note |
 |---|---:|---|---|---|---|---|
-| Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | Ishara2004 | — | 2026-11-20 15:35:43 UTC | [comment 2026-11-19 15:53:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/25#issuecomment-7014294487) |
+| Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | Ishara2004 | — | 2026-11-20 15:58:52 UTC | [comment 2026-11-19 15:53:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/25#issuecomment-7014294487) |
 | Member 02 | [#26](https://github.com/Team-Smist/NUWERAA/issues/26) | OPEN | sithiraRandula | — | 2026-11-19 15:20:04 UTC | No progress comment recorded |
 | Member 03 | [#27](https://github.com/Team-Smist/NUWERAA/issues/27) | OPEN | Madhuravishan | — | 2026-11-20 06:32:59 UTC | [comment 2026-11-20 06:32:59 UTC](https://github.com/Team-Smist/NUWERAA/issues/27#issuecomment-7032360727) |
 | Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | Thiseni-Nuda | — | 2026-11-20 10:08:12 UTC | [comment 2026-11-20 10:08:12 UTC](https://github.com/Team-Smist/NUWERAA/issues/28#issuecomment-7036807014) |
