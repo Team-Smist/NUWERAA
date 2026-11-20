@@ -1,0 +1,431 @@
+import { Test, TestingModule } from '@nestjs/testing';
+import { PrismaService } from '../prisma/prisma.service';
+import { KpiDslParser } from './kpi-dsl.parser';
+import { KpiEngineService } from './kpi-engine.service';
+import { KpiBreachService } from './kpi-breach.service';
+import { KpiEvaluationLifecycleService } from './kpi-evaluation-lifecycle.service';
+import {
+  KpiCalculationOutcome,
+  KpiPeriodType,
+  KpiStatusCode,
+  KpiTargetType,
+  ThresholdMode,
+  TenantIsolationViolationError,
+  TargetNotFoundError,
+} from './kpi.types';
+
+describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
+  let lifecycleService: KpiEvaluationLifecycleService;
+  let breachService: KpiBreachService;
+  let prismaMock: any;
+
+  const mockTenantId = 'tenant-uuid-1111';
+  const otherTenantId = 'tenant-uuid-2222';
+  const mockOrgId = 'org-uuid-1111';
+  const mockAssignmentId = 'assignment-uuid-1111';
+  const mockDefinitionId = 'def-uuid-1111';
+  const mockTargetId = 'target-uuid-1111';
+  const mockDefVersionId = 'def-ver-uuid-1111';
+
+  const periodStart = new Date('2026-03-01T00:00:00Z');
+  const periodEnd = new Date('2026-03-31T23:59:59Z');
+
+  const mockOrganization = {
+    id: mockOrgId,
+    tenantId: mockTenantId,
+    name: 'Acme Corp',
+    status: 'ACTIVE',
+  };
+
+  const mockTarget = {
+    id: mockTargetId,
+    assignmentId: mockAssignmentId,
+    versionNo: 1,
+    targetValue: '100.000000',
+    thresholdMode: ThresholdMode.ABSOLUTE,
+    comparisonOperator: '>=',
+    direction: 'HIGHER_IS_BETTER',
+    warningThreshold: '80.000000',
+    criticalThreshold: '60.000000',
+    inclusive: true,
+    thresholdUnit: 'USD',
+    effectiveFrom: new Date('2026-01-01T00:00:00Z'),
+    effectiveTo: null,
+  };
+
+  const mockAssignment = {
+    id: mockAssignmentId,
+    organizationId: mockOrgId,
+    kpiDefinitionId: mockDefinitionId,
+    targetType: KpiTargetType.ORGANIZATION,
+    createdByUserId: 'user-1',
+    status: 'ACTIVE',
+    effectiveFrom: new Date('2026-01-01T00:00:00Z'),
+    effectiveTo: null,
+    kpiTargetByAssignmentId: [mockTarget],
+  };
+
+  const mockDefVersion = {
+    id: mockDefVersionId,
+    kpiDefinitionId: mockDefinitionId,
+    versionNo: 1,
+    formulaDsl: 'SUM(revenue) / COUNT(orders)',
+    aggregation: 'SUM',
+    effectiveFrom: new Date('2026-01-01T00:00:00Z'),
+    effectiveTo: null,
+    status: 'ACTIVE',
+    kpiFormulaVariableByDefinitionVersionId: [
+      {
+        id: 'var-1',
+        definitionVersionId: mockDefVersionId,
+        semanticVariableId: 'sem-1',
+        variableAlias: 'revenue',
+        isRequired: true,
+      },
+      {
+        id: 'var-2',
+        definitionVersionId: mockDefVersionId,
+        semanticVariableId: 'sem-2',
+        variableAlias: 'orders',
+        isRequired: true,
+      },
+    ],
+  };
+
+  beforeEach(async () => {
+    prismaMock = {
+      organization: {
+        findUnique: jest.fn().mockImplementation(({ where }: { where: { tenantId?: string; id?: string } }) => {
+          if (where.tenantId === mockTenantId || where.id === mockOrgId) {
+            return Promise.resolve(mockOrganization);
+          }
+          return Promise.resolve(null);
+        }),
+      },
+      kPIAssignment: {
+        findFirst: jest.fn().mockImplementation(({ where }: any) => {
+          if (where.id === mockAssignmentId && where.organizationId === mockOrgId) {
+            return Promise.resolve(mockAssignment);
+          }
+          return Promise.resolve(null);
+        }),
+        findMany: jest.fn().mockImplementation(({ where }: any) => {
+          if (where.organizationId === mockOrgId) {
+            return Promise.resolve([mockAssignment]);
+          }
+          return Promise.resolve([]);
+        }),
+      },
+      kPIDefinitionVersion: {
+        findFirst: jest.fn().mockImplementation(({ where }: any) => {
+          if (where.kpiDefinitionId === mockDefinitionId) {
+            return Promise.resolve(mockDefVersion);
+          }
+          return Promise.resolve(null);
+        }),
+      },
+      kPIObservation: {
+        create: jest.fn().mockImplementation(({ data }: any) => {
+          return Promise.resolve({
+            ...data,
+            id: data.id ?? 'obs-created-uuid',
+            calculatedAt: new Date(),
+          });
+        }),
+      },
+      kPIStatus: {
+        upsert: jest.fn().mockImplementation(({ create, update }: any) => {
+          return Promise.resolve({
+            ...create,
+            id: create.id ?? 'status-created-uuid',
+            evaluatedAt: new Date(),
+          });
+        }),
+      },
+      kPIBreach: {
+        findFirst: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation(({ data }: any) => {
+          return Promise.resolve({
+            ...data,
+            id: data.id ?? 'breach-created-uuid',
+            detectedAt: new Date(),
+          });
+        }),
+        update: jest.fn().mockImplementation(({ where, data }: any) => {
+          return Promise.resolve({
+            id: where.id,
+            ...data,
+            detectedAt: new Date(),
+          });
+        }),
+      },
+      auditEvent: {
+        create: jest.fn().mockImplementation(({ data }: any) => {
+          return Promise.resolve({
+            ...data,
+            id: data.id ?? 'audit-created-uuid',
+          });
+        }),
+      },
+    };
+
+    const module: TestingModule = await Test.createTestingModule({
+      providers: [
+        KpiDslParser,
+        KpiEngineService,
+        KpiBreachService,
+        KpiEvaluationLifecycleService,
+        {
+          provide: PrismaService,
+          useValue: prismaMock,
+        },
+      ],
+    }).compile();
+
+    lifecycleService = module.get<KpiEvaluationLifecycleService>(KpiEvaluationLifecycleService);
+    breachService = module.get<KpiBreachService>(KpiBreachService);
+  });
+
+  describe('1. Multi-Tenant Scoping & Isolation Invariants', () => {
+    it('should throw TenantIsolationViolationError when tenant does not exist', async () => {
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: 'non-existent-tenant',
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+        })
+      ).rejects.toThrow(TenantIsolationViolationError);
+    });
+
+    it('should throw TenantIsolationViolationError when assignment does not belong to the tenant', async () => {
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: otherTenantId, // Other tenant trying to access mockAssignmentId
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+        })
+      ).rejects.toThrow(TenantIsolationViolationError);
+    });
+
+    it('should throw TargetNotFoundError when assignment has no active target for the period', async () => {
+      // Assignment with target outside evaluation period
+      const assignmentWithoutEffectiveTarget = {
+        ...mockAssignment,
+        kpiTargetByAssignmentId: [
+          {
+            ...mockTarget,
+            effectiveFrom: new Date('2027-01-01T00:00:00Z'), // Future target only
+          },
+        ],
+      };
+
+      prismaMock.kPIAssignment.findFirst.mockResolvedValueOnce(assignmentWithoutEffectiveTarget);
+
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+        })
+      ).rejects.toThrow(TargetNotFoundError);
+    });
+  });
+
+  describe('2. Evaluation Persistence & Status Lifecycle', () => {
+    it('should evaluate ON_TRACK status, persist KPIObservation & KPIStatus, and record audit log', async () => {
+      const observations = [
+        { variableAlias: 'revenue', value: 300, recordedAt: new Date('2026-03-15T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-15T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-16T10:00:00Z') },
+      ]; // 300 / 2 = 150 (>= 100 -> ON_TRACK)
+
+      const result = await lifecycleService.evaluateAssignment({
+        tenantId: mockTenantId,
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations,
+      });
+
+      // 1. Math result
+      expect(result.calculatedValue).toBe(150);
+      expect(result.statusCode).toBe(KpiStatusCode.ON_TRACK);
+      expect(result.outcome).toBe(KpiCalculationOutcome.SUCCESS);
+
+      // 2. Prisma KPIObservation persisted
+      expect(prismaMock.kPIObservation.create).toHaveBeenCalledTimes(1);
+      const obsCreateArg = prismaMock.kPIObservation.create.mock.calls[0][0].data;
+      expect(obsCreateArg.assignmentId).toBe(mockAssignmentId);
+      expect(obsCreateArg.calculationOutcome).toBe(KpiCalculationOutcome.SUCCESS);
+
+      // 3. Prisma KPIStatus upserted
+      expect(prismaMock.kPIStatus.upsert).toHaveBeenCalledTimes(1);
+      const statusUpsertArg = prismaMock.kPIStatus.upsert.mock.calls[0][0].create;
+      expect(statusUpsertArg.status).toBe(KpiStatusCode.ON_TRACK);
+
+      // 4. Breach handling: ON_TRACK means no breach
+      expect(result.breachResult.action).toBe('NONE');
+      expect(result.breachResult.breach).toBeNull();
+      expect(prismaMock.kPIBreach.create).not.toHaveBeenCalled();
+
+      // 5. Audit Logging
+      expect(result.evaluationRun).toBeDefined();
+      expect(result.evaluationRun.formulaUsed).toBe('SUM(revenue) / COUNT(orders)');
+      expect(result.evaluationRun.evaluatedValue).toBe(150);
+      expect(result.evaluationRun.statusOutcome).toBe(KpiStatusCode.ON_TRACK);
+      expect(prismaMock.auditEvent.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('should handle NO_DATA fallback gracefully without persisting breaches', async () => {
+      // Observations missing required 'orders' variable
+      const observations = [
+        { variableAlias: 'revenue', value: 500, recordedAt: new Date('2026-03-15T10:00:00Z') },
+      ];
+
+      const result = await lifecycleService.evaluateAssignment({
+        tenantId: mockTenantId,
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations,
+      });
+
+      expect(result.calculatedValue).toBeNull();
+      expect(result.outcome).toBe(KpiCalculationOutcome.NO_DATA);
+      expect(result.statusCode).toBe(KpiStatusCode.NO_DATA);
+
+      // Invariant: Missing data NEVER creates a target breach
+      expect(result.breachResult.breach).toBeNull();
+      expect(result.breachResult.action).toBe('NONE');
+      expect(prismaMock.kPIBreach.create).not.toHaveBeenCalled();
+
+      // Persisted as NO_DATA in database
+      expect(prismaMock.kPIStatus.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          create: expect.objectContaining({ status: KpiStatusCode.NO_DATA }),
+        })
+      );
+    });
+
+    it('should handle STALE data fallback gracefully without persisting breaches', async () => {
+      // Outdated observations recorded in January for a March period
+      const staleObservations = [
+        { variableAlias: 'revenue', value: 200, recordedAt: new Date('2026-01-10T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-01-10T10:00:00Z') },
+      ];
+
+      const result = await lifecycleService.evaluateAssignment({
+        tenantId: mockTenantId,
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations: staleObservations,
+      });
+
+      expect(result.outcome).toBe(KpiCalculationOutcome.STALE);
+      expect(result.statusCode).toBe(KpiStatusCode.STALE);
+      expect(result.calculatedValue).toBeNull();
+
+      // Invariant: Stale data NEVER falsely triggers a breach
+      expect(result.breachResult.breach).toBeNull();
+      expect(prismaMock.kPIBreach.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('3. Target Breach Engine & Idempotency (KpiBreachService)', () => {
+    it('should detect WARNING breach, create a new KPIBreach record, and persist it', async () => {
+      // Value = 85 (target: 100, warning: 80, critical: 60) -> WARNING
+      const observations = [
+        { variableAlias: 'revenue', value: 85, recordedAt: new Date('2026-03-15T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-15T10:00:00Z') },
+      ];
+
+      const result = await lifecycleService.evaluateAssignment({
+        tenantId: mockTenantId,
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations,
+      });
+
+      expect(result.calculatedValue).toBe(85);
+      expect(result.statusCode).toBe(KpiStatusCode.WARNING);
+      expect(result.breachResult.action).toBe('CREATED');
+      expect(result.breachResult.breach).not.toBeNull();
+      expect(result.breachResult.breach?.breachType).toBe('WARNING');
+      expect(prismaMock.kPIBreach.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('should detect CRITICAL breach and update ongoing breach idempotently without duplicates', async () => {
+      // An existing unresolved breach is present in database
+      const existingBreach = {
+        id: 'existing-breach-uuid-999',
+        targetId: mockTargetId,
+        observationId: 'old-obs-uuid',
+        breachType: 'WARNING',
+        detectedAt: new Date('2026-03-01T00:00:00Z'),
+        configVersion: 'v1.0.0',
+      };
+      prismaMock.kPIBreach.findFirst.mockResolvedValueOnce(existingBreach);
+
+      // Now value degrades to 50 (< 60) -> CRITICAL
+      const observations = [
+        { variableAlias: 'revenue', value: 50, recordedAt: new Date('2026-03-20T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-20T10:00:00Z') },
+      ];
+
+      const result = await lifecycleService.evaluateAssignment({
+        tenantId: mockTenantId,
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations,
+      });
+
+      expect(result.calculatedValue).toBe(50);
+      expect(result.statusCode).toBe(KpiStatusCode.CRITICAL);
+
+      // Idempotency: Ongoing breach is updated, NOT duplicated
+      expect(result.breachResult.action).toBe('UPDATED');
+      expect(result.breachResult.isDuplicatePrevented).toBe(true);
+      expect(prismaMock.kPIBreach.create).not.toHaveBeenCalled();
+      expect(prismaMock.kPIBreach.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: existingBreach.id },
+          data: expect.objectContaining({ breachType: 'CRITICAL' }),
+        })
+      );
+    });
+  });
+
+  describe('4. Tenant Batch Evaluation & Audit Log Querying', () => {
+    it('should evaluate all tenant assignments and maintain in-memory audit logs', async () => {
+      lifecycleService.resetEvaluationRuns();
+
+      const observations = [
+        { variableAlias: 'revenue', value: 200, recordedAt: new Date('2026-03-10T10:00:00Z') },
+        { variableAlias: 'orders', value: 2, recordedAt: new Date('2026-03-10T10:00:00Z') },
+      ];
+
+      // Seed observations
+      prismaMock.kPIObservation.findMany = jest.fn().mockResolvedValue([]);
+
+      const results = await lifecycleService.evaluateTenantAssignments({
+        tenantId: mockTenantId,
+        periodStart,
+        periodEnd,
+      });
+
+      expect(results).toHaveLength(1);
+      expect(results[0].statusCode).toBe(KpiStatusCode.NO_DATA); // Since no observations passed directly
+
+      const runs = lifecycleService.getEvaluationRuns(mockTenantId);
+      expect(runs).toHaveLength(1);
+      expect(runs[0].tenantId).toBe(mockTenantId);
+      expect(runs[0].assignmentId).toBe(mockAssignmentId);
+    });
+  });
+});

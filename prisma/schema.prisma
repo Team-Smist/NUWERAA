@@ -4,12 +4,13 @@
 // Initial draft only: do not generate/apply migrations until review blockers are resolved.
 
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum TenantState {
