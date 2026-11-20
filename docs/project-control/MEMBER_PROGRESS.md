@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: ec935bbc7ecc33c1a684bc2dfed66baad3d49c5b9c638dd477fe0ec714f704ae -->
-<!-- generated-at: 2026-11-20T07:04:02.765Z -->
+<!-- data-fingerprint: 8e4d866d91805ba5234ff5bf8a8b2eca78d8403b75f8d711ec6c7a6243e43ff2 -->
+<!-- generated-at: 2026-11-20T10:08:15.787Z -->
 <!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
 
-- **Generated at:** 2026-11-20T07:04:02.765Z
+- **Generated at:** 2026-11-20T10:08:15.787Z
 - **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -14,7 +14,7 @@
 | Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | OPEN — progress is not inferred | Ishara2004 | [comment by Ishara2004 — 2026-11-19 15:53:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/25#issuecomment-7014294487) |
 | Member 02 | [#26](https://github.com/Team-Smist/NUWERAA/issues/26) | OPEN | OPEN — progress is not inferred | sithiraRandula | None recorded |
 | Member 03 | [#27](https://github.com/Team-Smist/NUWERAA/issues/27) | OPEN | OPEN — progress is not inferred | Madhuravishan | [comment by Madhuravishan — 2026-11-20 06:32:59 UTC](https://github.com/Team-Smist/NUWERAA/issues/27#issuecomment-7032360727) |
-| Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | OPEN — progress is not inferred | Thiseni-Nuda | None recorded |
+| Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | OPEN — progress is not inferred | Thiseni-Nuda | [comment by Thiseni-Nuda — 2026-11-20 10:08:12 UTC](https://github.com/Team-Smist/NUWERAA/issues/28#issuecomment-7036807014) |
 | Member 05 | [#24](https://github.com/Team-Smist/NUWERAA/issues/24) | OPEN | OPEN — progress is not inferred | Sahanmi2022 | None recorded |
 | Team Lead — Shared Foundation | [#30](https://github.com/Team-Smist/NUWERAA/issues/30) | CLOSED | CLOSED — acceptance evidence must be checked | Unassigned | [comment by Ishara2004 — 2026-11-19 05:35:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/30#issuecomment-7000753913) |
 
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-20 10:08:02 UTC |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-20 07:03:48 UTC |
 | [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
 | [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | MERGED | docs/post-shared-foundation-verification-2026-11-19 | 2026-11-19 07:17:28 UTC |
@@ -41,7 +42,6 @@
 | [#14 docs: integrate NUWERAA v1.4 source and clean-rebuild architecture](https://github.com/Team-Smist/NUWERAA/pull/14) | MERGED | docs/blueprint-v1.4-integration-baseline | 2026-11-17 20:53:12 UTC |
 | [#13 chore: initialize clean NUWERAA project baseline](https://github.com/Team-Smist/NUWERAA/pull/13) | MERGED | chore/clean-rebuild-baseline | 2026-11-17 20:01:02 UTC |
 | [#12 docs(member-01): add initial architecture](https://github.com/Team-Smist/NUWERAA/pull/12) | MERGED | feature/ishara-kariyawasam-member-01 | 2026-11-17 18:47:07 UTC |
-| [#11 Revert "Update README.md"](https://github.com/Team-Smist/NUWERAA/pull/11) | MERGED | copilot/revert-last-commit | 2026-10-30 12:08:20 UTC |
 
 ## Owner update protocol
 
