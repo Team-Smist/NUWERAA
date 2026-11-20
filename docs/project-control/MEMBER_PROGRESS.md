@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: d05b3adacc55b45243c1d5f7b565738de24051389092aaeaa92eb8019b77bafb -->
-<!-- generated-at: 2026-11-20T06:33:12.626Z -->
+<!-- data-fingerprint: ec935bbc7ecc33c1a684bc2dfed66baad3d49c5b9c638dd477fe0ec714f704ae -->
+<!-- generated-at: 2026-11-20T07:04:02.765Z -->
 <!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
 
-- **Generated at:** 2026-11-20T06:33:12.626Z
+- **Generated at:** 2026-11-20T07:04:02.765Z
 - **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-20 06:32:13 UTC |
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-20 07:03:48 UTC |
 | [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
 | [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | MERGED | docs/post-shared-foundation-verification-2026-11-19 | 2026-11-19 07:17:28 UTC |
 | [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | MERGED | fix/vite-dev-shared-package-optimization-2026-11-19 | 2026-11-19 06:44:49 UTC |

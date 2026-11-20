@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: d05b3adacc55b45243c1d5f7b565738de24051389092aaeaa92eb8019b77bafb -->
-<!-- generated-at: 2026-11-20T06:33:12.626Z -->
+<!-- data-fingerprint: ec935bbc7ecc33c1a684bc2dfed66baad3d49c5b9c638dd477fe0ec714f704ae -->
+<!-- generated-at: 2026-11-20T07:04:02.765Z -->
 <!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
 
-- **Generated at:** 2026-11-20T06:33:12.626Z
+- **Generated at:** 2026-11-20T07:04:02.765Z
 - **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
 - **Source commit date:** 2026-11-19 15:07:12 UTC
 - **Member tracking issues open:** 5 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-20 06:32:13 UTC | [8ae3225105cd](https://github.com/Team-Smist/NUWERAA/commit/8ae3225105cd663ea4fdbd506dcc300be294992a) |
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-20 07:03:48 UTC | [0d1172de8547](https://github.com/Team-Smist/NUWERAA/commit/0d1172de85477b3bf3ad891966253244b16f11c4) |
 | [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | CLOSED | Yes — 2026-11-19 15:07:12 UTC | 2026-11-19 15:10:36 UTC | [dd3c010654a9](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce) |
 | [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | CLOSED | Yes — 2026-11-19 07:17:28 UTC | 2026-11-19 07:17:28 UTC | [75b686815e74](https://github.com/Team-Smist/NUWERAA/commit/75b686815e742a65d5e516df9c5057ab2fa557bf) |
 | [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | CLOSED | Yes — 2026-11-19 06:44:49 UTC | 2026-11-19 06:44:49 UTC | [0cf9ef887214](https://github.com/Team-Smist/NUWERAA/commit/0cf9ef887214c81f8e74e8c38894e6355a4fbe38) |
