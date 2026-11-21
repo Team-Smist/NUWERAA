@@ -1,0 +1,333 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import {
+  DATA_SOURCE_CONNECTOR_TYPES,
+  DATA_SOURCE_LIFECYCLE_STATES,
+  DATA_QUALITY_RULE_TYPES,
+  DEFAULT_CSV_CONFIG,
+  DEFAULT_EXCEL_CONFIG,
+  parseSimpleCsv,
+  executeValidationSuite,
+  evaluateCompleteness,
+  evaluateValidity,
+  evaluateDuplicates,
+  evaluateFreshness,
+  evaluateRange,
+  evaluateDataSourceActivationGate,
+  isSourceEligibleForKpiProcessing,
+} from "../packages/shared/dist/index.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const fixturesDir = path.join(__dirname, "fixtures", "data-sources");
+
+const readFixture = (name) => fs.readFileSync(path.join(fixturesDir, name), "utf-8");
+
+test("data connector enum vocabularies match canonical prisma specification", () => {
+  assert.deepEqual(DATA_SOURCE_CONNECTOR_TYPES, [
+    "CSV",
+    "EXCEL",
+    "POSTGRESQL",
+    "MYSQL",
+    "MSSQL",
+    "REST",
+    "GOOGLE_SHEETS",
+  ]);
+
+  assert.deepEqual(DATA_SOURCE_LIFECYCLE_STATES, [
+    "DRAFT",
+    "TESTING",
+    "ACTIVE",
+    "FAILED",
+    "DISABLED",
+  ]);
+
+  assert.deepEqual(DATA_QUALITY_RULE_TYPES, [
+    "COMPLETENESS",
+    "VALIDITY",
+    "DUPLICATE",
+    "FRESHNESS",
+    "RANGE",
+  ]);
+});
+
+test("default connector configurations provide safe standard values", () => {
+  assert.equal(DEFAULT_CSV_CONFIG.delimiter, ",");
+  assert.equal(DEFAULT_CSV_CONFIG.hasHeader, true);
+  assert.equal(DEFAULT_CSV_CONFIG.encoding, "utf-8");
+
+  assert.equal(DEFAULT_EXCEL_CONFIG.sheetIndex, 0);
+  assert.equal(DEFAULT_EXCEL_CONFIG.hasHeader, true);
+});
+
+test("clean baseline fixture passes all 5 quality dimensions", () => {
+  const csv = readFixture("clean-baseline.csv");
+  const { rows } = parseSimpleCsv(csv);
+  assert.equal(rows.length, 5);
+
+  const rules = [
+    {
+      ruleId: "r-comp-1",
+      ruleType: "COMPLETENESS",
+      ruleName: "Mandatory fields present",
+      severity: "ERROR",
+      config: {
+        requiredFields: ["record_id", "team_id", "recorded_date", "tasks_completed"],
+        maxNullPercentage: 0,
+      },
+    },
+    {
+      ruleId: "r-val-1",
+      ruleType: "VALIDITY",
+      ruleName: "Tasks completed is a valid number",
+      severity: "ERROR",
+      config: {
+        fieldName: "tasks_completed",
+        expectedType: "NUMBER",
+      },
+    },
+    {
+      ruleId: "r-val-2",
+      ruleType: "VALIDITY",
+      ruleName: "Status in allowed enum values",
+      severity: "ERROR",
+      config: {
+        fieldName: "status",
+        expectedType: "STRING",
+        allowedValues: ["FINAL", "PROVISIONAL"],
+      },
+    },
+    {
+      ruleId: "r-dup-1",
+      ruleType: "DUPLICATE",
+      ruleName: "Record ID is unique",
+      severity: "ERROR",
+      config: {
+        keyFields: ["record_id"],
+        allowDuplicates: false,
+      },
+    },
+    {
+      ruleId: "r-range-1",
+      ruleType: "RANGE",
+      ruleName: "Satisfaction score is between 0 and 5",
+      severity: "ERROR",
+      config: {
+        numericField: "customer_satisfaction_score",
+        minValue: 0,
+        maxValue: 5,
+        inclusive: true,
+      },
+    },
+  ];
+
+  const summary = executeValidationSuite("ds-baseline-01", rows, rules);
+  assert.equal(summary.overallStatus, "PASSED");
+  assert.equal(summary.totalRulesChecked, 5);
+  assert.equal(summary.failedRulesCount, 0);
+  assert.equal(summary.passedRulesCount, 5);
+});
+
+test("missing-completeness fixture fails COMPLETENESS check", () => {
+  const csv = readFixture("missing-completeness.csv");
+  const { rows } = parseSimpleCsv(csv);
+
+  const result = evaluateCompleteness(
+    rows,
+    {
+      requiredFields: ["team_id", "recorded_date", "tasks_completed"],
+      maxNullPercentage: 0,
+    },
+    "r-comp-test",
+    "Completeness check"
+  );
+
+  assert.equal(result.passed, false);
+  assert.ok(result.failedCount > 0);
+  assert.ok(result.failureRate > 0);
+  assert.ok(result.sampleFailures.length > 0);
+});
+
+test("invalid-validity fixture fails VALIDITY check for non-numeric and bad enum", () => {
+  const csv = readFixture("invalid-validity.csv");
+  const { rows } = parseSimpleCsv(csv);
+
+  const numResult = evaluateValidity(
+    rows,
+    { fieldName: "tasks_completed", expectedType: "NUMBER" },
+    "r-val-num",
+    "Numeric tasks_completed"
+  );
+  assert.equal(numResult.passed, false);
+  assert.ok(numResult.failedCount > 0);
+
+  const enumResult = evaluateValidity(
+    rows,
+    { fieldName: "status", expectedType: "STRING", allowedValues: ["FINAL", "PROVISIONAL"] },
+    "r-val-enum",
+    "Enum status"
+  );
+  assert.equal(enumResult.passed, false);
+  assert.ok(enumResult.failedCount > 0);
+});
+
+test("duplicate-records fixture fails DUPLICATE check", () => {
+  const csv = readFixture("duplicate-records.csv");
+  const { rows } = parseSimpleCsv(csv);
+
+  const result = evaluateDuplicates(
+    rows,
+    { keyFields: ["record_id"], allowDuplicates: false },
+    "r-dup-test",
+    "Unique record_id"
+  );
+
+  assert.equal(result.passed, false);
+  assert.equal(result.failedCount, 2);
+  assert.ok(result.sampleFailures.length > 0);
+});
+
+test("stale-freshness fixture fails FRESHNESS check when data is older than threshold", () => {
+  const csv = readFixture("stale-freshness.csv");
+  const { rows } = parseSimpleCsv(csv);
+
+  const result = evaluateFreshness(
+    rows,
+    {
+      timestampField: "recorded_date",
+      maxAgeHours: 24,
+      referenceTimestamp: "2026-11-21T12:00:00Z",
+    },
+    "r-fresh-test",
+    "24h freshness"
+  );
+
+  assert.equal(result.passed, false);
+  assert.equal(result.failedCount, 5);
+});
+
+test("out-of-range fixture fails RANGE check on negative and out-of-bound values", () => {
+  const csv = readFixture("out-of-range.csv");
+  const { rows } = parseSimpleCsv(csv);
+
+  const csatResult = evaluateRange(
+    rows,
+    { numericField: "customer_satisfaction_score", minValue: 0, maxValue: 5, inclusive: true },
+    "r-range-csat",
+    "CSAT score 0-5"
+  );
+  assert.equal(csatResult.passed, false);
+  assert.ok(csatResult.failedCount > 0);
+
+  const tasksResult = evaluateRange(
+    rows,
+    { numericField: "tasks_completed", minValue: 0, inclusive: true },
+    "r-range-tasks",
+    "Tasks completed >= 0"
+  );
+  assert.equal(tasksResult.passed, false);
+  assert.ok(tasksResult.failedCount > 0);
+});
+
+test("activation gate blocks non-compliant data sources and allows compliant ones", () => {
+  // Case 1: Connection failed
+  const blockedConnection = evaluateDataSourceActivationGate({
+    currentState: "TESTING",
+    connectionSuccessful: false,
+    hasDiscoveredSchema: true,
+    mappedRequiredVariablesCount: 5,
+    missingRequiredVariablesCount: 0,
+    isAuthorizedByAdmin: true,
+    validationSummary: {
+      dataSourceId: "ds-1",
+      startedAt: "",
+      completedAt: "",
+      overallStatus: "PASSED",
+      totalRulesChecked: 1,
+      passedRulesCount: 1,
+      failedRulesCount: 0,
+      results: [],
+    },
+  });
+  assert.equal(blockedConnection.canActivate, false);
+  assert.ok(blockedConnection.blockingReasons.some((r) => r.includes("Connection")));
+
+  // Case 2: Incomplete semantic mappings
+  const blockedMapping = evaluateDataSourceActivationGate({
+    currentState: "TESTING",
+    connectionSuccessful: true,
+    hasDiscoveredSchema: true,
+    mappedRequiredVariablesCount: 2,
+    missingRequiredVariablesCount: 3,
+    isAuthorizedByAdmin: true,
+    validationSummary: {
+      dataSourceId: "ds-2",
+      startedAt: "",
+      completedAt: "",
+      overallStatus: "PASSED",
+      totalRulesChecked: 1,
+      passedRulesCount: 1,
+      failedRulesCount: 0,
+      results: [],
+    },
+  });
+  assert.equal(blockedMapping.canActivate, false);
+  assert.ok(blockedMapping.blockingReasons.some((r) => r.includes("mappings incomplete")));
+
+  // Case 3: Failed quality validation
+  const blockedQuality = evaluateDataSourceActivationGate({
+    currentState: "TESTING",
+    connectionSuccessful: true,
+    hasDiscoveredSchema: true,
+    mappedRequiredVariablesCount: 5,
+    missingRequiredVariablesCount: 0,
+    isAuthorizedByAdmin: true,
+    validationSummary: {
+      dataSourceId: "ds-3",
+      startedAt: "",
+      completedAt: "",
+      overallStatus: "FAILED",
+      totalRulesChecked: 5,
+      passedRulesCount: 3,
+      failedRulesCount: 2,
+      results: [],
+    },
+  });
+  assert.equal(blockedQuality.canActivate, false);
+  assert.ok(blockedQuality.blockingReasons.some((r) => r.includes("failed quality thresholds")));
+
+  // Case 4: Fully compliant source passes activation
+  const allowed = evaluateDataSourceActivationGate({
+    currentState: "TESTING",
+    connectionSuccessful: true,
+    hasDiscoveredSchema: true,
+    mappedRequiredVariablesCount: 5,
+    missingRequiredVariablesCount: 0,
+    isAuthorizedByAdmin: true,
+    validationSummary: {
+      dataSourceId: "ds-4",
+      startedAt: "",
+      completedAt: "",
+      overallStatus: "PASSED",
+      totalRulesChecked: 5,
+      passedRulesCount: 5,
+      failedRulesCount: 0,
+      results: [],
+    },
+  });
+  assert.equal(allowed.canActivate, true);
+  assert.equal(allowed.targetState, "ACTIVE");
+  assert.equal(allowed.blockingReasons.length, 0);
+});
+
+test("isSourceEligibleForKpiProcessing strictly permits only ACTIVE sources", () => {
+  assert.equal(isSourceEligibleForKpiProcessing("ACTIVE"), true);
+  assert.equal(isSourceEligibleForKpiProcessing("DRAFT"), false);
+  assert.equal(isSourceEligibleForKpiProcessing("TESTING"), false);
+  assert.equal(isSourceEligibleForKpiProcessing("FAILED"), false);
+  assert.equal(isSourceEligibleForKpiProcessing("DISABLED"), false);
+});
