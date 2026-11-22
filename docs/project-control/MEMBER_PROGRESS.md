@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 7af8793a3815cddd1f6f7ee33243c42d2cb7db751470b96290bbfdb94b6d90c6 -->
-<!-- generated-at: 2026-11-21T13:15:35.657Z -->
+<!-- data-fingerprint: 65577a88df1369e26ac5259174f4d7e08f5e084a1d86de0a5de84f0d41916de5 -->
+<!-- generated-at: 2026-11-22T06:00:36.847Z -->
 <!-- source-main-commit: e98c99da15c0369feb1ec8fa7bb144729bccb4c1 -->
 
-- **Generated at:** 2026-11-21T13:15:35.657Z
+- **Generated at:** 2026-11-22T06:00:36.847Z
 - **Source main commit:** [e98c99da15c0369feb1ec8fa7bb144729bccb4c1](https://github.com/Team-Smist/NUWERAA/commit/e98c99da15c0369feb1ec8fa7bb144729bccb4c1)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,11 +22,11 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-22 06:00:23 UTC |
 | [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-11-21 13:15:20 UTC |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | feature/member-05-ai-operations | 2026-11-20 19:03:54 UTC |
 | [#38 docs: add tenant isolation integrity findings register](https://github.com/Team-Smist/NUWERAA/pull/38) | MERGED | feature/member-01-tenant-isolation-review | 2026-11-20 15:33:30 UTC |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-20 10:08:02 UTC |
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-20 07:03:48 UTC |
 | [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
 | [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | MERGED | docs/post-shared-foundation-verification-2026-11-19 | 2026-11-19 07:17:28 UTC |
 | [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | MERGED | fix/vite-dev-shared-package-optimization-2026-11-19 | 2026-11-19 06:44:49 UTC |
