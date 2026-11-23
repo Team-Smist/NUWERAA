@@ -5,7 +5,6 @@ import {
   KpiStatusCode,
   KPITarget,
   KPIObservation,
-  KPIBreach,
   BreachLifecycleResult,
 } from './kpi.types';
 
@@ -54,9 +53,10 @@ export class KpiBreachService {
   }
 
   /**
-   * Manages the persistence and idempotent lifecycle of KPI breaches:
-   * - Creates new breach records when a threshold is breached.
-   * - Updates existing ongoing breaches to prevent duplicate notifications/records.
+   * Manages the persistence of immutable KPI breaches:
+   * - Every detected breach MUST create an immutable, distinct new KPIBreach record.
+   * - DO NOT call .update() or .upsert() on existing KPIBreach records.
+   * - State tracking (acknowledgement, escalation, resolution) belongs strictly to canonical Alert entity.
    * - Prevents breaches on missing (NO_DATA) or stale (STALE) data.
    */
   public async handleBreachLifecycle(params: {
@@ -67,6 +67,7 @@ export class KpiBreachService {
     status: KpiStatusCode;
     calculatedValue: number | null;
     configVersion?: string;
+    tx?: any;
   }): Promise<BreachLifecycleResult> {
     const {
       target,
@@ -74,6 +75,7 @@ export class KpiBreachService {
       status,
       calculatedValue,
       configVersion = 'v1.0.0',
+      tx,
     } = params;
 
     // Safety Invariant: missing or stale data MUST NOT trigger or persist breaches
@@ -108,53 +110,11 @@ export class KpiBreachService {
 
     const breachType = breachDetection.breachType;
 
-    // Check for an ongoing unresolved breach for this target
-    const existingBreach = await this.prisma.kPIBreach.findFirst({
-      where: {
-        targetId: target.id,
-      },
-      orderBy: {
-        detectedAt: 'desc',
-      },
-    });
-
-    if (existingBreach) {
-      // Idempotency: An ongoing breach already exists for this target.
-      // Update the breach with latest observation and severity rather than inserting duplicate rows.
-      const updatedBreach = await this.prisma.kPIBreach.update({
-        where: {
-          id: existingBreach.id,
-        },
-        data: {
-          observationId: observation.id,
-          breachType,
-          detectedAt: new Date(),
-          configVersion,
-        },
-      });
-
-      this.logger.log(
-        `Updated ongoing breach ${existingBreach.id} for target ${target.id} with status ${breachType}`
-      );
-
-      return {
-        breach: {
-          id: updatedBreach.id,
-          observationId: updatedBreach.observationId,
-          targetId: updatedBreach.targetId,
-          breachType: updatedBreach.breachType,
-          detectedAt: updatedBreach.detectedAt,
-          configVersion: updatedBreach.configVersion,
-        },
-        action: 'UPDATED',
-        isDuplicatePrevented: true,
-        reason: `Ongoing breach updated to ${breachType} (duplicate avoided)`,
-      };
-    }
-
-    // No existing breach: create a new one
+    // F-02: Every detected breach creates an immutable, distinct new KPIBreach record.
+    // Use transactional context (tx) if provided; never update or upsert existing breaches.
+    const db = tx ?? this.prisma;
     const newBreachId = randomUUID();
-    const createdBreach = await this.prisma.kPIBreach.create({
+    const createdBreach = await db.kPIBreach.create({
       data: {
         id: newBreachId,
         observationId: observation.id,
@@ -166,7 +126,7 @@ export class KpiBreachService {
     });
 
     this.logger.log(
-      `Created new ${breachType} breach ${createdBreach.id} for target ${target.id}`
+      `Created immutable ${breachType} breach ${createdBreach.id} for target ${target.id}`
     );
 
     return {
@@ -180,7 +140,7 @@ export class KpiBreachService {
       },
       action: 'CREATED',
       isDuplicatePrevented: false,
-      reason: `New ${breachType} breach registered`,
+      reason: `New immutable ${breachType} breach registered`,
     };
   }
 }

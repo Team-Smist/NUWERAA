@@ -12,12 +12,14 @@ import {
   ThresholdMode,
   TenantIsolationViolationError,
   TargetNotFoundError,
+  ProcessingError,
 } from './kpi.types';
 
-describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
+describe('KPI Evaluation Lifecycle & Persistence Suite (PR #36 Fixes)', () => {
   let lifecycleService: KpiEvaluationLifecycleService;
   let breachService: KpiBreachService;
   let prismaMock: any;
+  let auditEventsStore: any[] = [];
 
   const mockTenantId = 'tenant-uuid-1111';
   const otherTenantId = 'tenant-uuid-2222';
@@ -93,11 +95,21 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
   };
 
   beforeEach(async () => {
+    auditEventsStore = [];
+
     prismaMock = {
       organization: {
         findUnique: jest.fn().mockImplementation(({ where }: { where: { tenantId?: string; id?: string } }) => {
           if (where.tenantId === mockTenantId || where.id === mockOrgId) {
             return Promise.resolve(mockOrganization);
+          }
+          return Promise.resolve(null);
+        }),
+      },
+      user: {
+        findFirst: jest.fn().mockImplementation(({ where }: any) => {
+          if (where.id === 'user-1' && where.organizationId === mockOrgId) {
+            return Promise.resolve({ id: 'user-1', organizationId: mockOrgId, email: 'user1@acme.com' });
           }
           return Promise.resolve(null);
         }),
@@ -122,6 +134,12 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
             return Promise.resolve(mockDefVersion);
           }
           return Promise.resolve(null);
+        }),
+        findMany: jest.fn().mockImplementation(({ where }: any) => {
+          if (where.kpiDefinitionId === mockDefinitionId) {
+            return Promise.resolve([mockDefVersion]);
+          }
+          return Promise.resolve([]);
         }),
       },
       kPIObservation: {
@@ -161,12 +179,27 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       },
       auditEvent: {
         create: jest.fn().mockImplementation(({ data }: any) => {
-          return Promise.resolve({
-            ...data,
-            id: data.id ?? 'audit-created-uuid',
-          });
+          const record = { ...data, id: data.id ?? 'audit-created-uuid', occurredAt: data.occurredAt ?? new Date() };
+          auditEventsStore.push(record);
+          return Promise.resolve(record);
+        }),
+        findMany: jest.fn().mockImplementation(({ where }: any) => {
+          return Promise.resolve(
+            auditEventsStore.filter((e) => {
+              if (where.tenantId && e.tenantId !== where.tenantId) return false;
+              if (where.action && e.action !== where.action) return false;
+              if (where.resourceId && e.resourceId !== where.resourceId) return false;
+              return true;
+            })
+          );
         }),
       },
+      $transaction: jest.fn().mockImplementation((fn: any) => {
+        if (typeof fn === 'function') {
+          return fn(prismaMock);
+        }
+        return Promise.all(fn);
+      }),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -201,7 +234,7 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
     it('should throw TenantIsolationViolationError when assignment does not belong to the tenant', async () => {
       await expect(
         lifecycleService.evaluateAssignment({
-          tenantId: otherTenantId, // Other tenant trying to access mockAssignmentId
+          tenantId: otherTenantId,
           assignmentId: mockAssignmentId,
           periodStart,
           periodEnd,
@@ -210,7 +243,6 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
     });
 
     it('should throw TargetNotFoundError when assignment has no active target for the period', async () => {
-      // Assignment with target outside evaluation period
       const assignmentWithoutEffectiveTarget = {
         ...mockAssignment,
         kpiTargetByAssignmentId: [
@@ -232,10 +264,73 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
         })
       ).rejects.toThrow(TargetNotFoundError);
     });
+
+    // F-05: Multiple overlapping targets rejection
+    it('F-05: should throw ProcessingError when multiple overlapping valid KPITargets exist', async () => {
+      const assignmentWithOverlappingTargets = {
+        ...mockAssignment,
+        kpiTargetByAssignmentId: [
+          {
+            ...mockTarget,
+            id: 'target-01',
+            effectiveFrom: new Date('2026-01-01T00:00:00Z'),
+            effectiveTo: new Date('2026-06-30T00:00:00Z'),
+          },
+          {
+            ...mockTarget,
+            id: 'target-02',
+            effectiveFrom: new Date('2026-02-01T00:00:00Z'),
+            effectiveTo: new Date('2026-07-31T00:00:00Z'),
+          },
+        ],
+      };
+
+      prismaMock.kPIAssignment.findFirst.mockResolvedValueOnce(assignmentWithOverlappingTargets);
+
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+        })
+      ).rejects.toThrow(ProcessingError);
+    });
+
+    // F-05: Multiple overlapping definition versions rejection
+    it('F-05: should throw ProcessingError when multiple overlapping active KPIDefinitionVersions exist', async () => {
+      const overlappingVersions = [
+        {
+          ...mockDefVersion,
+          id: 'def-ver-1',
+          versionNo: 1,
+          effectiveFrom: new Date('2026-01-01T00:00:00Z'),
+          effectiveTo: new Date('2026-06-30T00:00:00Z'),
+        },
+        {
+          ...mockDefVersion,
+          id: 'def-ver-2',
+          versionNo: 2,
+          effectiveFrom: new Date('2026-02-01T00:00:00Z'),
+          effectiveTo: new Date('2026-07-31T00:00:00Z'),
+        },
+      ];
+
+      prismaMock.kPIDefinitionVersion.findMany.mockResolvedValueOnce(overlappingVersions);
+
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+        })
+      ).rejects.toThrow(ProcessingError);
+    });
   });
 
   describe('2. Evaluation Persistence & Status Lifecycle', () => {
-    it('should evaluate ON_TRACK status, persist KPIObservation & KPIStatus, and record audit log', async () => {
+    it('should evaluate ON_TRACK status, persist KPIObservation & KPIStatus in $transaction, and record audit log', async () => {
       const observations = [
         { variableAlias: 'revenue', value: 300, recordedAt: new Date('2026-03-15T10:00:00Z') },
         { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-15T10:00:00Z') },
@@ -255,6 +350,9 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       expect(result.statusCode).toBe(KpiStatusCode.ON_TRACK);
       expect(result.outcome).toBe(KpiCalculationOutcome.SUCCESS);
 
+      // F-06: Atomic transaction was invoked
+      expect(prismaMock.$transaction).toHaveBeenCalledTimes(1);
+
       // 2. Prisma KPIObservation persisted
       expect(prismaMock.kPIObservation.create).toHaveBeenCalledTimes(1);
       const obsCreateArg = prismaMock.kPIObservation.create.mock.calls[0][0].data;
@@ -271,12 +369,12 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       expect(result.breachResult.breach).toBeNull();
       expect(prismaMock.kPIBreach.create).not.toHaveBeenCalled();
 
-      // 5. Audit Logging
-      expect(result.evaluationRun).toBeDefined();
-      expect(result.evaluationRun.formulaUsed).toBe('SUM(revenue) / COUNT(orders)');
-      expect(result.evaluationRun.evaluatedValue).toBe(150);
-      expect(result.evaluationRun.statusOutcome).toBe(KpiStatusCode.ON_TRACK);
+      // 5. Audit Logging (F-07: Background system-triggered evaluation)
       expect(prismaMock.auditEvent.create).toHaveBeenCalledTimes(1);
+      const auditCreateArg = prismaMock.auditEvent.create.mock.calls[0][0].data;
+      expect(auditCreateArg.actorDomain).toBe('SYSTEM');
+      expect(auditCreateArg.systemActorKey).toBe('kpi-engine-evaluation-lifecycle');
+      expect(auditCreateArg.actorUserId).toBeNull();
     });
 
     it('should handle NO_DATA fallback gracefully without persisting breaches', async () => {
@@ -335,8 +433,8 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
     });
   });
 
-  describe('3. Target Breach Engine & Idempotency (KpiBreachService)', () => {
-    it('should detect WARNING breach, create a new KPIBreach record, and persist it', async () => {
+  describe('3. Target Breach Engine & Idempotency (F-02 & F-06)', () => {
+    it('F-02: should detect WARNING breach and create an immutable new KPIBreach record', async () => {
       // Value = 85 (target: 100, warning: 80, critical: 60) -> WARNING
       const observations = [
         { variableAlias: 'revenue', value: 85, recordedAt: new Date('2026-03-15T10:00:00Z') },
@@ -357,21 +455,11 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       expect(result.breachResult.breach).not.toBeNull();
       expect(result.breachResult.breach?.breachType).toBe('WARNING');
       expect(prismaMock.kPIBreach.create).toHaveBeenCalledTimes(1);
+      expect(prismaMock.kPIBreach.update).not.toHaveBeenCalled();
     });
 
-    it('should detect CRITICAL breach and update ongoing breach idempotently without duplicates', async () => {
-      // An existing unresolved breach is present in database
-      const existingBreach = {
-        id: 'existing-breach-uuid-999',
-        targetId: mockTargetId,
-        observationId: 'old-obs-uuid',
-        breachType: 'WARNING',
-        detectedAt: new Date('2026-03-01T00:00:00Z'),
-        configVersion: 'v1.0.0',
-      };
-      prismaMock.kPIBreach.findFirst.mockResolvedValueOnce(existingBreach);
-
-      // Now value degrades to 50 (< 60) -> CRITICAL
+    it('F-02: should create a distinct immutable KPIBreach record upon CRITICAL breach and NEVER call update or upsert', async () => {
+      // Value = 50 (< 60) -> CRITICAL
       const observations = [
         { variableAlias: 'revenue', value: 50, recordedAt: new Date('2026-03-20T10:00:00Z') },
         { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-20T10:00:00Z') },
@@ -388,31 +476,95 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       expect(result.calculatedValue).toBe(50);
       expect(result.statusCode).toBe(KpiStatusCode.CRITICAL);
 
-      // Idempotency: Ongoing breach is updated, NOT duplicated
-      expect(result.breachResult.action).toBe('UPDATED');
-      expect(result.breachResult.isDuplicatePrevented).toBe(true);
-      expect(prismaMock.kPIBreach.create).not.toHaveBeenCalled();
-      expect(prismaMock.kPIBreach.update).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: { id: existingBreach.id },
-          data: expect.objectContaining({ breachType: 'CRITICAL' }),
-        })
+      // F-02: Distinct new immutable breach record created; update/upsert is NEVER called
+      expect(result.breachResult.action).toBe('CREATED');
+      expect(prismaMock.kPIBreach.create).toHaveBeenCalledTimes(1);
+      expect(prismaMock.kPIBreach.update).not.toHaveBeenCalled();
+    });
+
+    it('F-06: should NOT swallow breach persistence errors and bubble up failure', async () => {
+      prismaMock.kPIBreach.create.mockRejectedValueOnce(
+        new Error('Database write failure on KPIBreach')
       );
+
+      const observations = [
+        { variableAlias: 'revenue', value: 50, recordedAt: new Date('2026-03-20T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-20T10:00:00Z') },
+      ];
+
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+          observations,
+        })
+      ).rejects.toThrow('Database write failure on KPIBreach');
+    });
+
+    it('F-06: should NOT swallow audit persistence errors and bubble up failure', async () => {
+      prismaMock.auditEvent.create.mockRejectedValueOnce(
+        new Error('Database write failure on AuditEvent')
+      );
+
+      const observations = [
+        { variableAlias: 'revenue', value: 150, recordedAt: new Date('2026-03-20T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-20T10:00:00Z') },
+      ];
+
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+          observations,
+        })
+      ).rejects.toThrow('Database write failure on AuditEvent');
     });
   });
 
-  describe('4. Tenant Batch Evaluation & Audit Log Querying', () => {
-    it('should evaluate all tenant assignments and maintain in-memory audit logs', async () => {
-      lifecycleService.resetEvaluationRuns();
-
+  describe('4. Audit Actor Identity & Tenant Batch Evaluation (F-06 & F-07)', () => {
+    it('F-07: should validate user actor belongs to organization and record CUSTOMER actor identity', async () => {
       const observations = [
         { variableAlias: 'revenue', value: 200, recordedAt: new Date('2026-03-10T10:00:00Z') },
-        { variableAlias: 'orders', value: 2, recordedAt: new Date('2026-03-10T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-10T10:00:00Z') },
       ];
 
-      // Seed observations
-      prismaMock.kPIObservation.findMany = jest.fn().mockResolvedValue([]);
+      const result = await lifecycleService.evaluateAssignment({
+        tenantId: mockTenantId,
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations,
+        actorUserId: 'user-1',
+      });
 
+      expect(result.statusCode).toBe(KpiStatusCode.ON_TRACK);
+      expect(prismaMock.user.findFirst).toHaveBeenCalledWith({
+        where: { id: 'user-1', organizationId: mockOrgId },
+      });
+
+      const auditCall = prismaMock.auditEvent.create.mock.calls[0][0].data;
+      expect(auditCall.actorDomain).toBe('CUSTOMER');
+      expect(auditCall.actorUserId).toBe('user-1');
+      expect(auditCall.systemActorKey).toBeNull();
+    });
+
+    it('F-07: should reject user-triggered evaluation if actorUserId does not belong to target organization', async () => {
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+          actorUserId: 'foreign-user-999',
+        })
+      ).rejects.toThrow(TenantIsolationViolationError);
+    });
+
+    it('F-06: should evaluate tenant assignments and retrieve audit logs from authoritative database storage', async () => {
       const results = await lifecycleService.evaluateTenantAssignments({
         tenantId: mockTenantId,
         periodStart,
@@ -420,12 +572,14 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       });
 
       expect(results).toHaveLength(1);
-      expect(results[0].statusCode).toBe(KpiStatusCode.NO_DATA); // Since no observations passed directly
+      expect(results[0].statusCode).toBe(KpiStatusCode.NO_DATA);
 
-      const runs = lifecycleService.getEvaluationRuns(mockTenantId);
+      // Retrieve runs from authoritative database storage
+      const runs = await lifecycleService.getEvaluationRuns(mockTenantId);
       expect(runs).toHaveLength(1);
       expect(runs[0].tenantId).toBe(mockTenantId);
       expect(runs[0].assignmentId).toBe(mockAssignmentId);
+      expect(prismaMock.auditEvent.findMany).toHaveBeenCalled();
     });
   });
 });

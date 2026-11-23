@@ -1,5 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import * as crypto from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
 import {
   KpiDslParser,
   KpiDslSyntaxError,
@@ -325,7 +327,41 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(result.reason).toContain('Division by zero');
     });
 
-    it('should evaluate ON_TRACK, WARNING, and CRITICAL statuses correctly (HIGHER_IS_BETTER)', () => {
+    // F-04: Strict observation period filtering
+    it('F-04: should strictly filter observations by period so out-of-period observations do not contaminate formula aggregates', () => {
+      const request: KPIEvaluationRequest = {
+        assignment: mockAssignment,
+        target: mockTargetHigherIsBetter,
+        definitionVersion: mockDefinitionVersion, // SUM(revenue) / COUNT(orders)
+        periodStart,
+        periodEnd,
+        periodType: KpiPeriodType.MONTHLY,
+        evaluationTime,
+        observations: [
+          // Valid in-period observations for March 2026
+          { variableAlias: 'revenue', value: 100, recordedAt: new Date('2026-03-10T12:00:00Z') },
+          { variableAlias: 'revenue', value: 200, recordedAt: new Date('2026-03-20T12:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-15T12:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-25T12:00:00Z') },
+
+          // Contaminating out-of-period observations (past: February 2026, future: April 2026)
+          { variableAlias: 'revenue', value: 10000, recordedAt: new Date('2026-02-28T23:59:59Z') },
+          { variableAlias: 'revenue', value: 50000, recordedAt: new Date('2026-04-01T00:00:01Z') },
+          { variableAlias: 'orders', value: 999, recordedAt: new Date('2026-02-28T23:59:59Z') },
+        ],
+      };
+
+      const result = engine.evaluate(request);
+
+      expect(result.outcome).toBe(KpiCalculationOutcome.SUCCESS);
+      // In-period sum(revenue) = 100 + 200 = 300; count(orders) = 2.
+      // 300 / 2 = 150. If out-of-period observations contaminated, value would be far higher.
+      expect(result.calculatedValue).toBe(150);
+      expect(result.statusCode).toBe(KpiStatusCode.ON_TRACK);
+    });
+
+    // F-03: Threshold evaluation for HIGHER_IS_BETTER
+    it('F-03: should evaluate ON_TRACK, WARNING, and CRITICAL thresholds actively (HIGHER_IS_BETTER)', () => {
       const baseRequest: KPIEvaluationRequest = {
         assignment: mockAssignment,
         target: mockTargetHigherIsBetter, // Target = 100, Warning = 80, Critical = 60
@@ -350,7 +386,7 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(onTrackResult.statusCode).toBe(KpiStatusCode.ON_TRACK);
       expect(onTrackResult.breach).toBeNull();
 
-      // 2. WARNING: Value = 85 (below 100, but >= 80)
+      // 2. WARNING: Value = 85 (warning <= value < target: 80 <= 85 < 100)
       const warningResult = engine.evaluate({
         ...baseRequest,
         observations: [
@@ -363,7 +399,19 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(warningResult.breach).not.toBeNull();
       expect(warningResult.breach?.breachType).toBe('WARNING');
 
-      // 3. CRITICAL: Value = 50 (< 60)
+      // 3. WARNING between critical and warning (e.g., 70: 60 <= 70 < 80)
+      const midWarningResult = engine.evaluate({
+        ...baseRequest,
+        observations: [
+          { variableAlias: 'revenue', value: 70, recordedAt: new Date('2026-03-10T00:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-10T00:00:00Z') },
+        ],
+      });
+      expect(midWarningResult.calculatedValue).toBe(70);
+      expect(midWarningResult.statusCode).toBe(KpiStatusCode.WARNING);
+      expect(midWarningResult.breach?.breachType).toBe('WARNING');
+
+      // 4. CRITICAL: Value = 50 (value < critical: 50 < 60)
       const criticalResult = engine.evaluate({
         ...baseRequest,
         observations: [
@@ -377,7 +425,8 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(criticalResult.breach?.breachType).toBe('CRITICAL');
     });
 
-    it('should evaluate ON_TRACK, WARNING, and CRITICAL statuses correctly (LOWER_IS_BETTER)', () => {
+    // F-03: Threshold evaluation for LOWER_IS_BETTER
+    it('F-03: should evaluate ON_TRACK, WARNING, and CRITICAL thresholds actively (LOWER_IS_BETTER)', () => {
       const latencyVersion: KPIDefinitionVersion = {
         id: 'ver-002',
         kpiDefinitionId: 'kpi-def-002',
@@ -390,7 +439,7 @@ describe('KPI Engine & DSL Parser Suite', () => {
 
       const baseRequest: KPIEvaluationRequest = {
         assignment: mockAssignment,
-        target: mockTargetLowerIsBetter, // Target <= 10, Warning <= 15, Critical > 15 / 20
+        target: mockTargetLowerIsBetter, // Target <= 10, Warning <= 15, Critical > 20
         definitionVersion: latencyVersion,
         periodStart,
         periodEnd,
@@ -410,7 +459,7 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(onTrack.statusCode).toBe(KpiStatusCode.ON_TRACK);
       expect(onTrack.breach).toBeNull();
 
-      // 2. WARNING: Value = 14 (> 10 and <= 15)
+      // 2. WARNING: Value = 14 (target < value <= warning: 10 < 14 <= 15)
       const warning = engine.evaluate({
         ...baseRequest,
         observations: [
@@ -421,7 +470,18 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(warning.statusCode).toBe(KpiStatusCode.WARNING);
       expect(warning.breach?.breachType).toBe('WARNING');
 
-      // 3. CRITICAL: Value = 25 (> 15)
+      // 3. WARNING between warning and critical: Value = 18 (15 < 18 <= 20)
+      const midWarning = engine.evaluate({
+        ...baseRequest,
+        observations: [
+          { variableAlias: 'latency', value: 18, recordedAt: new Date('2026-03-10T00:00:00Z') },
+        ],
+      });
+      expect(midWarning.calculatedValue).toBe(18);
+      expect(midWarning.statusCode).toBe(KpiStatusCode.WARNING);
+      expect(midWarning.breach?.breachType).toBe('WARNING');
+
+      // 4. CRITICAL: Value = 25 (value > critical: 25 > 20)
       const critical = engine.evaluate({
         ...baseRequest,
         observations: [
@@ -433,26 +493,119 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(critical.breach?.breachType).toBe('CRITICAL');
     });
 
-    it('should evaluate PERCENTAGE thresholdMode correctly', () => {
-      const percentageTarget: KPITarget = {
+    // F-03: Boundary edge cases (inclusive vs exclusive)
+    it('F-03: should handle inclusive vs exclusive boundary edge cases deterministically', () => {
+      // 1. HIGHER_IS_BETTER boundary tests
+      const inclusiveTarget: KPITarget = {
+        ...mockTargetHigherIsBetter,
+        targetValue: 100,
+        warningThreshold: 80,
+        criticalThreshold: 60,
+        inclusive: true,
+      };
+
+      // Value exactly at target: 100 -> ON_TRACK when inclusive
+      expect(engine.evaluateThresholdStatus(100, inclusiveTarget).statusCode).toBe(KpiStatusCode.ON_TRACK);
+      // Value exactly at warning: 80 -> WARNING when inclusive
+      expect(engine.evaluateThresholdStatus(80, inclusiveTarget).statusCode).toBe(KpiStatusCode.WARNING);
+      // Value exactly at critical: 60 -> WARNING when inclusive (value < 60 is critical, so 60 is not critical)
+      expect(engine.evaluateThresholdStatus(60, inclusiveTarget).statusCode).toBe(KpiStatusCode.WARNING);
+      // Value just below critical: 59.99 -> CRITICAL
+      expect(engine.evaluateThresholdStatus(59.99, inclusiveTarget).statusCode).toBe(KpiStatusCode.CRITICAL);
+
+      // Exclusive target
+      const exclusiveTarget: KPITarget = {
+        ...inclusiveTarget,
+        inclusive: false,
+      };
+      // Value exactly at target: 100 -> WARNING when exclusive (must strictly exceed target)
+      expect(engine.evaluateThresholdStatus(100, exclusiveTarget).statusCode).toBe(KpiStatusCode.WARNING);
+      // Value strictly above target: 100.01 -> ON_TRACK
+      expect(engine.evaluateThresholdStatus(100.01, exclusiveTarget).statusCode).toBe(KpiStatusCode.ON_TRACK);
+      // Value exactly at critical: 60 -> CRITICAL when exclusive (value <= critical is critical)
+      expect(engine.evaluateThresholdStatus(60, exclusiveTarget).statusCode).toBe(KpiStatusCode.CRITICAL);
+
+      // 2. LOWER_IS_BETTER boundary tests
+      const inclusiveLower: KPITarget = {
+        ...mockTargetLowerIsBetter,
+        targetValue: 10,
+        warningThreshold: 15,
+        criticalThreshold: 20,
+        inclusive: true,
+      };
+      // Exactly at target: 10 -> ON_TRACK when inclusive
+      expect(engine.evaluateThresholdStatus(10, inclusiveLower).statusCode).toBe(KpiStatusCode.ON_TRACK);
+      // Exactly at warning: 15 -> WARNING
+      expect(engine.evaluateThresholdStatus(15, inclusiveLower).statusCode).toBe(KpiStatusCode.WARNING);
+      // Exactly at critical: 20 -> WARNING when inclusive (value > 20 is critical)
+      expect(engine.evaluateThresholdStatus(20, inclusiveLower).statusCode).toBe(KpiStatusCode.WARNING);
+      // Just above critical: 20.01 -> CRITICAL
+      expect(engine.evaluateThresholdStatus(20.01, inclusiveLower).statusCode).toBe(KpiStatusCode.CRITICAL);
+
+      const exclusiveLower: KPITarget = {
+        ...inclusiveLower,
+        inclusive: false,
+      };
+      // Exactly at target: 10 -> WARNING when exclusive (must strictly stay below target)
+      expect(engine.evaluateThresholdStatus(10, exclusiveLower).statusCode).toBe(KpiStatusCode.WARNING);
+      // Strictly below target: 9.99 -> ON_TRACK
+      expect(engine.evaluateThresholdStatus(9.99, exclusiveLower).statusCode).toBe(KpiStatusCode.ON_TRACK);
+      // Exactly at critical: 20 -> CRITICAL when exclusive (value >= critical is critical)
+      expect(engine.evaluateThresholdStatus(20, exclusiveLower).statusCode).toBe(KpiStatusCode.CRITICAL);
+    });
+
+    it('F-03: should evaluate PERCENTAGE thresholdMode correctly for both higher and lower modes', () => {
+      // HIGHER_IS_BETTER with percentage tolerances (10% warning, 25% critical)
+      const percentageTargetHigher: KPITarget = {
         ...mockTargetHigherIsBetter,
         targetValue: 200,
         thresholdMode: ThresholdMode.PERCENTAGE,
-        warningThreshold: 0.10, // 10% below target = 180
-        criticalThreshold: 0.25, // 25% below target = 150
+        warningThreshold: 0.10, // 200 * 0.9 = 180
+        criticalThreshold: 0.25, // 200 * 0.75 = 150
       };
 
-      const evalOnTrack = engine.evaluateThresholdStatus(190, percentageTarget);
-      expect(evalOnTrack.statusCode).toBe(KpiStatusCode.WARNING); // 190 < 200, >= 180
+      // 205 >= 200 -> ON_TRACK
+      expect(engine.evaluateThresholdStatus(205, percentageTargetHigher).statusCode).toBe(KpiStatusCode.ON_TRACK);
+      // 190 < 200, >= 180 -> WARNING
+      expect(engine.evaluateThresholdStatus(190, percentageTargetHigher).statusCode).toBe(KpiStatusCode.WARNING);
+      // 160 < 180, >= 150 -> WARNING
+      expect(engine.evaluateThresholdStatus(160, percentageTargetHigher).statusCode).toBe(KpiStatusCode.WARNING);
+      // 140 < 150 -> CRITICAL
+      expect(engine.evaluateThresholdStatus(140, percentageTargetHigher).statusCode).toBe(KpiStatusCode.CRITICAL);
 
-      const evalCritical = engine.evaluateThresholdStatus(140, percentageTarget);
-      expect(evalCritical.statusCode).toBe(KpiStatusCode.CRITICAL); // 140 < 150
+      // LOWER_IS_BETTER with percentage tolerances (10% warning, 25% critical)
+      const percentageTargetLower: KPITarget = {
+        ...mockTargetLowerIsBetter,
+        targetValue: 100,
+        thresholdMode: ThresholdMode.PERCENTAGE,
+        warningThreshold: 0.10, // 100 * 1.1 = 110
+        criticalThreshold: 0.25, // 100 * 1.25 = 125
+      };
+
+      // 95 <= 100 -> ON_TRACK
+      expect(engine.evaluateThresholdStatus(95, percentageTargetLower).statusCode).toBe(KpiStatusCode.ON_TRACK);
+      // 105 > 100, <= 110 -> WARNING
+      expect(engine.evaluateThresholdStatus(105, percentageTargetLower).statusCode).toBe(KpiStatusCode.WARNING);
+      // 120 > 110, <= 125 -> WARNING
+      expect(engine.evaluateThresholdStatus(120, percentageTargetLower).statusCode).toBe(KpiStatusCode.WARNING);
+      // 130 > 125 -> CRITICAL
+      expect(engine.evaluateThresholdStatus(130, percentageTargetLower).statusCode).toBe(KpiStatusCode.CRITICAL);
     });
   });
 
   describe('3. Payment Mock Scenarios & Webhook Integration (PayHere & Subscriptions)', () => {
     const merchantSecret = 'nuweraa-payhere-secret-abc12345';
     const merchantId = '1211111';
+
+    // F-08: Ensure @TestOnlyMock annotations and disclaimers are present
+    it('F-08: should confirm KpiPaymentMockService contains @TestOnlyMock docstrings and disclaimer comments', () => {
+      const sourcePath = path.resolve(__dirname, 'kpi-payment-mock.service.ts');
+      const fileContent = fs.readFileSync(sourcePath, 'utf-8');
+
+      expect(fileContent).toContain('@TestOnlyMock');
+      expect(fileContent).toContain('strictly intended for local mock and unit test environments');
+      expect(fileContent).toContain('authoritative production idempotency store');
+    });
 
     it('should compute and verify PayHere MD5 checksum matching standard specification', () => {
       const orderId = 'order-998877';

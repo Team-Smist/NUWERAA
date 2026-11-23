@@ -41,15 +41,33 @@ export interface WebhookProcessingResult {
   reason?: string;
 }
 
+/**
+ * @TestOnlyMock
+ * DISCLAIMER:
+ * This service is strictly intended for local mock and unit test environments.
+ * The in-memory deduplication data structures (`processedPaymentIds` Set and `orderTerminalStates` Map)
+ * do NOT persist across application restarts, do NOT synchronize across distributed cluster nodes,
+ * and MUST NOT be used as an authoritative production idempotency store.
+ * Production payment and webhook processing must strictly rely on distributed database transactions
+ * and persistent storage.
+ */
 @Injectable()
 export class KpiPaymentMockService {
   private readonly logger = new Logger(KpiPaymentMockService.name);
 
-  // In-memory idempotency cache: payment_id -> processed timestamp
+  /**
+   * @TestOnlyMock
+   * In-memory idempotency cache: payment_id -> processed timestamp.
+   * DISCLAIMER: Strictly intended for local mock/unit test environments; not for production use.
+   */
   private readonly processedPaymentIds: Set<string> = new Set<string>();
 
-  // Track highest status seen per order_id to detect out-of-order events
-  // Order of progression: PENDING (0) -> SUCCEEDED (2) / FAILED (-2)
+  /**
+   * @TestOnlyMock
+   * Track highest status seen per order_id to detect out-of-order events.
+   * Order of progression: PENDING (0) -> SUCCEEDED (2) / FAILED (-2).
+   * DISCLAIMER: Strictly intended for local mock/unit test environments; not for production use.
+   */
   private readonly orderTerminalStates: Map<string, number> = new Map<string, number>();
 
   /**

@@ -17,6 +17,7 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
   private client: any = null;
 
+  public user!: PrismaModelDelegate;
   public organization!: PrismaModelDelegate;
   public kPIDefinition!: PrismaModelDelegate;
   public kPIDefinitionVersion!: PrismaModelDelegate;
@@ -33,25 +34,125 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   }
 
   private initDelegates(): void {
+    let PrismaClientClass: any = null;
+
+    // 1. Attempt loading from @prisma/client
     try {
-      // Attempt dynamic loading of generated PrismaClient when available
-      const clientPath = path.resolve(process.cwd(), 'generated/prisma/client.ts');
       // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const { PrismaClient } = require(clientPath);
-      this.client = new PrismaClient();
+      const prismaPkg = require('@prisma/client');
+      PrismaClientClass = prismaPkg.PrismaClient;
     } catch {
-      this.client = null;
+      PrismaClientClass = null;
     }
 
+    // 2. If @prisma/client is unavailable or lacks client output, load from generated output path (Prisma 7.10.1)
+    if (!PrismaClientClass) {
+      const candidatePaths = [
+        path.resolve(process.cwd(), 'generated/prisma/client.js'),
+        path.resolve(process.cwd(), 'generated/prisma/client'),
+        path.resolve(__dirname, '../../../../generated/prisma/client.js'),
+        path.resolve(__dirname, '../../../../generated/prisma/client'),
+      ];
+
+      for (const clientPath of candidatePaths) {
+        try {
+          // eslint-disable-next-line @typescript-eslint/no-var-requires
+          const generatedPkg = require(clientPath);
+          if (generatedPkg && generatedPkg.PrismaClient) {
+            PrismaClientClass = generatedPkg.PrismaClient;
+            break;
+          }
+        } catch {
+          // Continue searching candidates
+        }
+      }
+    }
+
+    if (!PrismaClientClass) {
+      throw new Error(
+        'Fatal: Failed to load PrismaClient from @prisma/client or generated output directory (generated/prisma)'
+      );
+    }
+
+    // 3. Instantiate PrismaClient with driver adapter if pg adapter is available
+    try {
+      let adapter: any;
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const { PrismaPg } = require('@prisma/adapter-pg');
+        const connectionString =
+          process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/nuweraa';
+        adapter = new PrismaPg({ connectionString });
+      } catch {
+        adapter = undefined;
+      }
+
+      this.client = adapter
+        ? new PrismaClientClass({ adapter })
+        : new PrismaClientClass();
+    } catch (instantiationErr: any) {
+      throw new Error(
+        `Fatal: Failed to instantiate Prisma Client: ${instantiationErr.message}`
+      );
+    }
+
+    if (!this.client) {
+      throw new Error('Fatal: PrismaClient instantiation yielded null or undefined');
+    }
+
+    // 4. Bind model delegates with strict failure (NO silent fail-open fallback delegates)
     const bindModel = (name: string): PrismaModelDelegate => ({
-      findUnique: (args) => (this.client ? this.client[name].findUnique(args) : Promise.resolve(null)),
-      findFirst: (args) => (this.client ? this.client[name].findFirst(args) : Promise.resolve(null)),
-      findMany: (args) => (this.client ? this.client[name].findMany(args) : Promise.resolve([])),
-      create: (args) => (this.client ? this.client[name].create(args) : Promise.resolve(args.data)),
-      update: (args) => (this.client ? this.client[name].update(args) : Promise.resolve(args.data)),
-      upsert: (args) => (this.client ? this.client[name].upsert(args) : Promise.resolve(args.create)),
+      findUnique: async (args) => {
+        if (!this.client || !this.client[name]) {
+          throw new Error(`Fatal: Database delegate for model "${name}" is unavailable`);
+        }
+        return this.client[name].findUnique(args);
+      },
+      findFirst: async (args) => {
+        if (!this.client || !this.client[name]) {
+          throw new Error(`Fatal: Database delegate for model "${name}" is unavailable`);
+        }
+        return this.client[name].findFirst(args);
+      },
+      findMany: async (args) => {
+        if (!this.client || !this.client[name]) {
+          throw new Error(`Fatal: Database delegate for model "${name}" is unavailable`);
+        }
+        return this.client[name].findMany(args);
+      },
+      create: async (args) => {
+        if (!this.client || !this.client[name]) {
+          throw new Error(`Fatal: Database delegate for model "${name}" is unavailable`);
+        }
+        return this.client[name].create(args);
+      },
+      update: async (args) => {
+        if (!this.client || !this.client[name]) {
+          throw new Error(`Fatal: Database delegate for model "${name}" is unavailable`);
+        }
+        return this.client[name].update(args);
+      },
+      upsert: async (args) => {
+        if (!this.client || !this.client[name]) {
+          throw new Error(`Fatal: Database delegate for model "${name}" is unavailable`);
+        }
+        return this.client[name].upsert(args);
+      },
+      delete: async (args) => {
+        if (!this.client || !this.client[name]) {
+          throw new Error(`Fatal: Database delegate for model "${name}" is unavailable`);
+        }
+        return this.client[name].delete(args);
+      },
+      count: async (args) => {
+        if (!this.client || !this.client[name]) {
+          throw new Error(`Fatal: Database delegate for model "${name}" is unavailable`);
+        }
+        return this.client[name].count(args);
+      },
     });
 
+    this.user = bindModel('user');
     this.organization = bindModel('organization');
     this.kPIDefinition = bindModel('kPIDefinition');
     this.kPIDefinitionVersion = bindModel('kPIDefinitionVersion');
@@ -65,31 +166,43 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleInit(): Promise<void> {
-    if (this.client && process.env.DATABASE_URL) {
-      try {
-        await this.client.$connect();
-        this.logger.log('Prisma connected successfully');
-      } catch (err: any) {
-        this.logger.warn(`Prisma connection deferred or failed: ${err.message}`);
-      }
+    if (!this.client) {
+      throw new Error('Fatal: Prisma Client is not initialized');
+    }
+    try {
+      await this.client.$connect();
+      this.logger.log('Prisma connected successfully');
+    } catch (err: any) {
+      this.logger.error(`Fatal: Prisma database connection failed during onModuleInit: ${err.message}`);
+      throw new Error(`Fatal: Prisma database connection failed during onModuleInit: ${err.message}`);
     }
   }
 
   async onModuleDestroy(): Promise<void> {
-    if (this.client) {
+    if (this.client && typeof this.client.$disconnect === 'function') {
       await this.client.$disconnect();
     }
   }
 
   async $connect(): Promise<void> {
-    if (this.client) {
-      await this.client.$connect();
+    if (!this.client) {
+      throw new Error('Fatal: Prisma Client is not initialized');
     }
+    await this.client.$connect();
   }
 
   async $disconnect(): Promise<void> {
-    if (this.client) {
+    if (this.client && typeof this.client.$disconnect === 'function') {
       await this.client.$disconnect();
     }
+  }
+
+  async $transaction<T>(
+    arg: ((tx: any) => Promise<T>) | any[]
+  ): Promise<T> {
+    if (!this.client) {
+      throw new Error('Fatal: Prisma Client is not initialized');
+    }
+    return this.client.$transaction(arg);
   }
 }

@@ -2,7 +2,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import {
   KpiDslParser,
-  KpiDslError,
   KpiDivisionByZeroError,
 } from './kpi-dsl.parser';
 import {
@@ -119,18 +118,23 @@ export class KpiEngineService {
       requiredAliases.add(v);
     }
 
-    // 2. Group observations by variable alias
-    const obsByAlias = new Map<string, Array<{ value: number; recordedAt: Date }>>();
+    // F-04: Filter input observations strictly by requested evaluation period (periodStart <= timestamp <= periodEnd)
+    // BEFORE building formula variable aggregates. Out-of-period observations MUST NOT contribute to formula evaluation.
+    const startTs = periodStart.getTime();
+    const endTs = periodEnd.getTime();
+
+    // Track all provided observations to check for staleness/missing data
+    const allObsByAlias = new Map<string, Array<{ value: number; recordedAt: Date }>>();
     for (const obs of observations) {
-      const list = obsByAlias.get(obs.variableAlias) ?? [];
+      const list = allObsByAlias.get(obs.variableAlias) ?? [];
       list.push({ value: obs.value, recordedAt: new Date(obs.recordedAt) });
-      obsByAlias.set(obs.variableAlias, list);
+      allObsByAlias.set(obs.variableAlias, list);
     }
 
     // 3. Fallback Check: NO_DATA
-    // If any required variable has no observations whatsoever
+    // If any required variable has no observations provided whatsoever
     for (const requiredVar of requiredAliases) {
-      const records = obsByAlias.get(requiredVar);
+      const records = allObsByAlias.get(requiredVar);
       if (!records || records.length === 0) {
         return this.buildFallbackResponse({
           assignmentId: assignment.id,
@@ -154,7 +158,7 @@ export class KpiEngineService {
     // 4. Fallback Check: STALE
     // Check if observations fall outside the observation window or freshness limit
     const isStale = this.checkDataStaleness({
-      obsByAlias,
+      obsByAlias: allObsByAlias,
       requiredAliases,
       periodStart,
       periodEnd,
@@ -181,7 +185,42 @@ export class KpiEngineService {
       });
     }
 
-    // 5. Evaluate the Formula Deterministically
+    // F-04: Filter strictly in-period observations for formula evaluation
+    const inPeriodObservations = observations.filter((obs) => {
+      const t = new Date(obs.recordedAt).getTime();
+      return t >= startTs && t <= endTs;
+    });
+
+    const obsByAlias = new Map<string, Array<{ value: number; recordedAt: Date }>>();
+    for (const obs of inPeriodObservations) {
+      const list = obsByAlias.get(obs.variableAlias) ?? [];
+      list.push({ value: obs.value, recordedAt: new Date(obs.recordedAt) });
+      obsByAlias.set(obs.variableAlias, list);
+    }
+
+    for (const requiredVar of requiredAliases) {
+      const inPeriodRecords = obsByAlias.get(requiredVar);
+      if (!inPeriodRecords || inPeriodRecords.length === 0) {
+        return this.buildFallbackResponse({
+          assignmentId: assignment.id,
+          targetId: target.id,
+          definitionVersionId: definitionVersion.id,
+          observationId,
+          statusId,
+          periodType,
+          periodStart,
+          periodEnd,
+          configVersion,
+          evaluationTime,
+          outcome: KpiCalculationOutcome.NO_DATA,
+          statusCode: KpiStatusCode.NO_DATA,
+          dataFreshness: 'NO_DATA',
+          reason: `Missing in-period observation data for required variable "${requiredVar}"`,
+        });
+      }
+    }
+
+    // 5. Evaluate the Formula Deterministically using strictly in-period observations
     const variableValues: Record<string, number[]> = {};
     for (const [alias, list] of obsByAlias.entries()) {
       variableValues[alias] = list.map((item) => item.value);
@@ -336,6 +375,17 @@ export class KpiEngineService {
 
   /**
    * Evaluates the calculated numeric value against target thresholds deterministically.
+   * F-03: Actively applies BOTH effectiveWarning AND effectiveCritical thresholds.
+   *
+   * Higher-is-better mode:
+   * - value >= target -> ON_TRACK
+   * - warning <= value < target -> WARNING
+   * - value < critical -> CRITICAL
+   *
+   * Lower-is-better mode:
+   * - value <= target -> ON_TRACK
+   * - target < value <= warning -> WARNING
+   * - value > critical -> CRITICAL
    */
   public evaluateThresholdStatus(
     value: number,
@@ -365,66 +415,63 @@ export class KpiEngineService {
     let effectiveCritical = criticalThreshold;
 
     if (thresholdMode === ThresholdMode.PERCENTAGE) {
-      // In percentage mode: if thresholds are expressed as fractional tolerances (e.g. 0.10 for 10%)
-      if (warningThreshold > 0 && warningThreshold <= 1 && targetValue !== 0) {
+      if (warningThreshold > 0 && targetValue !== 0) {
+        const warningRatio = warningThreshold > 1 ? warningThreshold / 100 : warningThreshold;
         effectiveWarning = isHigherBetter
-          ? targetValue * (1 - warningThreshold)
-          : targetValue * (1 + warningThreshold);
+          ? targetValue * (1 - warningRatio)
+          : targetValue * (1 + warningRatio);
       }
-      if (criticalThreshold > 0 && criticalThreshold <= 1 && targetValue !== 0) {
+      if (criticalThreshold > 0 && targetValue !== 0) {
+        const criticalRatio = criticalThreshold > 1 ? criticalThreshold / 100 : criticalThreshold;
         effectiveCritical = isHigherBetter
-          ? targetValue * (1 - criticalThreshold)
-          : targetValue * (1 + criticalThreshold);
+          ? targetValue * (1 - criticalRatio)
+          : targetValue * (1 + criticalRatio);
       }
     }
 
     if (isHigherBetter) {
-      // HIGHER IS BETTER: Value must meet or exceed target
+      // HIGHER IS BETTER:
+      // 1. Meets target: ON_TRACK
       const meetsTarget = inclusive ? value >= targetValue : value > targetValue;
       if (meetsTarget) {
         return { statusCode: KpiStatusCode.ON_TRACK };
       }
 
-      // Check Warning: between critical and warning threshold
-      const meetsWarning = inclusive
-        ? value >= effectiveWarning
-        : value > effectiveWarning;
-
-      if (meetsWarning) {
+      // 2. Below critical threshold: CRITICAL
+      const isCritical = inclusive ? value < effectiveCritical : value <= effectiveCritical;
+      if (isCritical) {
         return {
-          statusCode: KpiStatusCode.WARNING,
-          breachType: 'WARNING',
+          statusCode: KpiStatusCode.CRITICAL,
+          breachType: 'CRITICAL',
         };
       }
 
-      // Below critical threshold
+      // 3. Between critical and target (warning <= value < target): WARNING
       return {
-        statusCode: KpiStatusCode.CRITICAL,
-        breachType: 'CRITICAL',
+        statusCode: KpiStatusCode.WARNING,
+        breachType: 'WARNING',
       };
     } else {
-      // LOWER IS BETTER: Value must stay below or equal to target
+      // LOWER IS BETTER:
+      // 1. Meets target: ON_TRACK
       const meetsTarget = inclusive ? value <= targetValue : value < targetValue;
       if (meetsTarget) {
         return { statusCode: KpiStatusCode.ON_TRACK };
       }
 
-      // Check Warning: between target and warning threshold
-      const meetsWarning = inclusive
-        ? value <= effectiveWarning
-        : value < effectiveWarning;
-
-      if (meetsWarning) {
+      // 2. Above critical threshold: CRITICAL
+      const isCritical = inclusive ? value > effectiveCritical : value >= effectiveCritical;
+      if (isCritical) {
         return {
-          statusCode: KpiStatusCode.WARNING,
-          breachType: 'WARNING',
+          statusCode: KpiStatusCode.CRITICAL,
+          breachType: 'CRITICAL',
         };
       }
 
-      // Above critical threshold
+      // 3. Between target and critical (target < value <= warning): WARNING
       return {
-        statusCode: KpiStatusCode.CRITICAL,
-        breachType: 'CRITICAL',
+        statusCode: KpiStatusCode.WARNING,
+        breachType: 'WARNING',
       };
     }
   }
@@ -519,7 +566,6 @@ export class KpiEngineService {
       configVersion: params.configVersion,
     };
 
-    // KpiStatusCode has no PROCESSING_ERROR in Prisma enum, so safe fallback is NO_DATA
     const status: KPIStatus = {
       id: params.statusId,
       assignmentId: params.assignmentId,
