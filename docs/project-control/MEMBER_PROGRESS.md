@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 226bc23d82deec530208d41086f9c5bd72e66789db168f18e91553ad7a432f56 -->
-<!-- generated-at: 2026-11-20T19:04:09.017Z -->
+<!-- data-fingerprint: b59318b086200eeee96aab23d8cb8547bbaf8efe258c4619b455bb2f4731e8e8 -->
+<!-- generated-at: 2026-11-24T21:57:19.725Z -->
 <!-- source-main-commit: e98c99da15c0369feb1ec8fa7bb144729bccb4c1 -->
 
-- **Generated at:** 2026-11-20T19:04:09.017Z
+- **Generated at:** 2026-11-24T21:57:19.725Z
 - **Source main commit:** [e98c99da15c0369feb1ec8fa7bb144729bccb4c1](https://github.com/Team-Smist/NUWERAA/commit/e98c99da15c0369feb1ec8fa7bb144729bccb4c1)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,10 +22,11 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-23 17:30:19 UTC |
+| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-23 04:04:18 UTC |
+| [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-11-21 13:15:20 UTC |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | feature/member-05-ai-operations | 2026-11-20 19:03:54 UTC |
 | [#38 docs: add tenant isolation integrity findings register](https://github.com/Team-Smist/NUWERAA/pull/38) | MERGED | feature/member-01-tenant-isolation-review | 2026-11-20 15:33:30 UTC |
-| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-20 10:08:02 UTC |
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-20 07:03:48 UTC |
 | [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
 | [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | MERGED | docs/post-shared-foundation-verification-2026-11-19 | 2026-11-19 07:17:28 UTC |
 | [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | MERGED | fix/vite-dev-shared-package-optimization-2026-11-19 | 2026-11-19 06:44:49 UTC |
@@ -41,7 +42,6 @@
 | [#17 feat(database): add approved v1.5 Master ERD and Prisma schema baseline](https://github.com/Team-Smist/NUWERAA/pull/17) | MERGED | feat/canonical-erd-prisma-baseline-v1.5 | 2026-11-18 13:44:17 UTC |
 | [#16 docs: record NUWERAA v1.4 finalization decisions](https://github.com/Team-Smist/NUWERAA/pull/16) | MERGED | docs/v1.4-final-decision-freeze-2026-11-18 | 2026-11-18 09:10:47 UTC |
 | [#15 docs: add audited five-member implementation allocation](https://github.com/Team-Smist/NUWERAA/pull/15) | MERGED | docs/audited-work-distribution-integration | 2026-11-18 05:04:54 UTC |
-| [#14 docs: integrate NUWERAA v1.4 source and clean-rebuild architecture](https://github.com/Team-Smist/NUWERAA/pull/14) | MERGED | docs/blueprint-v1.4-integration-baseline | 2026-11-17 20:53:12 UTC |
 
 ## Owner update protocol
 
