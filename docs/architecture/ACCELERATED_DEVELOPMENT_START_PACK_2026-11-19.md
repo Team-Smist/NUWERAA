@@ -69,7 +69,7 @@ Do not introduce Kafka, Redis, a warehouse or multiple microservices. Keep the b
 2. Preserve the 24 composite relations already added by PR #22; verify they generate the intended PostgreSQL foreign keys.
 3. Decide and document how the remaining ownership-chain relations are enforced. Use explicit service/query checks and database enforcement for critical links; do not add generic triggers, RLS or tenant columns without a reviewed design.
 4. Define the SupportTicket check by resolving `User.organizationId` through `Organization.tenantId` and comparing with `SupportTicket.tenantId`. Never compare tenant UUID and organization UUID as though they were the same identifier.
-5. Define the AuditEvent actor-domain / tenant / organization consistency rule with Member 04.
+5. Apply the user-confirmed AuditEvent actor-domain / tenant / organization rules in [the v1.6.1 AuditEvent decision addendum](../database/AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md). Member 01 owns tenant/actor integrity and enforcement design; Member 04 owns the shared event contract/audit views. Exact SQL, backend validation and PostgreSQL tests remain pending.
 6. Review every candidate CHECK and partial unique index against the ERD clarifications and open-item register. Leave unsettled items out until approved.
 7. Generate one initial migration from the canonical Prisma schema and reviewed invariants; replay it only on `nuweraa_migration_test`.
 8. Add same-tenant positive and cross-tenant negative database tests. Keep one ordered migration history for all members.

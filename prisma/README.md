@@ -65,3 +65,9 @@ See [Accelerated Development Start Pack](../architecture/ACCELERATED_DEVELOPMENT
 ## Shared workspace CI update — 19 November 2026
 
 The shared npm workspace and GitHub Actions workflow were merged through PR #32, with the Vite development fix in PR #33. [CI run #6](https://github.com/Team-Smist/NUWERAA/actions/runs/44474159002) passed locked dependency installation, Prisma validation, workspace typecheck, API/frontend builds and the three shared-contract smoke tests. This is not evidence of a PostgreSQL migration: no migration has been generated or applied, and no database tenant-integrity tests have run. Preserve the existing local nuweraa database; use a separate disposable database for migration replay.
+
+## AuditEvent decision clarification — 27 November 2026
+
+The user-confirmed actor-domain and scope rules are recorded in [docs/database/AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md](../docs/database/AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md). The existing Prisma AuditEvent fields/relations are sufficient; no schema field/model change is required by the decisions.
+
+The AuditEvent design-choice gap is clarified, but PostgreSQL CHECK/FK/trigger enforcement, backend validation/authorization, generated SQL review and positive/negative disposable-database tests remain pending. No migration has been generated or applied as part of this documentation update.
