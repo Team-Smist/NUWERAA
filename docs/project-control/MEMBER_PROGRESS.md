@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: b59318b086200eeee96aab23d8cb8547bbaf8efe258c4619b455bb2f4731e8e8 -->
-<!-- generated-at: 2026-11-24T21:57:19.725Z -->
+<!-- data-fingerprint: 9d3c3416693db0c70fc683952702007872532dca31c4d73b9170c9ec6588210b -->
+<!-- generated-at: 2026-11-26T18:51:32.397Z -->
 <!-- source-main-commit: e98c99da15c0369feb1ec8fa7bb144729bccb4c1 -->
 
-- **Generated at:** 2026-11-24T21:57:19.725Z
+- **Generated at:** 2026-11-26T18:51:32.397Z
 - **Source main commit:** [e98c99da15c0369feb1ec8fa7bb144729bccb4c1](https://github.com/Team-Smist/NUWERAA/commit/e98c99da15c0369feb1ec8fa7bb144729bccb4c1)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#41 docs: record AuditEvent actor and scope decisions](https://github.com/Team-Smist/NUWERAA/pull/41) | OPEN | docs/auditevent-actor-scope-decisions-v1.6.1 | 2026-11-26 18:51:19 UTC |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-23 17:30:19 UTC |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-23 04:04:18 UTC |
 | [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-11-21 13:15:20 UTC |
@@ -41,7 +42,6 @@
 | [#18 fix(database): correct Prisma OrganizationUnit self-relation](https://github.com/Team-Smist/NUWERAA/pull/18) | MERGED | fix/prisma-organizationunit-self-relation | 2026-11-18 14:19:45 UTC |
 | [#17 feat(database): add approved v1.5 Master ERD and Prisma schema baseline](https://github.com/Team-Smist/NUWERAA/pull/17) | MERGED | feat/canonical-erd-prisma-baseline-v1.5 | 2026-11-18 13:44:17 UTC |
 | [#16 docs: record NUWERAA v1.4 finalization decisions](https://github.com/Team-Smist/NUWERAA/pull/16) | MERGED | docs/v1.4-final-decision-freeze-2026-11-18 | 2026-11-18 09:10:47 UTC |
-| [#15 docs: add audited five-member implementation allocation](https://github.com/Team-Smist/NUWERAA/pull/15) | MERGED | docs/audited-work-distribution-integration | 2026-11-18 05:04:54 UTC |
 
 ## Owner update protocol
 
