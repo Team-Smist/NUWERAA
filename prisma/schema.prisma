@@ -4,8 +4,9 @@
 // Initial draft only: do not generate/apply migrations until review blockers are resolved.
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
 }
 
 datasource db {
