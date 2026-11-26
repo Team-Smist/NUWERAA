@@ -189,3 +189,18 @@ The static inventory in this report remains:
 The remaining 61 ownership-chain edges and SupportTicket rule have not been implemented or tested in PostgreSQL. The review's proposed enforcement options still require team/affected-owner review; do not add tenant columns, generic triggers or RLS without explicit design approval.
 
 No initial migration has been generated or applied. The project owner reports an existing local database named nuweraa, but its tables, data and migration state have not yet been inspected. Any first migration replay must use a separate disposable database until the existing database is classified.
+
+## 11. AuditEvent actor-domain and scope decision addendum
+
+The prior AuditEvent finding is now clarified by the user-confirmed [v1.6.1 AuditEvent decision addendum](AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md). The existing fields are sufficient; no additional tenant column or actor model is required.
+
+The clarified rules require:
+- CUSTOMER: actorUserId, organizationId and tenantId all present and mutually consistent.
+- PLATFORM: actorPlatformOperatorId required; global events have tenantId/organizationId both NULL; tenant-specific events have both populated and consistent.
+- SYSTEM: systemActorKey required; actorUserId optional only as initiating-user context and only with matching organization/tenant context; global events have actorUserId/tenantId/organizationId NULL.
+- Actor-domain identity exclusivity, with the explicit SYSTEM initiating-user exception.
+- Hybrid database/backend enforcement and restricted deletion of referenced actor identities.
+
+**Important:** the existing nullable composite User relation does not alone prove the conditional User-to-Organization match when one FK component is NULL under PostgreSQL MATCH SIMPLE semantics. The selected AuditEvent-specific trigger/backend checks must cover this case.
+
+This closes the design-choice gap for AuditEvent actor/scope semantics only. It does not close implementation/release gates. CHECK/FK/trigger SQL, backend authorization, generated SQL inspection and disposable-PostgreSQL positive/negative tests remain pending. Do not run candidate SQL or migrations against the existing `nuweraa` database.
