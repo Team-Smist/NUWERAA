@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 33a7da953ad174ece2175c88366db2e3021916dc4d05080e0bf359d9670aae4d -->
-<!-- generated-at: 2026-11-26T18:56:22.522Z -->
+<!-- data-fingerprint: 404ed291afc5aa55ed87e57ca2b3169fc4f2c895817fdcad4548d74acb4d83f3 -->
+<!-- generated-at: 2026-11-26T19:05:43.690Z -->
 <!-- source-main-commit: 3cf0e933ad21c4af45d09c1b12d351013a9ee30d -->
 
-- **Generated at:** 2026-11-26T18:56:22.522Z
+- **Generated at:** 2026-11-26T19:05:43.690Z
 - **Source main commit:** [3cf0e933ad21c4af45d09c1b12d351013a9ee30d](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d)
 - **Source commit date:** 2026-11-26 18:55:21 UTC
 - **Member tracking issues open:** 5 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | No | 2026-11-26 19:05:28 UTC | [1ab154d3c2b1](https://github.com/Team-Smist/NUWERAA/commit/1ab154d3c2b133759a26e8279074abd5a7d5bc5c) |
 | [#41 docs: record AuditEvent actor and scope decisions](https://github.com/Team-Smist/NUWERAA/pull/41) | CLOSED | Yes — 2026-11-26 18:55:22 UTC | 2026-11-26 18:55:22 UTC | [3cf0e933ad21](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d) |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-23 17:30:19 UTC | [b9903d61a2bb](https://github.com/Team-Smist/NUWERAA/commit/b9903d61a2bb704dec6759145fcdd287e1571576) |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | No | 2026-11-23 04:04:18 UTC | [d712bdb4c339](https://github.com/Team-Smist/NUWERAA/commit/d712bdb4c339a8fa81e4e2b66dc7afc7e13da191) |
@@ -56,7 +57,6 @@
 | [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | CLOSED | Yes — 2026-11-19 06:44:49 UTC | 2026-11-19 06:44:49 UTC | [0cf9ef887214](https://github.com/Team-Smist/NUWERAA/commit/0cf9ef887214c81f8e74e8c38894e6355a4fbe38) |
 | [#32 feat: add shared development foundation scaffold](https://github.com/Team-Smist/NUWERAA/pull/32) | CLOSED | Yes — 2026-11-19 06:07:53 UTC | 2026-11-19 06:07:53 UTC | [9532450e9ad5](https://github.com/Team-Smist/NUWERAA/commit/9532450e9ad59f249ac6680de692f1d3a0838f14) |
 | [#31 docs: align shared foundation with team lead ownership](https://github.com/Team-Smist/NUWERAA/pull/31) | CLOSED | Yes — 2026-11-19 05:13:28 UTC | 2026-11-19 05:13:29 UTC | [9484045a1fc5](https://github.com/Team-Smist/NUWERAA/commit/9484045a1fc55f07bbf4282716f29b3a877f42a5) |
-| [#29 docs: prepare accelerated five-member development start](https://github.com/Team-Smist/NUWERAA/pull/29) | CLOSED | Yes — 2026-11-19 05:02:11 UTC | 2026-11-19 05:02:11 UTC | [ba7a7d3c3278](https://github.com/Team-Smist/NUWERAA/commit/ba7a7d3c32787f4921511581cc391b564ce079c3) |
 
 ## Interpretation rules
 
