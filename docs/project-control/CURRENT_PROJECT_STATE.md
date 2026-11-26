@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 404ed291afc5aa55ed87e57ca2b3169fc4f2c895817fdcad4548d74acb4d83f3 -->
-<!-- generated-at: 2026-11-26T19:05:43.690Z -->
+<!-- data-fingerprint: 264cbff45660fcad86bac58bca045c7ac7fb304b83614d7d1ac934dd7fc887f4 -->
+<!-- generated-at: 2026-11-26T20:58:40.920Z -->
 <!-- source-main-commit: 3cf0e933ad21c4af45d09c1b12d351013a9ee30d -->
 
-- **Generated at:** 2026-11-26T19:05:43.690Z
+- **Generated at:** 2026-11-26T20:58:40.920Z
 - **Source main commit:** [3cf0e933ad21c4af45d09c1b12d351013a9ee30d](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d)
 - **Source commit date:** 2026-11-26 18:55:21 UTC
 - **Member tracking issues open:** 5 of 6
@@ -48,7 +48,7 @@
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | No | 2026-11-26 19:05:28 UTC | [1ab154d3c2b1](https://github.com/Team-Smist/NUWERAA/commit/1ab154d3c2b133759a26e8279074abd5a7d5bc5c) |
 | [#41 docs: record AuditEvent actor and scope decisions](https://github.com/Team-Smist/NUWERAA/pull/41) | CLOSED | Yes — 2026-11-26 18:55:22 UTC | 2026-11-26 18:55:22 UTC | [3cf0e933ad21](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d) |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-23 17:30:19 UTC | [b9903d61a2bb](https://github.com/Team-Smist/NUWERAA/commit/b9903d61a2bb704dec6759145fcdd287e1571576) |
-| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | No | 2026-11-23 04:04:18 UTC | [d712bdb4c339](https://github.com/Team-Smist/NUWERAA/commit/d712bdb4c339a8fa81e4e2b66dc7afc7e13da191) |
+| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | No | 2026-11-23 04:04:18 UTC | [b5ab2ede58c1](https://github.com/Team-Smist/NUWERAA/commit/b5ab2ede58c1b3027477d2114b48fe00d6fb3665) |
 | [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-11-21 13:15:20 UTC | [0b27e77783c3](https://github.com/Team-Smist/NUWERAA/commit/0b27e77783c38ca07a3e98c677cb23f06f3130ba) |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | No | 2026-11-20 19:03:54 UTC | [0fec2c84a32f](https://github.com/Team-Smist/NUWERAA/commit/0fec2c84a32f559746b89e421ed66faa1666c4b4) |
 | [#38 docs: add tenant isolation integrity findings register](https://github.com/Team-Smist/NUWERAA/pull/38) | CLOSED | Yes — 2026-11-20 15:33:29 UTC | 2026-11-20 15:33:30 UTC | [e98c99da15c0](https://github.com/Team-Smist/NUWERAA/commit/e98c99da15c0369feb1ec8fa7bb144729bccb4c1) |
