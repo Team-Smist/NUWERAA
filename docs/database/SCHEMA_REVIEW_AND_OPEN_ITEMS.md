@@ -88,3 +88,13 @@ The accompanying `SCHEMA_STATIC_VALIDATION.json` reports PASS for source-derived
 - Two-tenant negative tests plus valid same-tenant positive tests.
 
 Local CLI success does not prove that PostgreSQL has installed/enforces the intended constraints. Do not use the existing database for migration experiments until its content/data status is known.
+
+## AuditEvent actor/scope decisions — v1.6.1 addendum
+
+The explicit actor-domain, event-scope and integrity decisions are recorded in [AuditEvent Actor, Scope and Integrity Decision Addendum](AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md). This clarifies the existing D-044 envelope without reopening D-044 or changing the ERD.
+
+**Policy clarified:** CUSTOMER requires actorUserId + organizationId + tenantId with both ownership matches; PLATFORM requires actorPlatformOperatorId and either a global NULL/NULL scope or a tenant-specific tenantId + organizationId pair; SYSTEM requires systemActorKey, permits optional initiating actorUserId only with a matching tenant/organization context, and uses NULL/NULL scope for global events. Actor-domain exclusivity preserves this SYSTEM initiating-user exception.
+
+**Enforcement decision:** AuditEvent-specific hybrid enforcement (row-level CHECK constraints, FKs, a narrowly scoped cross-table consistency trigger, and backend validation/authorization). Referenced actor hard deletion is restricted; AuditEvent is append-only.
+
+**Still open:** exact SQL, trigger and FK action review, backend implementation, generated-SQL inspection, and positive/negative PostgreSQL tests. No migration is approved by this clarification.
