@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: edf1ef1b480112a2dbb15de3564089aca63dadbabbf582781b0ece135bd0f17f -->
-<!-- generated-at: 2026-11-27T05:37:09.964Z -->
+<!-- data-fingerprint: 7265cb961f54c24bb10c2cc59000fd953bb791a4f6419a282a7d0227f1580252 -->
+<!-- generated-at: 2026-11-28T05:57:28.809Z -->
 <!-- source-main-commit: 3cf0e933ad21c4af45d09c1b12d351013a9ee30d -->
 
-- **Generated at:** 2026-11-27T05:37:09.964Z
+- **Generated at:** 2026-11-28T05:57:28.809Z
 - **Source main commit:** [3cf0e933ad21c4af45d09c1b12d351013a9ee30d](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d)
 - **Source commit date:** 2026-11-26 18:55:21 UTC
 - **Member tracking issues open:** 5 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-27 05:32:16 UTC | [a005934e6a61](https://github.com/Team-Smist/NUWERAA/commit/a005934e6a6148e265dcf3cbc61a45780292f879) |
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-28 05:57:17 UTC | [c86c2e7cae0c](https://github.com/Team-Smist/NUWERAA/commit/c86c2e7cae0cbc94776437c43a81a8c721d0d41b) |
 | [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-11-27 05:27:07 UTC | [73788363bffc](https://github.com/Team-Smist/NUWERAA/commit/73788363bffc9ccbd88d2bc5dfe06786baa1f474) |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | No | 2026-11-27 05:24:16 UTC | [1ab154d3c2b1](https://github.com/Team-Smist/NUWERAA/commit/1ab154d3c2b133759a26e8279074abd5a7d5bc5c) |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | No | 2026-11-27 05:18:50 UTC | [92100d5f4bbb](https://github.com/Team-Smist/NUWERAA/commit/92100d5f4bbb4917745888127d573e5d48176236) |
