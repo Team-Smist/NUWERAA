@@ -19,6 +19,8 @@ import {
   evaluateRange,
   evaluateDataSourceActivationGate,
   isSourceEligibleForKpiProcessing,
+  validateFieldMappings,
+  applyFieldMapping,
 } from "../packages/shared/dist/index.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -123,13 +125,14 @@ test("clean baseline fixture passes all 5 quality dimensions", () => {
         inclusive: true,
       },
     },
+    { ruleId: "r-fresh-1", ruleType: "FRESHNESS", ruleName: "Recent", severity: "ERROR", config: { timestampField: "recorded_date", maxAgeHours: 100000, referenceTimestamp: "2026-11-21T12:00:00Z" } },
   ];
 
   const summary = executeValidationSuite("ds-baseline-01", rows, rules);
   assert.equal(summary.overallStatus, "PASSED");
-  assert.equal(summary.totalRulesChecked, 5);
+  assert.equal(summary.totalRulesChecked, 6);
   assert.equal(summary.failedRulesCount, 0);
-  assert.equal(summary.passedRulesCount, 5);
+  assert.equal(summary.passedRulesCount, 6);
 });
 
 test("missing-completeness fixture fails COMPLETENESS check", () => {
@@ -234,6 +237,8 @@ test("out-of-range fixture fails RANGE check on negative and out-of-bound values
 });
 
 test("activation gate blocks non-compliant data sources and allows compliant ones", () => {
+  const summary = (status = "PASSED") => ({ dataSourceId: "ds", startedAt: "", completedAt: "", overallStatus: status, totalRulesChecked: 1, passedRulesCount: status === "PASSED" ? 1 : 0, failedRulesCount: status === "PASSED" ? 0 : 1, results: [{ ruleId: "x", ruleType: "VALIDITY", ruleName: "x", passed: status === "PASSED", checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }], policy: { warningBlocksActivation: true } });
+  const workflow = { validationConfigurationValid: true, requestedByAuthorizedAdmin: true, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "super-admin" } };
   // Case 1: Connection failed
   const blockedConnection = evaluateDataSourceActivationGate({
     currentState: "TESTING",
@@ -241,17 +246,7 @@ test("activation gate blocks non-compliant data sources and allows compliant one
     hasDiscoveredSchema: true,
     mappedRequiredVariablesCount: 5,
     missingRequiredVariablesCount: 0,
-    isAuthorizedByAdmin: true,
-    validationSummary: {
-      dataSourceId: "ds-1",
-      startedAt: "",
-      completedAt: "",
-      overallStatus: "PASSED",
-      totalRulesChecked: 1,
-      passedRulesCount: 1,
-      failedRulesCount: 0,
-      results: [],
-    },
+    ...workflow, validationSummary: summary(),
   });
   assert.equal(blockedConnection.canActivate, false);
   assert.ok(blockedConnection.blockingReasons.some((r) => r.includes("Connection")));
@@ -263,17 +258,7 @@ test("activation gate blocks non-compliant data sources and allows compliant one
     hasDiscoveredSchema: true,
     mappedRequiredVariablesCount: 2,
     missingRequiredVariablesCount: 3,
-    isAuthorizedByAdmin: true,
-    validationSummary: {
-      dataSourceId: "ds-2",
-      startedAt: "",
-      completedAt: "",
-      overallStatus: "PASSED",
-      totalRulesChecked: 1,
-      passedRulesCount: 1,
-      failedRulesCount: 0,
-      results: [],
-    },
+    ...workflow, validationSummary: summary(),
   });
   assert.equal(blockedMapping.canActivate, false);
   assert.ok(blockedMapping.blockingReasons.some((r) => r.includes("mappings incomplete")));
@@ -285,17 +270,7 @@ test("activation gate blocks non-compliant data sources and allows compliant one
     hasDiscoveredSchema: true,
     mappedRequiredVariablesCount: 5,
     missingRequiredVariablesCount: 0,
-    isAuthorizedByAdmin: true,
-    validationSummary: {
-      dataSourceId: "ds-3",
-      startedAt: "",
-      completedAt: "",
-      overallStatus: "FAILED",
-      totalRulesChecked: 5,
-      passedRulesCount: 3,
-      failedRulesCount: 2,
-      results: [],
-    },
+    ...workflow, validationSummary: summary("FAILED"),
   });
   assert.equal(blockedQuality.canActivate, false);
   assert.ok(blockedQuality.blockingReasons.some((r) => r.includes("failed quality thresholds")));
@@ -307,21 +282,46 @@ test("activation gate blocks non-compliant data sources and allows compliant one
     hasDiscoveredSchema: true,
     mappedRequiredVariablesCount: 5,
     missingRequiredVariablesCount: 0,
-    isAuthorizedByAdmin: true,
-    validationSummary: {
-      dataSourceId: "ds-4",
-      startedAt: "",
-      completedAt: "",
-      overallStatus: "PASSED",
-      totalRulesChecked: 5,
-      passedRulesCount: 5,
-      failedRulesCount: 0,
-      results: [],
-    },
+    ...workflow, validationSummary: summary(),
   });
   assert.equal(allowed.canActivate, true);
   assert.equal(allowed.targetState, "ACTIVE");
   assert.equal(allowed.blockingReasons.length, 0);
+});
+
+test("CSV parser handles escaped quotes, delimiters, multiline fields and malformed rows", () => {
+  const parsed = parseSimpleCsv('id,note\n1,"hello, ""world""\nand more"\n');
+  assert.equal(parsed.rows[0].note, 'hello, "world"\nand more');
+  assert.throws(() => parseSimpleCsv("a,b\n1\n"), /Expected 2 columns/);
+  assert.throws(() => parseSimpleCsv('a,b\n"unclosed'), /Unclosed/);
+  const semi = parseSimpleCsv("skip\na;b\n1;2", { delimiter: ";", quoteChar: '"', hasHeader: true, encoding: "utf-8", skipRows: 1 });
+  assert.equal(semi.rows[0].b, "2");
+});
+
+test("validity, range, freshness and duplicates reject unsafe values", () => {
+  const values = [{ v: "true", j: '{"a":1}', n: "0", ts: "2026-01-01T00:00:00Z", a: "x::y", b: "z" }, { v: "maybe", j: "{", n: "Infinity", ts: "2026-01-03T00:00:00Z", a: "x", b: "y::z" }];
+  assert.equal(evaluateValidity(values, { fieldName: "v", expectedType: "BOOLEAN" }, "b", "b").failedCount, 1);
+  assert.equal(evaluateValidity(values, { fieldName: "j", expectedType: "JSON" }, "j", "j").failedCount, 1);
+  assert.equal(evaluateRange(values, { numericField: "n", minValue: 0, maxValue: 1 }, "n", "n").failedCount, 1);
+  assert.equal(evaluateFreshness(values, { timestampField: "ts", maxAgeHours: 24, referenceTimestamp: "2026-01-02T00:00:00Z" }, "f", "f").failedCount, 1);
+  assert.equal(evaluateDuplicates(values, { keyFields: ["a", "b"], allowDuplicates: false }, "d", "d").failedCount, 0);
+});
+
+test("mapping validation rejects missing, incompatible mappings and invalid transformations", () => {
+  const fields = [{ fieldName: "amount", physicalDataType: "NUMBER", nullable: false }];
+  const vars = [{ code: "amount", name: "Amount", dataType: "DECIMAL" }];
+  assert.equal(validateFieldMappings(fields, vars, [{ physicalFieldName: "amount", semanticVariableCode: "amount" }], ["amount"]).valid, true);
+  assert.equal(validateFieldMappings(fields, vars, [{ physicalFieldName: "missing", semanticVariableCode: "amount" }]).valid, false);
+  assert.equal(applyFieldMapping(" hi ", { trim: true, uppercase: true }), "HI");
+  assert.throws(() => applyFieldMapping("bad", { multiplier: 2 }), /finite/);
+});
+
+test("severity and D-046 policy thresholds produce warning, failure and configuration error", () => {
+  const base = { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "c", config: { requiredFields: ["x"], maxNullPercentage: 100 } };
+  const warning = executeValidationSuite("ds", [{ x: "" }], [{ ...base, severity: "WARNING" }], { requiredDimensions: ["COMPLETENESS"], minimumCompletenessPercentage: 95, minimumValidityPercentage: 98, warningBlocksActivation: true });
+  assert.equal(warning.overallStatus, "WARNING");
+  const invalid = executeValidationSuite("ds", [{ x: "a" }], [{ ruleId: "v", ruleType: "VALIDITY", ruleName: "v", severity: "ERROR", config: { fieldName: "x", expectedType: "STRING", regexPattern: "[" } }], { requiredDimensions: ["VALIDITY"], minimumCompletenessPercentage: 95, minimumValidityPercentage: 98, warningBlocksActivation: true });
+  assert.equal(invalid.overallStatus, "CONFIGURATION_ERROR");
 });
 
 test("isSourceEligibleForKpiProcessing strictly permits only ACTIVE sources", () => {

@@ -49,3 +49,14 @@ export interface FieldMappingDefinition {
   readonly semanticVariableCode: string;
   readonly transformation?: FieldMappingTransformation;
 }
+
+export interface MappingValidationResult { readonly valid: boolean; readonly errors: readonly string[]; }
+const compatible = (physical: PhysicalDataType, semantic: SemanticDataType) =>
+  physical !== "UNKNOWN" && ({ NUMBER: ["INTEGER", "DECIMAL"], STRING: ["STRING"], BOOLEAN: ["BOOLEAN"], DATE: ["TIMESTAMP"], TIMESTAMP: ["TIMESTAMP"] } as Partial<Record<PhysicalDataType, SemanticDataType[]>>)[physical]?.includes(semantic) === true;
+/** Validates only deterministic, supported transformations; arbitrary scripts are forbidden. */
+export function validateFieldMappings(fields: readonly PhysicalFieldDescriptor[], variables: readonly SemanticVariableDescriptor[], mappings: readonly FieldMappingDefinition[], requiredCodes: readonly string[] = []): MappingValidationResult {
+  const errors: string[]=[]; const fieldByName=new Map(fields.map(f=>[f.fieldName,f])); const variableByCode=new Map(variables.map(v=>[v.code,v])); const mapped=new Set<string>();
+  for(const mapping of mappings){const field=fieldByName.get(mapping.physicalFieldName), variable=variableByCode.get(mapping.semanticVariableCode);if(!field)errors.push(`Physical field ${mapping.physicalFieldName} does not exist.`);if(!variable)errors.push(`Semantic variable ${mapping.semanticVariableCode} does not exist.`);if(field&&variable&&!compatible(field.physicalDataType,variable.dataType))errors.push(`Incompatible mapping ${field.fieldName} -> ${variable.code}.`);const t=mapping.transformation;if(t&&t.multiplier!==undefined&&!Number.isFinite(t.multiplier))errors.push(`Invalid multiplier for ${mapping.semanticVariableCode}.`);if(t&&(t.uppercase&&t.lowercase))errors.push(`Conflicting case transformations for ${mapping.semanticVariableCode}.`);mapped.add(mapping.semanticVariableCode);}
+  for(const code of requiredCodes)if(!mapped.has(code))errors.push(`Required semantic variable ${code} is not mapped.`);return {valid:errors.length===0,errors};
+}
+export function applyFieldMapping(value: unknown, transformation: FieldMappingTransformation = {}): unknown { let result=value ?? transformation.defaultValue;if(result===undefined||result===null)return result;if(typeof result==="string"){let text=result;if(transformation.trim)text=text.trim();if(transformation.uppercase)text=text.toUpperCase();if(transformation.lowercase)text=text.toLowerCase();result=text;}if(transformation.multiplier!==undefined){const n=Number(result);if(!Number.isFinite(n))throw new Error("Mapping multiplier requires a finite numeric value.");result=n*transformation.multiplier;}return result; }

@@ -1,4 +1,3 @@
-import type { DataSourceConnectorType } from "./types";
 import type { PhysicalFieldDescriptor } from "./mapping";
 
 export interface CsvConnectorConfig {
@@ -50,17 +49,12 @@ export interface RestConnectorConfig {
   readonly rootJsonPath?: string;
 }
 
-export type ConnectorConfig =
-  | CsvConnectorConfig
-  | ExcelConnectorConfig
-  | DatabaseConnectorConfig
-  | RestConnectorConfig;
-
-export interface ConnectionTestRequest {
-  readonly connectorType: DataSourceConnectorType;
-  readonly config: ConnectorConfig;
-  readonly sampleDataPayload?: string;
-}
+/** Discriminated to prevent invalid connector/configuration combinations. */
+export type ConnectionTestRequest =
+  | { readonly connectorType: "CSV"; readonly config: CsvConnectorConfig; readonly sampleDataPayload?: string }
+  | { readonly connectorType: "EXCEL"; readonly config: ExcelConnectorConfig; readonly sampleDataPayload?: string }
+  | { readonly connectorType: "POSTGRESQL" | "MYSQL" | "MSSQL"; readonly config: DatabaseConnectorConfig }
+  | { readonly connectorType: "REST" | "GOOGLE_SHEETS"; readonly config: RestConnectorConfig };
 
 export interface ConnectionTestResult {
   readonly success: boolean;

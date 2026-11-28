@@ -10,7 +10,7 @@ export interface ValidityRuleConfig {
   readonly fieldName: string;
   readonly expectedType: PhysicalDataType;
   readonly regexPattern?: string;
-  readonly allowedValues?: readonly (string | number)[];
+  readonly allowedValues?: readonly (string | number | boolean)[];
 }
 
 export interface DuplicateRuleConfig {
@@ -47,6 +47,21 @@ export interface DataQualityRuleDefinition {
   readonly severity: "ERROR" | "WARNING";
 }
 
+/** D-046 defaults. Source-specific freshness/range values remain rule configuration. */
+export interface DataQualityPolicy {
+  readonly requiredDimensions: readonly DataQualityRuleType[];
+  readonly minimumCompletenessPercentage: number;
+  readonly minimumValidityPercentage: number;
+  readonly warningBlocksActivation: boolean;
+}
+
+export const DEFAULT_DATA_QUALITY_POLICY: DataQualityPolicy = {
+  requiredDimensions: ["COMPLETENESS", "VALIDITY", "DUPLICATE", "FRESHNESS", "RANGE"],
+  minimumCompletenessPercentage: 95,
+  minimumValidityPercentage: 98,
+  warningBlocksActivation: true,
+};
+
 export interface DataQualityDimensionResult {
   readonly ruleId: string;
   readonly ruleType: DataQualityRuleType;
@@ -64,9 +79,16 @@ export interface SourceValidationRunSummary {
   readonly dataSourceId: string;
   readonly startedAt: string;
   readonly completedAt: string;
-  readonly overallStatus: "PASSED" | "FAILED" | "WARNING";
+  readonly overallStatus: "PASSED" | "FAILED" | "WARNING" | "CONFIGURATION_ERROR";
   readonly totalRulesChecked: number;
   readonly passedRulesCount: number;
   readonly failedRulesCount: number;
   readonly results: readonly DataQualityDimensionResult[];
+  readonly configurationErrors?: readonly string[];
+  readonly policy?: DataQualityPolicy;
+}
+
+/** OpenMetadata boundary: adapter failures are operational failures, not quality results. */
+export interface OpenMetadataProfilingAdapter {
+  profile(input: { dataSourceId: string; connectorType: string }): Promise<{ results: readonly DataQualityDimensionResult[] }>;
 }
