@@ -446,7 +446,18 @@ export class KpiEngineService {
         };
       }
 
-      // 3. Between critical and target (warning <= value < target): WARNING
+      // 3. Within warning band (effectiveWarning <= value < target)
+      const isWithinWarningBand = inclusive
+        ? value >= effectiveWarning
+        : value > effectiveWarning;
+      if (isWithinWarningBand) {
+        return {
+          statusCode: KpiStatusCode.WARNING,
+          breachType: 'WARNING',
+        };
+      }
+
+      // 4. Between critical and warning (effectiveCritical <= value < effectiveWarning): WARNING
       return {
         statusCode: KpiStatusCode.WARNING,
         breachType: 'WARNING',
@@ -468,7 +479,18 @@ export class KpiEngineService {
         };
       }
 
-      // 3. Between target and critical (target < value <= warning): WARNING
+      // 3. Within warning band (target < value <= effectiveWarning)
+      const isWithinWarningBand = inclusive
+        ? value <= effectiveWarning
+        : value < effectiveWarning;
+      if (isWithinWarningBand) {
+        return {
+          statusCode: KpiStatusCode.WARNING,
+          breachType: 'WARNING',
+        };
+      }
+
+      // 4. Between warning and critical (effectiveWarning < value <= effectiveCritical): WARNING
       return {
         statusCode: KpiStatusCode.WARNING,
         breachType: 'WARNING',

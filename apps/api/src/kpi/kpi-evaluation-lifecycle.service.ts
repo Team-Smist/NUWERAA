@@ -16,11 +16,18 @@ import {
   KPIFormulaVariable,
   KPIEvaluationRun,
   KPIEvaluationRunResult,
+  TenantAssignmentEvaluationOutcome,
   TenantIsolationViolationError,
   TargetNotFoundError,
   ProcessingError,
   ThresholdMode,
 } from './kpi.types';
+
+export interface AuthenticatedRequestContext {
+  tenantId: string;
+  organizationId?: string;
+  userId?: string;
+}
 
 export interface EvaluateAssignmentParams {
   tenantId: string;
@@ -32,6 +39,7 @@ export interface EvaluateAssignmentParams {
   configVersion?: string;
   actorUserId?: string;
   staleWindowDays?: number;
+  authenticatedContext?: AuthenticatedRequestContext;
 }
 
 export interface EvaluateTenantParams {
@@ -42,6 +50,7 @@ export interface EvaluateTenantParams {
   configVersion?: string;
   actorUserId?: string;
   staleWindowDays?: number;
+  authenticatedContext?: AuthenticatedRequestContext;
 }
 
 @Injectable()
@@ -75,7 +84,15 @@ export class KpiEvaluationLifecycleService {
       configVersion = 'v1.0.0',
       actorUserId,
       staleWindowDays,
+      authenticatedContext,
     } = params;
+
+    // F-07: Validate tenantId against authenticated request context if provided
+    if (authenticatedContext && authenticatedContext.tenantId !== tenantId) {
+      throw new TenantIsolationViolationError(
+        `Tenant mismatch: requested tenant "${tenantId}" does not match authenticated context tenant "${authenticatedContext.tenantId}"`
+      );
+    }
 
     // 1. Multi-Tenant Scoping: Resolve Organization by Tenant ID
     const organization = await this.prisma.organization.findUnique({
@@ -88,12 +105,28 @@ export class KpiEvaluationLifecycleService {
       );
     }
 
+    // F-07: Validate organizationId against authenticated request context if provided
+    if (
+      authenticatedContext?.organizationId &&
+      authenticatedContext.organizationId !== organization.id
+    ) {
+      throw new TenantIsolationViolationError(
+        `Organization mismatch: resolved organization "${organization.id}" does not match authenticated context organization "${authenticatedContext.organizationId}"`
+      );
+    }
+
     // F-07: Audit Actor Identity Validation
     let actorDomain: 'SYSTEM' | 'CUSTOMER' = 'SYSTEM';
     let systemActorKey: string | null = 'kpi-engine-evaluation-lifecycle';
     let resolvedActorUserId: string | null = null;
 
     if (actorUserId) {
+      if (authenticatedContext?.userId && authenticatedContext.userId !== actorUserId) {
+        throw new TenantIsolationViolationError(
+          `Actor mismatch: actorUserId "${actorUserId}" does not match authenticated user "${authenticatedContext.userId}"`
+        );
+      }
+
       // User-triggered evaluation: validate that the actor belongs to the target organizationId
       const actorUser = await this.prisma.user.findFirst({
         where: {
@@ -157,47 +190,72 @@ export class KpiEvaluationLifecycleService {
           }),
         ].filter(Boolean);
 
-    const matchingVersions = (definitionVersions || []).filter((v: any) => {
+    // F-05: Strict Effective Date Coverage for KPIDefinitionVersion
+    const overlappingVersions = (definitionVersions || []).filter((v: any) => {
       const effFrom = new Date(v.effectiveFrom).getTime();
       const effTo = v.effectiveTo ? new Date(v.effectiveTo).getTime() : null;
       return effFrom <= pEnd && (effTo === null || effTo >= pStart);
     });
 
-    if (matchingVersions.length === 0) {
+    const fullCoverageVersions = overlappingVersions.filter((v: any) => {
+      const effFrom = new Date(v.effectiveFrom).getTime();
+      const effTo = v.effectiveTo ? new Date(v.effectiveTo).getTime() : null;
+      return effFrom <= pStart && (effTo === null || effTo >= pEnd);
+    });
+
+    if (overlappingVersions.length > 1) {
       throw new ProcessingError(
-        `No active and effective KPIDefinitionVersion found for KPI Definition "${assignmentRecord.kpiDefinitionId}" in period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
+        `Ambiguous definition version configuration: found ${overlappingVersions.length} overlapping active KPIDefinitionVersions for KPI Definition "${assignmentRecord.kpiDefinitionId}" in period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
       );
     }
 
-    if (matchingVersions.length > 1) {
+    if (overlappingVersions.length > 0 && fullCoverageVersions.length === 0) {
       throw new ProcessingError(
-        `Ambiguous definition version configuration: found ${matchingVersions.length} overlapping active KPIDefinitionVersions for KPI Definition "${assignmentRecord.kpiDefinitionId}" in period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
+        `Partial period coverage is not permitted: KPIDefinitionVersion for "${assignmentRecord.kpiDefinitionId}" does not cover entire period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
       );
     }
 
-    const definitionVersionRecord = matchingVersions[0];
+    if (fullCoverageVersions.length === 0) {
+      throw new ProcessingError(
+        `No active and effective KPIDefinitionVersion found for KPI Definition "${assignmentRecord.kpiDefinitionId}" covering entire period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
+      );
+    }
 
-    // F-05: Resolve explicit effective-dated KPITarget (validate date ranges & reject multiple overlapping)
+    const definitionVersionRecord = fullCoverageVersions[0];
+
+    // F-05: Strict Effective Date Coverage for KPITarget (reject partial coverage & overlapping targets)
     const targets = assignmentRecord.kpiTargetByAssignmentId ?? [];
-    const matchingTargets = targets.filter((t: any) => {
+    const overlappingTargets = targets.filter((t: any) => {
       const effFrom = new Date(t.effectiveFrom).getTime();
       const effTo = t.effectiveTo ? new Date(t.effectiveTo).getTime() : null;
       return effFrom <= pEnd && (effTo === null || effTo >= pStart);
     });
 
-    if (matchingTargets.length === 0) {
-      throw new TargetNotFoundError(
-        `No effective KPITarget found for assignment "${assignmentId}" in period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
-      );
-    }
+    const fullCoverageTargets = overlappingTargets.filter((t: any) => {
+      const effFrom = new Date(t.effectiveFrom).getTime();
+      const effTo = t.effectiveTo ? new Date(t.effectiveTo).getTime() : null;
+      return effFrom <= pStart && (effTo === null || effTo >= pEnd);
+    });
 
-    if (matchingTargets.length > 1) {
+    if (overlappingTargets.length > 1) {
       throw new ProcessingError(
-        `Ambiguous target configuration: found ${matchingTargets.length} overlapping valid KPITargets for assignment "${assignmentId}" in period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
+        `Ambiguous target configuration: found ${overlappingTargets.length} overlapping valid KPITargets for assignment "${assignmentId}" in period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
       );
     }
 
-    const effectiveTargetRecord = matchingTargets[0];
+    if (overlappingTargets.length > 0 && fullCoverageTargets.length === 0) {
+      throw new ProcessingError(
+        `Partial period coverage is not permitted: KPITarget for assignment "${assignmentId}" does not cover entire period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
+      );
+    }
+
+    if (fullCoverageTargets.length === 0) {
+      throw new TargetNotFoundError(
+        `No effective KPITarget found for assignment "${assignmentId}" covering entire period [${periodStart.toISOString()} - ${periodEnd.toISOString()}]`
+      );
+    }
+
+    const effectiveTargetRecord = fullCoverageTargets[0];
 
     // Map DB models to strongly-typed engine interfaces
     const assignment: KPIAssignment = {
@@ -413,6 +471,7 @@ export class KpiEvaluationLifecycleService {
               evaluatedValue: evalResponse.calculatedValue,
               durationMs,
               targetId: target.id,
+              definitionVersionId: definitionVersion.id,
               statusCode: evalResponse.statusCode,
               breachAction: breachRes.action,
               actorDomain,
@@ -440,12 +499,28 @@ export class KpiEvaluationLifecycleService {
   }
 
   /**
-   * Evaluates all active KPI assignments for a given tenant.
+   * F-06: Evaluates all active KPI assignments for a given tenant and returns a structured
+   * array detailing both succeeded and failed assignment evaluations.
    */
   public async evaluateTenantAssignments(
     params: EvaluateTenantParams
-  ): Promise<KPIEvaluationRunResult[]> {
-    const { tenantId, periodStart, periodEnd, periodType, configVersion, actorUserId } = params;
+  ): Promise<TenantAssignmentEvaluationOutcome[]> {
+    const {
+      tenantId,
+      periodStart,
+      periodEnd,
+      periodType,
+      configVersion,
+      actorUserId,
+      staleWindowDays,
+      authenticatedContext,
+    } = params;
+
+    if (authenticatedContext && authenticatedContext.tenantId !== tenantId) {
+      throw new TenantIsolationViolationError(
+        `Tenant mismatch: requested tenant "${tenantId}" does not match authenticated context tenant "${authenticatedContext.tenantId}"`
+      );
+    }
 
     const organization = await this.prisma.organization.findUnique({
       where: { tenantId },
@@ -464,7 +539,7 @@ export class KpiEvaluationLifecycleService {
       },
     });
 
-    const results: KPIEvaluationRunResult[] = [];
+    const outcomes: TenantAssignmentEvaluationOutcome[] = [];
     for (const assignment of assignments) {
       try {
         const result = await this.evaluateAssignment({
@@ -475,16 +550,27 @@ export class KpiEvaluationLifecycleService {
           periodType,
           configVersion,
           actorUserId,
+          staleWindowDays,
+          authenticatedContext,
         });
-        results.push(result);
+        outcomes.push({
+          assignmentId: assignment.id,
+          success: true,
+          result,
+        });
       } catch (err: any) {
         this.logger.error(
           `Failed evaluating assignment ${assignment.id} for tenant ${tenantId}: ${err.message}`
         );
+        outcomes.push({
+          assignmentId: assignment.id,
+          success: false,
+          error: err?.message ?? String(err),
+        });
       }
     }
 
-    return results;
+    return outcomes;
   }
 
   /**

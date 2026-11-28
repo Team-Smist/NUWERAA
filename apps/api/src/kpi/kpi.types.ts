@@ -208,6 +208,13 @@ export interface KPIEvaluationRunResult {
   statusCode: KpiStatusCode;
 }
 
+export interface TenantAssignmentEvaluationOutcome {
+  assignmentId: string;
+  success: boolean;
+  result?: KPIEvaluationRunResult;
+  error?: string;
+}
+
 export class TenantIsolationViolationError extends Error {
   constructor(message: string) {
     super(message);
@@ -215,17 +222,17 @@ export class TenantIsolationViolationError extends Error {
   }
 }
 
-export class TargetNotFoundError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'TargetNotFoundError';
-  }
-}
-
 export class ProcessingError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'ProcessingError';
+  }
+}
+
+export class TargetNotFoundError extends ProcessingError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'TargetNotFoundError';
   }
 }
 

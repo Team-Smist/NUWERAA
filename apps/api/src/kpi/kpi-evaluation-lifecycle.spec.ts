@@ -539,6 +539,11 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (PR #36 Fixes)', () => {
         periodEnd,
         observations,
         actorUserId: 'user-1',
+        authenticatedContext: {
+          tenantId: mockTenantId,
+          organizationId: mockOrgId,
+          userId: 'user-1',
+        },
       });
 
       expect(result.statusCode).toBe(KpiStatusCode.ON_TRACK);
@@ -550,6 +555,50 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (PR #36 Fixes)', () => {
       expect(auditCall.actorDomain).toBe('CUSTOMER');
       expect(auditCall.actorUserId).toBe('user-1');
       expect(auditCall.systemActorKey).toBeNull();
+      expect(auditCall.metadata.definitionVersionId).toBe(mockDefVersionId);
+    });
+
+    it('F-07: should enforce SYSTEM actor identity when actorUserId is omitted', async () => {
+      const observations = [
+        { variableAlias: 'revenue', value: 200, recordedAt: new Date('2026-03-10T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-10T10:00:00Z') },
+      ];
+
+      await lifecycleService.evaluateAssignment({
+        tenantId: mockTenantId,
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations,
+      });
+
+      const auditCall = prismaMock.auditEvent.create.mock.calls[0][0].data;
+      expect(auditCall.actorDomain).toBe('SYSTEM');
+      expect(auditCall.systemActorKey).toBe('kpi-engine-evaluation-lifecycle');
+      expect(auditCall.actorUserId).toBeNull();
+    });
+
+    it('F-07: should reject mismatched authenticatedContext tenantId or userId', async () => {
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+          authenticatedContext: { tenantId: otherTenantId },
+        })
+      ).rejects.toThrow(TenantIsolationViolationError);
+
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+          actorUserId: 'user-1',
+          authenticatedContext: { tenantId: mockTenantId, userId: 'different-user' },
+        })
+      ).rejects.toThrow(TenantIsolationViolationError);
     });
 
     it('F-07: should reject user-triggered evaluation if actorUserId does not belong to target organization', async () => {
@@ -564,21 +613,77 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (PR #36 Fixes)', () => {
       ).rejects.toThrow(TenantIsolationViolationError);
     });
 
-    it('F-06: should evaluate tenant assignments and retrieve audit logs from authoritative database storage', async () => {
-      const results = await lifecycleService.evaluateTenantAssignments({
+    it('F-05: should reject partial period coverage for KPITarget and KPIDefinitionVersion', async () => {
+      const partialTarget = {
+        ...mockTarget,
+        effectiveFrom: new Date('2026-03-15T00:00:00Z'), // Starts mid-March
+      };
+      prismaMock.kPIAssignment.findFirst.mockResolvedValueOnce({
+        ...mockAssignment,
+        kpiTargetByAssignmentId: [partialTarget],
+      });
+
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+        })
+      ).rejects.toThrow(/Partial period coverage is not permitted/);
+
+      const partialDefVersion = {
+        ...mockDefVersion,
+        effectiveTo: new Date('2026-03-15T00:00:00Z'), // Ends mid-March
+      };
+      prismaMock.kPIDefinitionVersion.findMany.mockResolvedValueOnce([partialDefVersion]);
+
+      await expect(
+        lifecycleService.evaluateAssignment({
+          tenantId: mockTenantId,
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+        })
+      ).rejects.toThrow(/Partial period coverage is not permitted/);
+    });
+
+    it('F-06: should evaluate tenant assignments returning structured succeeded/failed outcomes and retrieve definitionVersionId from audit logs', async () => {
+      const failingAssignment = {
+        ...mockAssignment,
+        id: 'assignment-failing-uuid',
+      };
+      prismaMock.kPIAssignment.findMany.mockResolvedValueOnce([mockAssignment, failingAssignment]);
+
+      const outcomes = await lifecycleService.evaluateTenantAssignments({
         tenantId: mockTenantId,
         periodStart,
         periodEnd,
       });
 
-      expect(results).toHaveLength(1);
-      expect(results[0].statusCode).toBe(KpiStatusCode.NO_DATA);
+      expect(outcomes).toHaveLength(2);
+      expect(outcomes[0]).toEqual(
+        expect.objectContaining({
+          assignmentId: mockAssignmentId,
+          success: true,
+        })
+      );
+      expect(outcomes[0].result?.statusCode).toBe(KpiStatusCode.NO_DATA);
 
-      // Retrieve runs from authoritative database storage
+      expect(outcomes[1]).toEqual(
+        expect.objectContaining({
+          assignmentId: 'assignment-failing-uuid',
+          success: false,
+          error: expect.stringContaining('not found for tenant'),
+        })
+      );
+
+      // Retrieve runs from authoritative database storage and verify definitionVersionId
       const runs = await lifecycleService.getEvaluationRuns(mockTenantId);
       expect(runs).toHaveLength(1);
       expect(runs[0].tenantId).toBe(mockTenantId);
       expect(runs[0].assignmentId).toBe(mockAssignmentId);
+      expect(runs[0].definitionVersionId).toBe(mockDefVersionId);
       expect(prismaMock.auditEvent.findMany).toHaveBeenCalled();
     });
   });

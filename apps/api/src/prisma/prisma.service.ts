@@ -16,7 +16,6 @@ export interface PrismaModelDelegate<T = any> {
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
   private client: any = null;
-  public isStub = false;
 
   public user!: PrismaModelDelegate;
   public organization!: PrismaModelDelegate;
@@ -34,89 +33,96 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     this.initDelegates();
   }
 
-  private initDelegates(): void {
-    let PrismaClientClass: any = null;
-
+  /**
+   * Resolves the real generated PrismaClient class.
+   * Throws immediately if no real PrismaClient is available — never falls back to runtime stubs.
+   */
+  protected loadPrismaClientClass(): any {
     // 1. Attempt loading from @prisma/client
     try {
       // eslint-disable-next-line @typescript-eslint/no-var-requires
       const prismaPkg = require('@prisma/client');
       if (prismaPkg && prismaPkg.PrismaClient) {
-        PrismaClientClass = prismaPkg.PrismaClient;
+        return prismaPkg.PrismaClient;
       }
     } catch {
-      PrismaClientClass = null;
+      // Continue to generated output paths
     }
 
-    // 2. If @prisma/client is unavailable or lacks client output, load from generated output path (Prisma 7.10.1)
-    if (!PrismaClientClass) {
-      const candidatePaths = [
-        path.resolve(process.cwd(), 'generated/prisma/client.js'),
-        path.resolve(process.cwd(), 'generated/prisma/client'),
-        path.resolve(process.cwd(), '../generated/prisma/client.js'),
-        path.resolve(process.cwd(), '../generated/prisma/client'),
-        path.resolve(__dirname, '../../../../generated/prisma/client.js'),
-        path.resolve(__dirname, '../../../../generated/prisma/client'),
-        path.resolve(__dirname, '../../../generated/prisma/client.js'),
-        path.resolve(__dirname, '../../../generated/prisma/client'),
-        path.resolve(__dirname, '../generated/prisma/client.js'),
-        path.resolve(__dirname, '../generated/prisma/client'),
-      ];
+    // 2. Attempt loading from Prisma 7 generated output paths
+    const candidatePaths = [
+      path.resolve(process.cwd(), 'generated/prisma/client.js'),
+      path.resolve(process.cwd(), 'generated/prisma/client.ts'),
+      path.resolve(process.cwd(), 'generated/prisma/client'),
+      path.resolve(process.cwd(), '../generated/prisma/client.js'),
+      path.resolve(process.cwd(), '../generated/prisma/client.ts'),
+      path.resolve(process.cwd(), '../generated/prisma/client'),
+      path.resolve(__dirname, '../../../../generated/prisma/client.js'),
+      path.resolve(__dirname, '../../../../generated/prisma/client.ts'),
+      path.resolve(__dirname, '../../../../generated/prisma/client'),
+      path.resolve(__dirname, '../../../generated/prisma/client.js'),
+      path.resolve(__dirname, '../../../generated/prisma/client.ts'),
+      path.resolve(__dirname, '../../../generated/prisma/client'),
+    ];
 
-      for (const clientPath of candidatePaths) {
-        try {
-          // eslint-disable-next-line @typescript-eslint/no-var-requires
-          const generatedPkg = require(clientPath);
-          if (generatedPkg && generatedPkg.PrismaClient) {
-            PrismaClientClass = generatedPkg.PrismaClient;
-            break;
-          }
-        } catch {
-          // Continue searching candidates
+    for (const clientPath of candidatePaths) {
+      try {
+        // eslint-disable-next-line @typescript-eslint/no-var-requires
+        const generatedPkg = require(clientPath);
+        if (generatedPkg && generatedPkg.PrismaClient) {
+          return generatedPkg.PrismaClient;
         }
+      } catch {
+        // Continue searching candidates
       }
     }
 
-    // 3. Fallback: If @prisma/client is not generated on disk (e.g., CI unit test environment),
-    // construct a safe stub class instead of throwing directly in constructor initialization.
+    return null;
+  }
+
+  private initDelegates(): void {
+    const PrismaClientClass = this.loadPrismaClientClass();
+
     if (!PrismaClientClass) {
-      this.isStub = true;
-      PrismaClientClass = this.createPrismaClientStubClass();
+      throw new Error(
+        'Fatal: Real PrismaClient could not be loaded. Ensure `prisma generate` has been executed.'
+      );
     }
 
-    // 4. Instantiate PrismaClient with driver adapter if pg adapter is available
     try {
       let adapter: any;
       try {
         // eslint-disable-next-line @typescript-eslint/no-var-requires
         const { PrismaPg } = require('@prisma/adapter-pg');
-        const connectionString =
-          process.env.DATABASE_URL || 'postgresql://postgres:postgres@localhost:5432/nuweraa';
-        adapter = new PrismaPg({ connectionString });
-      } catch {
+        const connectionString = process.env.DATABASE_URL;
+        if (!connectionString && process.env.NODE_ENV === 'production') {
+          throw new Error('DATABASE_URL environment variable is required in production');
+        }
+        adapter = new PrismaPg({
+          connectionString:
+            connectionString || 'postgresql://postgres:postgres@localhost:5432/nuweraa',
+        });
+      } catch (adapterErr: any) {
+        if (process.env.NODE_ENV === 'production') {
+          throw adapterErr;
+        }
         adapter = undefined;
       }
 
       this.client = adapter
         ? new PrismaClientClass({ adapter })
         : new PrismaClientClass();
-    } catch {
-      try {
-        this.client = new PrismaClientClass();
-      } catch {
-        this.isStub = true;
-        const StubClass = this.createPrismaClientStubClass();
-        this.client = new StubClass();
-      }
+    } catch (err: any) {
+      throw new Error(
+        `Fatal: Real PrismaClient failed to instantiate: ${err?.message ?? err}`
+      );
     }
 
     if (!this.client) {
-      this.isStub = true;
-      const StubClass = this.createPrismaClientStubClass();
-      this.client = new StubClass();
+      throw new Error('Fatal: Real PrismaClient instance is null after initialization');
     }
 
-    // 5. Bind model delegates with strict failure
+    // Bind model delegates with strict failure checks
     const bindModel = (name: string): PrismaModelDelegate => ({
       findUnique: async (args) => {
         if (!this.client || !this.client[name]) {
@@ -181,64 +187,21 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     this.auditEvent = bindModel('auditEvent');
   }
 
-  /**
-   * Constructs a fallback stub class for isolated mock/CI test environments
-   * where physical Prisma binaries are not generated on disk.
-   */
-  public createPrismaClientStubClass(): any {
-    const createModelDelegate = (modelName: string) => ({
-      findUnique: async () => null,
-      findFirst: async () => null,
-      findMany: async () => [],
-      create: async (args: any) => ({ ...args?.data, id: args?.data?.id ?? 'stub-id' }),
-      update: async (args: any) => ({ ...args?.data, id: args?.where?.id ?? 'stub-id' }),
-      upsert: async (args: any) => ({ ...args?.create, id: args?.create?.id ?? 'stub-id' }),
-      delete: async (args: any) => ({ id: args?.where?.id ?? 'stub-id' }),
-      count: async () => 0,
-    });
-
-    return class PrismaClientStub {
-      public isStub = true;
-      public user = createModelDelegate('user');
-      public organization = createModelDelegate('organization');
-      public kPIDefinition = createModelDelegate('kPIDefinition');
-      public kPIDefinitionVersion = createModelDelegate('kPIDefinitionVersion');
-      public kPIFormulaVariable = createModelDelegate('kPIFormulaVariable');
-      public kPIAssignment = createModelDelegate('kPIAssignment');
-      public kPITarget = createModelDelegate('kPITarget');
-      public kPIObservation = createModelDelegate('kPIObservation');
-      public kPIStatus = createModelDelegate('kPIStatus');
-      public kPIBreach = createModelDelegate('kPIBreach');
-      public auditEvent = createModelDelegate('auditEvent');
-
-      async $connect(): Promise<void> {}
-      async $disconnect(): Promise<void> {}
-      async $transaction<T>(arg: ((tx: any) => Promise<T>) | any[]): Promise<T> {
-        if (typeof arg === 'function') {
-          return arg(this);
-        }
-        return Promise.all(arg) as any;
-      }
-    };
-  }
-
   async onModuleInit(): Promise<void> {
     if (!this.client) {
       throw new Error('Fatal: Prisma Client is not initialized');
-    }
-
-    if (this.isStub && process.env.NODE_ENV === 'production') {
-      throw new Error(
-        'Fatal: Real PrismaClient is required in production runtime but failed to load or instantiate'
-      );
     }
 
     try {
       await this.client.$connect();
       this.logger.log('Prisma connected successfully');
     } catch (err: any) {
-      this.logger.error(`Fatal: Prisma database connection failed during onModuleInit: ${err.message}`);
-      throw new Error(`Fatal: Prisma database connection failed during onModuleInit: ${err.message}`);
+      this.logger.error(
+        `Fatal: Prisma database connection failed during onModuleInit: ${err.message}`
+      );
+      throw new Error(
+        `Fatal: Prisma database connection failed during onModuleInit: ${err.message}`
+      );
     }
   }
 
@@ -261,9 +224,7 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  async $transaction<T>(
-    arg: ((tx: any) => Promise<T>) | any[]
-  ): Promise<T> {
+  async $transaction<T>(arg: ((tx: any) => Promise<T>) | any[]): Promise<T> {
     if (!this.client) {
       throw new Error('Fatal: Prisma Client is not initialized');
     }

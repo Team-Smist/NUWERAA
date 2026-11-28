@@ -895,5 +895,17 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(evalResponse.statusCode).toBe(KpiStatusCode.WARNING);
       expect(evalResponse.breach?.breachType).toBe('WARNING');
     });
+
+    it('F-08: should throw startup error if KpiPaymentMockService is instantiated in production mode', () => {
+      const originalEnv = process.env.NODE_ENV;
+      try {
+        process.env.NODE_ENV = 'production';
+        expect(() => new KpiPaymentMockService()).toThrow(
+          /KpiPaymentMockService is strictly a test\/mock service and MUST NOT be instantiated in production mode/
+        );
+      } finally {
+        process.env.NODE_ENV = originalEnv;
+      }
+    });
   });
 });

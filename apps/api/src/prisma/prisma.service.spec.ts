@@ -1,7 +1,7 @@
 import { PrismaService } from './prisma.service';
 
-describe('PrismaService (CI Robustness & F-01)', () => {
-  it('should instantiate cleanly without error and bind all model delegates', () => {
+describe('PrismaService (F-01: Strict Real Client & Fail-Fast Startup)', () => {
+  it('should instantiate cleanly with real PrismaClient and bind all model delegates', () => {
     const service = new PrismaService();
     expect(service.organization).toBeDefined();
     expect(service.kPIDefinition).toBeDefined();
@@ -16,15 +16,35 @@ describe('PrismaService (CI Robustness & F-01)', () => {
     expect(service.user).toBeDefined();
   });
 
-  it('should construct safe stub client when physical Prisma binaries are absent on disk', () => {
-    const service = new PrismaService();
-    const StubClass = service.createPrismaClientStubClass();
-    const stub = new StubClass();
-    expect(stub.isStub).toBe(true);
-    expect(stub.organization).toBeDefined();
-    expect(stub.user).toBeDefined();
-    expect(typeof stub.$connect).toBe('function');
-    expect(typeof stub.$transaction).toBe('function');
+  it('should throw explicit fatal error immediately if real PrismaClient cannot be loaded', () => {
+    const spy = jest
+      .spyOn(PrismaService.prototype as any, 'loadPrismaClientClass')
+      .mockReturnValueOnce(null);
+
+    try {
+      expect(() => new PrismaService()).toThrow(
+        /Fatal: Real PrismaClient could not be loaded/
+      );
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it('should throw explicit fatal error immediately if PrismaClient constructor fails', () => {
+    const FailingClient = function () {
+      throw new Error('Missing native query engine');
+    };
+    const spy = jest
+      .spyOn(PrismaService.prototype as any, 'loadPrismaClientClass')
+      .mockReturnValueOnce(FailingClient);
+
+    try {
+      expect(() => new PrismaService()).toThrow(
+        /Fatal: Real PrismaClient failed to instantiate/
+      );
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('should throw explicit fatal error if onModuleInit fails database connection', async () => {
@@ -36,20 +56,6 @@ describe('PrismaService (CI Robustness & F-01)', () => {
     await expect(service.onModuleInit()).rejects.toThrow(
       /Fatal: Prisma database connection failed during onModuleInit/
     );
-  });
-
-  it('should throw explicit fatal error in onModuleInit if running in production with stub client', async () => {
-    const originalEnv = process.env.NODE_ENV;
-    try {
-      process.env.NODE_ENV = 'production';
-      const service = new PrismaService();
-      service.isStub = true;
-      await expect(service.onModuleInit()).rejects.toThrow(
-        /Fatal: Real PrismaClient is required in production runtime/
-      );
-    } finally {
-      process.env.NODE_ENV = originalEnv;
-    }
   });
 
   it('delegates should throw fatal error if client instance is missing', async () => {

@@ -55,6 +55,14 @@ export interface WebhookProcessingResult {
 export class KpiPaymentMockService {
   private readonly logger = new Logger(KpiPaymentMockService.name);
 
+  constructor() {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'Fatal: KpiPaymentMockService is strictly a test/mock service and MUST NOT be instantiated in production mode (NODE_ENV=production).'
+      );
+    }
+  }
+
   /**
    * @TestOnlyMock
    * In-memory idempotency cache: payment_id -> processed timestamp.
