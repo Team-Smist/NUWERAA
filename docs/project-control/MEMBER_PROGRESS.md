@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 0d3edf6318983eec3376ab7f00f2ebea37af850f84c4162b988d74bb9d28d4ec -->
-<!-- generated-at: 2026-11-29T18:49:34.315Z -->
+<!-- data-fingerprint: 512007c0e0daeca59ade4b2f3db4f493259f8d30a581e093c62bb31c059ba508 -->
+<!-- generated-at: 2026-11-29T18:50:50.573Z -->
 <!-- source-main-commit: c30721cd5931b5c8f1b5484de2f79b02de011162 -->
 
-- **Generated at:** 2026-11-29T18:49:34.315Z
+- **Generated at:** 2026-11-29T18:50:50.573Z
 - **Source main commit:** [c30721cd5931b5c8f1b5484de2f79b02de011162](https://github.com/Team-Smist/NUWERAA/commit/c30721cd5931b5c8f1b5484de2f79b02de011162)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-29 18:49:16 UTC |
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-29 18:50:35 UTC |
 | [#44 docs(database): clarify Member 01 tenant integrity corrections](https://github.com/Team-Smist/NUWERAA/pull/44) | MERGED | docs/member-01-tenant-integrity-corrections | 2026-11-29 18:32:56 UTC |
 | [#43 docs(database): add tenant isolation correction register](https://github.com/Team-Smist/NUWERAA/pull/43) | MERGED | docs/tenant-isolation-findings-register | 2026-11-29 16:58:56 UTC |
 | [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-11-27 05:27:07 UTC |
