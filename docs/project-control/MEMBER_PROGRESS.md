@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 13f1a8ac0c532cafbc7c2861f4c41dc56c536c22b312db461c544afb265467e0 -->
-<!-- generated-at: 2026-11-28T19:36:21.061Z -->
+<!-- data-fingerprint: 5fc098244c00b87cb2613fd17625a00b633f04d04923f6be1ed150d564aea460 -->
+<!-- generated-at: 2026-11-29T16:36:31.969Z -->
 <!-- source-main-commit: 3cf0e933ad21c4af45d09c1b12d351013a9ee30d -->
 
-- **Generated at:** 2026-11-28T19:36:21.061Z
+- **Generated at:** 2026-11-29T16:36:31.969Z
 - **Source main commit:** [3cf0e933ad21c4af45d09c1b12d351013a9ee30d](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#43 docs(database): add tenant isolation correction register](https://github.com/Team-Smist/NUWERAA/pull/43) | OPEN | docs/tenant-isolation-findings-register | 2026-11-29 16:36:18 UTC |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-28 06:15:39 UTC |
 | [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-11-27 05:27:07 UTC |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | feature/member-05-control-console-operations | 2026-11-27 05:24:16 UTC |
@@ -41,7 +42,6 @@
 | [#20 chore(database): approve Prisma install scripts](https://github.com/Team-Smist/NUWERAA/pull/20) | MERGED | chore/approve-prisma-install-scripts | 2026-11-18 15:22:09 UTC |
 | [#19 chore(database): add lockfile and format Prisma schema](https://github.com/Team-Smist/NUWERAA/pull/19) | MERGED | chore/prisma-lockfile-format | 2026-11-18 15:05:40 UTC |
 | [#18 fix(database): correct Prisma OrganizationUnit self-relation](https://github.com/Team-Smist/NUWERAA/pull/18) | MERGED | fix/prisma-organizationunit-self-relation | 2026-11-18 14:19:45 UTC |
-| [#17 feat(database): add approved v1.5 Master ERD and Prisma schema baseline](https://github.com/Team-Smist/NUWERAA/pull/17) | MERGED | feat/canonical-erd-prisma-baseline-v1.5 | 2026-11-18 13:44:17 UTC |
 
 ## Owner update protocol
 
