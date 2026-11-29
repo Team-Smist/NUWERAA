@@ -1,7 +1,7 @@
 # Member 01 — Tenant Integrity Correction Plan v1.0
 
 **Status:** Documentation correction proposal; not implementation evidence.  
-**Baseline reviewed:** GitHub main commit `43a3aaa4d7944a2f5ae115d44da0d9c529ee5a21`; current `prisma/schema.prisma`, tenant-isolation review, correction register, and NUWERAA v1.6.1 Master Engineering Handover.  
+**Initial review baseline:** GitHub main commit `43a3aaa4d7944a2f5ae115d44da0d9c529ee5a21`. **Final correction re-check:** current `main` commit `ca956e8532e619bc5ed8a67920d9f34de5808d73`, including the current `prisma/schema.prisma`, tenant-isolation review, correction register, and NUWERAA v1.6.1 Master Engineering Handover.  
 **Owner:** Member 01 / Team Lead.  
 **Scope:** Identity, Access, Organization & Tenant Lifecycle, Shared Foundation, Tenant Integrity.  
 **Safety:** No Prisma schema, SQL, migration, database, API code, or runtime configuration is changed by this document.
@@ -239,7 +239,7 @@ Each test suite must include valid same-organization positive cases and cross-or
 This plan is complete only when:
 - All 156 canonical ERD relationship pairs are mapped to current Prisma relations.
 - Every tenant-sensitive edge has a complete ownership path and justified enforcement disposition.
-- Member 01's 24 edges and six composite relations have owner-reviewed rows.
+- Member 01's 24 edges, six composite relations, and two additional AdminCoverageAssignment-to-RoleAssignment ownership-chain checks have owner-reviewed rows.
 - SupportTicket and AuditEvent shared boundaries are implemented and tested by the relevant owners.
 - Backend Role + Scope + Permission checks are proven at API/query level.
 - Two-tenant positive and negative database/API tests pass on a disposable database.
