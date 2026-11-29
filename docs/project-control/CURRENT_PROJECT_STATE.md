@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 5fc098244c00b87cb2613fd17625a00b633f04d04923f6be1ed150d564aea460 -->
-<!-- generated-at: 2026-11-29T16:36:31.969Z -->
-<!-- source-main-commit: 3cf0e933ad21c4af45d09c1b12d351013a9ee30d -->
+<!-- data-fingerprint: 85a7ac6afa9b18ccf714a02535df1aaf93a7c0c39cdbc25c1ae045154095fa94 -->
+<!-- generated-at: 2026-11-29T16:59:03.663Z -->
+<!-- source-main-commit: 2bef9c4fce3b945c3c527257faf1e7f70a22f35c -->
 
-- **Generated at:** 2026-11-29T16:36:31.969Z
-- **Source main commit:** [3cf0e933ad21c4af45d09c1b12d351013a9ee30d](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d)
-- **Source commit date:** 2026-11-26 18:55:21 UTC
+- **Generated at:** 2026-11-29T16:59:03.663Z
+- **Source main commit:** [2bef9c4fce3b945c3c527257faf1e7f70a22f35c](https://github.com/Team-Smist/NUWERAA/commit/2bef9c4fce3b945c3c527257faf1e7f70a22f35c)
+- **Source commit date:** 2026-11-29 16:58:55 UTC
 - **Member tracking issues open:** 5 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#23 (45879703849)](https://github.com/Team-Smist/NUWERAA/actions/runs/45879703849)
-- **Commit:** [3cf0e933ad21c4af45d09c1b12d351013a9ee30d](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d)
-- **Updated:** 2026-11-26 18:56:09 UTC
+- **Workflow:** CI — queued / no conclusion
+- **Run:** [#28 (46286997996)](https://github.com/Team-Smist/NUWERAA/actions/runs/46286997996)
+- **Commit:** [2bef9c4fce3b945c3c527257faf1e7f70a22f35c](https://github.com/Team-Smist/NUWERAA/commit/2bef9c4fce3b945c3c527257faf1e7f70a22f35c)
+- **Updated:** 2026-11-29 16:58:58 UTC
 
 ## Release gates
 
@@ -45,8 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#43 docs(database): add tenant isolation correction register](https://github.com/Team-Smist/NUWERAA/pull/43) | OPEN (draft) | No | 2026-11-29 16:36:18 UTC | [f532ad044434](https://github.com/Team-Smist/NUWERAA/commit/f532ad044434c441ba8b9a6dc65a8c435ba36f18) |
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-28 06:15:39 UTC | [9f5cac212c02](https://github.com/Team-Smist/NUWERAA/commit/9f5cac212c029c130bc594cc56f8e22be6a57cf8) |
+| [#43 docs(database): add tenant isolation correction register](https://github.com/Team-Smist/NUWERAA/pull/43) | CLOSED | Yes — 2026-11-29 16:58:56 UTC | 2026-11-29 16:58:56 UTC | [2bef9c4fce3b](https://github.com/Team-Smist/NUWERAA/commit/2bef9c4fce3b945c3c527257faf1e7f70a22f35c) |
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | No | 2026-11-29 16:52:07 UTC | [9f5cac212c02](https://github.com/Team-Smist/NUWERAA/commit/9f5cac212c029c130bc594cc56f8e22be6a57cf8) |
 | [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-11-27 05:27:07 UTC | [9c4d1185b944](https://github.com/Team-Smist/NUWERAA/commit/9c4d1185b944f9d7d84d8f1ef70498914517203b) |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | No | 2026-11-27 05:24:16 UTC | [1218b4acfa8a](https://github.com/Team-Smist/NUWERAA/commit/1218b4acfa8a2d69253b94e9a4c0aba374fb998e) |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | No | 2026-11-27 05:18:50 UTC | [e949d8cbbc05](https://github.com/Team-Smist/NUWERAA/commit/e949d8cbbc05581bad65a605ab6894a1c2dd0a40) |
