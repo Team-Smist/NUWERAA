@@ -45,24 +45,34 @@ The following rows belong to Member 01's Identity, Access, Organization and Tena
 | 11 | AdminCoveragePermission | adminCoverageAssignmentByCoverageAssignmentId / coverageAssignmentId | AdminCoverageAssignment | Permission row inherits coverage assignment ownership | FK_OWNERSHIP_INHERITANCE |
 | 12 | TeamLeaderAssignment | teamByTeamId / teamId | Team | Assignment is attached to the owning Team | FK_OWNERSHIP_INHERITANCE |
 | 13 | TeamLeaderAssignment | userByTeamLeaderUserId / teamLeaderUserId | User | Team Leader user organization equals Team organization | CROSS_PARENT_CONSISTENCY |
-| 14 | TeamLeaderAssignment | userByAssignedByUserId / assignedByUserId | User | Optional assigning user belongs to Team organization and has authority | CROSS_PARENT_CONSISTENCY |
+| 14 | TeamLeaderAssignment | userByAssignedByUserId / assignedByUserId | User | Optional assigning user belongs to Team organization; authorization to assign is a separate backend check | CROSS_PARENT_CONSISTENCY |
 | 15 | TeamMembership | teamByTeamId / teamId | Team | Membership is attached to the owning Team | FK_OWNERSHIP_INHERITANCE |
 | 16 | TeamMembership | userByMemberUserId / memberUserId | User | Member organization equals Team organization | CROSS_PARENT_CONSISTENCY |
-| 17 | TeamMembership | userByCreatedByUserId / createdByUserId | User | Optional creator belongs to Team organization and had authority at creation | CROSS_PARENT_CONSISTENCY |
+| 17 | TeamMembership | userByCreatedByUserId / createdByUserId | User | Optional creator belongs to Team organization; authorization to create membership is a separate backend check | CROSS_PARENT_CONSISTENCY |
 | 18 | TransferRequest | userByMemberUserId / memberUserId | User | Transfer subject is a customer user in the owning organization | FK_OWNERSHIP_INHERITANCE |
 | 19 | TransferRequest | teamBySourceTeamId / sourceTeamId | Team | Optional source Team belongs to the subject member's organization | CROSS_PARENT_CONSISTENCY |
 | 20 | TransferRequest | teamByDestinationTeamId / destinationTeamId | Team | Destination Team belongs to the subject member's organization | CROSS_PARENT_CONSISTENCY |
-| 21 | TransferRequest | userByRequesterUserId / requesterUserId | User | Requester belongs to the same organization and is authorized to request | CROSS_PARENT_CONSISTENCY |
-| 22 | TransferRequest | userByDecidedByUserId / decidedByUserId | User | Optional decision actor belongs to the same organization and is authorized to decide | CROSS_PARENT_CONSISTENCY |
-| 23 | RecoveryCase | userByTargetUserId / targetUserId | User | Optional customer recovery target must match SupportTicket tenant through Organization | PLATFORM_SCOPE_VALIDATION |
-| 24 | RecoveryCase | userByApprovedByCustomerSuperAdminUserId / approvedByCustomerSuperAdminUserId | User | Optional customer approver must match ticket tenant and hold the required role | PLATFORM_SCOPE_VALIDATION |
+| 21 | TransferRequest | userByRequesterUserId / requesterUserId | User | Requester belongs to the member's organization; authorization to request the transfer is a separate backend check | CROSS_PARENT_CONSISTENCY |
+| 22 | TransferRequest | userByDecidedByUserId / decidedByUserId | User | Optional decision actor belongs to the member's organization; authorization to decide is a separate backend check | CROSS_PARENT_CONSISTENCY |
+| 23 | RecoveryCase | userByTargetUserId / targetUserId | User | Optional customer target's Organization.tenantId must equal the linked SupportTicket.tenantId | CROSS_PARENT_TENANT_CONSISTENCY |
+| 24 | RecoveryCase | userByApprovedByCustomerSuperAdminUserId / approvedByCustomerSuperAdminUserId | User | Optional customer approver's Organization.tenantId must equal the linked SupportTicket.tenantId; Super Admin role/approval authority is checked separately | CROSS_PARENT_TENANT_CONSISTENCY |
 
 ### Classification meaning
 
 - `FK_OWNERSHIP_INHERITANCE`: the child has one authoritative tenant-owned parent; the FK establishes its ownership path. Review parent immutability, delete behavior and API scoping; do not automatically add a trigger.
-- `CROSS_PARENT_CONSISTENCY`: two or more independently referenced parents must resolve to the same organization. A normal independent FK per parent does not prove this equality.
-- `PLATFORM_SCOPE_VALIDATION`: customer and platform identity domains must remain separate; validate customer-side references against the affected SupportTicket tenant and validate platform-side references under platform authorization rules.
+- `CROSS_PARENT_CONSISTENCY`: two or more independently referenced customer parents must resolve to the same organization. A normal independent FK per parent does not prove this equality.
+- `CROSS_PARENT_TENANT_CONSISTENCY`: a customer User's Organization must resolve to the same Tenant as the linked SupportTicket. Never compare Tenant UUID directly with Organization UUID.
+- `PLATFORM_SCOPE_VALIDATION`: applies to the separate `PlatformOperator` references (for example, `targetPlatformOperatorId`, `verifiedByOperatorId` and `approvedByPlatformOperatorId`). Validate those identities under platform authorization rules; do not use this classification for customer `User` references.
 - These are initial classifications from the current model and must be confirmed in the complete matrix before any database enforcement is approved.
+
+### Referential consistency versus authorization
+
+A foreign key or database ownership check establishes referential existence/consistency; it does not prove that an actor was authorized to perform an action. For creator, assigner, requester and decision-actor references (including TeamLeaderAssignment row 14, TeamMembership row 17 and TransferRequest rows 21–22), record two separate controls:
+
+1. **Identity/ownership consistency:** the referenced customer User belongs to the same Organization as the affected Team, member or assignment, as applicable.
+2. **Action authorization:** the backend validates the authenticated actor's trusted Role + Scope + Permission at the time of the action. Do not treat an FK as proof of authorization. Where historical authority must be demonstrated, retain the relevant assignment/decision audit evidence and effective-time context.
+
+The same distinction applies to the customer Super Admin approver in RecoveryCase row 24: tenant consistency is a cross-parent integrity check; role and approval authority are backend authorization checks.
 
 ## 4. Member 01 composite-relation review — six additional rows
 
@@ -173,6 +183,8 @@ The exact row-to-owner assignment must be made by matching each of the 156 ERD p
 - TeamMembership cannot link Team A to User B in another organization.
 - TeamLeaderAssignment cannot link Team A to a Team Leader or assigner from another organization.
 - TransferRequest cannot mix member, source Team, destination Team, requester or decision actor across organizations.
+- TeamMembership creator, TeamLeaderAssignment assigner, TransferRequest requester and decision actor must pass backend Role + Scope + Permission checks for the relevant action; FK success alone is insufficient.
+- RecoveryCase customer approver must pass the required Super Admin role/approval authorization independently of tenant-consistency validation.
 - Nullable source Team and decision actor paths must be tested for both NULL and populated cases.
 - Membership/assignment history must be preserved; transfer must not silently rewrite historical ownership.
 
