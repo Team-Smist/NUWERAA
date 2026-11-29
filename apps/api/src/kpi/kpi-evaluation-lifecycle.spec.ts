@@ -39,9 +39,14 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
   };
 
   const userContext: AuthenticatedRequestContext = {
+    domain: 'CUSTOMER',
+    actorId: 'user-1',
     tenantId: mockTenantId,
     organizationId: mockOrgId,
-    actorUserId: 'user-1',
+    role: 'SUPER_ADMIN',
+    permissionCodes: ['ADMINISTER', 'VIEW'],
+    organizationUnitScopeIds: [],
+    teamScopeIds: [],
   };
 
   const periodStart = new Date('2026-03-01T00:00:00Z');
@@ -202,7 +207,8 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
             auditEventsStore.filter((e) => {
               if (where.tenantId && e.tenantId !== where.tenantId) return false;
               if (where.action && e.action !== where.action) return false;
-              if (where.resourceId && e.resourceId !== where.resourceId) return false;
+              if (where.resourceId && typeof where.resourceId === 'string' && e.resourceId !== where.resourceId) return false;
+              if (where.resourceId?.in && !where.resourceId.in.includes(e.resourceId)) return false;
               return true;
             })
           );
@@ -540,6 +546,39 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       expect(auditCall.metadata.definitionVersionId).toBe(mockDefVersionId);
     });
 
+    it('F-01: should reject evaluation without ADMINISTER permission', async () => {
+      const readOnlyContext: AuthenticatedRequestContext = {
+        ...userContext,
+        permissionCodes: ['VIEW'],
+      };
+      await expect(
+        lifecycleService.evaluateAssignment({
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+          context: readOnlyContext,
+        })
+      ).rejects.toThrow(/lacks required permission "ADMINISTER"/);
+    });
+
+    it('F-01: should deny an Admin when the KPI assignment is outside the resolved unit/team scope', async () => {
+      const outOfScopeAdmin: AuthenticatedRequestContext = {
+        ...userContext,
+        role: 'ADMIN',
+        permissionCodes: ['ADMINISTER'],
+        organizationUnitScopeIds: ['unit-authorized'],
+        teamScopeIds: [],
+      };
+      await expect(
+        lifecycleService.evaluateAssignment({
+          assignmentId: mockAssignmentId,
+          periodStart,
+          periodEnd,
+          context: outOfScopeAdmin,
+        })
+      ).rejects.toThrow(/not authorized to evaluate KPI assignment/);
+    });
+
     it('F-07: should reject mismatched organizationId or foreign actorUserId in AuthenticatedRequestContext', async () => {
       await expect(
         lifecycleService.evaluateAssignment({
@@ -547,9 +586,8 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
           periodStart,
           periodEnd,
           context: {
-            tenantId: mockTenantId,
+            ...userContext,
             organizationId: 'wrong-org-id',
-            actorUserId: 'user-1',
           },
         })
       ).rejects.toThrow(TenantIsolationViolationError);
@@ -560,9 +598,8 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
           periodStart,
           periodEnd,
           context: {
-            tenantId: mockTenantId,
-            organizationId: mockOrgId,
-            actorUserId: 'foreign-user-999',
+            ...userContext,
+            actorId: 'foreign-user-999',
           },
         })
       ).rejects.toThrow(TenantIsolationViolationError);
