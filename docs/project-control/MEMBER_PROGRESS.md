@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 63542b5d1e301181cf09ef48d7d258bac0a2200c24e433f7d8ef374b7eef66ae -->
-<!-- generated-at: 2026-11-29T17:17:47.648Z -->
+<!-- data-fingerprint: 5683dd942bbc479d68db4ef894f5bcd63f5c225e2af147f8d11797355fe921e1 -->
+<!-- generated-at: 2026-11-29T17:33:18.261Z -->
 <!-- source-main-commit: 2bef9c4fce3b945c3c527257faf1e7f70a22f35c -->
 
-- **Generated at:** 2026-11-29T17:17:47.648Z
+- **Generated at:** 2026-11-29T17:33:18.261Z
 - **Source main commit:** [2bef9c4fce3b945c3c527257faf1e7f70a22f35c](https://github.com/Team-Smist/NUWERAA/commit/2bef9c4fce3b945c3c527257faf1e7f70a22f35c)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,9 +22,9 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-29 17:33:07 UTC |
 | [#44 docs(database): clarify Member 01 tenant integrity corrections](https://github.com/Team-Smist/NUWERAA/pull/44) | OPEN | docs/member-01-tenant-integrity-corrections | 2026-11-29 17:17:35 UTC |
 | [#43 docs(database): add tenant isolation correction register](https://github.com/Team-Smist/NUWERAA/pull/43) | MERGED | docs/tenant-isolation-findings-register | 2026-11-29 16:58:56 UTC |
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | OPEN | feature/member-03-kpi-engine-lifecycle | 2026-11-29 16:52:07 UTC |
 | [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-11-27 05:27:07 UTC |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | feature/member-05-control-console-operations | 2026-11-27 05:24:16 UTC |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | feature/member-05-ai-operations | 2026-11-27 05:18:50 UTC |
