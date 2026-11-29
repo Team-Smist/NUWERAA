@@ -73,7 +73,11 @@ export class KpiEvaluationLifecycleService {
   private isSystemExecutionContext(
     context: EvaluationExecutionContext
   ): context is SystemExecutionContext {
-    return 'isSystemJob' in context && context.isSystemJob === true;
+    return (
+      'isSystemJob' in context &&
+      context.isSystemJob === true &&
+      context.systemActorKey === 'kpi-engine-evaluation-lifecycle'
+    );
   }
 
   private async validateCustomerContext(
