@@ -123,6 +123,59 @@ export class KpiEngineService {
     const startTs = periodStart.getTime();
     const endTs = periodEnd.getTime();
 
+    // Reject malformed or future-dated observations before freshness or formula processing.
+    // Future timestamps produce negative ages and must never be treated as fresh data.
+    const evaluationTimestamp = evaluationTime.getTime();
+    if (!Number.isFinite(evaluationTimestamp)) {
+      return this.buildProcessingErrorResponse({
+        assignmentId: assignment.id,
+        targetId: target.id,
+        definitionVersionId: definitionVersion.id,
+        observationId,
+        statusId,
+        periodType,
+        periodStart,
+        periodEnd,
+        configVersion,
+        evaluationTime,
+        reason: 'Invalid evaluationTime supplied to KPI calculation',
+      });
+    }
+
+    for (const obs of observations) {
+      const recordedTimestamp = new Date(obs.recordedAt).getTime();
+      if (!Number.isFinite(recordedTimestamp)) {
+        return this.buildProcessingErrorResponse({
+          assignmentId: assignment.id,
+          targetId: target.id,
+          definitionVersionId: definitionVersion.id,
+          observationId,
+          statusId,
+          periodType,
+          periodStart,
+          periodEnd,
+          configVersion,
+          evaluationTime,
+          reason: `Invalid recordedAt timestamp for variable "${obs.variableAlias}"`,
+        });
+      }
+      if (recordedTimestamp > evaluationTimestamp) {
+        return this.buildProcessingErrorResponse({
+          assignmentId: assignment.id,
+          targetId: target.id,
+          definitionVersionId: definitionVersion.id,
+          observationId,
+          statusId,
+          periodType,
+          periodStart,
+          periodEnd,
+          configVersion,
+          evaluationTime,
+          reason: `Future-dated observation rejected for variable "${obs.variableAlias}"`,
+        });
+      }
+    }
+
     // Track all provided observations to check for staleness/missing data
     const allObsByAlias = new Map<string, Array<{ value: number; recordedAt: Date }>>();
     for (const obs of observations) {
@@ -262,8 +315,26 @@ export class KpiEngineService {
       });
     }
 
-    // 6. Evaluate Target Thresholds
-    const thresholdEvaluation = this.evaluateThresholdStatus(calculatedValue, target);
+    // 6. Evaluate Target Thresholds. Invalid configuration is a processing error,
+    // never a performance status or a silent direction-selection fallback.
+    let thresholdEvaluation: { statusCode: KpiStatusCode; breachType?: 'WARNING' | 'CRITICAL' };
+    try {
+      thresholdEvaluation = this.evaluateThresholdStatus(calculatedValue, target);
+    } catch (thresholdError: any) {
+      return this.buildProcessingErrorResponse({
+        assignmentId: assignment.id,
+        targetId: target.id,
+        definitionVersionId: definitionVersion.id,
+        observationId,
+        statusId,
+        periodType,
+        periodStart,
+        periodEnd,
+        configVersion,
+        evaluationTime,
+        reason: `Invalid KPI threshold configuration: ${thresholdError?.message ?? String(thresholdError)}`,
+      });
+    }
 
     const observation: KPIObservation = {
       id: observationId,
@@ -400,100 +471,105 @@ export class KpiEngineService {
       warningThreshold,
       criticalThreshold,
       inclusive,
-      direction = 'HIGHER_IS_BETTER',
+      direction,
       comparisonOperator,
     } = target;
 
-    const isHigherBetter =
-      direction.toUpperCase() === 'HIGHER_IS_BETTER' ||
-      direction.toUpperCase() === 'UP' ||
-      comparisonOperator === '>=' ||
-      comparisonOperator === '>';
+    if (![value, targetValue, warningThreshold, criticalThreshold].every(Number.isFinite)) {
+      throw new Error('KPI value and all configured thresholds must be finite numbers');
+    }
 
-    // Normalize thresholds if percentage mode
+    const normalizedDirection = String(direction ?? '').toUpperCase();
+    const isHigherBetter =
+      normalizedDirection === 'HIGHER_IS_BETTER' || normalizedDirection === 'UP';
+    const isLowerBetter =
+      normalizedDirection === 'LOWER_IS_BETTER' || normalizedDirection === 'DOWN';
+
+    if (!isHigherBetter && !isLowerBetter) {
+      throw new Error(`Unsupported KPI direction "${direction}"`);
+    }
+
+    const expectedOperator = isHigherBetter
+      ? (inclusive ? '>=' : '>')
+      : (inclusive ? '<=' : '<');
+
+    if (comparisonOperator !== expectedOperator) {
+      throw new Error(
+        `Comparison operator "${comparisonOperator}" conflicts with direction "${direction}" and inclusive=${inclusive}; expected "${expectedOperator}"`
+      );
+    }
+
+    if (thresholdMode !== ThresholdMode.ABSOLUTE && thresholdMode !== ThresholdMode.PERCENTAGE) {
+      throw new Error(`Unsupported threshold mode "${thresholdMode}"`);
+    }
+
     let effectiveWarning = warningThreshold;
     let effectiveCritical = criticalThreshold;
 
     if (thresholdMode === ThresholdMode.PERCENTAGE) {
-      if (warningThreshold > 0 && targetValue !== 0) {
-        const warningRatio = warningThreshold > 1 ? warningThreshold / 100 : warningThreshold;
-        effectiveWarning = isHigherBetter
-          ? targetValue * (1 - warningRatio)
-          : targetValue * (1 + warningRatio);
+      if (targetValue === 0) {
+        throw new Error('Percentage thresholds cannot be applied to a zero target value');
       }
-      if (criticalThreshold > 0 && targetValue !== 0) {
-        const criticalRatio = criticalThreshold > 1 ? criticalThreshold / 100 : criticalThreshold;
-        effectiveCritical = isHigherBetter
-          ? targetValue * (1 - criticalRatio)
-          : targetValue * (1 + criticalRatio);
+      for (const [name, threshold] of [
+        ['warningThreshold', warningThreshold],
+        ['criticalThreshold', criticalThreshold],
+      ] as const) {
+        if (threshold < 0 || threshold > 100) {
+          throw new Error(`${name} must be between 0 and 100 percent`);
+        }
       }
+
+      const warningRatio = warningThreshold > 1 ? warningThreshold / 100 : warningThreshold;
+      const criticalRatio = criticalThreshold > 1 ? criticalThreshold / 100 : criticalThreshold;
+      effectiveWarning = isHigherBetter
+        ? targetValue * (1 - warningRatio)
+        : targetValue * (1 + warningRatio);
+      effectiveCritical = isHigherBetter
+        ? targetValue * (1 - criticalRatio)
+        : targetValue * (1 + criticalRatio);
+    }
+
+    // Validate the complete threshold band before classifying any KPI value.
+    // Higher-is-better: critical <= warning < target.
+    // Lower-is-better: target < warning <= critical.
+    if (isHigherBetter && !(effectiveCritical <= effectiveWarning && effectiveWarning < targetValue)) {
+      throw new Error('Invalid HIGHER_IS_BETTER threshold ordering: expected critical <= warning < target');
+    }
+    if (isLowerBetter && !(targetValue < effectiveWarning && effectiveWarning <= effectiveCritical)) {
+      throw new Error('Invalid LOWER_IS_BETTER threshold ordering: expected target < warning <= critical');
     }
 
     if (isHigherBetter) {
-      // HIGHER IS BETTER:
-      // 1. Meets target: ON_TRACK
       const meetsTarget = inclusive ? value >= targetValue : value > targetValue;
-      if (meetsTarget) {
-        return { statusCode: KpiStatusCode.ON_TRACK };
-      }
+      if (meetsTarget) return { statusCode: KpiStatusCode.ON_TRACK };
 
-      // 2. Passes warning threshold (warning <= value < target): WARNING
       const passesWarning = inclusive ? value >= effectiveWarning : value > effectiveWarning;
       if (passesWarning) {
-        return {
-          statusCode: KpiStatusCode.WARNING,
-          breachType: 'WARNING',
-        };
+        return { statusCode: KpiStatusCode.WARNING, breachType: 'WARNING' };
       }
 
-      // 3. Below warning: check critical threshold lower bound
-      // Inclusive means value >= effectiveCritical passes; failing means value < effectiveCritical.
-      // Exclusive means value > effectiveCritical passes; failing means value <= effectiveCritical.
       const passesCritical = inclusive ? value >= effectiveCritical : value > effectiveCritical;
       if (!passesCritical) {
-        return {
-          statusCode: KpiStatusCode.CRITICAL,
-          breachType: 'CRITICAL',
-        };
+        return { statusCode: KpiStatusCode.CRITICAL, breachType: 'CRITICAL' };
       }
 
-      // 4. Between critical and warning: WARNING
-      return {
-        statusCode: KpiStatusCode.WARNING,
-        breachType: 'WARNING',
-      };
-    } else {
-      // LOWER IS BETTER:
-      // 1. Meets target: ON_TRACK
-      const meetsTarget = inclusive ? value <= targetValue : value < targetValue;
-      if (meetsTarget) {
-        return { statusCode: KpiStatusCode.ON_TRACK };
-      }
-
-      // 2. Passes warning threshold (target < value <= warning): WARNING
-      const passesWarning = inclusive ? value <= effectiveWarning : value < effectiveWarning;
-      if (passesWarning) {
-        return {
-          statusCode: KpiStatusCode.WARNING,
-          breachType: 'WARNING',
-        };
-      }
-
-      // 3. Above warning: check critical threshold upper bound
-      const passesCritical = inclusive ? value <= effectiveCritical : value < effectiveCritical;
-      if (!passesCritical) {
-        return {
-          statusCode: KpiStatusCode.CRITICAL,
-          breachType: 'CRITICAL',
-        };
-      }
-
-      // 4. Between warning and critical: WARNING
-      return {
-        statusCode: KpiStatusCode.WARNING,
-        breachType: 'WARNING',
-      };
+      return { statusCode: KpiStatusCode.WARNING, breachType: 'WARNING' };
     }
+
+    const meetsTarget = inclusive ? value <= targetValue : value < targetValue;
+    if (meetsTarget) return { statusCode: KpiStatusCode.ON_TRACK };
+
+    const passesWarning = inclusive ? value <= effectiveWarning : value < effectiveWarning;
+    if (passesWarning) {
+      return { statusCode: KpiStatusCode.WARNING, breachType: 'WARNING' };
+    }
+
+    const passesCritical = inclusive ? value <= effectiveCritical : value < effectiveCritical;
+    if (!passesCritical) {
+      return { statusCode: KpiStatusCode.CRITICAL, breachType: 'CRITICAL' };
+    }
+
+    return { statusCode: KpiStatusCode.WARNING, breachType: 'WARNING' };
   }
 
   /**
