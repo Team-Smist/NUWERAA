@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { ResolvedCustomerActorContext } from '@nuweraa/shared';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { KpiEngineService } from './kpi-engine.service';
@@ -23,11 +24,11 @@ import {
   ThresholdMode,
 } from './kpi.types';
 
-export interface AuthenticatedRequestContext {
-  tenantId: string;
-  organizationId: string;
-  actorUserId: string;
-}
+/**
+ * Must be supplied by the server-side authentication/authorization layer.
+ * Never deserialize this context from request-body or query parameters.
+ */
+export type AuthenticatedRequestContext = ResolvedCustomerActorContext;
 
 export interface SystemExecutionContext {
   isSystemJob: true;
@@ -73,6 +74,72 @@ export class KpiEvaluationLifecycleService {
     context: EvaluationExecutionContext
   ): context is SystemExecutionContext {
     return 'isSystemJob' in context && context.isSystemJob === true;
+  }
+
+  private async validateCustomerContext(
+    context: AuthenticatedRequestContext,
+    organizationId: string,
+    requiredPermission: 'VIEW' | 'ADMINISTER'
+  ): Promise<void> {
+    if (context.domain !== 'CUSTOMER' || !context.actorId) {
+      throw new TenantIsolationViolationError('A trusted customer actor context is required');
+    }
+    if (context.organizationId !== organizationId) {
+      throw new TenantIsolationViolationError(
+        `Organization mismatch: resolved organization "${organizationId}" does not match authenticated context organization "${context.organizationId}"`
+      );
+    }
+    if (!Array.isArray(context.permissionCodes) || !context.permissionCodes.includes(requiredPermission)) {
+      throw new TenantIsolationViolationError(
+        `Actor "${context.actorId}" lacks required permission "${requiredPermission}" for KPI lifecycle access`
+      );
+    }
+    if (!Array.isArray(context.organizationUnitScopeIds) || !Array.isArray(context.teamScopeIds)) {
+      throw new TenantIsolationViolationError('Resolved actor context is missing scope information');
+    }
+
+    const actorUser = await this.prisma.user.findFirst({
+      where: { id: context.actorId, organizationId },
+    });
+    if (!actorUser) {
+      throw new TenantIsolationViolationError(
+        `Actor user "${context.actorId}" is not an active member of organization "${organizationId}"`
+      );
+    }
+  }
+
+  private isAssignmentWithinScope(
+    context: AuthenticatedRequestContext,
+    assignment: any
+  ): boolean {
+    const targetUnitId = assignment.targetOrganizationUnitId ?? null;
+    const targetTeamId = assignment.targetTeamId ?? null;
+    const targetMemberUserId = assignment.targetMemberUserId ?? null;
+    const targetTeamLeaderUserId = assignment.targetTeamLeaderUserId ?? null;
+
+    switch (context.role) {
+      case 'SUPER_ADMIN':
+        return true;
+      case 'ADMIN':
+        // Admins never receive organization-wide assignments; their resolved scope
+        // contains explicitly assigned units and authorized teams (including descendants).
+        return assignment.targetType !== 'ORGANIZATION' && (
+          (targetUnitId !== null && context.organizationUnitScopeIds.includes(targetUnitId)) ||
+          (targetTeamId !== null && context.teamScopeIds.includes(targetTeamId))
+        );
+      case 'TEAM_LEADER':
+        return (
+          (targetTeamId !== null && context.teamScopeIds.includes(targetTeamId)) ||
+          (targetTeamLeaderUserId !== null && targetTeamLeaderUserId === context.actorId)
+        );
+      case 'MEMBER':
+        return (
+          (targetMemberUserId !== null && targetMemberUserId === context.actorId) ||
+          (targetTeamId !== null && context.teamScopeIds.includes(targetTeamId))
+        );
+      default:
+        return false;
+    }
   }
 
   /**
@@ -131,35 +198,11 @@ export class KpiEvaluationLifecycleService {
       systemActorKey = context.systemActorKey;
       resolvedActorUserId = null;
     } else {
-      if (!context.organizationId || !context.actorUserId) {
-        throw new TenantIsolationViolationError(
-          'AuthenticatedRequestContext must include organizationId and actorUserId'
-        );
-      }
-
-      if (context.organizationId !== organization.id) {
-        throw new TenantIsolationViolationError(
-          `Organization mismatch: resolved organization "${organization.id}" does not match authenticated context organization "${context.organizationId}"`
-        );
-      }
-
-      // User-triggered evaluation: validate that the actor belongs to the target organizationId
-      const actorUser = await this.prisma.user.findFirst({
-        where: {
-          id: context.actorUserId,
-          organizationId: organization.id,
-        },
-      });
-
-      if (!actorUser) {
-        throw new TenantIsolationViolationError(
-          `Actor user "${context.actorUserId}" not found in organization "${organization.id}" for tenant "${tenantId}"`
-        );
-      }
+      await this.validateCustomerContext(context, organization.id, 'ADMINISTER');
 
       actorDomain = 'CUSTOMER';
       systemActorKey = null;
-      resolvedActorUserId = context.actorUserId;
+      resolvedActorUserId = context.actorId;
     }
 
     // 2. Fetch KPIAssignment verifying organization ownership
@@ -177,6 +220,15 @@ export class KpiEvaluationLifecycleService {
     if (!assignmentRecord) {
       throw new TenantIsolationViolationError(
         `Assignment "${assignmentId}" not found for tenant "${tenantId}"`
+      );
+    }
+
+    if (
+      !this.isSystemExecutionContext(context) &&
+      !this.isAssignmentWithinScope(context, assignmentRecord)
+    ) {
+      throw new TenantIsolationViolationError(
+        `Actor is not authorized to evaluate KPI assignment "${assignmentId}" within the resolved role and scope`
       );
     }
 
@@ -548,21 +600,21 @@ export class KpiEvaluationLifecycleService {
       );
     }
 
-    if (
-      !this.isSystemExecutionContext(context) &&
-      context.organizationId !== organization.id
-    ) {
-      throw new TenantIsolationViolationError(
-        `Organization mismatch: resolved organization "${organization.id}" does not match authenticated context organization "${context.organizationId}"`
-      );
+    if (!this.isSystemExecutionContext(context)) {
+      await this.validateCustomerContext(context, organization.id, 'ADMINISTER');
     }
 
-    const assignments = await this.prisma.kPIAssignment.findMany({
+    const allAssignments = await this.prisma.kPIAssignment.findMany({
       where: {
         organizationId: organization.id,
         status: 'ACTIVE',
       },
     });
+    const assignments = this.isSystemExecutionContext(context)
+      ? allAssignments
+      : allAssignments.filter((assignment: any) =>
+          this.isAssignmentWithinScope(context, assignment)
+        );
 
     const outcomes: TenantAssignmentEvaluationOutcome[] = [];
     for (const assignment of assignments) {
@@ -608,6 +660,34 @@ export class KpiEvaluationLifecycleService {
         'Execution context with tenantId is mandatory to query evaluation runs'
       );
     }
+    let authorizedAssignmentIds: string[] | null = null;
+    if (!this.isSystemExecutionContext(context)) {
+      const organization = await this.prisma.organization.findUnique({
+        where: { tenantId: context.tenantId },
+      });
+      if (!organization) {
+        throw new TenantIsolationViolationError('Tenant has no associated organization');
+      }
+      await this.validateCustomerContext(context, organization.id, 'VIEW');
+
+      const assignments = await this.prisma.kPIAssignment.findMany({
+        where: {
+          organizationId: organization.id,
+          ...(assignmentId ? { id: assignmentId } : {}),
+        },
+      });
+      authorizedAssignmentIds = (assignments ?? [])
+        .filter((assignment: any) => this.isAssignmentWithinScope(context, assignment))
+        .map((assignment: any) => assignment.id);
+
+      if (assignmentId && !authorizedAssignmentIds.includes(assignmentId)) {
+        throw new TenantIsolationViolationError(
+          `Actor is not authorized to view KPI evaluation history for assignment "${assignmentId}"`
+        );
+      }
+      if (authorizedAssignmentIds.length === 0) return [];
+    }
+
     const where: any = {
       tenantId: context.tenantId,
       action: 'KPI_EVALUATION_RUN',
@@ -615,6 +695,8 @@ export class KpiEvaluationLifecycleService {
     };
     if (assignmentId) {
       where.resourceId = assignmentId;
+    } else if (authorizedAssignmentIds) {
+      where.resourceId = { in: authorizedAssignmentIds };
     }
     const events = await this.prisma.auditEvent.findMany({
       where,
