@@ -2,9 +2,9 @@
 
 **PR:** [#36](https://github.com/Team-Smist/NUWERAA/pull/36)  
 **Branch:** `feature/member-03-kpi-engine-lifecycle`  
-**Latest synchronized head:** `75e9ecb1a1c6314f1b38fc85154620bc5e6ab6ff`  
-**Synchronization base:** `91f07e2eb900bf1df4c06c0292e63092b033958f`  
-**Previous feature head:** `008cd0589bedb4218288ef4019b4ff562ae33c09`  
+**Latest synchronized head:** `a921b1fe77648a0acc683bd3e0ffe4a5b4f8e6c9`  
+**Synchronization base:** `c74de237fb718dfd8db886d39a505db7edbe73e6`  
+**Previous feature head:** `db0920a0fb3820c204c8236eb7bb988afa5325a5`  
 **Review date:** 2026-11-30  
 **Review status:** **POST-SYNCHRONIZATION CI PENDING**
 
@@ -12,9 +12,9 @@
 
 The KPI engine correction cycle validates threshold direction/operator consistency, rejects invalid and future-dated observations, preserves transactional persistence, and enforces the shared server-resolved customer actor contract with permission and assignment-scope checks.
 
-The feature branch has now been synchronized with the latest `main` using a two-parent merge commit. The merge commit has the latest `main` commit as its first parent and the previous feature head as its second parent. The GitHub compare result is **19 commits ahead, 0 behind**; no files changed on both sides since the merge base, so the 21 feature-file changes were applied over the current main tree without overwriting concurrent main changes.
+The feature branch was synchronized with `main` through successive two-parent merge commits. The latest synchronization commit `a921b1fe77648a0acc683bd3e0ffe4a5b4f8e6c9` has `c74de237fb718dfd8db886d39a505db7edbe73e6` as its first parent and the previous feature head as its second parent. The synchronization checks found no overlapping changed paths: the main-side changes were limited to generated `docs/project-control/*` status documents, while the KPI feature changes remained in their own paths.
 
-GitHub Actions CI run #47 passed on the previous feature head `008cd0589bedb4218288ef4019b4ff562ae33c09`, including Prisma validation, workspace typecheck, workspace build and tests. That run predates the synchronization commit. A fresh run on the synchronized head is required before approval.
+GitHub Actions CI run #52 passed on synchronized head `a921b1fe77648a0acc683bd3e0ffe4a5b4f8e6c9`, including Prisma validation, workspace typecheck, workspace build and tests. The run used PR base `ac4eb1630e448698cf8f97bcdca431be3cf72d78`. Since that run, `main` has received only generated project-status document updates; GitHub reports the PR merge state as `clean` and mergeable. A fresh CI run will be required if this audit document itself is updated.
 
 ## 2. Findings and remediation status
 
@@ -61,10 +61,10 @@ GitHub Actions CI run #47 passed on the previous feature head `008cd0589bedb4218
 - Ahead / behind: **19 / 0**
 - The merge commit was created with both parent commits and the feature branch reference was advanced with an expected-head check; no force update was used.
 
-**Remaining automated verification:** run the full CI workflow against the synchronized branch head. The previous green run #47 does not substitute for this run.
+**Current verification:** GitHub Actions CI run #52 passed on synchronized head `a921b1fe77648a0acc683bd3e0ffe4a5b4f8e6c9`. The current PR compare shows the feature branch ahead of `main` with only generated project-status documents on the base side; GitHub's pull-request merge state is `clean`. The full workflow must be rerun if any subsequent commit changes the PR head.
 
 ## 5. Merge decision
 
 The KPI implementation corrections and service-layer authorization are retained. The KPI lifecycle remains internal to the NestJS module in this PR; no HTTP route exposes it before the authentication module supplies a trusted context. The Prisma schema remains a draft derived from the approved ERD, and this PR does not introduce a migration.
 
-**Final approval is pending fresh CI on synchronized head `75e9ecb1a1c6314f1b38fc85154620bc5e6ab6ff`.** Once that workflow passes and the PR diff remains unchanged, the final review can approve this PR.
+**Final approval is pending review of the latest PR head and its successful CI evidence.** The KPI code was verified by CI run #52 on synchronized head `a921b1fe77648a0acc683bd3e0ffe4a5b4f8e6c9`; the remaining base-side differences are generated project-status documents only. If the audit document is changed again, rerun CI on the new head before merging.
