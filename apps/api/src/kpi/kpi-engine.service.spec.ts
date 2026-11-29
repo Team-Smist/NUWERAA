@@ -361,6 +361,28 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(result.statusCode).toBe(KpiStatusCode.ON_TRACK);
     });
 
+    it('F-04: should reject future-dated observations instead of treating negative age as fresh', () => {
+      const result = engine.evaluate({
+        assignment: mockAssignment,
+        target: mockTargetHigherIsBetter,
+        definitionVersion: mockDefinitionVersion,
+        periodStart,
+        periodEnd,
+        periodType: KpiPeriodType.MONTHLY,
+        evaluationTime: new Date('2026-03-31T23:59:59Z'),
+        observations: [
+          { variableAlias: 'revenue', value: 100, recordedAt: new Date('2026-03-15T12:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-04-01T00:00:00Z') },
+        ],
+      });
+
+      expect(result.outcome).toBe(KpiCalculationOutcome.PROCESSING_ERROR);
+      expect(result.statusCode).toBe(KpiStatusCode.NO_DATA);
+      expect(result.calculatedValue).toBeNull();
+      expect(result.breach).toBeNull();
+      expect(result.reason).toContain('Future-dated observation rejected');
+    });
+
     // F-03: Threshold evaluation for HIGHER_IS_BETTER
     it('F-03: should evaluate ON_TRACK, WARNING, and CRITICAL thresholds actively (HIGHER_IS_BETTER)', () => {
       const baseRequest: KPIEvaluationRequest = {
@@ -517,6 +539,7 @@ describe('KPI Engine & DSL Parser Suite', () => {
       // Exclusive target
       const exclusiveTarget: KPITarget = {
         ...inclusiveTarget,
+        comparisonOperator: '>',
         inclusive: false,
       };
       // Value exactly at target: 100 -> WARNING when exclusive (must strictly exceed target)
@@ -545,6 +568,7 @@ describe('KPI Engine & DSL Parser Suite', () => {
 
       const exclusiveLower: KPITarget = {
         ...inclusiveLower,
+        comparisonOperator: '<',
         inclusive: false,
       };
       // Exactly at target: 10 -> WARNING when exclusive (must strictly stay below target)
@@ -591,6 +615,26 @@ describe('KPI Engine & DSL Parser Suite', () => {
       expect(engine.evaluateThresholdStatus(120, percentageTargetLower).statusCode).toBe(KpiStatusCode.WARNING);
       // 130 > 125 -> CRITICAL
       expect(engine.evaluateThresholdStatus(130, percentageTargetLower).statusCode).toBe(KpiStatusCode.CRITICAL);
+    });
+
+    it('F-03: should reject conflicting direction/operator and invalid threshold configurations', () => {
+      expect(() => engine.evaluateThresholdStatus(90, {
+        ...mockTargetHigherIsBetter,
+        direction: 'LOWER_IS_BETTER',
+      })).toThrow(/conflicts with direction/);
+
+      expect(() => engine.evaluateThresholdStatus(90, {
+        ...mockTargetHigherIsBetter,
+        warningThreshold: 55,
+        criticalThreshold: 80,
+      })).toThrow(/threshold ordering/);
+
+      expect(() => engine.evaluateThresholdStatus(90, {
+        ...mockTargetHigherIsBetter,
+        thresholdMode: ThresholdMode.PERCENTAGE,
+        warningThreshold: 10,
+        criticalThreshold: 101,
+      })).toThrow(/between 0 and 100 percent/);
     });
   });
 
