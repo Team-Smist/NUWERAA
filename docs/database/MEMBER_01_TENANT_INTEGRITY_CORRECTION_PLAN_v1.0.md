@@ -137,14 +137,15 @@ For every canonical relationship pair, record:
 11. Responsible member and reviewers.
 12. Evidence URL/commit/CI run and status.
 
-Permitted provisional dispositions:
+Permitted provisional dispositions (the classification prefix must match the corresponding row classification above):
 - `EXISTING_COMPOSITE_FK — DB_UNVERIFIED`
 - `FK_OWNERSHIP_INHERITANCE — REVIEW_REQUIRED`
 - `SERVICE_SCOPE_CHECK — CODE_UNVERIFIED`
 - `CROSS_PARENT_CONSISTENCY — DESIGN_REQUIRED`
+- `CROSS_PARENT_TENANT_CONSISTENCY — DESIGN_REQUIRED`
 - `SUPPORT_TICKET_TENANT_BRIDGE — DESIGN_RECORDED / IMPLEMENTATION_PENDING`
 - `AUDIT_EVENT_ACTOR_SCOPE — DECISION_RECORDED / IMPLEMENTATION_PENDING`
-- `PLATFORM_IDENTITY_SCOPE — OWNER_REVIEW_REQUIRED`
+- `PLATFORM_SCOPE_VALIDATION — OWNER_REVIEW_REQUIRED`
 - `NOT_TENANT_SENSITIVE — JUSTIFICATION_REQUIRED`
 
 Do not mark any item APPROVED, IMPLEMENTED or VERIFIED without explicit decision/evidence. Do not prescribe a trigger for a simple ownership-inheritance edge without demonstrating why service checks/FKs are insufficient. Do not add tenant columns, generic triggers, RLS or a new abstraction without an explicit approved design change.
