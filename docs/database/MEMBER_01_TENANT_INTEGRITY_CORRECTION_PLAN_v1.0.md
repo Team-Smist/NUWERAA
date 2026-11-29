@@ -32,7 +32,7 @@ The following rows belong to Member 01's Identity, Access, Organization and Tena
 
 | # | Child model | Relation / FK | Parent | Required ownership or consistency check | Initial classification |
 |---:|---|---|---|---|---|
-| 1 | RoleAssignment | userByUserId / userId | User | Assigned role belongs to the same organization as the subject user | FK_OWNERSHIP_INHERITANCE |
+| 1 | RoleAssignment | userByUserId / userId | User | The RoleAssignment belongs to the referenced customer User; the User.organizationId is the authoritative organization ownership path for this role assignment. No second organization-bearing parent exists on this relation to compare. | FK_OWNERSHIP_INHERITANCE |
 | 2 | RoleAssignment | userByAssignedByUserId / assignedByUserId | User | Optional assigner belongs to the subject user's organization | CROSS_PARENT_CONSISTENCY |
 | 3 | RoleAssignmentScope | organizationUnitByOrganizationUnitId / organizationUnitId | OrganizationUnit | Scope unit organization equals the organization of the RoleAssignment's subject user | CROSS_PARENT_CONSISTENCY |
 | 4 | CustomerInvitationScope | customerInvitationByInvitationId / invitationId | CustomerInvitation | Scope row inherits the invitation's organization | FK_OWNERSHIP_INHERITANCE |
@@ -86,6 +86,17 @@ These are outside the 61 no-tenant-key subset. They must be included in Member 0
 | AdminCoverageAssignment | userByCreatedByUserId / createdByUserId + organizationId | User | Creator belongs to coverage organization | Composite Prisma relation declared |
 | OrganizationUnit | parentUnit / parentUnitId + organizationId | OrganizationUnit | Parent unit belongs to same organization | Nullable self composite relation declared |
 | Team | organizationUnitByOrganizationUnitId / organizationUnitId + organizationId | OrganizationUnit | Team's unit belongs to Team organization | Composite Prisma relation declared |
+
+### 4.1 Additional AdminCoverageAssignment ownership-chain checks (two rows; not composite relations)
+
+The following two independent single-field relations are also present in the current Prisma schema. They are additional ownership-chain reviews and must not be counted as part of the six composite relations above.
+
+| Child model | Relation / FK | Parent | Required consistency check | Initial classification |
+|---|---|---|---|---|
+| AdminCoverageAssignment | roleAssignmentByAbsentAdminRoleAssignmentId / absentAdminRoleAssignmentId | RoleAssignment | Resolve RoleAssignment.userId → User.organizationId and require it to equal AdminCoverageAssignment.organizationId | CROSS_PARENT_CONSISTENCY |
+| AdminCoverageAssignment | roleAssignmentByCoveringAdminRoleAssignmentId / coveringAdminRoleAssignmentId | RoleAssignment | Resolve RoleAssignment.userId → User.organizationId and require it to equal AdminCoverageAssignment.organizationId | CROSS_PARENT_CONSISTENCY |
+
+A valid FK to either RoleAssignment proves only that the referenced role-assignment row exists. It does not prove that its subject User belongs to the AdminCoverageAssignment organization. Review both paths independently; do not infer that checking one role assignment validates the other. The relevant role, status, effective dates and coverage eligibility remain separate business-rule/backend authorization checks.
 
 The presence of these Prisma declarations is not evidence that PostgreSQL constraints have been installed. Inspect generated migration SQL only after the migration design is approved and only replay against a disposable database.
 
