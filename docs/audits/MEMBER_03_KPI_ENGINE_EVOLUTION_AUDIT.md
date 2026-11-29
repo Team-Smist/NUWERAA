@@ -2,7 +2,7 @@
 
 **PR:** [#36](https://github.com/Team-Smist/NUWERAA/pull/36)  
 **Branch:** `feature/member-03-kpi-engine-lifecycle`  
-**Code revision reviewed:** `457fc6559bf5985d19f9791e5b653f5e25f39e53`  
+**Code revision reviewed:** `755928a54fd249c1d7fc4e91aac24092deb21e68`  
 **Review date:** 2026-11-30  
 **Review status:** **CHANGES REQUIRED — NOT READY TO MERGE**
 
@@ -12,7 +12,7 @@ This report supersedes earlier merge-readiness statements in this file. Historic
 
 The latest corrections add deterministic threshold configuration validation, reject invalid/future-dated observations, and enforce server-resolved customer actor permissions and assignment scopes at the KPI lifecycle service layer.
 
-The current revision has **not yet received a fresh CI run** after these changes. The previous successful CI result applies to an earlier revision and must not be reused as verification for this commit.
+The current code revision completed **GitHub Actions CI run #46 successfully**. The run passed Prisma schema validation, workspace typecheck, workspace build and the full configured test step. This verification applies to commit `755928a54fd249c1d7fc4e91aac24092deb21e68`.
 
 ## 2. Findings and remediation status
 
@@ -20,7 +20,7 @@ The current revision has **not yet received a fresh CI run** after these changes
 |---|---|---|
 | F-01 — Role + Scope + Permission authorization | **Partially addressed** | Lifecycle service now requires `ResolvedCustomerActorContext`, checks `ADMINISTER` for evaluation and `VIEW` for history, validates organization membership, and enforces role-specific assignment scope. The PR still has no authenticated KPI controller/API boundary. Any future endpoint must receive this context only from the server-side authentication/authorization guard, never from request input. |
 | F-02 — KPIBreach immutability | **Service path verified** | `KpiBreachService` creates new breach rows only; no update/upsert/delete mutation was found in the PR's changed implementation files. Alert lifecycle remains separate. This is application-path verification, not a database trigger guarantee. |
-| F-03 — Direction/operator and threshold consistency | **Corrected; CI pending** | Direction is authoritative; supported comparison operators must match direction and inclusivity. Threshold values must be finite, percentage values must be within 0–100, and threshold ordering is validated. Invalid configuration is returned as a processing error rather than a KPI performance status. |
+| F-03 — Direction/operator and threshold consistency | **Corrected; CI passed** | Direction is authoritative; supported comparison operators must match direction and inclusivity. Threshold values must be finite, percentage values must be within 0–100, and threshold ordering is validated. Invalid configuration is returned as a processing error rather than a KPI performance status. |
 | F-04 — Future-dated observations | **Corrected; CI pending** | Invalid timestamps and observations later than `evaluationTime` are rejected as processing errors before freshness or formula evaluation. Regression tests were added. |
 | F-05 — Canonical schema version | **Declaration corrected; model reconciliation open** | The unapproved v1.5 canonical-version claim was removed from the schema header. The physical schema still requires reconciliation against the project's approved canonical model before schema/migration approval. No migration was generated or applied. |
 | F-06 — Transactional persistence | **Existing implementation retained** | Observation, status, breach and audit persistence remain inside one Prisma transaction; write failures propagate. |
@@ -45,6 +45,8 @@ The current revision has **not yet received a fresh CI run** after these changes
   - Adds missing-permission and out-of-scope regression tests for evaluation and history access.
 - `prisma/schema.prisma`
   - Removes the unsupported canonical-version declaration and explicitly marks the schema as an implementation draft pending reconciliation.
+- `apps/api/src/kpi/kpi-evaluation-lifecycle.service.ts`
+  - Requires the exact allowlisted system actor key before accepting an internal system execution context.
 - `docs/audits/MEMBER_03_KPI_ENGINE_EVOLUTION_AUDIT.md`
   - Replaces stale merge-ready conclusions and machine-specific file links with this portable review record.
 
@@ -52,8 +54,8 @@ The current revision has **not yet received a fresh CI run** after these changes
 
 The feature branch is still diverged from `main`. The latest comparison after the correction commits reports:
 
-- **14 commits ahead**
-- **25 commits behind**
+- **17 commits ahead**
+- **28 commits behind**
 - **Comparison status: diverged**
 
 The branch must be synchronized with the latest `main` using the repository's agreed merge/rebase workflow. This review environment does not provide a safe branch-update operation that can resolve the package lockfile, Prisma schema, application module and other concurrent changes without a local conflict-resolution and test cycle. No force update or speculative merge was performed.
@@ -70,6 +72,6 @@ Before merge, the owner must:
 
 **REQUEST CHANGES — DO NOT MERGE THIS REVISION YET.**
 
-The threshold and observation corrections have been committed, and service-layer permission/scope enforcement has been added. However, a fresh CI run is not available for the new revision, the API authentication boundary is not present in this PR, canonical schema reconciliation remains open, and the branch is 25 commits behind `main`.
+The threshold and observation corrections have been committed, and CI run #46 passed on the reviewed code revision. Service-layer permission/scope enforcement has been added. However, the authenticated API boundary is not present in this PR, canonical schema reconciliation remains open, and the branch is 28 commits behind `main`.
 
 A green CI run from an earlier commit, or GitHub's mergeable flag alone, is not sufficient evidence for approval.
