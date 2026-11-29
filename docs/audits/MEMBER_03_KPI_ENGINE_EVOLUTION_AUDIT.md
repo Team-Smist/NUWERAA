@@ -1,127 +1,75 @@
-# Member 03 — KPI Engine & Lifecycle Persistence Evolution Audit Report
+# Member 03 — KPI Engine & Lifecycle Persistence Review
 
-**Branch Audited:** `feature/member-03-kpi-engine-lifecycle`  
-**Commit Range:** `a5aee79` (Initial PR #36) $\rightarrow$ `5261476` (Merged Head)  
-**Target Scope:** `apps/api/src/kpi/`, `apps/api/src/prisma/`, and matching `.spec.ts` suites  
-**Issue / PR Reference:** GitHub Issue #27 / PR #36  
-**Audit Date:** 2026-11-29  
-**Final Verdict:** **READY FOR MERGE TO `main` (51/51 API Jest Tests + 10/10 Root Contract Tests Passing, 0 TypeScript Errors)**
+**PR:** [#36](https://github.com/Team-Smist/NUWERAA/pull/36)  
+**Branch:** `feature/member-03-kpi-engine-lifecycle`  
+**Code revision reviewed:** `457fc6559bf5985d19f9791e5b653f5e25f39e53`  
+**Review date:** 2026-11-30  
+**Review status:** **CHANGES REQUIRED — NOT READY TO MERGE**
 
----
+This report supersedes earlier merge-readiness statements in this file. Historical commit references below are retained only as implementation history; they are not evidence that the current PR head is approved.
 
-## 1. Executive Summary
+## 1. Current review summary
 
-Between the initial baseline implementation (`a5aee79`) and the current merged head (`5261476`), the Member 03 KPI Engine and Lifecycle Persistence subsystem underwent three rigorous code-review hardening cycles (**PR #36 Initial $\rightarrow$ Re-review 1 $\rightarrow$ Re-review 2 $\rightarrow$ Final Green 3rd Re-review**). Across `apps/api/src/kpi/` and `apps/api/src/prisma/`, **10 files** were refined with **1,353 insertions** and **416 deletions**.
+The latest corrections add deterministic threshold configuration validation, reject invalid/future-dated observations, and enforce server-resolved customer actor permissions and assignment scopes at the KPI lifecycle service layer.
 
-### Key Metrics & Stability Assessment
-| Metric | Initial Baseline (`a5aee79`) | Current Head (`5261476`) | Delta / Improvement |
-|---|---|---|---|
-| **API Jest Test Suites** | 2 suites | 3 suites (`kpi-engine`, `kpi-evaluation-lifecycle`, `prisma.service`) | +1 dedicated DB startup suite |
-| **API Jest Unit/Integration Tests** | 32 passing | **51/51 passing** | +19 hardening & boundary tests (+59.4%) |
-| **Root Contract/Integration Tests** | 10 passing | **10/10 passing** | Maintained 100% pass rate |
-| **TypeScript Typecheck (4 Workspaces)** | Clean | **0 errors** | Full strictness preserved |
-| **Critical / High Review Findings** | 8 open (F-01 to F-08) | **0 open (8/8 resolved)** | 100% remediation |
-| **System Stability & Readiness Score** | Baseline Draft | **98 / 100 (Production-Ready)** | Hardened fail-fast, atomic Tx, strict tenant context |
+The current revision has **not yet received a fresh CI run** after these changes. The previous successful CI result applies to an earlier revision and must not be reused as verification for this commit.
 
----
+## 2. Findings and remediation status
 
-## 2. PR #36 Iteration Timeline & Commit Progression
+| Finding | Current status | Evidence / remaining gate |
+|---|---|---|
+| F-01 — Role + Scope + Permission authorization | **Partially addressed** | Lifecycle service now requires `ResolvedCustomerActorContext`, checks `ADMINISTER` for evaluation and `VIEW` for history, validates organization membership, and enforces role-specific assignment scope. The PR still has no authenticated KPI controller/API boundary. Any future endpoint must receive this context only from the server-side authentication/authorization guard, never from request input. |
+| F-02 — KPIBreach immutability | **Service path verified** | `KpiBreachService` creates new breach rows only; no update/upsert/delete mutation was found in the PR's changed implementation files. Alert lifecycle remains separate. This is application-path verification, not a database trigger guarantee. |
+| F-03 — Direction/operator and threshold consistency | **Corrected; CI pending** | Direction is authoritative; supported comparison operators must match direction and inclusivity. Threshold values must be finite, percentage values must be within 0–100, and threshold ordering is validated. Invalid configuration is returned as a processing error rather than a KPI performance status. |
+| F-04 — Future-dated observations | **Corrected; CI pending** | Invalid timestamps and observations later than `evaluationTime` are rejected as processing errors before freshness or formula evaluation. Regression tests were added. |
+| F-05 — Canonical schema version | **Declaration corrected; model reconciliation open** | The unapproved v1.5 canonical-version claim was removed from the schema header. The physical schema still requires reconciliation against the project's approved canonical model before schema/migration approval. No migration was generated or applied. |
+| F-06 — Transactional persistence | **Existing implementation retained** | Observation, status, breach and audit persistence remain inside one Prisma transaction; write failures propagate. |
+| F-07 — Trusted actor identity | **Partially addressed** | Customer context is now the shared resolved actor contract; actor membership is checked against the organization and audit actor identity is taken from `actorId`. API guard construction and integration must still be verified when the identity module is integrated. |
+| F-08 — Payment mock production isolation | **Existing implementation retained** | Production guards remain in the mock provider and module registration. Fresh CI verification is still required. |
 
-1. **`a5aee79`** — *Initial PR #36 Baseline*: Implemented restricted KPI DSL parser (`kpi-dsl.parser.ts`), deterministic evaluation engine (`kpi-engine.service.ts`), lifecycle persistence (`kpi-evaluation-lifecycle.service.ts`), breach service (`kpi-breach.service.ts`), and PayHere payment mock (`kpi-payment-mock.service.ts`).
-2. **`dbd011b` / `b4d0a36`** — *Review 1 & CI Prisma Resilience*: Addressed initial PR #36 findings F-01 through F-08 and handled ungenerated `PrismaClient` binaries in CI test runs.
-3. **`609774e`** — *Re-review 1/2 Remediation*: Converted `KPIBreach` to immutable records (F-02), added strict in-period observation filtering (F-04), enforced `AuditEvent` atomic `$transaction` persistence (F-06), and added actor user validation (F-07).
-4. **`ed6d499`** — *Re-review 2 CI Prisma Fix*: Isolated test-only `PrismaClient` wrapper strictly to Jest test scope (`NODE_ENV === 'test'` / `JEST_WORKER_ID`) while maintaining runtime fail-fast guarantees.
-5. **`f49d999`** — *3rd Re-review Blockers Resolution (Final Green)*:
-   - Fixed `HIGHER_IS_BETTER` & `LOWER_IS_BETTER` warning/critical boundary logic (F-03).
-   - Made `EvaluationExecutionContext` mandatory (`AuthenticatedRequestContext | SystemExecutionContext`) with zero parameter overrides (F-07).
-   - Removed all hardcoded `localhost` PostgreSQL fallback connection strings and added credential redaction (F-01 / Issue #1).
-   - Enforced full-period effective-date coverage for both `KPITarget` and `KPIDefinitionVersion` (F-05).
-   - Added `definitionVersionId` to `AuditEvent.metadata` and structured `{ assignmentId, success, result?, error? }` batch outcomes (F-06).
-   - Isolated `KpiPaymentMockService` behind a production-forbidding NestJS dynamic `useFactory` provider in `kpi.module.ts` (F-08).
-6. **`5261476`** — *Merged Head*: Clean merge of `origin/main` into `feature/member-03-kpi-engine-lifecycle`.
+## 3. Code changes made in this correction cycle
 
----
+- `apps/api/src/kpi/kpi-engine.service.ts`
+  - Rejects malformed and future-dated observation timestamps.
+  - Validates KPI direction, comparison operator, inclusivity, threshold mode, finite values, percentage bounds and threshold ordering.
+  - Converts invalid threshold configuration into `PROCESSING_ERROR`.
+- `apps/api/src/kpi/kpi-engine.service.spec.ts`
+  - Adds regression coverage for future observations, direction/operator conflicts, invalid threshold ordering and invalid percentage thresholds.
+  - Aligns exclusive boundary fixtures with their configured comparison operators.
+- `apps/api/src/kpi/kpi-evaluation-lifecycle.service.ts`
+  - Uses the shared `ResolvedCustomerActorContext`.
+  - Requires `ADMINISTER` for user-triggered evaluation and `VIEW` for evaluation-history retrieval.
+  - Enforces assignment scope for Super Admin, Admin, Team Leader and Member contexts.
+  - Restricts tenant batch evaluation and audit-history retrieval to authorized assignments for customer actors.
+- `apps/api/src/kpi/kpi-evaluation-lifecycle.spec.ts`
+  - Adds missing-permission and out-of-scope regression tests for evaluation and history access.
+- `prisma/schema.prisma`
+  - Removes the unsupported canonical-version declaration and explicitly marks the schema as an implementation draft pending reconciliation.
+- `docs/audits/MEMBER_03_KPI_ENGINE_EVOLUTION_AUDIT.md`
+  - Replaces stale merge-ready conclusions and machine-specific file links with this portable review record.
 
-## 3. Architectural Evolution (Before vs. After)
+## 4. Branch synchronization and verification gates
 
-| Finding | Area | Before (`a5aee79` Initial Baseline) | After (`5261476` Final Merged Head) |
-|---|---|---|---|
-| **F-01** | **Prisma & DB Layer** (`prisma.service.ts`) | Silently fell back to a runtime stub/proxy or hardcoded `localhost` connection string when client/DB was unavailable. | **Fail-fast startup**: Throws fatal `Error` if real `PrismaClient` cannot load or `DATABASE_URL` is missing outside Jest test scope; redacts credentials (`://***:***@`); throws fatal `Error` if `$connect()` fails in `onModuleInit()`. |
-| **F-02** | **Breach Lifecycle** (`kpi-breach.service.ts`) | Mutated existing `KPIBreach` rows via `.update()`/`.upsert()` for ongoing breaches. | **Immutable audit model**: Every detected `WARNING`/`CRITICAL` breach creates a distinct, immutable `KPIBreach` row via `tx.kPIBreach.create()`; `.update()`/`.upsert()` are never called. Alert state belongs strictly to `Alert`. |
-| **F-03** | **Threshold Engine** (`kpi-engine.service.ts`) | `effectiveWarning` was computed but not actively evaluated in `evaluateThresholdStatus()`, causing boundary inconsistencies. | Actively evaluates `targetValue`, `effectiveWarning`, and `effectiveCritical` across both `HIGHER_IS_BETTER` and `LOWER_IS_BETTER` with exact `inclusive`/`exclusive` logic for `ABSOLUTE` and `PERCENTAGE` modes. |
-| **F-04** | **Observation Filtering** (`kpi-engine.service.ts`) | Used all passed observations for formula evaluation if at least one observation fell in-period. | Strictly filters observations to `periodStart <= recordedAt <= periodEnd` **before** building formula variable vectors, preventing out-of-period data contamination. |
-| **F-05** | **Effective Date Coverage** (`kpi-evaluation-lifecycle.service.ts`) | Matched targets/versions using partial overlap (`effFrom <= pEnd && effTo >= pStart`). | Enforces **full-period coverage** (`effFrom <= pStart && (!effTo || effTo >= pEnd)`), rejecting partial coverage, overlapping configurations, or missing targets with `ProcessingError`. |
-| **F-06** | **Transactions & Batch Outcomes** (`kpi-evaluation-lifecycle.service.ts`) | Separate non-transactional writes; swallowed breach/audit errors; `evaluateTenantAssignments()` dropped failed items; `definitionVersionId` missing from `AuditEvent.metadata`. | Atomic `prisma.$transaction()` wrapping `KPIObservation`, `KPIStatus`, `KPIBreach`, and `AuditEvent`; errors bubble up cleanly; `definitionVersionId` persisted in `AuditEvent.metadata`; batch evaluation returns `TenantAssignmentEvaluationOutcome[]`. |
-| **F-07** | **Multi-Tenant Identity Context** (`kpi-evaluation-lifecycle.service.ts`) | Accepted optional `tenantId` / `actorUserId` caller overrides, creating spoofing risk. | **Mandatory `context: EvaluationExecutionContext`** (`AuthenticatedRequestContext` or `SystemExecutionContext`); extracts `tenantId`, `organizationId`, and `actorUserId` exclusively from context; system runs enforce `actorDomain: 'SYSTEM'` and `actorUserId: null`. |
-| **F-08** | **Mock Provider Isolation** (`kpi.module.ts`, `kpi-payment-mock.service.ts`) | `KpiPaymentMockService` was registered as a standard class provider with no production guard. | Protected at both DI module registration (`useFactory` throwing in `NODE_ENV === 'production'`) and class constructor levels. |
+The feature branch is still diverged from `main`. The latest comparison after the correction commits reports:
 
----
+- **14 commits ahead**
+- **25 commits behind**
+- **Comparison status: diverged**
 
-## 4. Deep-Dive Technical Verification (F-01 through F-08)
+The branch must be synchronized with the latest `main` using the repository's agreed merge/rebase workflow. This review environment does not provide a safe branch-update operation that can resolve the package lockfile, Prisma schema, application module and other concurrent changes without a local conflict-resolution and test cycle. No force update or speculative merge was performed.
 
-### F-01: Prisma Client Fail-Fast & Credential Redaction
-- **Implementation:** [`PrismaService`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/prisma/prisma.service.ts#L122-L295)
-  - `loadPrismaClientClass()` resolves `@prisma/client` or Prisma 7 generated client paths.
-  - `initDelegates()` throws immediately outside test environments (`!isTestEnvironment()`) if `PrismaClientClass` is missing or `DATABASE_URL` is unset — zero hardcoded `localhost` fallbacks remain.
-  - `redactCredentials()` masks `://user:pass@` to `://***:***@` in all instantiation and connection error messages.
-  - `onModuleInit()` halts startup if `isTestFallback` is active outside `NODE_ENV === 'test'` or if `this.client.$connect()` fails.
-- **Test Assertions:** [`prisma.service.spec.ts`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/prisma/prisma.service.spec.ts) verifies missing `DATABASE_URL` failure, missing `PrismaClient` failure, credential redaction, and `onModuleInit()` connection failure.
+Before merge, the owner must:
 
-### F-02: Immutable `KPIBreach` Creation
-- **Implementation:** [`KpiBreachService.handleBreachLifecycle`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-breach.service.ts#L62-L145)
-  - Suppresses breaches on `NO_DATA`, `STALE`, and `ON_TRACK` (`action: 'NONE'`).
-  - Uses transactional context `tx ?? this.prisma` to execute `db.kPIBreach.create(...)` for `WARNING` and `CRITICAL` statuses without ever calling `.update()` or `.upsert()`.
-- **Test Assertions:** [`kpi-evaluation-lifecycle.spec.ts`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-evaluation-lifecycle.spec.ts#L455-L505) explicitly asserts `expect(prismaMock.kPIBreach.create).toHaveBeenCalledTimes(1)` and `expect(prismaMock.kPIBreach.update).not.toHaveBeenCalled()`.
+1. Synchronize `feature/member-03-kpi-engine-lifecycle` with the latest `main`.
+2. Resolve conflicts while preserving the reviewed KPI corrections and the approved canonical model.
+3. Confirm the KPI lifecycle is invoked only with a server-resolved actor context; do not expose an unauthenticated controller.
+4. Run workspace typecheck, build, API Jest tests, root tests, Prisma validation and the full GitHub Actions workflow on the final synchronized head.
+5. Review the final commit and confirm all checks pass.
 
-### F-03: Deterministic Threshold Boundary Evaluation
-- **Implementation:** [`KpiEngineService.evaluateThresholdStatus`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-engine.service.ts#L390-L508)
-  - Evaluates `meetsTarget` (`ON_TRACK`), `passesWarning` (`WARNING`), and `passesCritical` (`CRITICAL` when `!passesCritical`, otherwise `WARNING` between warning and critical) using exact `inclusive` (`>=`/`<=`) vs exclusive (`>`/`<`) comparisons.
-- **Test Assertions:** [`kpi-engine.service.spec.ts`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-engine.service.spec.ts#L364-L610) covers exact hits, mid-band values, critical breaches, and `PERCENTAGE` mode for both `HIGHER_IS_BETTER` and `LOWER_IS_BETTER`.
+## 5. Final decision
 
-### F-04: Strict In-Period Observation Filtering
-- **Implementation:** [`KpiEngineService.evaluate`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-engine.service.ts#L188-L221)
-  - Filters observations strictly to `t >= startTs && t <= endTs` prior to variable aggregation; missing in-period observations fall back to `NO_DATA` without triggering breaches.
-- **Test Assertions:** [`kpi-engine.service.spec.ts`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-engine.service.spec.ts#L331-L361) verifies that contaminating past/future observations (`10000`, `50000`) are excluded from `SUM(revenue) / COUNT(orders)`.
+**REQUEST CHANGES — DO NOT MERGE THIS REVISION YET.**
 
-### F-05: Full-Period Effective Date Coverage
-- **Implementation:** [`KpiEvaluationLifecycleService.evaluateAssignment`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-evaluation-lifecycle.service.ts#L193-L256)
-  - Validates `effFrom <= pStart && (effTo === null || effTo >= pEnd)` for both `KPIDefinitionVersion` and `KPITarget`.
-  - Rejects overlapping configurations, partial period coverage, or missing targets with `ProcessingError` (`TargetNotFoundError extends ProcessingError`).
-- **Test Assertions:** [`kpi-evaluation-lifecycle.spec.ts`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-evaluation-lifecycle.spec.ts#L280-L345, L616-L650) verifies rejections for overlapping and mid-period partial targets/versions.
+The threshold and observation corrections have been committed, and service-layer permission/scope enforcement has been added. However, a fresh CI run is not available for the new revision, the API authentication boundary is not present in this PR, canonical schema reconciliation remains open, and the branch is 25 commits behind `main`.
 
-### F-06: Atomic `$transaction` Persistence & Structured Batch Outcomes
-- **Implementation:** [`KpiEvaluationLifecycleService`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-evaluation-lifecycle.service.ts#L349-L615)
-  - Wraps `tx.kPIObservation.create`, `tx.kPIStatus.upsert`, `breachService.handleBreachLifecycle(..., tx)`, and `tx.auditEvent.create` inside `this.prisma.$transaction(...)`.
-  - Persists `definitionVersionId` in `AuditEvent.metadata` and retrieves it in `getEvaluationRuns()`.
-  - `evaluateTenantAssignments()` returns `TenantAssignmentEvaluationOutcome[]` (`{ assignmentId, success, result?, error? }`).
-- **Test Assertions:** [`kpi-evaluation-lifecycle.spec.ts`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-evaluation-lifecycle.spec.ts#L507-L545, L652-L686) verifies transaction error bubbling, structured succeeded/failed batch results, and `definitionVersionId` retrieval from `AuditEvent`.
-
-### F-07: Mandatory Execution Context & Actor Identity Enforcement
-- **Implementation:** [`KpiEvaluationLifecycleService.evaluateAssignment`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-evaluation-lifecycle.service.ts#L26-L165)
-  - Requires `context: EvaluationExecutionContext` (`AuthenticatedRequestContext | SystemExecutionContext`).
-  - User evaluations validate `context.organizationId === organization.id` and `prisma.user.findFirst({ where: { id: context.actorUserId, organizationId: organization.id } })`.
-  - System evaluations require `{ isSystemJob: true, systemActorKey: 'kpi-engine-evaluation-lifecycle', tenantId }` and force `actorDomain: 'SYSTEM'` and `actorUserId: null`.
-- **Test Assertions:** [`kpi-evaluation-lifecycle.spec.ts`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-evaluation-lifecycle.spec.ts#L549-L614) verifies `CUSTOMER` vs `SYSTEM` audit identities and `TenantIsolationViolationError` on cross-org/foreign-user spoofing.
-
-### F-08: Mock Provider Production Isolation
-- **Implementation:** [`KpiModule`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi.module.ts#L13-L22) & [`KpiPaymentMockService`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-payment-mock.service.ts#L55-L64)
-  - Dynamic `useFactory` provider in `KpiModule` and constructor guard in `KpiPaymentMockService` both throw fatal errors if `process.env.NODE_ENV === 'production'`.
-- **Test Assertions:** [`kpi-engine.service.spec.ts`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-engine.service.spec.ts#L899-L925) verifies both direct instantiation rejection and NestJS module compilation rejection in `production` mode.
-
----
-
-## 5. Security & Multi-Tenancy Compliance
-
-- **Zero Arbitrary Code Execution:** [`KpiDslParser`](file:///d:/NUWEERAAAA/Nuweraa%20V1.5/NUWERAA/apps/api/src/kpi/kpi-dsl.parser.ts) strictly forbids `eval`, `Function`, `require`, `import`, `process`, `global`, and prototype properties; only `+`, `-`, `*`, `/`, `()`, and `SUM`/`AVG`/`MIN`/`MAX`/`COUNT` are parsed into AST nodes.
-- **Strict Tenant & Actor Isolation:** All lifecycle queries resolve `Organization` by `context.tenantId` and scope `KPIAssignment` by `organizationId`. Caller parameter overrides for `tenantId` or `actorUserId` are eliminated at the TypeScript type level.
-- **Fail-Fast Database & Secret Safety:** No hardcoded database URLs exist; credential strings are redacted before logging; production startup halts immediately if `DATABASE_URL` or `PrismaClient` is missing or if mock payment services are loaded.
-- **AI & Tenant Ownership Boundaries:** KPI truth is 100% deterministic; AI remains strictly downstream/advisory, and `Tenant` lifecycle state is never mutated by Member 03 services.
-
----
-
-## 6. Impact Assessment & Merge Readiness
-
-Member 03's KPI Engine and Lifecycle Persistence module establishes a deterministic, auditable, and multi-tenant-safe foundation for NUWERAA:
-- **Downstream Enablement (Member 04 Alerts & Reports):** Atomic `KPIObservation`, `KPIStatus`, and immutable `KPIBreach` persistence provides reliable event records for alert escalation, root-cause tracking, and reporting without false positives on missing/stale data.
-- **Cross-Cutting Integrity (Member 01 Tenant Isolation):** Mandatory `EvaluationExecutionContext` and `AuditEvent` logging align directly with NUWERAA's tenant-isolation and auditability invariants.
-- **Merge Verdict:** All 51 API Jest tests, 10 root contract/integration tests, and 4-workspace TypeScript checks pass cleanly at commit `5261476`. `feature/member-03-kpi-engine-lifecycle` is **verified ready for merge into `main`**.
+A green CI run from an earlier commit, or GitHub's mergeable flag alone, is not sufficient evidence for approval.
