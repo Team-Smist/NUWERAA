@@ -1,0 +1,146 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { randomUUID } from 'crypto';
+import { PrismaService } from '../prisma/prisma.service';
+import {
+  KpiStatusCode,
+  KPITarget,
+  KPIObservation,
+  BreachLifecycleResult,
+} from './kpi.types';
+
+@Injectable()
+export class KpiBreachService {
+  private readonly logger = new Logger(KpiBreachService.name);
+
+  constructor(private readonly prisma: PrismaService) {}
+
+  /**
+   * Deterministically identifies whether a status represents a threshold breach.
+   * Invariant: NO_DATA, STALE, and PROCESSING_ERROR never constitute breaches.
+   */
+  public detectBreach(params: {
+    status: KpiStatusCode;
+    target: KPITarget;
+    calculatedValue: number | null;
+  }): {
+    isBreached: boolean;
+    breachType: 'WARNING' | 'CRITICAL' | null;
+    reason?: string;
+  } {
+    const { status } = params;
+
+    if (status === KpiStatusCode.WARNING) {
+      return {
+        isBreached: true,
+        breachType: 'WARNING',
+        reason: 'Value breached warning threshold',
+      };
+    }
+
+    if (status === KpiStatusCode.CRITICAL) {
+      return {
+        isBreached: true,
+        breachType: 'CRITICAL',
+        reason: 'Value breached critical threshold',
+      };
+    }
+
+    return {
+      isBreached: false,
+      breachType: null,
+      reason: `No breach for status ${status}`,
+    };
+  }
+
+  /**
+   * Manages the persistence of immutable KPI breaches:
+   * - Every detected breach MUST create an immutable, distinct new KPIBreach record.
+   * - DO NOT call .update() or .upsert() on existing KPIBreach records.
+   * - State tracking (acknowledgement, escalation, resolution) belongs strictly to canonical Alert entity.
+   * - Prevents breaches on missing (NO_DATA) or stale (STALE) data.
+   */
+  public async handleBreachLifecycle(params: {
+    tenantId: string;
+    assignmentId: string;
+    target: KPITarget;
+    observation: KPIObservation;
+    status: KpiStatusCode;
+    calculatedValue: number | null;
+    configVersion?: string;
+    tx?: any;
+  }): Promise<BreachLifecycleResult> {
+    const {
+      target,
+      observation,
+      status,
+      calculatedValue,
+      configVersion = 'v1.0.0',
+      tx,
+    } = params;
+
+    // Safety Invariant: missing or stale data MUST NOT trigger or persist breaches
+    if (
+      status === KpiStatusCode.NO_DATA ||
+      status === KpiStatusCode.STALE ||
+      status === KpiStatusCode.ON_TRACK ||
+      calculatedValue === null
+    ) {
+      return {
+        breach: null,
+        action: 'NONE',
+        isDuplicatePrevented: false,
+        reason: `No breach created for non-breach status: ${status}`,
+      };
+    }
+
+    const breachDetection = this.detectBreach({
+      status,
+      target,
+      calculatedValue,
+    });
+
+    if (!breachDetection.isBreached || !breachDetection.breachType) {
+      return {
+        breach: null,
+        action: 'NONE',
+        isDuplicatePrevented: false,
+        reason: 'Target is within acceptable bounds',
+      };
+    }
+
+    const breachType = breachDetection.breachType;
+
+    // F-02: Every detected breach creates an immutable, distinct new KPIBreach record.
+    // Use transactional context (tx) if provided; never update or upsert existing breaches.
+    const db = tx ?? this.prisma;
+    const newBreachId = randomUUID();
+    const createdBreach = await db.kPIBreach.create({
+      data: {
+        id: newBreachId,
+        observationId: observation.id,
+        targetId: target.id,
+        breachType,
+        detectedAt: new Date(),
+        configVersion,
+      },
+    });
+
+    this.logger.log(
+      `Created immutable ${breachType} breach ${createdBreach.id} for target ${target.id}`
+    );
+
+    return {
+      breach: {
+        id: createdBreach.id,
+        observationId: createdBreach.observationId,
+        targetId: createdBreach.targetId,
+        breachType: createdBreach.breachType,
+        detectedAt: createdBreach.detectedAt,
+        configVersion: createdBreach.configVersion,
+      },
+      action: 'CREATED',
+      isDuplicatePrevented: false,
+      reason: `New immutable ${breachType} breach registered`,
+    };
+  }
+}
