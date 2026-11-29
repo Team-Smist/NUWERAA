@@ -1,0 +1,225 @@
+# Member 01 — Tenant Integrity Correction Plan v1.0
+
+**Status:** Documentation correction proposal; not implementation evidence.  
+**Baseline reviewed:** GitHub main commit `43a3aaa4d7944a2f5ae115d44da0d9c529ee5a21`; current `prisma/schema.prisma`, tenant-isolation review, correction register, and NUWERAA v1.6.1 Master Engineering Handover.  
+**Owner:** Member 01 / Team Lead.  
+**Scope:** Identity, Access, Organization & Tenant Lifecycle, Shared Foundation, Tenant Integrity.  
+**Safety:** No Prisma schema, SQL, migration, database, API code, or runtime configuration is changed by this document.
+
+## 1. Purpose and governing constraints
+
+This plan corrects the analysis and work allocation gaps identified in the tenant-isolation review. It does not reopen closed Version 1.2 decisions or authorize new tenant columns, generic triggers, RLS, schema changes, or candidate SQL execution.
+
+The Member 01 work pack requires reconciliation of all 156 canonical ERD relationship pairs against the current Prisma schema. The 61-edge inventory is a focused subset of 86 direct relations to parents carrying `organizationId`; it is not the complete system-wide relationship inventory and must not be presented as such.
+
+The 24 Member 01 rows below are the Member 01-owned subset of those 61 edges, based on the model/module ownership boundaries. They are not 24 confirmed vulnerabilities. Each row requires the stated ownership and consistency review.
+
+## 2. Corrected interpretation of the tenant-isolation inventory
+
+| Inventory | Count | Correct interpretation |
+|---|---:|---|
+| Canonical ERD parent-child pairs | 156 | Full reconciliation baseline required by Member 01 work pack |
+| Direct relation edges to parents carrying `organizationId` | 86 | Focused static inspection performed by tenant review |
+| Child rows already carrying `organizationId` and using composite relation candidates | 24 | Prisma declarations only; PostgreSQL installation remains unverified |
+| Child rows carrying neither `organizationId` nor `tenantId` | 61 | Require per-edge ownership-path and enforcement disposition; not all need triggers |
+| Child rows carrying `tenantId` but not `organizationId` | 1 | SupportTicket creator consistency via User → Organization → Tenant |
+
+Do not add these counts together as if they were disjoint relationship universes. Reconcile each canonical ERD pair to the current Prisma relation and record whether it is tenant-sensitive, which ownership path applies, and whether the edge is already represented in the 86-edge review.
+
+## 3. Member 01 ownership allocation — 24 edges from the 61-edge subset
+
+The following rows belong to Member 01's Identity, Access, Organization and Tenant Lifecycle responsibility. The owner field identifies the module owner, not a claim that a vulnerability or fix has already been proven.
+
+| # | Child model | Relation / FK | Parent | Required ownership or consistency check | Initial classification |
+|---:|---|---|---|---|---|
+| 1 | RoleAssignment | userByUserId / userId | User | Assigned role belongs to the same organization as the subject user | FK_OWNERSHIP_INHERITANCE |
+| 2 | RoleAssignment | userByAssignedByUserId / assignedByUserId | User | Optional assigner belongs to the subject user's organization | CROSS_PARENT_CONSISTENCY |
+| 3 | RoleAssignmentScope | organizationUnitByOrganizationUnitId / organizationUnitId | OrganizationUnit | Scope unit organization equals the organization of the RoleAssignment's subject user | CROSS_PARENT_CONSISTENCY |
+| 4 | CustomerInvitationScope | customerInvitationByInvitationId / invitationId | CustomerInvitation | Scope row inherits the invitation's organization | FK_OWNERSHIP_INHERITANCE |
+| 5 | CustomerInvitationScope | organizationUnitByOrganizationUnitId / organizationUnitId | OrganizationUnit | Scope unit organization equals invitation organization | CROSS_PARENT_CONSISTENCY |
+| 6 | CustomerMFAFactor | userByUserId / userId | User | Factor belongs to its customer user; customer identity domain only | FK_OWNERSHIP_INHERITANCE |
+| 7 | CustomerMFARecoveryCode | userByUserId / userId | User | Recovery code belongs to its customer user; store hash only | FK_OWNERSHIP_INHERITANCE |
+| 8 | CustomerAuthSession | userByUserId / userId | User | Session belongs to its customer user and must satisfy MFA/session policy | FK_OWNERSHIP_INHERITANCE |
+| 9 | AdminCoverageScope | adminCoverageAssignmentByCoverageAssignmentId / coverageAssignmentId | AdminCoverageAssignment | Scope row inherits the coverage assignment's organization | FK_OWNERSHIP_INHERITANCE |
+| 10 | AdminCoverageScope | organizationUnitByOrganizationUnitId / organizationUnitId | OrganizationUnit | Scope unit organization equals coverage assignment organization | CROSS_PARENT_CONSISTENCY |
+| 11 | AdminCoveragePermission | adminCoverageAssignmentByCoverageAssignmentId / coverageAssignmentId | AdminCoverageAssignment | Permission row inherits coverage assignment ownership | FK_OWNERSHIP_INHERITANCE |
+| 12 | TeamLeaderAssignment | teamByTeamId / teamId | Team | Assignment is attached to the owning Team | FK_OWNERSHIP_INHERITANCE |
+| 13 | TeamLeaderAssignment | userByTeamLeaderUserId / teamLeaderUserId | User | Team Leader user organization equals Team organization | CROSS_PARENT_CONSISTENCY |
+| 14 | TeamLeaderAssignment | userByAssignedByUserId / assignedByUserId | User | Optional assigning user belongs to Team organization and has authority | CROSS_PARENT_CONSISTENCY |
+| 15 | TeamMembership | teamByTeamId / teamId | Team | Membership is attached to the owning Team | FK_OWNERSHIP_INHERITANCE |
+| 16 | TeamMembership | userByMemberUserId / memberUserId | User | Member organization equals Team organization | CROSS_PARENT_CONSISTENCY |
+| 17 | TeamMembership | userByCreatedByUserId / createdByUserId | User | Optional creator belongs to Team organization and had authority at creation | CROSS_PARENT_CONSISTENCY |
+| 18 | TransferRequest | userByMemberUserId / memberUserId | User | Transfer subject is a customer user in the owning organization | FK_OWNERSHIP_INHERITANCE |
+| 19 | TransferRequest | teamBySourceTeamId / sourceTeamId | Team | Optional source Team belongs to the subject member's organization | CROSS_PARENT_CONSISTENCY |
+| 20 | TransferRequest | teamByDestinationTeamId / destinationTeamId | Team | Destination Team belongs to the subject member's organization | CROSS_PARENT_CONSISTENCY |
+| 21 | TransferRequest | userByRequesterUserId / requesterUserId | User | Requester belongs to the same organization and is authorized to request | CROSS_PARENT_CONSISTENCY |
+| 22 | TransferRequest | userByDecidedByUserId / decidedByUserId | User | Optional decision actor belongs to the same organization and is authorized to decide | CROSS_PARENT_CONSISTENCY |
+| 23 | RecoveryCase | userByTargetUserId / targetUserId | User | Optional customer recovery target must match SupportTicket tenant through Organization | PLATFORM_SCOPE_VALIDATION |
+| 24 | RecoveryCase | userByApprovedByCustomerSuperAdminUserId / approvedByCustomerSuperAdminUserId | User | Optional customer approver must match ticket tenant and hold the required role | PLATFORM_SCOPE_VALIDATION |
+
+### Classification meaning
+
+- `FK_OWNERSHIP_INHERITANCE`: the child has one authoritative tenant-owned parent; the FK establishes its ownership path. Review parent immutability, delete behavior and API scoping; do not automatically add a trigger.
+- `CROSS_PARENT_CONSISTENCY`: two or more independently referenced parents must resolve to the same organization. A normal independent FK per parent does not prove this equality.
+- `PLATFORM_SCOPE_VALIDATION`: customer and platform identity domains must remain separate; validate customer-side references against the affected SupportTicket tenant and validate platform-side references under platform authorization rules.
+- These are initial classifications from the current model and must be confirmed in the complete matrix before any database enforcement is approved.
+
+## 4. Member 01 composite-relation review — six additional rows
+
+These are outside the 61 no-tenant-key subset. They must be included in Member 01's work because the child already has `organizationId` and the Prisma schema declares composite relations.
+
+| Child model | Relation / FK | Parent | Required check | Current schema interpretation |
+|---|---|---|---|---|
+| CustomerInvitation | userByInvitedByUserId / invitedByUserId + organizationId | User | Inviter belongs to invitation organization | Composite Prisma relation declared |
+| CustomerInvitation | userByAcceptedUserId / acceptedUserId + organizationId | User | Accepted user belongs to invitation organization | Nullable composite relation declared; verify null behavior |
+| CustomerInvitation | teamByInitialTeamId / initialTeamId + organizationId | Team | Initial Team belongs to invitation organization | Nullable composite relation declared |
+| AdminCoverageAssignment | userByCreatedByUserId / createdByUserId + organizationId | User | Creator belongs to coverage organization | Composite Prisma relation declared |
+| OrganizationUnit | parentUnit / parentUnitId + organizationId | OrganizationUnit | Parent unit belongs to same organization | Nullable self composite relation declared |
+| Team | organizationUnitByOrganizationUnitId / organizationUnitId + organizationId | OrganizationUnit | Team's unit belongs to Team organization | Composite Prisma relation declared |
+
+The presence of these Prisma declarations is not evidence that PostgreSQL constraints have been installed. Inspect generated migration SQL only after the migration design is approved and only replay against a disposable database.
+
+## 5. Shared boundary findings
+
+### 5.1 SupportTicket — Member 01 + Member 02
+
+The child has `tenantId`, while its creator is a customer `User` with `organizationId`.
+
+Required invariant:
+
+`SupportTicket.tenantId = Organization.tenantId`, where `Organization.id = User.organizationId` for `SupportTicket.createdByUserId`.
+
+Never compare `SupportTicket.tenantId` directly to `User.organizationId`; they are different identifier domains. Preserve the already documented SupportTicket trigger/design requirement and coordinate the support workflow with Member 02.
+
+### 5.2 AuditEvent — Member 01 + Member 04
+
+The v1.6.1 AuditEvent actor/scope addendum is authoritative. Do not reopen its decisions.
+
+Implementation must preserve:
+- CUSTOMER: actorUserId, tenantId and organizationId required and mutually consistent.
+- PLATFORM: actorPlatformOperatorId required; global events have tenantId and organizationId both NULL; tenant-specific events have both populated and consistent.
+- SYSTEM: systemActorKey required; actorUserId optional only as initiating-user context with matching organization/tenant; global events have actorUserId/tenantId/organizationId NULL.
+- Actor-domain exclusivity with the explicit SYSTEM initiating-user exception.
+- CHECK constraints for row-local rules; FK existence/restrict-delete behavior; AuditEvent-specific trigger/backend checks for cross-table consistency; append-only and authorized-read controls.
+
+PostgreSQL nullable composite-FK MATCH SIMPLE behavior does not prove a conditional User-to-Organization match when a component is NULL. Keep the explicit conditional check. Parent-side ownership changes must also be controlled; an insert-only AuditEvent trigger is not enough to prevent later ownership reassignment.
+
+### 5.3 RecoveryCase — Member 01 + Member 05
+
+Customer User references and PlatformOperator references are different identity domains. Member 01 owns customer identity consistency; Member 05 owns platform identity/operations. A RecoveryCase must not allow cross-domain identity confusion. Validate ticket tenant, target identity domain, approver domain and role-dependent approval policy.
+
+## 6. Corrected enforcement decision framework
+
+Do not apply one generic enforcement method to all 61 edges.
+
+For every canonical relationship pair, record:
+
+1. Child model/table and FK field(s).
+2. Parent model/table and relation name.
+3. Whether child has `organizationId`, `tenantId`, neither, or a platform scope key.
+4. Full ownership path to Organization and Tenant (or platform identity domain).
+5. Whether there are multiple independent parents requiring same-organization equality.
+6. Insert, update, reassignment, soft-delete and historical-record behavior.
+7. Backend service/controller/query authorization path (actual repository path only; never invent).
+8. Database enforcement candidate and its reason.
+9. Same-tenant positive test.
+10. Cross-tenant negative test.
+11. Responsible member and reviewers.
+12. Evidence URL/commit/CI run and status.
+
+Permitted provisional dispositions:
+- `EXISTING_COMPOSITE_FK — DB_UNVERIFIED`
+- `FK_OWNERSHIP_INHERITANCE — REVIEW_REQUIRED`
+- `SERVICE_SCOPE_CHECK — CODE_UNVERIFIED`
+- `CROSS_PARENT_CONSISTENCY — DESIGN_REQUIRED`
+- `SUPPORT_TICKET_TENANT_BRIDGE — DESIGN_RECORDED / IMPLEMENTATION_PENDING`
+- `AUDIT_EVENT_ACTOR_SCOPE — DECISION_RECORDED / IMPLEMENTATION_PENDING`
+- `PLATFORM_IDENTITY_SCOPE — OWNER_REVIEW_REQUIRED`
+- `NOT_TENANT_SENSITIVE — JUSTIFICATION_REQUIRED`
+
+Do not mark any item APPROVED, IMPLEMENTED or VERIFIED without explicit decision/evidence. Do not prescribe a trigger for a simple ownership-inheritance edge without demonstrating why service checks/FKs are insufficient. Do not add tenant columns, generic triggers, RLS or a new abstraction without an explicit approved design change.
+
+## 7. Complete 156-pair reconciliation — required owner allocation
+
+Member 01 remains accountable for the complete reconciliation matrix and cross-module consistency. Module-specific technical review belongs to the relevant owner:
+
+| Domain/model family | Technical owner | Member 01 role |
+|---|---|---|
+| Tenant, Organization, OrganizationUnit, Team, User, RoleAssignment, invitations, MFA, sessions, membership, transfers, Admin coverage | Member 01 | Direct implementation and review |
+| Support workflow and DataSource / mapping / quality | Member 02 | Tenant contract and cross-boundary review |
+| KPI definition, assignment, target, observation, status and formula | Member 03 | Tenant contract and cross-boundary review |
+| Alert, root cause, follow-up, reports, export and AuditEvent | Member 04 | Tenant contract; joint AuditEvent consistency |
+| PlatformOperator, platform roles/scope, platform auth and recovery operations, AIInsight | Member 05 | Identity-domain boundary and tenant contract review |
+
+The exact row-to-owner assignment must be made by matching each of the 156 ERD pairs to the current Prisma model and the approved work packs. The table above is a domain allocation guide, not a substitute for the row-by-row matrix.
+
+## 8. Mandatory Member 01 test cases
+
+### Organization and hierarchy
+- OrganizationUnit cannot reference a parent unit from another organization.
+- Team cannot reference an OrganizationUnit from another organization.
+- OrganizationUnit parent reassignment cannot move a subtree across organizations.
+- Admin scope inheritance cannot expand beyond assigned units and child units.
+
+### Identity and role
+- RoleAssignment subject and optional assigner cannot cross organizations.
+- RoleAssignmentScope unit must belong to the subject user's organization.
+- Invitation scope unit must belong to the invitation organization.
+- Accepted invitation user and initial Team must belong to invitation organization.
+- MFA factors, recovery codes and sessions cannot be accessed or mutated through another user's context.
+- Customer User IDs cannot be substituted with PlatformOperator IDs.
+
+### Membership and transfers
+- TeamMembership cannot link Team A to User B in another organization.
+- TeamLeaderAssignment cannot link Team A to a Team Leader or assigner from another organization.
+- TransferRequest cannot mix member, source Team, destination Team, requester or decision actor across organizations.
+- Nullable source Team and decision actor paths must be tested for both NULL and populated cases.
+- Membership/assignment history must be preserved; transfer must not silently rewrite historical ownership.
+
+### Admin coverage
+- Coverage assignment scope units must belong to the coverage assignment organization.
+- Absent and covering Admin role assignments must belong to the coverage assignment organization and satisfy the approved role rules.
+- Delegated permissions cannot exceed the approved coverage permissions or scope.
+
+### Recovery and shared boundaries
+- Customer RecoveryCase target/approver must match SupportTicket tenant through User → Organization → Tenant.
+- Platform recovery identities remain PlatformOperator-only and follow Member 05 rules.
+- SupportTicket creator from another tenant is rejected.
+- AuditEvent actor-domain/scope matrix passes all CUSTOMER, PLATFORM and SYSTEM cases, including SYSTEM optional initiating-user cases.
+
+Each test suite must include valid same-organization positive cases and cross-organization/tenant negative cases against a disposable PostgreSQL database and API integration tests. Existing `nuweraa` remains untouched.
+
+## 9. Exact repository files and correction actions
+
+| File | Required correction | Change boundary |
+|---|---|---|
+| `docs/database/TENANT_ISOLATION_INTEGRITY_REVIEW.md` | Add explicit scope/count interpretation; link the complete 156-pair matrix; distinguish simple ownership inheritance from multi-parent consistency | Documentation |
+| `docs/database/TENANT_ISOLATION_CORRECTION_REGISTER_v1.0.md` | Split TEN-01 by module owner; add Member 01 subset, shared boundaries and enforcement classification | Documentation |
+| `docs/database/SCHEMA_REVIEW_AND_OPEN_ITEMS.md` | Reflect per-edge dispositions and keep migration blockers explicit | Documentation |
+| `docs/database/MEMBER_01_TENANT_INTEGRITY_CORRECTION_PLAN_v1.0.md` | This plan; maintain evidence/status as work progresses | Documentation |
+| `prisma/schema.prisma` | No change until approved disposition and owner review | No change in this PR |
+| `prisma/manual-invariants.candidate.sql` | Review only; do not execute/promote wholesale | No change in this PR |
+| `apps/api/**` | Discover real module/controller/service paths and implement only after code review and ownership agreement | Not changed in this PR |
+
+## 10. Migration and database safety gate
+
+- Do not connect to or modify the existing `nuweraa` database for this work.
+- Do not run `prisma migrate reset`, `prisma db push`, candidate SQL, or schema experiments against it.
+- Do not generate or apply an initial migration until every invariant is reviewed and approved by affected owners.
+- Migration replay and DB positive/negative tests must use a separate disposable PostgreSQL database.
+- Do not claim Prisma declarations prove deployed PostgreSQL constraints.
+- Do not claim runtime tenant isolation until API and database negative tests pass.
+
+## 11. Completion criteria
+
+This plan is complete only when:
+- All 156 canonical ERD relationship pairs are mapped to current Prisma relations.
+- Every tenant-sensitive edge has a complete ownership path and justified enforcement disposition.
+- Member 01's 24 edges and six composite relations have owner-reviewed rows.
+- SupportTicket and AuditEvent shared boundaries are implemented and tested by the relevant owners.
+- Backend Role + Scope + Permission checks are proven at API/query level.
+- Two-tenant positive and negative database/API tests pass on a disposable database.
+- Evidence is linked to exact commits, CI runs and reviewed migration SQL.
+- The existing `nuweraa` database remains unchanged.
+
+**Current status after this document:** findings have been clarified and allocated on paper only. No implementation finding is marked fixed, and migration/release gates remain OPEN.
