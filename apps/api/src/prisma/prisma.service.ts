@@ -125,26 +125,26 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
 
   private initDelegates(): void {
     const isTest = this.isTestEnvironment();
-    const PrismaClientClass = this.loadPrismaClientClass();
+    const connectionString = process.env.DATABASE_URL;
 
-    if (!PrismaClientClass) {
+    if (!connectionString) {
       if (!isTest) {
         throw new Error(
-          'Fatal: Real PrismaClient could not be loaded. Ensure `prisma generate` has been executed.'
+          'Fatal: DATABASE_URL environment variable is required to initialize PrismaService.'
         );
       }
+      // In unit test mode without DATABASE_URL, use the unit-test-only wrapper
       this.isTestFallback = true;
       this.client = this.createUnitTestClientWrapper();
     } else {
-      const connectionString = process.env.DATABASE_URL;
+      const PrismaClientClass = this.loadPrismaClientClass();
 
-      if (!connectionString) {
+      if (!PrismaClientClass) {
         if (!isTest) {
           throw new Error(
-            'Fatal: DATABASE_URL environment variable is required to initialize PrismaService.'
+            'Fatal: Real PrismaClient could not be loaded. Ensure `prisma generate` has been executed.'
           );
         }
-        // In unit test mode without DATABASE_URL, use the unit-test-only wrapper
         this.isTestFallback = true;
         this.client = this.createUnitTestClientWrapper();
       } else {

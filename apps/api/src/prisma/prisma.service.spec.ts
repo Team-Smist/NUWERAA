@@ -36,6 +36,7 @@ describe('PrismaService (F-01 & Issue #1: No Hardcoded DB Fallbacks & Fail-Fast 
   });
 
   it('should throw explicit fatal error immediately outside test environment if real PrismaClient cannot be loaded', () => {
+    const originalUrl = process.env.DATABASE_URL;
     const loadSpy = jest
       .spyOn(PrismaService.prototype as any, 'loadPrismaClientClass')
       .mockReturnValueOnce(null);
@@ -44,12 +45,18 @@ describe('PrismaService (F-01 & Issue #1: No Hardcoded DB Fallbacks & Fail-Fast 
       .mockReturnValueOnce(false);
 
     try {
+      process.env.DATABASE_URL = 'postgresql://test:test@localhost:5432/test';
       expect(() => new PrismaService()).toThrow(
         /Fatal: Real PrismaClient could not be loaded/
       );
     } finally {
       loadSpy.mockRestore();
       envSpy.mockRestore();
+      if (originalUrl !== undefined) {
+        process.env.DATABASE_URL = originalUrl;
+      } else {
+        delete process.env.DATABASE_URL;
+      }
     }
   });
 
