@@ -640,6 +640,29 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       ).rejects.toThrow(/Partial period coverage is not permitted/);
     });
 
+    it('F-01: should require VIEW permission before retrieving evaluation history', async () => {
+      const noViewContext: AuthenticatedRequestContext = {
+        ...userContext,
+        permissionCodes: ['ADMINISTER'],
+      };
+      await expect(
+        lifecycleService.getEvaluationRuns(noViewContext)
+      ).rejects.toThrow(/lacks required permission "VIEW"/);
+    });
+
+    it('F-01: should not return evaluation history for assignments outside a Member scope', async () => {
+      const memberContext: AuthenticatedRequestContext = {
+        ...userContext,
+        role: 'MEMBER',
+        permissionCodes: ['VIEW'],
+        organizationUnitScopeIds: [],
+        teamScopeIds: [],
+      };
+      await expect(
+        lifecycleService.getEvaluationRuns(memberContext, mockAssignmentId)
+      ).rejects.toThrow(/not authorized to view KPI evaluation history/);
+    });
+
     it('F-06: should evaluate tenant assignments returning structured succeeded/failed outcomes and retrieve definitionVersionId from audit logs', async () => {
       const failingAssignment = {
         ...mockAssignment,
