@@ -119,6 +119,10 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return wrapper;
   }
 
+  private redactCredentials(message: string): string {
+    return message.replace(/:\/\/[^@\s]+@/g, '://***:***@');
+  }
+
   private initDelegates(): void {
     const isTest = this.isTestEnvironment();
     const PrismaClientClass = this.loadPrismaClientClass();
@@ -132,37 +136,36 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
       this.isTestFallback = true;
       this.client = this.createUnitTestClientWrapper();
     } else {
-      try {
-        let adapter: any;
-        try {
-          // eslint-disable-next-line @typescript-eslint/no-var-requires
-          const { PrismaPg } = require('@prisma/adapter-pg');
-          const connectionString = process.env.DATABASE_URL;
-          if (!connectionString && process.env.NODE_ENV === 'production') {
-            throw new Error('DATABASE_URL environment variable is required in production');
-          }
-          adapter = new PrismaPg({
-            connectionString:
-              connectionString || 'postgresql://postgres:postgres@localhost:5432/nuweraa',
-          });
-        } catch (adapterErr: any) {
-          if (process.env.NODE_ENV === 'production') {
-            throw adapterErr;
-          }
-          adapter = undefined;
-        }
+      const connectionString = process.env.DATABASE_URL;
 
-        this.client = adapter
-          ? new PrismaClientClass({ adapter })
-          : new PrismaClientClass();
-      } catch (err: any) {
+      if (!connectionString) {
         if (!isTest) {
           throw new Error(
-            `Fatal: Real PrismaClient failed to instantiate: ${err?.message ?? err}`
+            'Fatal: DATABASE_URL environment variable is required to initialize PrismaService.'
           );
         }
+        // In unit test mode without DATABASE_URL, use the unit-test-only wrapper
         this.isTestFallback = true;
         this.client = this.createUnitTestClientWrapper();
+      } else {
+        try {
+          let adapter: any;
+          try {
+            // eslint-disable-next-line @typescript-eslint/no-var-requires
+            const { PrismaPg } = require('@prisma/adapter-pg');
+            adapter = new PrismaPg({ connectionString });
+          } catch (adapterErr: any) {
+            throw new Error(
+              `Fatal: Failed to load or initialize @prisma/adapter-pg: ${this.redactCredentials(adapterErr?.message ?? String(adapterErr))}`
+            );
+          }
+
+          this.client = new PrismaClientClass({ adapter });
+        } catch (err: any) {
+          throw new Error(
+            `Fatal: Real PrismaClient failed to instantiate: ${this.redactCredentials(err?.message ?? String(err))}`
+          );
+        }
       }
     }
 

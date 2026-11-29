@@ -437,27 +437,27 @@ export class KpiEngineService {
         return { statusCode: KpiStatusCode.ON_TRACK };
       }
 
-      // 2. Below critical threshold: CRITICAL
-      const isCritical = inclusive ? value < effectiveCritical : value <= effectiveCritical;
-      if (isCritical) {
-        return {
-          statusCode: KpiStatusCode.CRITICAL,
-          breachType: 'CRITICAL',
-        };
-      }
-
-      // 3. Within warning band (effectiveWarning <= value < target)
-      const isWithinWarningBand = inclusive
-        ? value >= effectiveWarning
-        : value > effectiveWarning;
-      if (isWithinWarningBand) {
+      // 2. Passes warning threshold (warning <= value < target): WARNING
+      const passesWarning = inclusive ? value >= effectiveWarning : value > effectiveWarning;
+      if (passesWarning) {
         return {
           statusCode: KpiStatusCode.WARNING,
           breachType: 'WARNING',
         };
       }
 
-      // 4. Between critical and warning (effectiveCritical <= value < effectiveWarning): WARNING
+      // 3. Below warning: check critical threshold lower bound
+      // Inclusive means value >= effectiveCritical passes; failing means value < effectiveCritical.
+      // Exclusive means value > effectiveCritical passes; failing means value <= effectiveCritical.
+      const passesCritical = inclusive ? value >= effectiveCritical : value > effectiveCritical;
+      if (!passesCritical) {
+        return {
+          statusCode: KpiStatusCode.CRITICAL,
+          breachType: 'CRITICAL',
+        };
+      }
+
+      // 4. Between critical and warning: WARNING
       return {
         statusCode: KpiStatusCode.WARNING,
         breachType: 'WARNING',
@@ -470,27 +470,25 @@ export class KpiEngineService {
         return { statusCode: KpiStatusCode.ON_TRACK };
       }
 
-      // 2. Above critical threshold: CRITICAL
-      const isCritical = inclusive ? value > effectiveCritical : value >= effectiveCritical;
-      if (isCritical) {
-        return {
-          statusCode: KpiStatusCode.CRITICAL,
-          breachType: 'CRITICAL',
-        };
-      }
-
-      // 3. Within warning band (target < value <= effectiveWarning)
-      const isWithinWarningBand = inclusive
-        ? value <= effectiveWarning
-        : value < effectiveWarning;
-      if (isWithinWarningBand) {
+      // 2. Passes warning threshold (target < value <= warning): WARNING
+      const passesWarning = inclusive ? value <= effectiveWarning : value < effectiveWarning;
+      if (passesWarning) {
         return {
           statusCode: KpiStatusCode.WARNING,
           breachType: 'WARNING',
         };
       }
 
-      // 4. Between warning and critical (effectiveWarning < value <= effectiveCritical): WARNING
+      // 3. Above warning: check critical threshold upper bound
+      const passesCritical = inclusive ? value <= effectiveCritical : value < effectiveCritical;
+      if (!passesCritical) {
+        return {
+          statusCode: KpiStatusCode.CRITICAL,
+          breachType: 'CRITICAL',
+        };
+      }
+
+      // 4. Between warning and critical: WARNING
       return {
         statusCode: KpiStatusCode.WARNING,
         breachType: 'WARNING',

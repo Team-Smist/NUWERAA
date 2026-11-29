@@ -1,6 +1,6 @@
 import { PrismaService } from './prisma.service';
 
-describe('PrismaService (F-01: CI Test Resilience & Strict Runtime Fail-Fast)', () => {
+describe('PrismaService (F-01 & Issue #1: No Hardcoded DB Fallbacks & Fail-Fast Startup)', () => {
   it('should instantiate cleanly under Jest test context and bind all model delegates', () => {
     const service = new PrismaService();
     expect(service.organization).toBeDefined();
@@ -16,17 +16,22 @@ describe('PrismaService (F-01: CI Test Resilience & Strict Runtime Fail-Fast)', 
     expect(service.user).toBeDefined();
   });
 
-  it('should instantiate safely in Jest test context even when physical Prisma binaries are missing on disk', () => {
-    const spy = jest
-      .spyOn(PrismaService.prototype as any, 'loadPrismaClientClass')
-      .mockReturnValueOnce(null);
+  it('should throw explicit fatal error outside test environment if DATABASE_URL is missing', () => {
+    const originalUrl = process.env.DATABASE_URL;
+    const envSpy = jest
+      .spyOn(PrismaService.prototype as any, 'isTestEnvironment')
+      .mockReturnValue(false);
 
     try {
-      const service = new PrismaService();
-      expect((service as any).isTestFallback).toBe(true);
-      expect(service.organization).toBeDefined();
+      delete process.env.DATABASE_URL;
+      expect(() => new PrismaService()).toThrow(
+        /Fatal: DATABASE_URL environment variable is required to initialize PrismaService/
+      );
     } finally {
-      spy.mockRestore();
+      envSpy.mockRestore();
+      if (originalUrl !== undefined) {
+        process.env.DATABASE_URL = originalUrl;
+      }
     }
   });
 
@@ -48,25 +53,13 @@ describe('PrismaService (F-01: CI Test Resilience & Strict Runtime Fail-Fast)', 
     }
   });
 
-  it('should throw explicit fatal error immediately outside test environment if PrismaClient constructor fails', () => {
-    const FailingClient = function () {
-      throw new Error('Missing native query engine');
-    };
-    const loadSpy = jest
-      .spyOn(PrismaService.prototype as any, 'loadPrismaClientClass')
-      .mockReturnValueOnce(FailingClient);
-    const envSpy = jest
-      .spyOn(PrismaService.prototype as any, 'isTestEnvironment')
-      .mockReturnValueOnce(false);
-
-    try {
-      expect(() => new PrismaService()).toThrow(
-        /Fatal: Real PrismaClient failed to instantiate/
-      );
-    } finally {
-      loadSpy.mockRestore();
-      envSpy.mockRestore();
-    }
+  it('should redact raw credentials in error messages', () => {
+    const service = new PrismaService();
+    const redacted = (service as any).redactCredentials(
+      'Failed connecting to postgresql://admin:SuperSecret123@db.internal:5432/prod'
+    );
+    expect(redacted).not.toContain('SuperSecret123');
+    expect(redacted).toContain('postgresql://***:***@db.internal:5432/prod');
   });
 
   it('should throw explicit fatal error if onModuleInit fails database connection', async () => {

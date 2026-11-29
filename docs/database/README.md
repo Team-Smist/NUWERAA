@@ -41,3 +41,7 @@ There is one canonical prisma/schema.prisma and one ordered migration history fo
 ## Obsolete sources
 
 The historical 46-model Prisma draft is obsolete and is not part of this repository baseline. Do not restore or use it as canonical. The approved v1.5 ERD, decision log and source precedence remain controlling where requirements or historic role diagrams differ.
+
+## AuditEvent actor/scope decision addendum
+
+See [AuditEvent Actor, Scope and Integrity Decision Addendum](AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md) for the user-confirmed CUSTOMER / PLATFORM / SYSTEM identity and scope rules, hybrid enforcement decision, actor deletion policy, and remaining verification gates.

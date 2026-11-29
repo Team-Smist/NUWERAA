@@ -25,32 +25,38 @@ import {
 
 export interface AuthenticatedRequestContext {
   tenantId: string;
-  organizationId?: string;
-  userId?: string;
+  organizationId: string;
+  actorUserId: string;
 }
 
-export interface EvaluateAssignmentParams {
+export interface SystemExecutionContext {
+  isSystemJob: true;
+  systemActorKey: 'kpi-engine-evaluation-lifecycle';
   tenantId: string;
+}
+
+export type EvaluationExecutionContext =
+  | AuthenticatedRequestContext
+  | SystemExecutionContext;
+
+export interface EvaluateAssignmentParams {
   assignmentId: string;
   periodStart: Date;
   periodEnd: Date;
   periodType?: KpiPeriodType;
   observations?: KPIObservationInput[];
   configVersion?: string;
-  actorUserId?: string;
   staleWindowDays?: number;
-  authenticatedContext?: AuthenticatedRequestContext;
+  context: EvaluationExecutionContext;
 }
 
 export interface EvaluateTenantParams {
-  tenantId: string;
   periodStart: Date;
   periodEnd: Date;
   periodType?: KpiPeriodType;
   configVersion?: string;
-  actorUserId?: string;
   staleWindowDays?: number;
-  authenticatedContext?: AuthenticatedRequestContext;
+  context: EvaluationExecutionContext;
 }
 
 @Injectable()
@@ -63,10 +69,16 @@ export class KpiEvaluationLifecycleService {
     private readonly breachService: KpiBreachService
   ) {}
 
+  private isSystemExecutionContext(
+    context: EvaluationExecutionContext
+  ): context is SystemExecutionContext {
+    return 'isSystemJob' in context && context.isSystemJob === true;
+  }
+
   /**
-   * Evaluates a single KPI assignment strictly scoped to the requesting tenant.
+   * Evaluates a single KPI assignment strictly scoped to the mandatory execution context.
    * Performs the complete lifecycle:
-   * 1. Multi-tenant isolation verification and user actor validation (F-07).
+   * 1. Mandatory authenticated or explicit system context validation (F-07).
    * 2. Effective target and formula definition resolution (F-05).
    * 3. Deterministic formula calculation with period filtering (F-04).
    * 4. Atomic transactional persistence of Observation, Status, Breach, and AuditEvent (F-06).
@@ -76,23 +88,22 @@ export class KpiEvaluationLifecycleService {
   ): Promise<KPIEvaluationRunResult> {
     const startTime = Date.now();
     const {
-      tenantId,
       assignmentId,
       periodStart,
       periodEnd,
       periodType = KpiPeriodType.MONTHLY,
       configVersion = 'v1.0.0',
-      actorUserId,
       staleWindowDays,
-      authenticatedContext,
+      context,
     } = params;
 
-    // F-07: Validate tenantId against authenticated request context if provided
-    if (authenticatedContext && authenticatedContext.tenantId !== tenantId) {
+    if (!context || !context.tenantId) {
       throw new TenantIsolationViolationError(
-        `Tenant mismatch: requested tenant "${tenantId}" does not match authenticated context tenant "${authenticatedContext.tenantId}"`
+        'Execution context with tenantId is mandatory for KPI evaluation'
       );
     }
+
+    const tenantId = context.tenantId;
 
     // 1. Multi-Tenant Scoping: Resolve Organization by Tenant ID
     const organization = await this.prisma.organization.findUnique({
@@ -105,45 +116,50 @@ export class KpiEvaluationLifecycleService {
       );
     }
 
-    // F-07: Validate organizationId against authenticated request context if provided
-    if (
-      authenticatedContext?.organizationId &&
-      authenticatedContext.organizationId !== organization.id
-    ) {
-      throw new TenantIsolationViolationError(
-        `Organization mismatch: resolved organization "${organization.id}" does not match authenticated context organization "${authenticatedContext.organizationId}"`
-      );
-    }
+    // F-07: Audit Actor Identity Validation from mandatory context
+    let actorDomain: 'SYSTEM' | 'CUSTOMER';
+    let systemActorKey: string | null;
+    let resolvedActorUserId: string | null;
 
-    // F-07: Audit Actor Identity Validation
-    let actorDomain: 'SYSTEM' | 'CUSTOMER' = 'SYSTEM';
-    let systemActorKey: string | null = 'kpi-engine-evaluation-lifecycle';
-    let resolvedActorUserId: string | null = null;
-
-    if (actorUserId) {
-      if (authenticatedContext?.userId && authenticatedContext.userId !== actorUserId) {
+    if (this.isSystemExecutionContext(context)) {
+      if (context.systemActorKey !== 'kpi-engine-evaluation-lifecycle') {
         throw new TenantIsolationViolationError(
-          `Actor mismatch: actorUserId "${actorUserId}" does not match authenticated user "${authenticatedContext.userId}"`
+          `Invalid systemActorKey "${context.systemActorKey}" for system evaluation`
+        );
+      }
+      actorDomain = 'SYSTEM';
+      systemActorKey = context.systemActorKey;
+      resolvedActorUserId = null;
+    } else {
+      if (!context.organizationId || !context.actorUserId) {
+        throw new TenantIsolationViolationError(
+          'AuthenticatedRequestContext must include organizationId and actorUserId'
+        );
+      }
+
+      if (context.organizationId !== organization.id) {
+        throw new TenantIsolationViolationError(
+          `Organization mismatch: resolved organization "${organization.id}" does not match authenticated context organization "${context.organizationId}"`
         );
       }
 
       // User-triggered evaluation: validate that the actor belongs to the target organizationId
       const actorUser = await this.prisma.user.findFirst({
         where: {
-          id: actorUserId,
+          id: context.actorUserId,
           organizationId: organization.id,
         },
       });
 
       if (!actorUser) {
         throw new TenantIsolationViolationError(
-          `Actor user "${actorUserId}" not found in organization "${organization.id}" for tenant "${tenantId}"`
+          `Actor user "${context.actorUserId}" not found in organization "${organization.id}" for tenant "${tenantId}"`
         );
       }
 
       actorDomain = 'CUSTOMER';
       systemActorKey = null;
-      resolvedActorUserId = actorUserId;
+      resolvedActorUserId = context.actorUserId;
     }
 
     // 2. Fetch KPIAssignment verifying organization ownership
@@ -506,21 +522,21 @@ export class KpiEvaluationLifecycleService {
     params: EvaluateTenantParams
   ): Promise<TenantAssignmentEvaluationOutcome[]> {
     const {
-      tenantId,
       periodStart,
       periodEnd,
       periodType,
       configVersion,
-      actorUserId,
       staleWindowDays,
-      authenticatedContext,
+      context,
     } = params;
 
-    if (authenticatedContext && authenticatedContext.tenantId !== tenantId) {
+    if (!context || !context.tenantId) {
       throw new TenantIsolationViolationError(
-        `Tenant mismatch: requested tenant "${tenantId}" does not match authenticated context tenant "${authenticatedContext.tenantId}"`
+        'Execution context with tenantId is mandatory for tenant batch evaluation'
       );
     }
+
+    const tenantId = context.tenantId;
 
     const organization = await this.prisma.organization.findUnique({
       where: { tenantId },
@@ -529,6 +545,15 @@ export class KpiEvaluationLifecycleService {
     if (!organization) {
       throw new TenantIsolationViolationError(
         `Tenant "${tenantId}" not found or lacks an associated organization`
+      );
+    }
+
+    if (
+      !this.isSystemExecutionContext(context) &&
+      context.organizationId !== organization.id
+    ) {
+      throw new TenantIsolationViolationError(
+        `Organization mismatch: resolved organization "${organization.id}" does not match authenticated context organization "${context.organizationId}"`
       );
     }
 
@@ -543,15 +568,13 @@ export class KpiEvaluationLifecycleService {
     for (const assignment of assignments) {
       try {
         const result = await this.evaluateAssignment({
-          tenantId,
           assignmentId: assignment.id,
           periodStart,
           periodEnd,
           periodType,
           configVersion,
-          actorUserId,
           staleWindowDays,
-          authenticatedContext,
+          context,
         });
         outcomes.push({
           assignmentId: assignment.id,
@@ -577,11 +600,16 @@ export class KpiEvaluationLifecycleService {
    * F-06: Retrieves evaluation run audit logs for a tenant from authoritative database storage.
    */
   public async getEvaluationRuns(
-    tenantId: string,
+    context: EvaluationExecutionContext,
     assignmentId?: string
   ): Promise<KPIEvaluationRun[]> {
+    if (!context || !context.tenantId) {
+      throw new TenantIsolationViolationError(
+        'Execution context with tenantId is mandatory to query evaluation runs'
+      );
+    }
     const where: any = {
-      tenantId,
+      tenantId: context.tenantId,
       action: 'KPI_EVALUATION_RUN',
       resourceType: 'KPIAssignment',
     };

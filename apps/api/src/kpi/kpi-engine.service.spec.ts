@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as path from 'path';
+import { KpiModule } from './kpi.module';
 import {
   KpiDslParser,
   KpiDslSyntaxError,
@@ -902,6 +903,22 @@ describe('KPI Engine & DSL Parser Suite', () => {
         process.env.NODE_ENV = 'production';
         expect(() => new KpiPaymentMockService()).toThrow(
           /KpiPaymentMockService is strictly a test\/mock service and MUST NOT be instantiated in production mode/
+        );
+      } finally {
+        process.env.NODE_ENV = originalEnv;
+      }
+    });
+
+    it('Issue #8: should prevent KpiModule dynamic provider factory from resolving KpiPaymentMockService in production', async () => {
+      const originalEnv = process.env.NODE_ENV;
+      try {
+        process.env.NODE_ENV = 'production';
+        await expect(
+          Test.createTestingModule({
+            imports: [KpiModule],
+          }).compile()
+        ).rejects.toThrow(
+          /KpiPaymentMockService is strictly forbidden in production module registry/
         );
       } finally {
         process.env.NODE_ENV = originalEnv;
