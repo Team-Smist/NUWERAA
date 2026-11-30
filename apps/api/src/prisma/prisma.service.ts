@@ -28,6 +28,8 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
   public kPIObservation!: PrismaModelDelegate;
   public kPIStatus!: PrismaModelDelegate;
   public kPIBreach!: PrismaModelDelegate;
+  public alert!: PrismaModelDelegate;
+  public followUpRecord!: PrismaModelDelegate;
   public auditEvent!: PrismaModelDelegate;
 
   constructor() {
@@ -109,6 +111,8 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
       kPIObservation: noopDelegate(),
       kPIStatus: noopDelegate(),
       kPIBreach: noopDelegate(),
+      alert: noopDelegate(),
+      followUpRecord: noopDelegate(),
       auditEvent: noopDelegate(),
       $connect: async () => {},
       $disconnect: async () => {},
@@ -234,6 +238,8 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     this.kPIObservation = bindModel('kPIObservation');
     this.kPIStatus = bindModel('kPIStatus');
     this.kPIBreach = bindModel('kPIBreach');
+    this.alert = bindModel('alert');
+    this.followUpRecord = bindModel('followUpRecord');
     this.auditEvent = bindModel('auditEvent');
   }
 
