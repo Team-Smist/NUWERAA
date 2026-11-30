@@ -12,6 +12,8 @@ describe('PrismaService (F-01 & Issue #1: No Hardcoded DB Fallbacks & Fail-Fast 
     expect(service.kPIObservation).toBeDefined();
     expect(service.kPIStatus).toBeDefined();
     expect(service.kPIBreach).toBeDefined();
+    expect(service.alert).toBeDefined();
+    expect(service.followUpRecord).toBeDefined();
     expect(service.auditEvent).toBeDefined();
     expect(service.user).toBeDefined();
   });
