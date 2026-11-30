@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 2f37f4f561b71f53280862a44f2c3b61e41a5ac6fff9238a6dbad6689cbe5eaf -->
-<!-- generated-at: 2026-11-30T18:38:03.813Z -->
+<!-- data-fingerprint: 9d23b74b1f4a602a8076aa612196a9b3066bfce77fee2e8405e61a7737683777 -->
+<!-- generated-at: 2026-11-30T18:52:36.797Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-11-30T18:38:03.813Z
+- **Generated at:** 2026-11-30T18:52:36.797Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-11-30 18:52:24 UTC |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-30 18:37:50 UTC |
 | [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | OPEN | feature/control-console-ui-foundation | 2026-11-30 17:09:35 UTC |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | feature/member-05-control-console-operations | 2026-11-30 14:27:42 UTC |
@@ -41,7 +42,6 @@
 | [#23 docs: update implementation readiness and repository status](https://github.com/Team-Smist/NUWERAA/pull/23) | MERGED | fix/database-integrity-enforcement | 2026-11-19 04:27:28 UTC |
 | [#22 fix(database): add organization-scoped composite foreign keys](https://github.com/Team-Smist/NUWERAA/pull/22) | MERGED | fix/tenant-isolation-composite-fks | 2026-11-18 19:45:04 UTC |
 | [#21 docs(database): review tenant isolation integrity](https://github.com/Team-Smist/NUWERAA/pull/21) | MERGED | docs/tenant-isolation-integrity-review | 2026-11-18 19:07:09 UTC |
-| [#20 chore(database): approve Prisma install scripts](https://github.com/Team-Smist/NUWERAA/pull/20) | MERGED | chore/approve-prisma-install-scripts | 2026-11-18 15:22:09 UTC |
 
 ## Owner update protocol
 
