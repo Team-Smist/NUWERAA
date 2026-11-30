@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, JSX } from "react";
 import { createRoot } from "react-dom/client";
 import { PLATFORM_ROLES } from "@nuweraa/shared";
 import "./style.css";
@@ -49,7 +49,7 @@ const sectionCopy: Record<Section, { eyebrow: string; title: string; description
   },
 };
 
-function Icon({ name }: { name: string }): React.JSX.Element {
+function Icon({ name }: { name: string }): JSX.Element {
   const paths: Record<string, string> = {
     overview: "M3 3h7v7H3z M14 3h7v7h-7z M14 14h7v7h-7z M3 14h7v7H3z",
     tenants: "M3 21h18 M5 21V7l7-4 7 4v14 M9 10h.01 M15 10h.01 M9 14h.01 M15 14h.01 M10 21v-4h4v4",
@@ -68,7 +68,7 @@ function Icon({ name }: { name: string }): React.JSX.Element {
   return <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name] ?? paths.overview} /></svg>;
 }
 
-function App(): React.JSX.Element {
+function App(): JSX.Element {
   const [active, setActive] = useState<Section>("overview");
   const [tenantStatus, setTenantStatus] = useState<TenantStatus>("ALL");
   const [search, setSearch] = useState("");
@@ -184,7 +184,7 @@ function App(): React.JSX.Element {
   );
 }
 
-function Overview({ onNavigate }: { onNavigate: (section: Section) => void }): React.JSX.Element {
+function Overview({ onNavigate }: { onNavigate: (section: Section) => void }): JSX.Element {
   return <>
     <div className="overview-grid">
       <article className="metric-card"><div className="metric-top"><span>PLATFORM ROLES</span><span className="metric-icon"><Icon name="shield" /></span></div><strong>{PLATFORM_ROLES.length}</strong><p>Defined in shared compile-time contracts</p></article>
@@ -206,11 +206,11 @@ function Overview({ onNavigate }: { onNavigate: (section: Section) => void }): R
   </>;
 }
 
-function Placeholder({ title, description }: { title: string; description: string }): React.JSX.Element {
+function Placeholder({ title, description }: { title: string; description: string }): JSX.Element {
   return <section className="surface placeholder-surface"><div className="empty-icon"><Icon name="clock" /></div><h2>{title}</h2><p>{description}</p><span className="count-label">CONTRACT FIRST · INTEGRATION PENDING</span></section>;
 }
 
-function HealthPlaceholder(): React.JSX.Element {
+function HealthPlaceholder(): JSX.Element {
   return <section className="surface health-surface"><div className="surface-toolbar"><div><h2>Service readiness</h2><p>Live health checks are not connected to this UI.</p></div><span className="pending-pill">NO LIVE SIGNAL</span></div>
     <div className="health-grid">{["API", "Database", "Worker", "Scheduler"].map((service) => <article className="health-tile" key={service}><span>{service}</span><strong>Not connected</strong><small>Runtime status unavailable</small></article>)}</div>
     <div className="empty-state compact-empty"><div className="empty-icon"><Icon name="health" /></div><h3>No runtime health data</h3><p>Connect the approved health aggregation endpoint to display live service readiness.</p></div>
