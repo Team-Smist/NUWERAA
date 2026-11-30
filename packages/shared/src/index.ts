@@ -51,3 +51,6 @@ export interface AuditEventEnvelope {
   readonly outcome: "SUCCESS" | "DENIED" | "FAILED";
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
+
+// Public package export for the shared alert lifecycle contract.
+export * from "./alert-lifecycle";
