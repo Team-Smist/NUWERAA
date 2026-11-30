@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 7f35003e5740258117bab7b8258530f31896d7dee2aa5f9f518e0c2cbb3bd38e -->
-<!-- generated-at: 2026-11-30T16:11:54.239Z -->
+<!-- data-fingerprint: fd15eb1a1d300acf8334c43f11d54f2125f89ba05c10d81a827bc678d239e25d -->
+<!-- generated-at: 2026-11-30T16:37:31.423Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-11-30T16:11:54.239Z
+- **Generated at:** 2026-11-30T16:37:31.423Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#47 feat(control-console): establish contract-aware platform UI foundation](https://github.com/Team-Smist/NUWERAA/pull/47) | OPEN | feature/control-console-ui-foundation | 2026-11-30 16:37:14 UTC |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | feature/member-05-control-console-operations | 2026-11-30 14:27:42 UTC |
 | [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | MERGED | feature/member-03-kpi-engine-lifecycle | 2026-11-29 19:19:31 UTC |
 | [#44 docs(database): clarify Member 01 tenant integrity corrections](https://github.com/Team-Smist/NUWERAA/pull/44) | MERGED | docs/member-01-tenant-integrity-corrections | 2026-11-29 18:32:56 UTC |
@@ -41,7 +42,6 @@
 | [#22 fix(database): add organization-scoped composite foreign keys](https://github.com/Team-Smist/NUWERAA/pull/22) | MERGED | fix/tenant-isolation-composite-fks | 2026-11-18 19:45:04 UTC |
 | [#21 docs(database): review tenant isolation integrity](https://github.com/Team-Smist/NUWERAA/pull/21) | MERGED | docs/tenant-isolation-integrity-review | 2026-11-18 19:07:09 UTC |
 | [#20 chore(database): approve Prisma install scripts](https://github.com/Team-Smist/NUWERAA/pull/20) | MERGED | chore/approve-prisma-install-scripts | 2026-11-18 15:22:09 UTC |
-| [#19 chore(database): add lockfile and format Prisma schema](https://github.com/Team-Smist/NUWERAA/pull/19) | MERGED | chore/prisma-lockfile-format | 2026-11-18 15:05:40 UTC |
 
 ## Owner update protocol
 
