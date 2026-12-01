@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 0b5ab14dc25979e45699a59b8cab8e5cc711b5ef68ddc8d98025ac3993c01f83 -->
-<!-- generated-at: 2026-12-01T08:19:48.864Z -->
+<!-- data-fingerprint: 8f7dafa30bde7e2837da3e04ce90444ca9806593398c95b8779b13abf8af6bcc -->
+<!-- generated-at: 2026-12-01T08:30:33.927Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T08:19:48.864Z
+- **Generated at:** 2026-12-01T08:30:33.927Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 - **Source commit date:** 2026-11-29 19:19:30 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | OPEN (draft) | No | 2026-12-01 08:30:19 UTC | [2ac0dc32963d](https://github.com/Team-Smist/NUWERAA/commit/2ac0dc32963d33493b7e9be3b351f49a936d1ad6) |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN (draft) | No | 2026-12-01 08:19:26 UTC | [a6d7cf3ee40f](https://github.com/Team-Smist/NUWERAA/commit/a6d7cf3ee40f54899682b14e3c9d3856820dfeeb) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 07:45:31 UTC | [0ea99ffeed02](https://github.com/Team-Smist/NUWERAA/commit/0ea99ffeed028c86dcf0ce5f2402754a0abb0ed3) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 05:30:11 UTC | — |
@@ -56,7 +57,6 @@
 | [#44 docs(database): clarify Member 01 tenant integrity corrections](https://github.com/Team-Smist/NUWERAA/pull/44) | CLOSED | Yes — 2026-11-29 18:32:56 UTC | 2026-11-29 18:32:56 UTC | [c30721cd5931](https://github.com/Team-Smist/NUWERAA/commit/c30721cd5931b5c8f1b5484de2f79b02de011162) |
 | [#43 docs(database): add tenant isolation correction register](https://github.com/Team-Smist/NUWERAA/pull/43) | CLOSED | Yes — 2026-11-29 16:58:56 UTC | 2026-11-29 16:58:56 UTC | [2bef9c4fce3b](https://github.com/Team-Smist/NUWERAA/commit/2bef9c4fce3b945c3c527257faf1e7f70a22f35c) |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | No | 2026-11-27 05:18:50 UTC | [e1024858619c](https://github.com/Team-Smist/NUWERAA/commit/e1024858619cb692ba603e6102483b5c69c72668) |
-| [#41 docs: record AuditEvent actor and scope decisions](https://github.com/Team-Smist/NUWERAA/pull/41) | CLOSED | Yes — 2026-11-26 18:55:22 UTC | 2026-11-26 18:55:22 UTC | [3cf0e933ad21](https://github.com/Team-Smist/NUWERAA/commit/3cf0e933ad21c4af45d09c1b12d351013a9ee30d) |
 
 ## Interpretation rules
 

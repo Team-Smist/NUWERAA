@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 0b5ab14dc25979e45699a59b8cab8e5cc711b5ef68ddc8d98025ac3993c01f83 -->
-<!-- generated-at: 2026-12-01T08:19:48.864Z -->
+<!-- data-fingerprint: 8f7dafa30bde7e2837da3e04ce90444ca9806593398c95b8779b13abf8af6bcc -->
+<!-- generated-at: 2026-12-01T08:30:33.927Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T08:19:48.864Z
+- **Generated at:** 2026-12-01T08:30:33.927Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | OPEN | feature/postgres-local-foundation | 2026-12-01 08:30:19 UTC |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN | feature/member-01-security-foundation | 2026-12-01 08:19:26 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-01 07:45:31 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-01 05:30:11 UTC |
@@ -41,7 +42,6 @@
 | [#32 feat: add shared development foundation scaffold](https://github.com/Team-Smist/NUWERAA/pull/32) | MERGED | feat/shared-development-foundation-2026-11-19 | 2026-11-19 06:07:53 UTC |
 | [#31 docs: align shared foundation with team lead ownership](https://github.com/Team-Smist/NUWERAA/pull/31) | MERGED | docs/team-lead-shared-foundation-ownership-2026-11-19 | 2026-11-19 05:13:29 UTC |
 | [#29 docs: prepare accelerated five-member development start](https://github.com/Team-Smist/NUWERAA/pull/29) | MERGED | chore/accelerated-development-start-pack-2026-11-19 | 2026-11-19 05:02:11 UTC |
-| [#23 docs: update implementation readiness and repository status](https://github.com/Team-Smist/NUWERAA/pull/23) | MERGED | fix/database-integrity-enforcement | 2026-11-19 04:27:28 UTC |
 
 ## Owner update protocol
 
