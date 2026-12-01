@@ -237,7 +237,23 @@ test("out-of-range fixture fails RANGE check on negative and out-of-bound values
 });
 
 test("activation gate blocks non-compliant data sources and allows compliant ones", () => {
-  const summary = (status = "PASSED") => ({ dataSourceId: "ds", startedAt: "", completedAt: "", overallStatus: status, totalRulesChecked: 1, passedRulesCount: status === "PASSED" ? 1 : 0, failedRulesCount: status === "PASSED" ? 0 : 1, results: [{ ruleId: "x", ruleType: "VALIDITY", ruleName: "x", passed: status === "PASSED", checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }], policy: { warningBlocksActivation: true } });
+  const summary = (status = "PASSED") => ({
+    dataSourceId: "ds",
+    startedAt: "",
+    completedAt: "",
+    overallStatus: status,
+    totalRulesChecked: 5,
+    passedRulesCount: status === "PASSED" ? 5 : 4,
+    failedRulesCount: status === "PASSED" ? 0 : 1,
+    results: [
+      { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "c", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+      { ruleId: "v", ruleType: "VALIDITY", ruleName: "v", passed: status === "PASSED", checkedCount: 1, passedCount: status === "PASSED" ? 1 : 0, failedCount: status === "PASSED" ? 0 : 1, failureRate: status === "PASSED" ? 0 : 1 },
+      { ruleId: "d", ruleType: "DUPLICATE", ruleName: "d", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+      { ruleId: "f", ruleType: "FRESHNESS", ruleName: "f", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+      { ruleId: "r", ruleType: "RANGE", ruleName: "r", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+    ],
+    policy: { warningBlocksActivation: true },
+  });
   const workflow = { validationConfigurationValid: true, requestedByAuthorizedAdmin: true, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "super-admin" } };
   // Case 1: Connection failed
   const blockedConnection = evaluateDataSourceActivationGate({
@@ -353,4 +369,83 @@ test("isSourceEligibleForKpiProcessing strictly permits only ACTIVE sources", ()
   assert.equal(isSourceEligibleForKpiProcessing("TESTING"), false);
   assert.equal(isSourceEligibleForKpiProcessing("FAILED"), false);
   assert.equal(isSourceEligibleForKpiProcessing("DISABLED"), false);
+});
+
+test("activation gate rejects missing dimensions, mismatched sourceId, and inconsistent counts", () => {
+  const base = {
+    expectedDataSourceId: "ds-1",
+    currentState: "TESTING",
+    connectionSuccessful: true,
+    hasDiscoveredSchema: true,
+    mappedRequiredVariablesCount: 5,
+    missingRequiredVariablesCount: 0,
+    validationConfigurationValid: true,
+    requestedByAuthorizedAdmin: true,
+    finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa-1" },
+  };
+  const missingDims = evaluateDataSourceActivationGate({
+    ...base,
+    validationSummary: {
+      dataSourceId: "ds-1",
+      startedAt: "",
+      completedAt: "",
+      overallStatus: "PASSED",
+      totalRulesChecked: 1,
+      passedRulesCount: 1,
+      failedRulesCount: 0,
+      results: [{ ruleId: "v", ruleType: "VALIDITY", ruleName: "v", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }],
+    },
+  });
+  assert.equal(missingDims.canActivate, false);
+  assert.ok(missingDims.blockingReasons.some((r) => r.includes("missing required quality dimensions")));
+
+  const wrongSource = evaluateDataSourceActivationGate({
+    ...base,
+    validationSummary: {
+      dataSourceId: "ds-other",
+      startedAt: "",
+      completedAt: "",
+      overallStatus: "PASSED",
+      totalRulesChecked: 1,
+      passedRulesCount: 1,
+      failedRulesCount: 0,
+      results: [{ ruleId: "v", ruleType: "VALIDITY", ruleName: "v", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }],
+    },
+  });
+  assert.equal(wrongSource.canActivate, false);
+  assert.ok(wrongSource.blockingReasons.some((r) => r.includes("different data source")));
+});
+
+test("D-046 configuration validation rejects NaN thresholds, malformed regex, and invalid range", () => {
+  const res = executeValidationSuite(
+    "ds-1",
+    [{ id: "1", val: "10", ts: new Date().toISOString() }],
+    [
+      { ruleId: "c1", ruleType: "COMPLETENESS", ruleName: "c", severity: "ERROR", config: { requiredFields: ["id"], maxNullPercentage: 0 } },
+      { ruleId: "v1", ruleType: "VALIDITY", ruleName: "v", severity: "ERROR", config: { fieldName: "id", expectedType: "STRING", regexPattern: "[unclosed" } },
+      { ruleId: "d1", ruleType: "DUPLICATE", ruleName: "d", severity: "ERROR", config: { keyFields: ["id"], allowDuplicates: false } },
+      { ruleId: "f1", ruleType: "FRESHNESS", ruleName: "f", severity: "ERROR", config: { timestampField: "ts", maxAgeHours: 24 } },
+      { ruleId: "r1", ruleType: "RANGE", ruleName: "r", severity: "ERROR", config: { numericField: "val", minValue: 100, maxValue: 10 } },
+    ],
+    { requiredDimensions: ["COMPLETENESS", "VALIDITY", "DUPLICATE", "FRESHNESS", "RANGE"], minimumCompletenessPercentage: Number.NaN, minimumValidityPercentage: 98, warningBlocksActivation: true }
+  );
+  assert.equal(res.overallStatus, "CONFIGURATION_ERROR");
+  assert.ok(res.configurationErrors.some((e) => e.includes("Invalid D-046 policy threshold")));
+  assert.ok(res.configurationErrors.some((e) => e.includes("malformed regexPattern")));
+  assert.ok(res.configurationErrors.some((e) => e.includes("minValue > maxValue")));
+});
+
+test("mapping validation rejects duplicate semantic variables and non-finite multiplier overflow", () => {
+  const fields = [
+    { fieldName: "a", physicalDataType: "NUMBER", nullable: false },
+    { fieldName: "b", physicalDataType: "NUMBER", nullable: false },
+  ];
+  const vars = [{ code: "REV", name: "Revenue", dataType: "DECIMAL" }];
+  const dup = validateFieldMappings(fields, vars, [
+    { physicalFieldName: "a", semanticVariableCode: "REV" },
+    { physicalFieldName: "b", semanticVariableCode: "REV" },
+  ]);
+  assert.equal(dup.valid, false);
+  assert.ok(dup.errors.some((e) => e.includes("Duplicate mapping")));
+  assert.throws(() => applyFieldMapping(1e308, { multiplier: 10 }), /non-finite/);
 });

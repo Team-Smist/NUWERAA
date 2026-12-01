@@ -1,24 +1,22 @@
-# Member 02 — PR #40 shared-domain scope
+# Member 02 shared data-source module scope
 
-PR #40 is limited to deterministic, side-effect-free data-source domain logic in `packages/shared`.
+This shared module implements deterministic parsing, validation, lifecycle-gate and mapping contracts for Issue #26 / PR #40.
 
-## Included
-- Shared data-source, connector, quality-rule, validation-summary and lifecycle contracts.
-- CSV parsing and deterministic validation functions.
-- D-046 validation: finite policy thresholds, required dimensions, unique rule IDs, severity-aware results and configuration-error outcomes.
-- Physical-to-semantic mapping validation and allow-listed transformations.
-- Activation eligibility predicate checks against source identity, validation freshness, result counts, required quality dimensions and trusted-context descriptors.
-- Pure secret-redaction helper for response/log-boundary use; it is not a secret store, credential manager or authorization control.
-- Unit tests and representative CSV fixtures.
+The following runtime work remains deliberately outside this library and must be implemented by the consuming API/services before the feature is represented as complete:
 
-## Explicitly excluded
-- Connector execution, connection tests and secret/credential storage.
-- OpenMetadata runtime integration.
-- API controllers/services, Prisma access, persisted source grants and tenant authorization.
-- Customer or platform authentication, Role + Scope + Permission enforcement, MFA or tenant context resolution.
-- Persisted activation requests, Super Admin decisions and audit writes.
-- Prisma schema changes, generated migrations and database integration tests.
+- OpenMetadata adapter implementation using `OpenMetadataProfilingAdapter`, including operational error handling.
+- Trusted backend resolution of `DataSourceAccessGrant`, tenant context and Admin/Super Admin authorization. Client-provided IDs and booleans are not authority.
+- Persistence, audit-event storage and UI/API workflows for connector testing, activation requests and final activation decisions.
+- Source-specific freshness and governed range policy configuration.
 
-These excluded responsibilities must use the canonical Member 01 authorization and Member 04 audit implementations. Do not add parallel services or schemas. Runtime work is tracked separately in [Issue #50](https://github.com/Team-Smist/NUWERAA/issues/50), dependent on [Issue #25](https://github.com/Team-Smist/NUWERAA/issues/25) and the approved shared persistence/audit contracts.
+The module makes these boundaries explicit so profiling/authorization failures cannot be misreported as data-quality or KPI-performance outcomes.
 
-A passing unit suite for this package does not establish endpoint authorization, tenant isolation, persistence, audit delivery, connector execution, browser behavior or production readiness.
+
+## OpenMetadata Profiling Boundary
+- **Internal validation (`validator.ts`)**: Executes deterministic, in-memory D-046 rule checks (Completeness, Validity, Duplicate, Freshness, Range) on tabular row inputs and returns `SourceValidationRunSummary`.
+- **OpenMetadata adapter (`OpenMetadataProfilingAdapter`)**: Contract-only interface in this PR. Adapter implementations must normalize external profiling results into `DataQualityDimensionResult[]` and surface adapter/network/infrastructure errors separately from data-quality failures.
+- **Deferred tracking**: Runtime OpenMetadata adapter implementation is deferred to a follow-up PR (Owner: Member 02, Dependency: OpenMetadata service & API integration).
+
+## Connector Runtime Boundary
+- **Included in this PR**: Discriminated union connector configuration contracts (`connectors.ts`) and RFC 4180 CSV parsing (`parseSimpleCsv`).
+- **Deferred runtime connectors**: Live database, REST API, Excel, and Google Sheets connector execution, credential resolution, and connection-test orchestration are deferred to follow-up API/runtime work (Owner: Member 02, Dependency: Member 01 secret-management & auth boundaries).

@@ -1,7 +1,6 @@
 import type { CsvConnectorConfig } from "./connectors";
 import { DEFAULT_DATA_QUALITY_POLICY, type CompletenessRuleConfig, type ValidityRuleConfig, type DuplicateRuleConfig, type FreshnessRuleConfig, type RangeRuleConfig, type DataQualityRuleDefinition, type DataQualityDimensionResult, type SourceValidationRunSummary, type DataQualityPolicy } from "./quality";
 import type { PhysicalDataType } from "./mapping";
-import { DATA_QUALITY_RULE_TYPES } from "./types";
 export type TabularRow = Record<string, unknown>;
 export class CsvParseError extends Error { constructor(message: string, readonly row: number) { super(message); this.name="CsvParseError"; } }
 const fail=(ruleId:string, ruleType:any, ruleName:string, message:string): DataQualityDimensionResult => ({ruleId,ruleType,ruleName,passed:false,checkedCount:0,passedCount:0,failedCount:0,failureRate:100,details:{configurationError:message}});
@@ -35,5 +34,114 @@ export function evaluateValidity(rows:TabularRow[],config:ValidityRuleConfig,rul
 export function evaluateDuplicates(rows:TabularRow[],config:DuplicateRuleConfig,ruleId:string,ruleName:string):DataQualityDimensionResult { if(!config.keyFields.length||!fieldsExist(rows,config.keyFields)||(config.maxDuplicatePercentage!==undefined&&(config.maxDuplicatePercentage<0||config.maxDuplicatePercentage>100)))return fail(ruleId,"DUPLICATE",ruleName,"Invalid duplicate configuration.");const seen=new Set<string>();let bad=0;const samples:unknown[]=[];rows.forEach((r,rowIndex)=>{const parts=config.keyFields.map(f=>r[f]);const missing=parts.some(v=>v===null||v===undefined);const key=JSON.stringify(parts);if(missing||seen.has(key)){bad++;if(samples.length<5)samples.push({rowIndex,key,reason:missing?"Missing key component":"Duplicate composite key"});}else seen.add(key);});const total=rows.length, rate=total?bad/total*100:0;return {ruleId,ruleType:"DUPLICATE",ruleName,passed:config.allowDuplicates||rate<=(config.maxDuplicatePercentage??0),checkedCount:total,passedCount:total-bad,failedCount:bad,failureRate:rate,sampleFailures:samples}; }
 export function evaluateFreshness(rows:TabularRow[],config:FreshnessRuleConfig,ruleId:string,ruleName:string):DataQualityDimensionResult { const ref=config.referenceTimestamp?Date.parse(config.referenceTimestamp):Date.now();if(!config.timestampField||!fieldsExist(rows,[config.timestampField])||!Number.isFinite(config.maxAgeHours)||config.maxAgeHours<0||!Number.isFinite(ref))return fail(ruleId,"FRESHNESS",ruleName,"Invalid freshness configuration.");let bad=0;const samples:unknown[]=[];rows.forEach((r,rowIndex)=>{const value=r[config.timestampField],time=Date.parse(String(value)),age=ref-time; if(!Number.isFinite(time)||age<0||age>config.maxAgeHours*3600000){bad++;if(samples.length<5)samples.push({rowIndex,field:config.timestampField,value,reason:age<0?"Future timestamp":"Invalid or stale timestamp"});}});const total=rows.length;return {ruleId,ruleType:"FRESHNESS",ruleName,passed:bad===0,checkedCount:total,passedCount:total-bad,failedCount:bad,failureRate:total?bad/total*100:0,sampleFailures:samples}; }
 export function evaluateRange(rows:TabularRow[],config:RangeRuleConfig,ruleId:string,ruleName:string):DataQualityDimensionResult {if(!config.numericField||!fieldsExist(rows,[config.numericField])||((config.minValue!==undefined&&!Number.isFinite(config.minValue))||(config.maxValue!==undefined&&!Number.isFinite(config.maxValue))||(config.minValue!==undefined&&config.maxValue!==undefined&&config.minValue>config.maxValue)))return fail(ruleId,"RANGE",ruleName,"Invalid range configuration.");let bad=0;const samples:unknown[]=[];rows.forEach((r,rowIndex)=>{const raw=r[config.numericField],num=typeof raw==="string"&&raw.trim()===""?NaN:Number(raw),inclusive=config.inclusive??true;const violates=!Number.isFinite(num)||(config.minValue!==undefined&&(inclusive?num<config.minValue:num<=config.minValue))||(config.maxValue!==undefined&&(inclusive?num>config.maxValue:num>=config.maxValue));if(violates){bad++;if(samples.length<5)samples.push({rowIndex,field:config.numericField,value:raw,reason:Number.isFinite(num)?"Out of range":"Missing or invalid finite number"});}});const total=rows.length;return {ruleId,ruleType:"RANGE",ruleName,passed:bad===0,checkedCount:total,passedCount:total-bad,failedCount:bad,failureRate:total?bad/total*100:0,sampleFailures:samples}; }
-function configurationErrors(dataSourceId:string,rows:readonly TabularRow[],rules:readonly DataQualityRuleDefinition[],policy:DataQualityPolicy){const errors:string[]=[];if(!dataSourceId||!dataSourceId.trim())errors.push("A data source ID is required.");if(!Array.isArray(rows)||rows.length===0)errors.push("An empty dataset cannot be validated.");if(!Array.isArray(rules)||rules.length===0)errors.push("At least one validation rule is required.");if(!Array.isArray(policy?.requiredDimensions))errors.push("D-046 required dimensions must be an array.");else{if(new Set(policy.requiredDimensions).size!==policy.requiredDimensions.length)errors.push("D-046 required dimensions must be unique.");for(const required of DEFAULT_DATA_QUALITY_POLICY.requiredDimensions)if(!policy.requiredDimensions.includes(required))errors.push(`D-046 required dimension ${required} is missing.`);for(const dimension of policy.requiredDimensions)if(!DATA_QUALITY_RULE_TYPES.includes(dimension))errors.push(`Unsupported quality dimension ${String(dimension)}.`);}for(const [name,value] of [["minimumCompletenessPercentage",policy?.minimumCompletenessPercentage],["minimumValidityPercentage",policy?.minimumValidityPercentage]] as const)if(typeof value!=="number"||!Number.isFinite(value)||value<0||value>100)errors.push(`${name} must be finite and between 0 and 100.`);if(typeof policy?.warningBlocksActivation!=="boolean")errors.push("warningBlocksActivation must be boolean.");const ids=new Set<string>();for(const rule of rules){if(!rule.ruleId?.trim()||!rule.ruleName?.trim())errors.push("Every quality rule requires a non-empty ID and name.");if(ids.has(rule.ruleId))errors.push(`Duplicate quality rule ID ${rule.ruleId}.`);ids.add(rule.ruleId);if(rule.severity!=="ERROR"&&rule.severity!=="WARNING")errors.push(`Quality rule ${rule.ruleId} has invalid severity.`);}for(const dimension of policy?.requiredDimensions??[])if(!rules.some(rule=>rule.ruleType===dimension))errors.push(`Required quality dimension ${dimension} is not configured.`);return [...new Set(errors)];}
-export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rules:readonly DataQualityRuleDefinition[],policy:DataQualityPolicy=DEFAULT_DATA_QUALITY_POLICY):SourceValidationRunSummary {const startedAt=new Date().toISOString(),errors=configurationErrors(dataSourceId,rows,rules,policy);const results:DataQualityDimensionResult[]=rules.map(r=>{let result:DataQualityDimensionResult;switch(r.ruleType){case"COMPLETENESS":result=evaluateCompleteness(rows,r.config as CompletenessRuleConfig,r.ruleId,r.ruleName);break;case"VALIDITY":result=evaluateValidity(rows,r.config as ValidityRuleConfig,r.ruleId,r.ruleName);break;case"DUPLICATE":result=evaluateDuplicates(rows,r.config as DuplicateRuleConfig,r.ruleId,r.ruleName);break;case"FRESHNESS":result=evaluateFreshness(rows,r.config as FreshnessRuleConfig,r.ruleId,r.ruleName);break;case"RANGE":result=evaluateRange(rows,r.config as RangeRuleConfig,r.ruleId,r.ruleName);break;}const minimum=r.ruleType==="COMPLETENESS"?policy.minimumCompletenessPercentage:r.ruleType==="VALIDITY"?policy.minimumValidityPercentage:undefined;if(minimum!==undefined&&result.checkedCount>0&&result.passedCount/result.checkedCount*100<minimum)result={...result,passed:false,details:{...result.details,policyMinimumPercentage:minimum}};return {...result,severity:r.severity ?? "ERROR"};});for(const r of results)if(r.details?.configurationError)errors.push(String(r.details.configurationError));const failed=results.filter(r=>!r.passed),errorFailed=failed.filter((_,i)=>rules.find(x=>x.ruleId===failed[i].ruleId)?.severity==="ERROR");const overall=errors.length?"CONFIGURATION_ERROR":errorFailed.length?"FAILED":failed.length?"WARNING":"PASSED";return {dataSourceId,startedAt,completedAt:new Date().toISOString(),overallStatus:overall,totalRulesChecked:rules.length,passedRulesCount:results.length-failed.length,failedRulesCount:failed.length,results,configurationErrors:errors,policy};}
+function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
+  const errors: string[] = [];
+  if (!rule.ruleId?.trim() || !rule.ruleName?.trim()) {
+    errors.push("Rule must have non-empty ruleId and ruleName.");
+  }
+  if (rule.severity !== "ERROR" && rule.severity !== "WARNING") {
+    errors.push(`Rule ${rule.ruleId || "<unknown>"} has invalid severity.`);
+  }
+  switch (rule.ruleType) {
+    case "COMPLETENESS": {
+      const cfg = rule.config as CompletenessRuleConfig;
+      if (!Array.isArray(cfg.requiredFields) || cfg.requiredFields.length === 0 || cfg.requiredFields.some((f) => !f?.trim())) {
+        errors.push(`Completeness rule ${rule.ruleId} requires non-empty requiredFields.`);
+      }
+      if (!Number.isFinite(cfg.maxNullPercentage) || cfg.maxNullPercentage < 0 || cfg.maxNullPercentage > 100) {
+        errors.push(`Completeness rule ${rule.ruleId} has invalid maxNullPercentage.`);
+      }
+      break;
+    }
+    case "VALIDITY": {
+      const cfg = rule.config as ValidityRuleConfig;
+      if (!cfg.fieldName?.trim()) {
+        errors.push(`Validity rule ${rule.ruleId} requires a non-empty fieldName.`);
+      }
+      if (cfg.regexPattern !== undefined) {
+        try {
+          new RegExp(cfg.regexPattern);
+        } catch {
+          errors.push(`Validity rule ${rule.ruleId} has malformed regexPattern.`);
+        }
+      }
+      break;
+    }
+    case "DUPLICATE": {
+      const cfg = rule.config as DuplicateRuleConfig;
+      if (!Array.isArray(cfg.keyFields) || cfg.keyFields.length === 0 || cfg.keyFields.some((f) => !f?.trim())) {
+        errors.push(`Duplicate rule ${rule.ruleId} requires non-empty keyFields.`);
+      }
+      if (cfg.maxDuplicatePercentage !== undefined && (!Number.isFinite(cfg.maxDuplicatePercentage) || cfg.maxDuplicatePercentage < 0 || cfg.maxDuplicatePercentage > 100)) {
+        errors.push(`Duplicate rule ${rule.ruleId} has invalid maxDuplicatePercentage.`);
+      }
+      break;
+    }
+    case "FRESHNESS": {
+      const cfg = rule.config as FreshnessRuleConfig;
+      if (!cfg.timestampField?.trim()) {
+        errors.push(`Freshness rule ${rule.ruleId} requires a non-empty timestampField.`);
+      }
+      if (!Number.isFinite(cfg.maxAgeHours) || cfg.maxAgeHours <= 0) {
+        errors.push(`Freshness rule ${rule.ruleId} requires a finite positive maxAgeHours.`);
+      }
+      if (cfg.referenceTimestamp !== undefined && !Number.isFinite(Date.parse(cfg.referenceTimestamp))) {
+        errors.push(`Freshness rule ${rule.ruleId} has invalid referenceTimestamp.`);
+      }
+      break;
+    }
+    case "RANGE": {
+      const cfg = rule.config as RangeRuleConfig;
+      if (!cfg.numericField?.trim()) {
+        errors.push(`Range rule ${rule.ruleId} requires a non-empty numericField.`);
+      }
+      if (cfg.minValue === undefined && cfg.maxValue === undefined) {
+        errors.push(`Range rule ${rule.ruleId} requires minValue or maxValue.`);
+      }
+      if (cfg.minValue !== undefined && !Number.isFinite(cfg.minValue)) {
+        errors.push(`Range rule ${rule.ruleId} has non-finite minValue.`);
+      }
+      if (cfg.maxValue !== undefined && !Number.isFinite(cfg.maxValue)) {
+        errors.push(`Range rule ${rule.ruleId} has non-finite maxValue.`);
+      }
+      if (cfg.minValue !== undefined && cfg.maxValue !== undefined && cfg.minValue > cfg.maxValue) {
+        errors.push(`Range rule ${rule.ruleId} has minValue > maxValue.`);
+      }
+      break;
+    }
+  }
+  return errors;
+}
+
+function configurationErrors(rules: readonly DataQualityRuleDefinition[], policy: DataQualityPolicy) {
+  const errors: string[] = [];
+  if (
+    !Number.isFinite(policy.minimumCompletenessPercentage) ||
+    policy.minimumCompletenessPercentage < 0 ||
+    policy.minimumCompletenessPercentage > 100 ||
+    !Number.isFinite(policy.minimumValidityPercentage) ||
+    policy.minimumValidityPercentage < 0 ||
+    policy.minimumValidityPercentage > 100
+  ) {
+    errors.push("Invalid D-046 policy threshold.");
+  }
+  if (!Array.isArray(policy.requiredDimensions) || policy.requiredDimensions.length === 0) {
+    errors.push("Policy must specify requiredDimensions.");
+  } else {
+    for (const d of policy.requiredDimensions) {
+      if (!rules.some((r) => r.ruleType === d)) {
+        errors.push(`Required quality dimension ${d} is not configured.`);
+      }
+    }
+  }
+  const seenIds = new Set<string>();
+  for (const r of rules) {
+    if (seenIds.has(r.ruleId)) {
+      errors.push(`Duplicate ruleId ${r.ruleId}.`);
+    }
+    seenIds.add(r.ruleId);
+    errors.push(...validateRuleConfig(r));
+  }
+  return errors;
+}
+export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rules:readonly DataQualityRuleDefinition[],policy:DataQualityPolicy=DEFAULT_DATA_QUALITY_POLICY):SourceValidationRunSummary {const startedAt=new Date().toISOString(),errors=configurationErrors(rules,policy);const results:DataQualityDimensionResult[]=rules.map(r=>{let result:DataQualityDimensionResult;switch(r.ruleType){case"COMPLETENESS":result=evaluateCompleteness(rows,r.config as CompletenessRuleConfig,r.ruleId,r.ruleName);break;case"VALIDITY":result=evaluateValidity(rows,r.config as ValidityRuleConfig,r.ruleId,r.ruleName);break;case"DUPLICATE":result=evaluateDuplicates(rows,r.config as DuplicateRuleConfig,r.ruleId,r.ruleName);break;case"FRESHNESS":result=evaluateFreshness(rows,r.config as FreshnessRuleConfig,r.ruleId,r.ruleName);break;case"RANGE":result=evaluateRange(rows,r.config as RangeRuleConfig,r.ruleId,r.ruleName);break;}const minimum=r.ruleType==="COMPLETENESS"?policy.minimumCompletenessPercentage:r.ruleType==="VALIDITY"?policy.minimumValidityPercentage:undefined;const withSeverity={...result,severity:r.severity};return minimum!==undefined&&result.checkedCount>0&&result.passedCount/result.checkedCount*100<minimum?{...withSeverity,passed:false,details:{...result.details,policyMinimumPercentage:minimum}}:withSeverity;});for(const r of results)if(r.details?.configurationError)errors.push(String(r.details.configurationError));const failed=results.filter(r=>!r.passed),errorFailed=failed.filter((_,i)=>rules.find(x=>x.ruleId===failed[i].ruleId)?.severity==="ERROR");const overall=errors.length?"CONFIGURATION_ERROR":errorFailed.length?"FAILED":failed.length?"WARNING":"PASSED";return {dataSourceId,startedAt,completedAt:new Date().toISOString(),overallStatus:overall,totalRulesChecked:rules.length,passedRulesCount:results.length-failed.length,failedRulesCount:failed.length,results,configurationErrors:errors,policy};}
