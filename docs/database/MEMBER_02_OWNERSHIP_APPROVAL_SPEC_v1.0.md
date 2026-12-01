@@ -1,6 +1,6 @@
 # NUWERAA — Member 02 Ownership Integrity Approval Specification v1.0
 
-**Status:** APPROVAL REQUESTED — NOT APPROVED. Design review only.
+**Status:** APPROVED WITH CHANGES — DESIGN ONLY. Implementation, migration and runtime verification remain separately gated.
 **Source baseline:** Current `main` 61-edge ownership register and `prisma/schema.prisma`, reconciled with the approved Member 02 work pack.
 **Scope:** Member 02 technical ownership rows and the cross-domain boundaries listed below.
 **Change boundary:** Documentation only. No Prisma schema, SQL, migration, API, runtime configuration or database changed.
@@ -24,6 +24,8 @@ This is not implementation approval, migration approval or evidence of runtime t
 - `ON UPDATE RESTRICT` on a parent key alone does not prevent changing a child FK to another valid parent. Parent ownership immutability requires an explicit reviewed mechanism.
 - Database consistency is not action authorization. API/query/worker/export paths must derive trusted tenant and scope server-side and enforce Role + Scope + Permission, default deny.
 - No generic triggers, RLS, denormalized tenant columns or schema changes are authorized by this document.
+- Reconciliation with the 61-edge register: its per-child-table deferred-trigger language is a proposed baseline, not an approved blanket implementation mandate. For these Member 02 rows, enforcement is selected by the actual invariant. Single-parent ownership inheritance does not justify a trigger by itself. Cross-parent consistency always requires transactional service validation; consider a narrowly scoped database constraint only where the canonical FK structure cannot express the invariant and after separate schema/SQL review. A single table-level constraint may validate several related OWN edges; do not create one trigger per FK edge by default.
+- Parent organization ownership must be immutable or protected by a separately reviewed parent-update mechanism. `ON UPDATE RESTRICT` on a parent primary key alone does not stop reassignment of a child FK to a different valid parent.
 
 ## 3. OWN-level disposition
 
@@ -32,24 +34,41 @@ This is not implementation approval, migration approval or evidence of runtime t
 | OWN-015 | DataSourceAccessGrant.dataSourceId → DataSource | `CROSS_PARENT_CONSISTENCY` | DataSource, optional OrganizationUnit and optional Team must resolve to one Organization. The schema also references a granting RoleAssignment; verify its subject User resolves to that same Organization. The candidate exactly-one-of organizationUnitId/teamId rule remains unapproved and must be confirmed before encoding. |
 | OWN-016 | DataSourceAccessGrant.organizationUnitId → OrganizationUnit (optional) | `CROSS_PARENT_CONSISTENCY` | When populated, OrganizationUnit.organizationId must equal DataSource.organizationId. |
 | OWN-017 | DataSourceAccessGrant.teamId → Team (optional) | `CROSS_PARENT_CONSISTENCY` | When populated, Team.organizationId must equal DataSource.organizationId; preserve the approved optional-scope semantics. |
-| OWN-018 | DataSourceActivationRequest.dataSourceId → DataSource | `CROSS_PARENT_CONSISTENCY` | DataSource, requesting User, optional reviewing User and optional SourceValidationRun must resolve to one Organization. |
+| OWN-018 | DataSourceActivationRequest.dataSourceId → DataSource | `CROSS_PARENT_CONSISTENCY` | DataSource, requesting User, optional reviewing User and optional SourceValidationRun must resolve to one Organization. If `validationRunId` is populated, that SourceValidationRun must belong to this exact DataSource (`SourceValidationRun.dataSourceId = DataSourceActivationRequest.dataSourceId`), not merely another DataSource in the same Organization. |
 | OWN-019 | DataSourceActivationRequest.requestedByUserId → User | `CROSS_PARENT_CONSISTENCY` | Requester User.organizationId must equal DataSource.organizationId. |
 | OWN-020 | DataSourceActivationRequest.reviewedByUserId → User (optional) | `CROSS_PARENT_CONSISTENCY` | When populated, reviewer User.organizationId must equal DataSource.organizationId; reviewer activation authority is separately authorized. |
-| OWN-021 | IngestionRun.dataSourceId → DataSource | `FK_OWNERSHIP_INHERITANCE` | Run inherits organization through DataSource. Enforce worker/job scope and source lifecycle; no trigger solely for this edge. |
+| OWN-021 | IngestionRun.dataSourceId → DataSource | `FK_OWNERSHIP_INHERITANCE` | Run inherits organization through DataSource. Enforce worker/job scope and source lifecycle; no trigger solely for this edge. The optional `startedByUserId` consistency is separately covered by OWN-022. |
 | OWN-022 | IngestionRun.startedByUserId → User (optional) | `CROSS_PARENT_CONSISTENCY` | When populated, initiating User.organizationId must equal DataSource.organizationId. NULL is permitted only for approved scheduled/system run modes. |
-| OWN-023 | DataQualityRule.dataSourceId → DataSource | `FK_OWNERSHIP_INHERITANCE` | Rule inherits organization through DataSource; enforce source-scoped read/write and ACTIVE/TESTING lifecycle policy. |
+| OWN-023 | DataQualityRule.dataSourceId → DataSource | `FK_OWNERSHIP_INHERITANCE` | Rule inherits organization through DataSource; enforce source-scoped read/write and ACTIVE/TESTING lifecycle policy; no trigger solely for this edge. Creator consistency is separately covered by OWN-024. |
 | OWN-024 | DataQualityRule.createdByUserId → User | `CROSS_PARENT_CONSISTENCY` | Creator User.organizationId must equal DataSource.organizationId; create permission is separately checked. |
-| OWN-025 | SourceValidationRun.dataSourceId → DataSource | `FK_OWNERSHIP_INHERITANCE` | Validation run inherits organization through DataSource; worker scope and source lifecycle are separately enforced. |
+| OWN-025 | SourceValidationRun.dataSourceId → DataSource | `FK_OWNERSHIP_INHERITANCE` | Validation run inherits organization through DataSource; worker scope and source lifecycle are separately enforced; no trigger solely for this edge. Additionally, when `ingestionRunId` is populated, the referenced IngestionRun must belong to the same exact DataSource (`IngestionRun.dataSourceId = SourceValidationRun.dataSourceId`), not merely the same Organization. |
 | OWN-026 | PhysicalField.dataSourceId → DataSource | `FK_OWNERSHIP_INHERITANCE` | Discovered field inherits organization through DataSource; no trigger solely for inheritance. |
 | OWN-027 | FieldMapping.semanticVariableId → SemanticVariable | `CROSS_PARENT_CONSISTENCY` | SemanticVariable.organizationId must equal the organization resolved through physicalFieldId → PhysicalField → DataSource. |
 | OWN-028 | FieldMapping.createdByUserId → User | `CROSS_PARENT_CONSISTENCY` | Creator User.organizationId must equal the organization resolved through PhysicalField → DataSource; mapping permission is separate. |
-| OWN-059 | SupportTicketMessage.authorUserId → User (optional) | `CROSS_PARENT_TENANT_CONSISTENCY` | When customer author is populated, User.Organization.tenantId must equal SupportTicket.tenantId via SupportTicketMessage.supportTicketId. authorOperatorId is a separate PlatformOperator identity path. |
+| OWN-059 | SupportTicketMessage.authorUserId → User (optional) | `CROSS_PARENT_TENANT_CONSISTENCY` | When customer author is populated, User.Organization.tenantId must equal SupportTicket.tenantId via SupportTicketMessage.supportTicketId. `authorOperatorId` is a separate PlatformOperator identity path and must not be resolved through customer Organization. Both author FKs are nullable in the live Prisma model; do not impose XOR/exclusivity until the canonical author-domain cardinality rule is explicitly confirmed by the owning architecture decision. |
 
-## 4. Member 02 domain and cross-owner boundaries
+## 4. Reconciliation and enforcement disposition
+
+The 61-edge register currently proposes a dedicated deferred constraint trigger for every listed child table. That is not adopted as a blanket recommendation for this package. The following disposition applies to the Member 02 rows only:
+
+| OWN IDs | Invariant class | Minimum required enforcement | Database enforcement position |
+|---|---|---|---|
+| OWN-021, OWN-023, OWN-025, OWN-026 | Single-parent ownership inheritance | Ordinary FK plus server-side source-scoped access, worker/job scope, lifecycle checks and parent-ownership immutability | No trigger solely because the child inherits ownership from one DataSource. |
+| OWN-015–017 | Cross-parent organization consistency plus exactly-one scope target and grantor-role subject consistency | Transactional validation of DataSource, exactly one scope target and granting RoleAssignment's assigned User | Review one narrowly scoped DataSourceAccessGrant row-level constraint only if the canonical FK design cannot enforce all equalities; no per-edge trigger mandate. |
+| OWN-018–020 | Cross-parent organization consistency plus exact validation-run/DataSource identity match | Transactional validation of requester, optional reviewer and optional validation run against the DataSource | Review one narrowly scoped DataSourceActivationRequest constraint only if FKs cannot express the required equalities. |
+| OWN-022 | Optional actor-to-source organization consistency | Validate non-NULL startedByUser against DataSource organization; NULL only for approved scheduled/system run modes | Consider a narrowly scoped IngestionRun constraint only if required after FK capability review. |
+| OWN-024 | Creator-to-source organization consistency | Validate creator User against DataSource organization | Consider a narrowly scoped DataQualityRule constraint only if required after FK capability review. |
+| OWN-025 (related `ingestionRunId`) | Exact source identity consistency | If populated, referenced IngestionRun.dataSourceId must equal SourceValidationRun.dataSourceId | Review one narrowly scoped SourceValidationRun constraint only if FKs cannot express this equality. |
+| OWN-027–028 | Cross-parent organization consistency across PhysicalField/DataSource, SemanticVariable and creator User | Validate both SemanticVariable and creator User against the organization resolved through PhysicalField → DataSource | Review one narrowly scoped FieldMapping constraint only if FKs cannot express both equalities. |
+| OWN-059 | Cross-parent tenant consistency across SupportTicket and customer User | Compare SupportTicket.tenantId with User.Organization.tenantId; keep PlatformOperator separate | Review one narrowly scoped SupportTicketMessage constraint only if FKs cannot express this equality. Author XOR remains unapproved pending canonical cardinality decision. |
+
+This table resolves the difference in enforcement direction without changing the canonical ownership allocation, Prisma schema, SQL or migration. The register's generic trigger proposal remains unapproved; database mechanisms require separate design approval and disposable-PostgreSQL evidence.
+
+## 5. Member 02 domain and cross-owner boundaries
 
 Member02 owns source/connector lifecycle, access grants, activation requests, ingestion, validation, physical-to-semantic mapping, data quality and SupportTicket/RecoveryCase workflow records. Member01 owns customer identity verification/session security and trusted tenant context. For SupportTicketMessage, preserve separate customer User and PlatformOperator author domains; the canonical author-domain cardinality rule must be confirmed before enforcing XOR/exclusivity. Never compare Tenant UUID with Organization UUID.
 
-## 5. Mandatory tests
+## 6. Mandatory tests
 
 For every applicable OWN row, provide:
 1. Same-organization positive case.
@@ -65,17 +84,25 @@ Additional domain checks:
 - Preserve temporal history and effective-date semantics; do not silently rewrite historical ownership.
 - Verify resource-parent combinations and actor-domain nullability against the canonical model before adding XOR or cardinality constraints.
 
-## 6. Evidence and migration gate
+## 7. Evidence and migration gate
 
 No row may be marked VERIFIED without exact test command, result, commit and CI evidence. Prisma declarations or static checks do not prove PostgreSQL constraints or runtime isolation. Review generated SQL only after design approval and replay only against a disposable PostgreSQL database. Never run destructive or experimental migrations against the existing `nuweraa` database.
 
-## 7. Approval record
+## 8. Approval record
 
-Reviewer: ____________________  
-Date: ____________________  
-Decision: APPROVED / APPROVED WITH CHANGES / CHANGES REQUIRED / BLOCKED  
-OWN IDs covered: ____________________  
-Required changes / conditions: ____________________  
-Design-only approval (implementation and migration still gated): YES / NO
+Reviewer: Member 02 (domain owner)  
+Date: 2026-12-02  
+Decision: **APPROVED WITH CHANGES**  
+OWN IDs covered: **OWN-015–OWN-028 and OWN-059**  
+Required changes / conditions:
+- OWN-015–017: apply the approved OrganizationUnit-or-Team-only grant scope (exactly one target) and validate the granting RoleAssignment's assigned User against the DataSource organization.
+- OWN-018–020: validate requester/reviewer organization and require any referenced validation run to belong to the exact DataSource.
+- OWN-021, OWN-023, OWN-025, OWN-026: retain inheritance classification; do not add triggers solely for single-parent inheritance.
+- OWN-022 and OWN-024: enforce optional actor/creator organization consistency; preserve approved NULL semantics for scheduled/system ingestion.
+- OWN-025: additionally require a populated ingestionRunId to reference an IngestionRun for the same exact DataSource.
+- OWN-027–028: validate SemanticVariable and creator User against the organization resolved through PhysicalField → DataSource.
+- OWN-059: compare customer User organization tenant to SupportTicket tenant; preserve separate PlatformOperator identity and defer author XOR until canonical cardinality is approved.
+- Reconcile the register's proposed per-child trigger wording using the invariant-based disposition in Section 4. No implementation or migration is approved by this decision.
+Design-only approval (implementation and migration still gated): **YES**
 
-**Current status:** APPROVAL REQUESTED / PENDING. No implementation finding is marked fixed or verified by this document.
+**Current status:** APPROVED WITH CHANGES — DESIGN ONLY. No implementation finding is marked fixed or verified.
