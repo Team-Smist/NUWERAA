@@ -17,7 +17,7 @@
     "build:shared": "npm run build --workspace @nuweraa/shared",
     "build": "npm run build:shared && npm run build --workspaces --if-present",
     "typecheck": "npm run build:shared && npm run typecheck --workspaces --if-present",
-    "test": "npm run build:shared && node --test",
+    "test": "npm run build:shared && npm run build --workspace @nuweraa/api && node --test",
     "db:format": "prisma format",
     "db:validate": "prisma validate",
     "db:generate": "prisma generate",
