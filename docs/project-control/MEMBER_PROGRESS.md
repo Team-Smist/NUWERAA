@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 2ddde975ec230d82151da11efcb3cd44b18138da52403515d924e8dca487d637 -->
-<!-- generated-at: 2026-12-01T19:58:49.744Z -->
+<!-- data-fingerprint: 062604102874f1982d33776c7131ce73a4ef4a749d0b8bc3afd59b1696196df5 -->
+<!-- generated-at: 2026-12-01T19:59:15.237Z -->
 <!-- source-main-commit: 65007aa7a02acfb1b35b7796bc93ad1f168b8adb -->
 
-- **Generated at:** 2026-12-01T19:58:49.744Z
+- **Generated at:** 2026-12-01T19:59:15.237Z
 - **Source main commit:** [65007aa7a02acfb1b35b7796bc93ad1f168b8adb](https://github.com/Team-Smist/NUWERAA/commit/65007aa7a02acfb1b35b7796bc93ad1f168b8adb)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#58 docs(member-05): add AI and platform identity ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | docs/member-05-ownership-approval-v1.0 | 2026-12-01 19:58:29 UTC |
+| [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | docs/member-05-ownership-approval-v1.0 | 2026-12-01 19:58:58 UTC |
 | [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | MERGED | docs/member-01-156-relationship-ownership-matrix | 2026-12-01 19:37:04 UTC |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | docs/member-02-ownership-approval-v1.0 | 2026-12-01 19:30:59 UTC |
 | [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | OPEN | docs/member-03-ownership-approval-v1.0 | 2026-12-01 18:54:58 UTC |
