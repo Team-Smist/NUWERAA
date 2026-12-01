@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 392e661909a30b4a68e87a6756b5528aa15acada2bac2f592a8b3f3dcc2a7359 -->
-<!-- generated-at: 2026-12-01T09:42:40.744Z -->
+<!-- data-fingerprint: 0f3ec7017caaa2e795e24e05f0ef2cfd08f3fd3179bbe9bcf70d397629131c02 -->
+<!-- generated-at: 2026-12-01T09:52:41.439Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T09:42:40.744Z
+- **Generated at:** 2026-12-01T09:52:41.439Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 - **Source commit date:** 2026-11-29 19:19:30 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,10 +45,10 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 09:52:17 UTC | [1562facbc4d0](https://github.com/Team-Smist/NUWERAA/commit/1562facbc4d0de03cf1e29693f1bb5cac137733d) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 09:42:24 UTC | — |
 | [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | OPEN (draft) | No | 2026-12-01 08:30:19 UTC | [2ac0dc32963d](https://github.com/Team-Smist/NUWERAA/commit/2ac0dc32963d33493b7e9be3b351f49a936d1ad6) |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN (draft) | No | 2026-12-01 08:19:26 UTC | [a6d7cf3ee40f](https://github.com/Team-Smist/NUWERAA/commit/a6d7cf3ee40f54899682b14e3c9d3856820dfeeb) |
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 07:45:31 UTC | [0ea99ffeed02](https://github.com/Team-Smist/NUWERAA/commit/0ea99ffeed028c86dcf0ce5f2402754a0abb0ed3) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN (draft) | No | 2026-11-30 18:52:24 UTC | [c665ed6d9912](https://github.com/Team-Smist/NUWERAA/commit/c665ed6d9912dcae1091b047c6fe4a159b3ed64a) |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | No | 2026-11-30 18:37:50 UTC | [2e18c66acc40](https://github.com/Team-Smist/NUWERAA/commit/2e18c66acc40f211e3f38936bf095cc3323952de) |
 | [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | OPEN (draft) | No | 2026-11-30 17:09:35 UTC | [b7188922c8c3](https://github.com/Team-Smist/NUWERAA/commit/b7188922c8c3e48bc6d8eec31eee11597a98e644) |
