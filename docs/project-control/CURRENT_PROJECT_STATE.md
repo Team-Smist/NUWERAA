@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: a1b11646e69b294bfc374d349b8d086431ee672849ecb7186c4e3c4bbb171f1d -->
-<!-- generated-at: 2026-12-01T18:41:13.563Z -->
+<!-- data-fingerprint: 5fcf1f6f98bebb85ac7d10927390b6768ad20f2aee0d1f61e34beddf81316d87 -->
+<!-- generated-at: 2026-12-01T18:41:29.159Z -->
 <!-- source-main-commit: 65007aa7a02acfb1b35b7796bc93ad1f168b8adb -->
 
-- **Generated at:** 2026-12-01T18:41:13.563Z
+- **Generated at:** 2026-12-01T18:41:29.159Z
 - **Source main commit:** [65007aa7a02acfb1b35b7796bc93ad1f168b8adb](https://github.com/Team-Smist/NUWERAA/commit/65007aa7a02acfb1b35b7796bc93ad1f168b8adb)
 - **Source commit date:** 2026-12-01 18:14:04 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#58 docs(member-05): add AI and platform identity ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | No | 2026-12-01 18:41:22 UTC | [389867050ea5](https://github.com/Team-Smist/NUWERAA/commit/389867050ea510a4e0c50ac9a83c136d3d0927f0) |
+| [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | No | 2026-12-01 18:41:14 UTC | [8bb7bed419d3](https://github.com/Team-Smist/NUWERAA/commit/8bb7bed419d3c58f0c056274af7e19c016a29f57) |
 | [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | OPEN | No | 2026-12-01 18:41:06 UTC | [e9cce51cfd3a](https://github.com/Team-Smist/NUWERAA/commit/e9cce51cfd3acbfb815e1bdb127a110fd8d33f55) |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | No | 2026-12-01 18:40:57 UTC | [b496ecca5de5](https://github.com/Team-Smist/NUWERAA/commit/b496ecca5de5a02b546f5344137e16ef99c5469c) |
 | [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | No | 2026-12-01 18:37:30 UTC | [a466b50ac446](https://github.com/Team-Smist/NUWERAA/commit/a466b50ac446f6d29a66028f8e75b49728a00a6f) |
@@ -55,8 +57,6 @@
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN (draft) | No | 2026-12-01 08:19:26 UTC | [a6d7cf3ee40f](https://github.com/Team-Smist/NUWERAA/commit/a6d7cf3ee40f54899682b14e3c9d3856820dfeeb) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN (draft) | No | 2026-11-30 18:52:24 UTC | [75f3162c2b26](https://github.com/Team-Smist/NUWERAA/commit/75f3162c2b267423aa95e7df4a3da0e0e2cc403c) |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | No | 2026-11-30 18:37:50 UTC | [0777c0fa3a6e](https://github.com/Team-Smist/NUWERAA/commit/0777c0fa3a6e63b17bcdb02fb3ff96d2c5f9de9d) |
-| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | OPEN (draft) | No | 2026-11-30 17:09:35 UTC | [74877dd5823d](https://github.com/Team-Smist/NUWERAA/commit/74877dd5823db467442d5a2f59ba342ff5b61bc1) |
-| [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | No | 2026-11-30 14:27:42 UTC | — |
 
 ## Interpretation rules
 

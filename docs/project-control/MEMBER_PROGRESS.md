@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: a1b11646e69b294bfc374d349b8d086431ee672849ecb7186c4e3c4bbb171f1d -->
-<!-- generated-at: 2026-12-01T18:41:13.563Z -->
+<!-- data-fingerprint: 5fcf1f6f98bebb85ac7d10927390b6768ad20f2aee0d1f61e34beddf81316d87 -->
+<!-- generated-at: 2026-12-01T18:41:29.159Z -->
 <!-- source-main-commit: 65007aa7a02acfb1b35b7796bc93ad1f168b8adb -->
 
-- **Generated at:** 2026-12-01T18:41:13.563Z
+- **Generated at:** 2026-12-01T18:41:29.159Z
 - **Source main commit:** [65007aa7a02acfb1b35b7796bc93ad1f168b8adb](https://github.com/Team-Smist/NUWERAA/commit/65007aa7a02acfb1b35b7796bc93ad1f168b8adb)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#58 docs(member-05): add AI and platform identity ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | docs/member-05-ownership-approval-v1.0 | 2026-12-01 18:41:22 UTC |
+| [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | docs/member-04-ownership-approval-v1.0 | 2026-12-01 18:41:14 UTC |
 | [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | OPEN | docs/member-03-ownership-approval-v1.0 | 2026-12-01 18:41:06 UTC |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | docs/member-02-ownership-approval-v1.0 | 2026-12-01 18:40:57 UTC |
 | [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | docs/member-01-ownership-approval-spec-v1.1 | 2026-12-01 18:37:30 UTC |
@@ -40,8 +42,6 @@
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | feature/member-05-ai-operations | 2026-11-27 05:18:50 UTC |
 | [#41 docs: record AuditEvent actor and scope decisions](https://github.com/Team-Smist/NUWERAA/pull/41) | MERGED | docs/auditevent-actor-scope-decisions-v1.6.1 | 2026-11-26 18:55:22 UTC |
 | [#38 docs: add tenant isolation integrity findings register](https://github.com/Team-Smist/NUWERAA/pull/38) | MERGED | feature/member-01-tenant-isolation-review | 2026-11-20 15:33:30 UTC |
-| [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
-| [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | MERGED | docs/post-shared-foundation-verification-2026-11-19 | 2026-11-19 07:17:28 UTC |
 
 ## Owner update protocol
 
