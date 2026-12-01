@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 0f3ec7017caaa2e795e24e05f0ef2cfd08f3fd3179bbe9bcf70d397629131c02 -->
-<!-- generated-at: 2026-12-01T09:52:41.439Z -->
+<!-- data-fingerprint: daf147adedad2e4e0b537941fbcbddf77afec9867331bc391dd53882e9946bc3 -->
+<!-- generated-at: 2026-12-01T15:42:21.187Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T09:52:41.439Z
+- **Generated at:** 2026-12-01T15:42:21.187Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 - **Source commit date:** 2026-11-29 19:19:30 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,8 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 15:42:02 UTC | — |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 09:52:17 UTC | [1562facbc4d0](https://github.com/Team-Smist/NUWERAA/commit/1562facbc4d0de03cf1e29693f1bb5cac137733d) |
-| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 09:42:24 UTC | — |
 | [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | OPEN (draft) | No | 2026-12-01 08:30:19 UTC | [2ac0dc32963d](https://github.com/Team-Smist/NUWERAA/commit/2ac0dc32963d33493b7e9be3b351f49a936d1ad6) |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN (draft) | No | 2026-12-01 08:19:26 UTC | [a6d7cf3ee40f](https://github.com/Team-Smist/NUWERAA/commit/a6d7cf3ee40f54899682b14e3c9d3856820dfeeb) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN (draft) | No | 2026-11-30 18:52:24 UTC | [c665ed6d9912](https://github.com/Team-Smist/NUWERAA/commit/c665ed6d9912dcae1091b047c6fe4a159b3ed64a) |
