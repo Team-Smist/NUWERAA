@@ -51,3 +51,5 @@ export interface AuditEventEnvelope {
   readonly outcome: "SUCCESS" | "DENIED" | "FAILED";
   readonly metadata?: Readonly<Record<string, unknown>>;
 }
+export * from "./data-sources";
+export * from "./data-sources/secret-redaction";
