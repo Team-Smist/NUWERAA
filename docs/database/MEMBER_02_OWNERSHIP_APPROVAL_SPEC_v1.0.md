@@ -82,7 +82,7 @@ For every applicable OWN row, provide:
 Additional domain checks:
 - Worker, scheduled job and background execution must preserve source/KPI/alert scope.
 - Preserve temporal history and effective-date semantics; do not silently rewrite historical ownership.
-- Verify resource-parent combinations and actor-domain nullability against the canonical model before adding XOR or cardinality constraints.
+- Verify resource-parent combinations and actor-domain nullability against the canonical model before adding any XOR/cardinality constraint not explicitly accepted in this design. The OrganizationUnit XOR Team grant-target invariant for OWN-015–017 is explicitly accepted here as a Member 02 domain decision; it is not yet implemented or schema-approved. OWN-059 author XOR remains unapproved pending the canonical author-domain cardinality decision.
 
 ## 7. Evidence and migration gate
 
