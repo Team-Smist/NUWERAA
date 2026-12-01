@@ -8,6 +8,8 @@ export interface DataSourceActivationGateInput {
   readonly mappedRequiredVariablesCount: number;
   readonly missingRequiredVariablesCount: number;
   readonly validationSummary?: SourceValidationRunSummary;
+  /** The authoritative source ID retrieved by the server for this activation request. */
+  readonly expectedValidationDataSourceId?: string;
   readonly validationConfigurationValid: boolean;
   readonly requestedByAuthorizedAdmin: boolean;
   /** Must be resolved from backend session/policy context, never supplied by a client. */
@@ -57,6 +59,10 @@ export function evaluateDataSourceActivationGate(
     blockingReasons.push("Data quality validation run failed quality thresholds or configuration checks.");
   } else if (input.validationSummary.totalRulesChecked === 0 || input.validationSummary.results.length !== input.validationSummary.totalRulesChecked || input.validationSummary.passedRulesCount + input.validationSummary.failedRulesCount !== input.validationSummary.totalRulesChecked) {
     blockingReasons.push("Validation run is empty or internally inconsistent.");
+  } else if (input.expectedValidationDataSourceId && input.validationSummary.dataSourceId !== input.expectedValidationDataSourceId) {
+    blockingReasons.push("Validation run does not belong to this data source.");
+  } else if ((input.validationSummary.policy?.requiredDimensions ?? ["COMPLETENESS", "VALIDITY", "DUPLICATE", "FRESHNESS", "RANGE"]).some(dimension => !input.validationSummary!.results.some(result => result.ruleType === dimension))) {
+    blockingReasons.push("Validation run does not cover every required quality dimension.");
   } else if (input.validationSummary.overallStatus === "WARNING" && (input.validationSummary.policy?.warningBlocksActivation ?? true)) {
     blockingReasons.push("Warning-level quality failures block activation under the configured policy.");
   }

@@ -237,7 +237,7 @@ test("out-of-range fixture fails RANGE check on negative and out-of-bound values
 });
 
 test("activation gate blocks non-compliant data sources and allows compliant ones", () => {
-  const summary = (status = "PASSED") => ({ dataSourceId: "ds", startedAt: "", completedAt: "", overallStatus: status, totalRulesChecked: 1, passedRulesCount: status === "PASSED" ? 1 : 0, failedRulesCount: status === "PASSED" ? 0 : 1, results: [{ ruleId: "x", ruleType: "VALIDITY", ruleName: "x", passed: status === "PASSED", checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }], policy: { warningBlocksActivation: true } });
+  const summary = (status = "PASSED") => ({ dataSourceId: "ds", startedAt: "", completedAt: "", overallStatus: status, totalRulesChecked: 1, passedRulesCount: status === "PASSED" ? 1 : 0, failedRulesCount: status === "PASSED" ? 0 : 1, results: [{ ruleId: "x", ruleType: "VALIDITY", ruleName: "x", passed: status === "PASSED", checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }], policy: { requiredDimensions: ["VALIDITY"], warningBlocksActivation: true } });
   const workflow = { validationConfigurationValid: true, requestedByAuthorizedAdmin: true, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "super-admin" } };
   // Case 1: Connection failed
   const blockedConnection = evaluateDataSourceActivationGate({

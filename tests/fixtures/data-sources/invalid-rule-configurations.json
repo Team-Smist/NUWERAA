@@ -1,0 +1,4 @@
+[
+  { "ruleId": "", "ruleType": "COMPLETENESS", "ruleName": "", "severity": "ERROR", "config": { "requiredFields": [], "maxNullPercentage": 101 } },
+  { "ruleId": "bad-range", "ruleType": "RANGE", "ruleName": "Bad range", "severity": "ERROR", "config": { "numericField": "amount", "minValue": "zero" } }
+]
