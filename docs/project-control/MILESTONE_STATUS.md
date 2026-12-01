@@ -2,11 +2,11 @@
 
 > Gate states are controlled by the reviewed `RELEASE_GATE_EVIDENCE.json` ledger. GitHub metadata is checked independently. Issue closure alone never closes a release gate.
 
-<!-- data-fingerprint: 5fcf1f6f98bebb85ac7d10927390b6768ad20f2aee0d1f61e34beddf81316d87 -->
-<!-- generated-at: 2026-12-01T18:41:29.159Z -->
+<!-- data-fingerprint: 5c3d47665910c23062f5e5a3c4bf2fadbc90bdc5daf969f58aac1be6c7f4dd60 -->
+<!-- generated-at: 2026-12-01T18:55:13.652Z -->
 <!-- source-main-commit: 65007aa7a02acfb1b35b7796bc93ad1f168b8adb -->
 
-- **Generated at:** 2026-12-01T18:41:29.159Z
+- **Generated at:** 2026-12-01T18:55:13.652Z
 - **Source main commit:** [65007aa7a02acfb1b35b7796bc93ad1f168b8adb](https://github.com/Team-Smist/NUWERAA/commit/65007aa7a02acfb1b35b7796bc93ad1f168b8adb)
 
 | Gate | Maintainer state | Owner | Last reviewed | Summary |
