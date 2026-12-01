@@ -1,19 +1,19 @@
-# NUWERAA — Member 05 Ownership Integrity Approval Specification v1.0
+# NUWERAA — Member 05 AI Ownership-Integrity Technical Review Specification v1.0
 
-**Status:** APPROVAL REQUESTED — NOT APPROVED. Design review only.
-**Source baseline:** Current `main` 61-edge ownership register and `prisma/schema.prisma`, reconciled with the approved Member 05 work pack.
-**Scope:** Member 05 technical ownership rows and the cross-domain boundaries listed below.
+**Status:** REVIEW PACKAGE — APPROVAL REQUESTED; NO APPROVAL RECORDED.
+**Source baseline:** Current 61-edge ownership register and `prisma/schema.prisma`, reconciled with the Member 01 tenant-integrity correction plan.
+**Scope:** Member 05 technical review of OWN-001–003 AI ownership consistency and the Member 05 platform-identity boundaries below.
 **Change boundary:** Documentation only. No Prisma schema, SQL, migration, API, runtime configuration or database changed.
 
 ## 1. Decision requested
 
-Review the assigned OWN rows and record one of:
-- **APPROVED** — classifications and design direction accepted; implementation remains separately gated.
+Member 05 is requested to review the AI-domain consistency rules and platform-identity boundaries and record one of:
+- **APPROVED** — the Member 05 technical review scope and design direction are accepted; implementation remains separately gated.
 - **APPROVED WITH CHANGES** — list exact OWN IDs and required corrections.
-- **CHANGES REQUIRED** — design is not accepted; identify blockers.
+- **CHANGES REQUIRED** — the design is not accepted; identify blockers.
 - **BLOCKED** — state dependency, owner, impact, next action and due date.
 
-This is not implementation approval, migration approval or evidence of runtime tenant isolation.
+This is design review only. It is not implementation approval, migration approval, reassignment of canonical OWN-row accountability, or evidence of runtime tenant isolation.
 
 ## 2. Enforcement principles
 
@@ -25,19 +25,23 @@ This is not implementation approval, migration approval or evidence of runtime t
 - Database consistency is not action authorization. API/query/worker/export paths must derive trusted tenant and scope server-side and enforce Role + Scope + Permission, default deny.
 - No generic triggers, RLS, denormalized tenant columns or schema changes are authorized by this document.
 
-## 3. OWN-level disposition
+## 3. OWN-level technical review scope
 
-| OWN ID | Child relation | Classification | Required invariant / design direction |
-|---|---|---|---|
-| OWN-001 | AIInsightObservation.aiInsightId → AIInsight | `CROSS_PARENT_CONSISTENCY` | AIInsight.organizationId must equal KPIObservation.organizationId resolved via KPIObservation.assignmentId → KPIAssignment.organizationId. |
-| OWN-002 | AIInsightAnomaly.aiInsightId → AIInsight | `CROSS_PARENT_CONSISTENCY` | AIInsight.organizationId must equal AnomalyDetectionResult.organizationId resolved via AnomalyDetectionResult.observationId → KPIObservation.assignmentId → KPIAssignment.organizationId. |
-| OWN-003 | AIInsightAlert.aiInsightId → AIInsight | `CROSS_PARENT_CONSISTENCY` | AIInsight.organizationId must equal Alert.organizationId resolved via Alert.assignmentId → KPIAssignment.organizationId. |
+The row-level owner and status below are taken from the canonical 61-edge register. Member 05's review is technical/domain review; it does not change the accountable owner.
+
+| OWN ID | Child relation | Canonical accountable owner | Member 05 review responsibility | Required invariant / design direction |
+|---|---|---|---|---|
+| OWN-001 | AIInsightObservation.aiInsightId → AIInsight | Member04 | AI-domain technical review | AIInsight.organizationId must equal KPIObservation.organizationId resolved via KPIObservation.assignmentId → KPIAssignment.organizationId. |
+| OWN-002 | AIInsightAnomaly.aiInsightId → AIInsight | Member04 | AI-domain technical review | AIInsight.organizationId must equal AnomalyDetectionResult.organizationId resolved via AnomalyDetectionResult.observationId → KPIObservation.assignmentId → KPIAssignment.organizationId. |
+| OWN-003 | AIInsightAlert.aiInsightId → AIInsight | Member04 | AI-domain technical review | AIInsight.organizationId must equal Alert.organizationId resolved via Alert.assignmentId → KPIAssignment.organizationId. |
+
+**Allocation interpretation:** The canonical 61-edge register assigns OWN-001–003 to Member04. The Member01 tenant-integrity correction plan's domain-allocation table identifies AIInsight as a Member05 technical domain, but explicitly states that the domain guide is not a substitute for row-by-row assignment. Therefore, this PR preserves Member04 as the accountable owner of these three canonical rows and records Member05 as the AI-domain technical reviewer. No owner transfer is proposed or authorized by this PR. Any future transfer must be made through the project's ownership change-control process and update the canonical row-level register with affected-owner agreement.
 
 ## 4. Member 05 domain and cross-owner boundaries
 
-**Owner-allocation blocker:** the current 61-edge matrix labels OWN-001–003 as Member04, while the approved Member05 work pack assigns AI adapter/AI integration and the tenant-isolation correction register allocates AIInsight and AI-related child records to Member05. This package does not silently rewrite the canonical matrix. Member01 (matrix owner), Member04 and Member05 must explicitly agree whether OWN-001–003 move to Member05 or remain Member04 with Member05 as technical co-owner. Until recorded, these rows are BLOCKED FOR OWNER ALLOCATION; classifications are design proposals only.
+Member05 provides technical review for AI adapter and safe AI integration, Control Console operational features and platform operations. This technical review responsibility does not override the canonical accountable owner recorded for an individual OWN row.
 
-Member05 owns AI adapter, safe AI integration, Control Console operational features and platform operations. Platform RecoveryCase references targetPlatformOperatorId, verifiedByOperatorId and approvedByPlatformOperatorId remain PlatformOperator-only; do not conflate them with customer User. Member01 owns customer User → Organization → Tenant checks for OWN-060/061; Member05 reviews platform identity semantics and recovery operations. Notification.recipientPlatformOperatorId remains separate from recipientUserId. AI remains advisory and cannot change KPI truth, permissions, formulas/targets, transfer approvals, Alert state or deletion.
+Platform RecoveryCase references `targetPlatformOperatorId`, `verifiedByOperatorId` and `approvedByPlatformOperatorId` remain PlatformOperator-only; do not conflate them with customer User. Member01 owns customer User → Organization → Tenant checks for OWN-060/061; Member05 reviews platform identity semantics and recovery operations. `Notification.recipientPlatformOperatorId` remains separate from `recipientUserId`. AI remains advisory and cannot change KPI truth, permissions, formulas/targets, transfer approvals, Alert state or deletion.
 
 ## 5. Mandatory tests
 
@@ -64,8 +68,8 @@ No row may be marked VERIFIED without exact test command, result, commit and CI 
 Reviewer: ____________________  
 Date: ____________________  
 Decision: APPROVED / APPROVED WITH CHANGES / CHANGES REQUIRED / BLOCKED  
-OWN IDs covered: ____________________  
+Review scope: Member 05 technical review of OWN-001–003 and platform-identity boundaries  
 Required changes / conditions: ____________________  
-Design-only approval (implementation and migration still gated): YES / NO
+Design-only approval (implementation, ownership transfer and migration still gated): YES / NO
 
 **Current status:** APPROVAL REQUESTED / PENDING. No implementation finding is marked fixed or verified by this document.
