@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 00abeb442482ec1dc5dad9a47ee5fd7c9a374da02bf6b3719b8d2a293960e495 -->
-<!-- generated-at: 2026-12-01T08:12:52.798Z -->
+<!-- data-fingerprint: 7155611dab4dbacf6efa6d44c52005d109f597738b7ad3b73c3a3832778fc089 -->
+<!-- generated-at: 2026-12-01T08:16:09.362Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T08:12:52.798Z
+- **Generated at:** 2026-12-01T08:16:09.362Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 - **Source commit date:** 2026-11-29 19:19:30 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN (draft) | No | 2026-12-01 08:12:38 UTC | [007ace7cc8d1](https://github.com/Team-Smist/NUWERAA/commit/007ace7cc8d129d1597a2661f42fca67e23a7c3c) |
+| [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN (draft) | No | 2026-12-01 08:15:57 UTC | [dba0ad135eb8](https://github.com/Team-Smist/NUWERAA/commit/dba0ad135eb867548797e261c9870773fe108a5f) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 07:45:31 UTC | [0ea99ffeed02](https://github.com/Team-Smist/NUWERAA/commit/0ea99ffeed028c86dcf0ce5f2402754a0abb0ed3) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 05:30:11 UTC | — |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN (draft) | No | 2026-11-30 18:52:24 UTC | [c665ed6d9912](https://github.com/Team-Smist/NUWERAA/commit/c665ed6d9912dcae1091b047c6fe4a159b3ed64a) |
