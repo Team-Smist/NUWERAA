@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 4a924d3eb37ccd4fb49902a0d47f2de0b2e8c4f6a0a8b67d9f3522b6a432aab4 -->
-<!-- generated-at: 2026-12-01T17:44:27.577Z -->
+<!-- data-fingerprint: cccf4711012fefd569aa444c86e54f9133d2c2519332443bc70846ae9af4ee41 -->
+<!-- generated-at: 2026-12-01T17:55:25.937Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T17:44:27.577Z
+- **Generated at:** 2026-12-01T17:55:25.937Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | OPEN | docs/member-01-156-relationship-ownership-matrix | 2026-12-01 17:55:10 UTC |
 | [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | OPEN | feature/postgres-local-foundation | 2026-12-01 17:44:14 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-01 15:54:46 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-01 09:52:17 UTC |
@@ -41,7 +42,6 @@
 | [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | MERGED | fix/vite-dev-shared-package-optimization-2026-11-19 | 2026-11-19 06:44:49 UTC |
 | [#32 feat: add shared development foundation scaffold](https://github.com/Team-Smist/NUWERAA/pull/32) | MERGED | feat/shared-development-foundation-2026-11-19 | 2026-11-19 06:07:53 UTC |
 | [#31 docs: align shared foundation with team lead ownership](https://github.com/Team-Smist/NUWERAA/pull/31) | MERGED | docs/team-lead-shared-foundation-ownership-2026-11-19 | 2026-11-19 05:13:29 UTC |
-| [#29 docs: prepare accelerated five-member development start](https://github.com/Team-Smist/NUWERAA/pull/29) | MERGED | chore/accelerated-development-start-pack-2026-11-19 | 2026-11-19 05:02:11 UTC |
 
 ## Owner update protocol
 
