@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 87249c6184ff2bd2dbb8928c773328643f010fdca2456a109ef52ffe9a104add -->
-<!-- generated-at: 2026-12-01T07:30:17.451Z -->
+<!-- data-fingerprint: 7b2d96d8311563a9546bea09d528da8259b97f2751780a5b09fb29d177d27790 -->
+<!-- generated-at: 2026-12-01T07:33:22.232Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T07:30:17.451Z
+- **Generated at:** 2026-12-01T07:33:22.232Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 - **Source commit date:** 2026-11-29 19:19:30 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#40 feat/member-02-data-connectors-validation](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 07:30:05 UTC | [98c7581f19d3](https://github.com/Team-Smist/NUWERAA/commit/98c7581f19d3f795d42fb77146d3dcbd1d98b471) |
+| [#40 feat/member-02-data-connectors-validation](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 07:33:05 UTC | [ab9e941e3332](https://github.com/Team-Smist/NUWERAA/commit/ab9e941e3332573c3eace3f0ea854711b10207a6) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 05:30:11 UTC | — |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN (draft) | No | 2026-11-30 18:52:24 UTC | [c665ed6d9912](https://github.com/Team-Smist/NUWERAA/commit/c665ed6d9912dcae1091b047c6fe4a159b3ed64a) |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | No | 2026-11-30 18:37:50 UTC | [2e18c66acc40](https://github.com/Team-Smist/NUWERAA/commit/2e18c66acc40f211e3f38936bf095cc3323952de) |
