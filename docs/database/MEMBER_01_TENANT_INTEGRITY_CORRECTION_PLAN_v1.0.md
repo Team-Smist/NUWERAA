@@ -247,3 +247,10 @@ This plan is complete only when:
 - The existing `nuweraa` database remains unchanged.
 
 **Current status after this document:** findings have been clarified and allocated on paper only. No implementation finding is marked fixed, and migration/release gates remain OPEN.
+
+
+## 12. Revised Member 01 approval specification — v1.1
+
+The Member 01 OWN-edge enforcement design has been revised following the review findings. The approval-ready design package is now maintained in [`MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md`](MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md). That document supersedes the blanket per-child-table trigger proposal for Member 01's OWN-004–014, OWN-048–058 and OWN-060–061 rows and sets out the corrected FK-inheritance, cross-parent and cross-parent-tenant classifications.
+
+The revision also makes explicit: (a) why `ON UPDATE RESTRICT` alone does not prevent child-FK reassignment; (b) the two additional AdminCoverageAssignment → RoleAssignment → User → Organization checks; (c) temporal/cardinality review for TeamLeaderAssignment and TeamMembership; (d) RecoveryCase customer/platform identity separation; and (e) SupportTicket and AuditEvent as separate shared gates. No schema, SQL, migration, API or database change is authorized by the documentation revision. All implementation and verification gates remain open until owners approve and evidence is produced.
