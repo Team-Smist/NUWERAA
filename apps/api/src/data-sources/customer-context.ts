@@ -13,8 +13,19 @@ export class CustomerContextGuard implements CanActivate {
   }
 }
 
+export function getActorScopeIds(actor: ResolvedCustomerActorContext): { organizationUnitId?: string; teamId?: string } {
+  const scoped = actor as unknown as { organizationUnitId?: string; teamId?: string };
+  return { organizationUnitId: scoped.organizationUnitId, teamId: scoped.teamId };
+}
+
 export function requireSourceManagement(actor: ResolvedCustomerActorContext): void {
   if ((actor.role !== "SUPER_ADMIN" && actor.role !== "ADMIN") || !actor.permissionCodes.includes("ADMINISTER")) {
     throw new UnauthorizedException("Source management requires a resolved Admin or Super Admin permission.");
+  }
+  if (actor.role === "ADMIN") {
+    const { organizationUnitId, teamId } = getActorScopeIds(actor);
+    if (!organizationUnitId && !teamId) {
+      throw new UnauthorizedException("Admin source management requires a resolved OrganizationUnit or Team scope.");
+    }
   }
 }
