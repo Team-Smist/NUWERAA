@@ -2,7 +2,7 @@ import { Body, Controller, Get, Param, Patch, Post, Req, UseGuards } from "@nest
 import type { Request } from "express";
 import type { ResolvedCustomerActorContext } from "@nuweraa/shared";
 import { CustomerContextGuard } from "./customer-context";
-import { DataSourcesService, type CreateDataSourceInput, type UpdateDataSourceInput } from "./data-sources.service";
+import { DataSourcesService, type CreateDataSourceInput, type RequestActivationInput, type ReviewActivationInput, type UpdateDataSourceInput } from "./data-sources.service";
 type ContextRequest = Request & { customerActorContext: ResolvedCustomerActorContext };
 @Controller("data-sources") @UseGuards(CustomerContextGuard)
 export class DataSourcesController {
@@ -13,4 +13,6 @@ export class DataSourcesController {
   @Patch(":id") update(@Req() req:ContextRequest,@Param("id") id:string,@Body() body:UpdateDataSourceInput){return this.service.update(req.customerActorContext,id,body);}
   @Post(":id/testing") beginTesting(@Req() req:ContextRequest,@Param("id") id:string){return this.service.beginTesting(req.customerActorContext,id);}
   @Post(":id/disable") disable(@Req() req:ContextRequest,@Param("id") id:string){return this.service.disable(req.customerActorContext,id);}
+  @Post(":id/activation-requests") requestActivation(@Req() req:ContextRequest,@Param("id") id:string,@Body() body:RequestActivationInput){return this.service.requestActivation(req.customerActorContext,id,body);}
+  @Post(":id/activation-requests/:requestId/review") reviewActivationRequest(@Req() req:ContextRequest,@Param("id") id:string,@Param("requestId") requestId:string,@Body() body:ReviewActivationInput){return this.service.reviewActivationRequest(req.customerActorContext,id,requestId,body);}
 }
