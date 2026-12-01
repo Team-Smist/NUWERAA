@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: d56830c982c4b2c4d34d3da8929794fdb7a02abf66074bfa0951db81f7504e64 -->
-<!-- generated-at: 2026-12-01T18:02:03.143Z -->
+<!-- data-fingerprint: 89aa0a7efa3ede6c00978f8f810b52a0b3b8cf40ad4d60bbcfe3311f407078ec -->
+<!-- generated-at: 2026-12-01T18:02:32.873Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T18:02:03.143Z
+- **Generated at:** 2026-12-01T18:02:32.873Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 - **Source commit date:** 2026-11-29 19:19:30 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | OPEN (draft) | No | 2026-12-01 18:01:59 UTC | [1caf98355f55](https://github.com/Team-Smist/NUWERAA/commit/1caf98355f559a93fbae1d19504862d687ed23cc) |
+| [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | OPEN (draft) | No | 2026-12-01 18:02:16 UTC | [0b4dc3469edd](https://github.com/Team-Smist/NUWERAA/commit/0b4dc3469edd13b4b567da1104a28d0d6d32f5fe) |
 | [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | OPEN (draft) | No | 2026-12-01 17:44:14 UTC | [86362fa9abbb](https://github.com/Team-Smist/NUWERAA/commit/86362fa9abbb1fe7a6c28a602d7d7f2f8697c25d) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 15:54:46 UTC | — |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 09:52:17 UTC | [1562facbc4d0](https://github.com/Team-Smist/NUWERAA/commit/1562facbc4d0de03cf1e29693f1bb5cac137733d) |
