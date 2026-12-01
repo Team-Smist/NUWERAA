@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 1f84efc28a35c2785a919ce0a1abf2b5a99bfc631b2dc2defcb0a743e59110d1 -->
-<!-- generated-at: 2026-12-01T07:45:45.753Z -->
+<!-- data-fingerprint: 00abeb442482ec1dc5dad9a47ee5fd7c9a374da02bf6b3719b8d2a293960e495 -->
+<!-- generated-at: 2026-12-01T08:12:52.798Z -->
 <!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
 
-- **Generated at:** 2026-12-01T07:45:45.753Z
+- **Generated at:** 2026-12-01T08:12:52.798Z
 - **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN | feature/member-01-security-foundation | 2026-12-01 08:12:38 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-01 07:45:31 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-01 05:30:11 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-11-30 18:52:24 UTC |
@@ -41,7 +42,6 @@
 | [#31 docs: align shared foundation with team lead ownership](https://github.com/Team-Smist/NUWERAA/pull/31) | MERGED | docs/team-lead-shared-foundation-ownership-2026-11-19 | 2026-11-19 05:13:29 UTC |
 | [#29 docs: prepare accelerated five-member development start](https://github.com/Team-Smist/NUWERAA/pull/29) | MERGED | chore/accelerated-development-start-pack-2026-11-19 | 2026-11-19 05:02:11 UTC |
 | [#23 docs: update implementation readiness and repository status](https://github.com/Team-Smist/NUWERAA/pull/23) | MERGED | fix/database-integrity-enforcement | 2026-11-19 04:27:28 UTC |
-| [#22 fix(database): add organization-scoped composite foreign keys](https://github.com/Team-Smist/NUWERAA/pull/22) | MERGED | fix/tenant-isolation-composite-fks | 2026-11-18 19:45:04 UTC |
 
 ## Owner update protocol
 
