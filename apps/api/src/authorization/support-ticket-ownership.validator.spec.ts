@@ -3,14 +3,14 @@ import { PrismaService } from "../prisma/prisma.service";
 import { SupportTicketOwnershipValidator } from "./support-ticket-ownership.validator";
 
 describe("SupportTicketOwnershipValidator", () => {
-  let prisma: jest.Mocked<Pick<PrismaService, "user">>;
+  let prisma: { user: { findUnique: jest.Mock } };
   let validator: SupportTicketOwnershipValidator;
 
   beforeEach(() => {
     prisma = {
       user: {
         findUnique: jest.fn(),
-      } as unknown as PrismaService["user"],
+      },
     };
     validator = new SupportTicketOwnershipValidator(prisma as unknown as PrismaService);
   });
