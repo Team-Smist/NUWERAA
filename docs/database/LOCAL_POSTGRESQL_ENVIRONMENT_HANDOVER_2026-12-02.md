@@ -52,6 +52,24 @@ The error reported that the named pipe could not be found. At that time:
 
 The contributor then opened Docker Desktop. Its Containers screen displayed the `nuweraa` project and `postgres-dev` child container with the port mapping above. **The Docker CLI/Engine connection has not yet been re-tested after the UI was opened.** Therefore container, volume and database health remain pending CLI verification.
 
+## Verification update — Docker Engine and container — 2 December 2026
+
+The contributor subsequently ran the Docker CLI successfully after opening Docker Desktop. These are contributor-supplied command results:
+
+| Item | Verified result |
+|---|---|
+| Docker context | `desktop-linux` |
+| Docker Desktop | `4.101.0 (247714)` |
+| Docker Engine | `29.10.1`, Linux/amd64 |
+| PostgreSQL container | `nuweraa-postgres-dev` |
+| Container ID | `e0e202c5e21f` |
+| Image | `postgres:16.6` |
+| Container state | `Up 6 minutes (healthy)` at the time of the command |
+| Published port | `127.0.0.1:54329->5432/tcp` |
+| Docker volume present | `nuweraa_nuweraa_postgres_data` |
+
+This confirms the Docker CLI can reach the Engine and Docker reports the PostgreSQL container as healthy. It also confirms a named volume with the Compose-generated name exists. It does **not yet** prove that this volume is mounted by this container, identify the mount destination, verify a SQL connection, or establish the application database's schema/data state.
+
 ## Next safe verification sequence
 
 Run from the repository root after Docker Desktop reports that its Engine is running:
