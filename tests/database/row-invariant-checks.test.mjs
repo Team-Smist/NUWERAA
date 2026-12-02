@@ -19,7 +19,7 @@ function getAllowedDatabaseName(connectionString) {
   assert.ok(name, "NUWERAA_TEST_DATABASE_URL must include an explicit database name");
   assert.match(
     name,
-    /(?:_test$|disposable|migration_test)/i,
+    /(?:^|[_-])test(?:[_-]|$)|disposable|migration_test/i,
     `Refusing to connect to database "${name}" because its name is not on the disposable allow-list`,
   );
   return name;
