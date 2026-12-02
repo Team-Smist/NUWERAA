@@ -1,7 +1,11 @@
-// NUWERAA Prisma schema — implementation draft, not a canonical-version declaration.
-// Canonical project version and model decisions are governed by the approved project decision log.
-// This draft must be reconciled with that approved baseline before schema/migration approval.
-// Historical 46-model schema is obsolete and is not used; do not generate/apply migrations while review blockers remain.
+// NUWERAA canonical working Prisma schema baseline (v1.6.1).
+// This is the single shared schema for all five feature owners, derived from the approved
+// 81-entity Master ERD and governed by the approved project engineering decision register.
+// Keep this model baseline stable; do not regenerate it from an older ERD or create a parallel schema.
+// Prisma relations express model structure and foreign keys. Cross-row CHECK/trigger invariants,
+// ownership-chain consistency and trusted-actor authorization require separately reviewed
+// PostgreSQL enforcement and transactional service validation; they are not implied by this file.
+// This baseline is NOT, by itself, migration-approved or production-ready.
 
 generator client {
   provider = "prisma-client-js"
