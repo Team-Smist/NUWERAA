@@ -2,13 +2,13 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 58636d97206b7c00d32eebac158e37153dcab590bd86b691978974e42a4b46aa -->
-<!-- generated-at: 2026-12-02T18:40:23.127Z -->
-<!-- source-main-commit: 7edb4f786bb6871ed8f705d18a75ba6f947ba435 -->
+<!-- data-fingerprint: 9b8a78804fb25e64cc457facfca4d4990460ecd6fe929e1de9c215e53c9e8952 -->
+<!-- generated-at: 2026-12-02T19:16:04.117Z -->
+<!-- source-main-commit: ee1e47167c719fb8a6d7e90b4a9aba463b732e6b -->
 
-- **Generated at:** 2026-12-02T18:40:23.127Z
-- **Source main commit:** [7edb4f786bb6871ed8f705d18a75ba6f947ba435](https://github.com/Team-Smist/NUWERAA/commit/7edb4f786bb6871ed8f705d18a75ba6f947ba435)
-- **Source commit date:** 2026-12-02 17:53:33 UTC
+- **Generated at:** 2026-12-02T19:16:04.117Z
+- **Source main commit:** [ee1e47167c719fb8a6d7e90b4a9aba463b732e6b](https://github.com/Team-Smist/NUWERAA/commit/ee1e47167c719fb8a6d7e90b4a9aba463b732e6b)
+- **Source commit date:** 2026-12-02 19:15:31 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
@@ -45,7 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | OPEN | No | 2026-12-02 18:38:06 UTC | [c9f835ea1133](https://github.com/Team-Smist/NUWERAA/commit/c9f835ea1133fbd952e1b9bc902b83069aa8fadc) |
+| [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | CLOSED | Yes — 2026-12-02 19:15:32 UTC | 2026-12-02 19:15:32 UTC | [ee1e47167c71](https://github.com/Team-Smist/NUWERAA/commit/ee1e47167c719fb8a6d7e90b4a9aba463b732e6b) |
+| [#62 docs(database): record approved ownership integrity decisions and execution handover](https://github.com/Team-Smist/NUWERAA/pull/62) | CLOSED | Yes — 2026-12-02 19:14:16 UTC | 2026-12-02 19:14:16 UTC | [cc1828255337](https://github.com/Team-Smist/NUWERAA/commit/cc18282553379c222ae49ac24fc4227841a12273) |
 | [#60 docs(database): record local PostgreSQL environment handover](https://github.com/Team-Smist/NUWERAA/pull/60) | CLOSED | Yes — 2026-12-02 17:53:33 UTC | 2026-12-02 17:53:33 UTC | [7edb4f786bb6](https://github.com/Team-Smist/NUWERAA/commit/7edb4f786bb6871ed8f705d18a75ba6f947ba435) |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | CLOSED | Yes — 2026-12-02 17:31:51 UTC | 2026-12-02 17:31:51 UTC | [7e50d8aed56c](https://github.com/Team-Smist/NUWERAA/commit/7e50d8aed56c7a420404540f25bcf5d85ea84615) |
 | [#59 docs(member-01): prepare ownership integrity approval pack](https://github.com/Team-Smist/NUWERAA/pull/59) | CLOSED | Yes — 2026-12-02 17:19:55 UTC | 2026-12-02 17:19:55 UTC | [e66695395e19](https://github.com/Team-Smist/NUWERAA/commit/e66695395e19da568074b7557cd39e2c8ff23efd) |
@@ -56,7 +57,6 @@
 | [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | CLOSED | Yes — 2026-12-01 18:13:46 UTC | 2026-12-01 19:37:04 UTC | [ed5b04f33c97](https://github.com/Team-Smist/NUWERAA/commit/ed5b04f33c9701c498a407cda1736347df38c59d) |
 | [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | CLOSED | Yes — 2026-12-01 18:14:05 UTC | 2026-12-01 18:14:05 UTC | [65007aa7a02a](https://github.com/Team-Smist/NUWERAA/commit/65007aa7a02acfb1b35b7796bc93ad1f168b8adb) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 15:54:46 UTC | — |
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 09:52:17 UTC | [1562facbc4d0](https://github.com/Team-Smist/NUWERAA/commit/1562facbc4d0de03cf1e29693f1bb5cac137733d) |
 
 ## Interpretation rules
 
