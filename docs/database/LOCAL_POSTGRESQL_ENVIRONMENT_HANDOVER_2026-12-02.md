@@ -90,6 +90,23 @@ The contributor supplied the following successful read-only/runtime checks:
 
 **Remaining verification:** run a read-only SQL inventory against `nuweraa_dev` to confirm database identity, schemas, tables and Prisma migration metadata. Do not disclose credentials or print the full `DATABASE_URL`.
 
+## Verification update — read-only database inventory — 2 December 2026
+
+The contributor executed these read-only SQL checks inside `nuweraa-postgres-dev`:
+
+1. `SELECT current_database(), current_user, version();`
+   - Database: `nuweraa_dev`
+   - Connected database role: `nuweraa_app`
+   - Server: PostgreSQL 16.6 (Debian build).
+
+2. Queried `pg_catalog.pg_tables` excluding `pg_catalog` and `information_schema`.
+   - Result: **0 rows**. No user/application tables were listed in the queried database.
+
+3. Queried `to_regclass('public."_prisma_migrations"')`.
+   - Result: NULL (displayed as an empty value). The Prisma migration metadata table is not present in the `public` schema.
+
+These results establish that the selected `nuweraa_dev` database is reachable and currently has no tables in the non-system schemas visible through `pg_tables`, and no `public._prisma_migrations` relation. They do not prove that every schema/object category is absent, nor do they inspect another database such as `nuweraa`. No schema or data was changed.
+
 ## Next safe verification sequence
 
 Run from the repository root after Docker Desktop reports that its Engine is running:
