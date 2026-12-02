@@ -103,45 +103,21 @@
 | OWN-060 | RecoveryCase → User.userByTargetUserId | `targetUserId` | User.organizationId → Organization.id | SupportTicket tenant's Organization must match optional target User and optional approving customer Super Admin; platform operator identity remains separate | CROSS_PARENT_TENANT_CONSISTENCY: compare target User.Organization.tenantId with SupportTicket.tenantId. Do not compare Tenant UUID to Organization UUID; customer target must remain separate from PlatformOperator target. | Within one transaction, derive tenant/org from authenticated server principal; load all referenced parents under that scope; reject mismatched organization before write. Never accept client tenant/org as authority. | TC-060: valid same-Organization link succeeds; substitute User from Organization B while other refs remain in A → reject; update FK to B → reject; optional FK NULL behavior preserved; rollback leaves no partial row. | Member01 | PROPOSED — approval + implementation pending |
 | OWN-061 | RecoveryCase → User.userByApprovedByCustomerSuperAdminUserId | `approvedByCustomerSuperAdminUserId` | User.organizationId → Organization.id | SupportTicket tenant's Organization must match optional target User and optional approving customer Super Admin; platform operator identity remains separate | CROSS_PARENT_TENANT_CONSISTENCY: compare approver User.Organization.tenantId with SupportTicket.tenantId. Super Admin role/approval authority is a separate backend check; platform approver remains a PlatformOperator. | Within one transaction, derive tenant/org from authenticated server principal; load all referenced parents under that scope; reject mismatched organization before write. Never accept client tenant/org as authority. | TC-061: valid same-Organization link succeeds; substitute User from Organization B while other refs remain in A → reject; update FK to B → reject; optional FK NULL behavior preserved; rollback leaves no partial row. | Member01 | PROPOSED — approval + implementation pending |
 
-## 4. Per-child trigger inventory (61 edges grouped into child-table checks)
+## 4. Enforcement disposition — no blanket per-child trigger approval
 
-The 61 edges resolve to **35 child tables**. Implement one dedicated validator per child table, validating every listed FK in that row as a unit; do not create 61 independent partial checks that miss cross-parent consistency.
+The 61-edge table in Section 3 is an inventory of ownership paths and test obligations; it is **not** an instruction to create one trigger per child table. The earlier blanket trigger proposal in this section is withdrawn.
 
-- **AIInsightObservation** — aiInsightId → AIInsight. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **AIInsightAnomaly** — aiInsightId → AIInsight. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **AIInsightAlert** — aiInsightId → AIInsight. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **RoleAssignment** — userId → User; assignedByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **RoleAssignmentScope** — organizationUnitId → OrganizationUnit. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **CustomerInvitationScope** — invitationId → CustomerInvitation; organizationUnitId → OrganizationUnit. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **CustomerMFAFactor** — userId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **CustomerMFARecoveryCode** — userId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **CustomerAuthSession** — userId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **AdminCoverageScope** — coverageAssignmentId → AdminCoverageAssignment; organizationUnitId → OrganizationUnit. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **AdminCoveragePermission** — coverageAssignmentId → AdminCoverageAssignment. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **DataSourceAccessGrant** — dataSourceId → DataSource; organizationUnitId → OrganizationUnit; teamId → Team. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **DataSourceActivationRequest** — dataSourceId → DataSource; requestedByUserId → User; reviewedByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **IngestionRun** — dataSourceId → DataSource; startedByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **DataQualityRule** — dataSourceId → DataSource; createdByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **SourceValidationRun** — dataSourceId → DataSource. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **PhysicalField** — dataSourceId → DataSource. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **FieldMapping** — semanticVariableId → SemanticVariable; createdByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **KPIDefinitionVersion** — kpiDefinitionId → KPIDefinition. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **KPIFormulaVariable** — semanticVariableId → SemanticVariable. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **KPITarget** — assignmentId → KPIAssignment. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **KPIObservation** — assignmentId → KPIAssignment. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **KPIStatus** — assignmentId → KPIAssignment. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **Alert** — assignmentId → KPIAssignment; acknowledgedByUserId → User; resolvedByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **AlertEscalation** — recipientUserId → User; coverageAssignmentId → AdminCoverageAssignment. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **RootCauseRecord** — categoryId → RootCauseCategory; createdByUserId → User; updatedByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **FollowUpRecord** — updatedByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **Comment** — authorUserId → User; teamActivityId → TeamActivity. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **Evidence** — uploadedByUserId → User; teamActivityId → TeamActivity. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **Notification** — recipientUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **TeamLeaderAssignment** — teamId → Team; teamLeaderUserId → User; assignedByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **TeamMembership** — teamId → Team; memberUserId → User; createdByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **TransferRequest** — memberUserId → User; sourceTeamId → Team; destinationTeamId → Team; requesterUserId → User; decidedByUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **SupportTicketMessage** — authorUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
-- **RecoveryCase** — targetUserId → User; approvedByCustomerSuperAdminUserId → User. Validate all references against one Organization where the identity domain is customer/tenant-owned.
+For Member 01-owned rows OWN-004–014, OWN-048–058 and OWN-060–061, use the classifications and detailed dispositions in `MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md` Section 4 as the authoritative design direction:
+
+- `FK_OWNERSHIP_INHERITANCE`: ordinary FK existence plus trusted server-side scoped lookup and reviewed parent ownership/lifecycle protection. No trigger solely for inheritance.
+- `CROSS_PARENT_CONSISTENCY`: transactional service validation is mandatory; select a narrowly scoped DB equality mechanism only after reviewing whether FKs/composite FKs can express the invariant.
+- `CROSS_PARENT_TENANT_CONSISTENCY`: resolve User → Organization → Tenant and compare Tenant to Tenant. Never compare Tenant UUID to Organization UUID.
+- `PLATFORM_SCOPE_VALIDATION`: preserve the PlatformOperator identity/authorization domain separately from customer User/Organization ownership.
+
+For the remaining domain-owned edges, the accountable feature owner must record the classification and selected DB mechanism with Member 01 review of the tenant boundary. No blanket trigger, generic trigger framework, RLS or denormalized tenant key is approved. Any selected constraint trigger must name the exact invariant/table, cover relevant insert/update/delete paths and optional references, define transaction/locking/concurrency semantics, and have disposable-PostgreSQL tests before migration approval.
+
+Parent ownership immutability is a separate concern: `ON UPDATE RESTRICT` on a parent key does not prevent a child FK being reassigned to another valid parent. Review an explicit immutable-field privilege/control or coordinated parent-and-dependent-row validation strategy, including concurrent reassignment tests.
+
 
 ## 5. Mandatory test suite (must run on disposable PostgreSQL)
 
@@ -189,13 +165,14 @@ The 61 edges resolve to **35 child tables**. Implement one dedicated validator p
 - **Member 02:** DataSource, grants, activation, ingestion, data quality, field mapping and SupportTicket domain invariants/tests.
 - **Member 03:** KPI definition/version/formula/assignment/target/observation/status ownership and consistency tests.
 - **Member 04:** Alert, escalation, root cause, follow-up, comments, evidence, notifications and AI insight links; Member 01 jointly reviews tenant boundary. Member 04 owns AuditEvent envelope conventions/views and append-only application behavior; AuditEvent actor/tenant coherence is joint Member 01/04.
-- **Member 05:** platform identity/operations boundaries where PlatformOperator references are involved; never merge PlatformOperator into customer User.
+- **Member 01:** PlatformOperator identity records and provisioning, as well as customer identity/organization/tenant integrity.
+- **Member 05:** platform authentication, MFA/session enforcement, runtime platform authorization and platform recovery execution, consuming Member 01-owned PlatformOperator identity records; never merge PlatformOperator into customer User.
 - Affected domain owner must approve its table-specific invariant before SQL is authored. Member 01 approves the shared tenant-boundary strategy. No owner approval is inferred from this document.
 
 ## 8. Migration and release gate
 
 - [ ] All 61 edge invariants and all child-table cross-reference rules approved by Member 01 + affected owner.
-- [ ] Table-specific trigger SQL and FK actions reviewed, including deferred behavior, locking and parent ownership immutability.
+- [ ] Only the selected invariant-specific DB mechanisms and FK actions are reviewed; any chosen trigger has explicit deferred/locking/concurrency semantics and parent ownership immutability controls.
 - [ ] API guards/services enforce trusted server-derived tenant/org + Role + Scope + Permission.
 - [ ] 61 positive + 61 direct negative + applicable update-negative cases implemented and passing.
 - [ ] Parent ownership drift, optional FK, concurrency and atomicity tests passing.
@@ -210,11 +187,25 @@ The 61 edges resolve to **35 child tables**. Implement one dedicated validator p
 The detailed workflow contract is in Section 8.1–8.2 of `MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md` and is authoritative for the Member 01 / Member 05 RecoveryCase boundary.
 
 - Support Agent: intake, triage, assignment, update, closure and recovery coordination only; no identity verification, approval, credential/MFA changes, session revocation or secret access.
-- Member 05-owned platform identity/recovery service: platform identity proofing, server-side authorization, MFA/session checks and recovery execution.
-- Platform Super Admin: approval of a verified PlatformOperator recovery under an active/effective assignment, PLATFORM scope and explicit permission. If the target is a Platform Super Admin, another eligible Platform Super Admin must approve; otherwise fail closed.
+- Member 01 owns PlatformOperator identity records and provisioning. Member 05 owns platform authentication, MFA/session enforcement, runtime platform authorization and platform recovery execution, consuming the Member 01-owned identity record.
+- Platform Super Admin: proposed approval role for a verified PlatformOperator recovery under an active/effective assignment, PLATFORM scope and a Member 05-confirmed explicit permission. Exact verification/approval/completion permission identifiers are not yet confirmed; do not invent them, and fail closed until confirmed. The proposed restriction on a target PlatformOperator approving their own recovery remains unapproved until Member 05 explicitly confirms or rejects it; do not treat it as a settled rule.
 - Recovery action: single-use, time-limited, audited and expires after 30 minutes under D-037.
 - Member 01: customer User → Organization → Tenant and SupportTicket creator/tenant consistency. That customer context never substitutes for platform authorization.
 - PlatformOperator references remain separate from customer User references. No schema-level XOR/cardinality rule is added; ambiguous or mixed actor/target domains block execution pending canonical decision.
 - All transitions must use trusted server-resolved actor context, Role + Scope + Permission default-deny, active/effective assignment, valid session and required MFA, and correct v1.6.1 audit actor-domain conventions.
 
 This is a design clarification only. It does not implement runtime authorization, proofing, MFA, sessions, credentials, audit writes, schema, SQL or migrations. Member 05 review and runtime/database evidence remain required before VERIFIED.
+
+## 10. AuditEvent cross-owner contract — Member 01 + Member 04
+
+The v1.6.1 actor-domain matrix is authoritative and unchanged. The Member 04 review conditions are incorporated as design requirements:
+
+- Each feature owner emits audit facts for that owner's own domain mutations using the canonical D-044 envelope. Member 04 owns shared event conventions, producer guidance, queries/views and audit read/export policy, not every domain producer.
+- Producers derive actor identity and affected-resource tenant/organization scope from trusted server-side context. Caller-supplied actor IDs, tenant IDs, organization IDs, roles, scopes and permissions are not authorization authority.
+- SYSTEM producers supply a stable `systemActorKey` and preserve optional initiating-customer-user context where applicable, with matching tenant/organization scope.
+- Minimize and mask metadata. Do not record passwords, access/refresh tokens, MFA/TOTP secrets, recovery codes, raw evidence or unnecessary sensitive payloads.
+- Normal application roles must not UPDATE or DELETE historical AuditEvent rows. Reviewed database privileges/controls and append-only application/service policy must work together.
+- Audit viewing and export are separately authorized. Derive actor and scope server-side; enforce tenant/organization isolation and Role + Scope + Permission with default deny; require explicit EXPORT permission for export; audit audit-read and export activity. Caller-supplied scope/permission values must never widen access.
+- Member 01 owns actor identity and tenant/organization coherence. Member 04 owns shared envelope conventions, producer guidance, audit views, append-only application behavior and read/export authorization. Exact SQL/API design remains jointly reviewed before migration.
+
+The Member 04 review is **APPROVED WITH CHANGES — DESIGN ONLY**. These clauses document the requested design clarification; they do not prove implementation, DB enforcement or tests.
