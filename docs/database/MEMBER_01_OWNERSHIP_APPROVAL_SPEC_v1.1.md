@@ -121,7 +121,63 @@ Current model fields distinguish:
 - customer target/approver: `targetUserId`, `approvedByCustomerSuperAdminUserId`;
 - platform target/verifier/approver: `targetPlatformOperatorId`, `verifiedByOperatorId`, `approvedByPlatformOperatorId`.
 
-Member 01 owns customer User → Organization → Tenant consistency for OWN-060/061. Member 05 owns PlatformOperator identity and platform authorization. Member 01 must not conflate the two identity domains or silently impose a target/approver XOR not confirmed by the canonical model. The linked SupportTicket tenant, target domain, verifier domain and approval policy must be validated as distinct conditions. Cross-domain recovery actions remain blocked until the Member 05 contract is reviewed.
+Member 01 owns customer User → Organization → Tenant consistency for OWN-060/061. Member 05 owns PlatformOperator identity, platform authentication, MFA, session lifecycle, platform authorization and platform recovery enforcement. The SupportTicket tenant and customer creator are validated independently from PlatformOperator authorization. The canonical Prisma model keeps the customer and platform references separate and nullable; this document does not add a schema-level target/approver XOR or alter field nullability.
+
+### 8.1 Recovery policy and responsibility contract (D-034 / D-037)
+
+This section records the cross-owner workflow contract requested by the Member 05 review. It does not transfer platform identity ownership to Member 01 and does not approve implementation.
+
+**Approved policy inputs:**
+- D-034: Support Agents may intake, triage, assign, update and close authorized support cases and coordinate authorized recovery only. They cannot read passwords/TOTP secrets or bypass Member 01 identity/recovery enforcement. Platform Super Admin has platform-wide governance and platform-operator management authority. All platform actions are default-deny, scope-checked and audited.
+- D-037: recovery actions are single-use, time-limited and audited; the recovery action expires after 30 minutes. Platform Super Admin recovery is operator-assisted. Support Agent workflow coordinates evidence/cases only; identity verification and credential/session changes remain with the responsible identity/recovery enforcement owner.
+- The customer recovery rules in D-037 remain separate: Member/Team Leader use verified registered email plus an authorized recovery case; Admin additionally requires Customer Super Admin approval; Customer Super Admin uses independently verified organization contact plus a Platform Super Admin/operator-assisted process.
+
+**PlatformOperator recovery workflow — required allocation:**
+
+| Stage | Responsible actor/service | Allowed responsibility | Prohibited responsibility |
+|---|---|---|---|
+| Initiate / intake | Target PlatformOperator requests assistance; Support Agent may receive the request and open/triage/assign/update the authorized SupportTicket/recovery case | Capture the request, link the support case, coordinate evidence and route it to the platform identity owner | Support Agent cannot verify platform identity, approve recovery, reset credentials, change MFA, revoke sessions or view secrets |
+| Verify | Member 05-owned platform identity/recovery service, using the approved operator-assisted proofing procedure; any human verifier must be a separately authenticated PlatformOperator with the specific effective permission | Validate target PlatformOperator status and proofing evidence; record the verifier in `verifiedByOperatorId` only after successful verification | A Support Agent or caller-supplied identity/role/scope claim cannot act as verifier; a database FK alone is not verification |
+| Approve | An authorized Platform Super Admin, resolved from trusted platform actor context and holding an active/effective PlatformRoleAssignment plus the explicit recovery-approval permission | Approve the specific verified target and recovery action within PLATFORM scope; record `approvedByPlatformOperatorId` | Support Agent, Operations Agent, customer Super Admin, the target's customer User identity, or an unscoped/caller-asserted platform role cannot approve |
+| Complete | Member 05-owned platform authentication/recovery service | Execute only after verification and approval; apply the approved credential/MFA recovery and session-security actions; issue/consume a single-use recovery action that expires within 30 minutes; audit the result | Support Agent or Member 01 customer-auth service cannot directly mutate PlatformOperator credentials, MFA factors or platform sessions |
+
+The Platform Super Admin approval above is the operator-assisted approval gate required by D-037 and D-034; it is not a new independent second-approver requirement. If the target is itself a Platform Super Admin, the platform recovery service must route the case to another currently authorized Platform Super Admin; the target cannot approve their own recovery. If no eligible approver exists, fail closed and escalate through the platform governance process rather than bypassing the gate.
+
+**Server-side authorization contract for every platform recovery transition:**
+1. Resolve the acting principal as a trusted PlatformOperator context; never accept caller-supplied operator ID, role, scope, permission or tenant as authority.
+2. Check PlatformOperator account status and the actor's PlatformRoleAssignment status and effective interval at action time.
+3. Resolve and validate the PlatformRoleAssignmentScope; platform recovery approval requires PLATFORM scope. A TENANT scope or customer Organization scope does not grant platform recovery authority.
+4. Enforce the exact Role + Scope + Permission for initiate/verify/approve/complete, with default deny when any element is absent, expired, revoked, mismatched or ambiguous.
+5. Require a valid, non-revoked PlatformAuthSession and the required MFA assurance/step-up for privileged verification, approval and completion.
+6. Re-check authorization at each transition and immediately before executing the recovery action; do not rely on a prior UI decision or stale approval.
+7. Record verification, approval, execution, denial, expiry and session-revocation outcomes in the audit trail. Do not log passwords, TOTP secrets, recovery-code plaintext, access tokens or raw proofing evidence.
+
+**Identity-domain and SupportTicket rules:**
+- Customer fields `targetUserId` and `approvedByCustomerSuperAdminUserId` resolve only to customer `User`. Their tenant check is OWN-060/061 through User → Organization → Tenant and is separate from role/approval authorization.
+- Platform fields `targetPlatformOperatorId`, `verifiedByOperatorId` and `approvedByPlatformOperatorId` resolve only to `PlatformOperator`. Their authorization is evaluated only in the platform identity domain; do not compare a PlatformOperator to a customer Organization or use a SupportTicket tenant as a platform authorization scope.
+- The SupportTicket's tenant and its customer creator are validated independently through the approved User → Organization → Tenant path. A platform actor's authority is independently checked through PlatformRoleAssignment and PlatformRoleAssignmentScope. Neither context can substitute for the other.
+- Do not add a schema-level XOR/cardinality constraint between nullable customer and platform target/approver fields in this documentation change; the canonical Prisma model does not declare that rule. At execution time, the workflow must identify one explicit target identity domain and use only the matching domain's verifier/approver path. If the target or actor-domain combination is ambiguous or mixes customer and platform authorities, block the transition and require an explicit canonical-model decision rather than guessing.
+
+**Audit domain:** platform actions must use the approved CUSTOMER / PLATFORM / SYSTEM actor-domain conventions in `AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md`. A PlatformOperator must never be written into a customer `actorUserId`. SYSTEM execution must follow the existing SYSTEM actor rules; this addendum does not invent a new actor-domain combination.
+
+### 8.2 Acceptance tests for the RecoveryCase contract
+
+Before this contract can be marked VERIFIED, tests must cover:
+- Support Agent can intake/triage/coordinate an authorized case but cannot verify, approve, reset credentials, change MFA or revoke PlatformOperator sessions.
+- Operations Agent cannot access platform recovery or credentials through operational permissions alone.
+- Valid Platform Super Admin with active/effective assignment, PLATFORM scope, explicit permission, valid session and required MFA can approve; missing, revoked, inactive, future-effective, expired, wrong-scope or insufficient-permission actors are denied.
+- Caller-supplied PlatformOperator ID, role, scope, permission or tenant cannot widen authority.
+- Customer Super Admin / customer User cannot be substituted for a PlatformOperator verifier or approver; PlatformOperator cannot be substituted for a customer User.
+- Customer target/approver tenant mismatch through User → Organization → Tenant is rejected independently of platform authorization.
+- SupportTicket creator/tenant mismatch is rejected independently of PlatformOperator scope.
+- Target Platform Super Admin cannot approve their own recovery; no eligible approver means fail closed.
+- Verification and approval are re-checked before execution; stale approval, expired session, revoked assignment or missing MFA blocks completion.
+- Recovery action is single-use, expires after 30 minutes, and cannot be replayed; completion and session revocation are audited.
+- All transitions are atomic; failure leaves no partially applied credential/session changes.
+- Audit actor-domain fields comply with v1.6.1 for CUSTOMER, PLATFORM and SYSTEM; no cross-domain actor substitution.
+- No test uses or modifies the existing `nuweraa` database; database tests use a disposable PostgreSQL database.
+
+**Ownership and status:** Member 01 owns the customer User → Organization → Tenant and SupportTicket customer-context contract. Member 05 owns PlatformOperator identity, proofing, platform authorization, MFA/session enforcement and execution of platform recovery. Both owners must review the integration boundary. This is a design addendum only: no schema, SQL, migration, API, runtime configuration, credential operation or database change is authorized here.
 
 ## 9. Shared Member 01 gates outside the 24 OWN edges
 
