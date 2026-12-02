@@ -17,6 +17,13 @@ DECLARE
   resolved_tenant_id uuid;
   resolved_user_organization_id uuid;
 BEGIN
+  -- Global PLATFORM and SYSTEM events intentionally have no affected-resource
+  -- tenant/organization scope. The row-local actor-domain CHECK enforces that
+  -- the pair is either both NULL or both populated for these domains.
+  IF NEW."tenantId" IS NULL AND NEW."organizationId" IS NULL THEN
+    RETURN NEW;
+  END IF;
+
   -- Lock in a stable order: Organization first, then optional User.
   -- This serializes event creation against ownership reassignment.
   SELECT o."tenantId"
