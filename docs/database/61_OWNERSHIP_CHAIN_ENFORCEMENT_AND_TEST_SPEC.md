@@ -188,13 +188,13 @@ The detailed workflow contract is in Section 8.1–8.2 of `MEMBER_01_OWNERSHIP_A
 
 - Support Agent: intake, triage, assignment, update, closure and recovery coordination only; no identity verification, approval, credential/MFA changes, session revocation or secret access.
 - Member 01 owns PlatformOperator identity records and provisioning. Member 05 owns platform authentication, MFA/session enforcement, runtime platform authorization and platform recovery execution, consuming the Member 01-owned identity record.
-- Platform Super Admin: proposed approval role for a verified PlatformOperator recovery under an active/effective assignment, PLATFORM scope and a Member 05-confirmed explicit permission. Exact verification/approval/completion permission identifiers are not yet confirmed; do not invent them, and fail closed until confirmed. The proposed restriction on a target PlatformOperator approving their own recovery remains unapproved until Member 05 explicitly confirms or rejects it; do not treat it as a settled rule.
+- Platform Super Admin: approved project policy role for a verified PlatformOperator recovery under an active/effective assignment and PLATFORM scope. Logical action keys are `PLATFORM_OPERATOR_RECOVERY:VERIFY`, `:APPROVE` and `:COMPLETE`; map VERIFY/COMPLETE to existing `PermissionCode.UPDATE` and APPROVE to `PermissionCode.APPROVE` on the recovery resource. These are policy keys, not Prisma enum additions. Target cannot verify/approve own recovery; verifier and approver must be distinct. Missing eligible actors means fail closed and escalate.
 - Recovery action: single-use, time-limited, audited and expires after 30 minutes under D-037.
 - Member 01: customer User → Organization → Tenant and SupportTicket creator/tenant consistency. That customer context never substitutes for platform authorization.
 - PlatformOperator references remain separate from customer User references. No schema-level XOR/cardinality rule is added; ambiguous or mixed actor/target domains block execution pending canonical decision.
 - All transitions must use trusted server-resolved actor context, Role + Scope + Permission default-deny, active/effective assignment, valid session and required MFA, and correct v1.6.1 audit actor-domain conventions.
 
-This is a design clarification only. It does not implement runtime authorization, proofing, MFA, sessions, credentials, audit writes, schema, SQL or migrations. Member 05 review and runtime/database evidence remain required before VERIFIED.
+This is an approved project design clarification only. It does not implement runtime authorization, proofing, MFA, sessions, credentials, audit writes, schema, SQL or migrations. Member 05 retains implementation ownership; runtime/database evidence remains required before VERIFIED.
 
 ## 10. AuditEvent cross-owner contract — Member 01 + Member 04
 
