@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 1bbab625ea59a7c55c6cf9e08744c5b6b81a02f1e9f9da0d4eb3e82c344dae6d -->
-<!-- generated-at: 2026-12-02T13:15:16.869Z -->
+<!-- data-fingerprint: f7d6c3052e10e91c58fbe48ee125317a43224cf465af14f7bd22980816242c8a -->
+<!-- generated-at: 2026-12-02T13:18:20.520Z -->
 <!-- source-main-commit: 107c25a74e13e4d9bbd0f42f3ee48f39778b5a95 -->
 
-- **Generated at:** 2026-12-02T13:15:16.869Z
+- **Generated at:** 2026-12-02T13:18:20.520Z
 - **Source main commit:** [107c25a74e13e4d9bbd0f42f3ee48f39778b5a95](https://github.com/Team-Smist/NUWERAA/commit/107c25a74e13e4d9bbd0f42f3ee48f39778b5a95)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,11 +22,11 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | docs/member-05-ownership-approval-v1.0 | 2026-12-02 13:18:02 UTC |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | docs/member-04-ownership-approval-v1.0 | 2026-12-02 13:14:48 UTC |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | docs/member-02-ownership-approval-v1.0 | 2026-12-02 13:10:02 UTC |
 | [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | MERGED | docs/member-03-ownership-approval-v1.0 | 2026-12-02 13:01:03 UTC |
 | [#59 docs(member-01): prepare ownership integrity approval pack](https://github.com/Team-Smist/NUWERAA/pull/59) | OPEN | docs/member-01-ownership-approval-pack | 2026-12-02 12:45:54 UTC |
-| [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | docs/member-05-ownership-approval-v1.0 | 2026-12-01 20:06:15 UTC |
 | [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | MERGED | docs/member-01-156-relationship-ownership-matrix | 2026-12-01 19:37:04 UTC |
 | [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | docs/member-01-ownership-approval-spec-v1.1 | 2026-12-01 18:37:30 UTC |
 | [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | MERGED | feature/postgres-local-foundation | 2026-12-01 18:14:05 UTC |
