@@ -38,7 +38,7 @@ This record does not authorize:
 
 ## 2. Approved invariant-specific enforcement decisions
 
-### NWR-OWN-002 — Role assignment scope must inherit the subject user's organization
+### NWR-OWN-015 — Role assignment scope must inherit the subject user's organization
 
 **Decision: APPROVED — DESIGN.**
 
@@ -55,7 +55,7 @@ Enforcement:
 - preserve descendant inheritance as an authorization policy, not by duplicating scope rows;
 - Super Admin organization-wide scope remains policy-derived; do not create duplicate unit rows or a generic ScopeAssignment model.
 
-### NWR-OWN-003 — RoleAssignment actor and subject integrity
+### NWR-OWN-016 — RoleAssignment actor and subject integrity
 
 **Decision: APPROVED — DESIGN.**
 
@@ -66,7 +66,7 @@ Enforcement:
 - RoleAssignment subject identity and Organization ownership are not caller-selectable; updates that would move an existing assignment across organizations are denied.
 - Do not infer active-role uniqueness or add partial unique indexes without lifecycle fixtures and the NWR-DB-001 review.
 
-### NWR-OWN-004 — AdminCoverageAssignment must bind two distinct existing Admin assignments to one Organization
+### NWR-OWN-002 — AdminCoverageAssignment must bind two distinct existing Admin assignments to one Organization
 
 **Decision: APPROVED — DESIGN.**
 
@@ -82,7 +82,7 @@ For every `AdminCoverageAssignment`:
 
 Use a narrow table-specific database mechanism for the two cross-parent RoleAssignment → User → Organization checks, with transactional service validation. Validate INSERT/UPDATE to the coverage row and changes to referenced RoleAssignment subject/role/status/effective dates. Do not rely only on the creator's composite User/Organization FK; it does not prove the two role-assignment subjects belong to that Organization.
 
-### NWR-OWN-005 — KPIAssignment target shape and ownership
+### NWR-OWN-017 — KPIAssignment target shape and ownership
 
 **Decision: APPROVED — DESIGN.**
 
@@ -95,7 +95,7 @@ Exactly one supported target shape is permitted:
 
 All non-NULL target records must belong to the assignment Organization. Existing composite FKs are retained and inspected in generated DDL. A row-local CHECK enforces the target-type/nullability shape; trusted service validation additionally checks role eligibility, target lifecycle, effective dates and authorization. No new target type or target field is introduced.
 
-### NWR-OWN-006 — KPIObservation must be internally coherent with its assignment
+### NWR-OWN-018 — KPIObservation must be internally coherent with its assignment
 
 **Decision: APPROVED — DESIGN.**
 
@@ -108,13 +108,13 @@ For every KPIObservation:
 
 Use composite FK constraints where they can express the exact parent identity without adding denormalized tenant/organization fields. Where the existing schema cannot express the multi-parent relation, use a narrowly scoped KPIObservation database mechanism plus transactional service validation. Validate INSERT and relevant UPDATE, and prevent referenced assignment/target/version ownership changes from silently invalidating existing observations. Preserve deterministic KPI truth; AI must not create or alter KPI values/statuses.
 
-### NWR-OWN-007 — KPIBreach target must match its observation target
+### NWR-OWN-019 — KPIBreach target must match its observation target
 
 **Decision: APPROVED — DESIGN.**
 
 For every KPIBreach, `KPIBreach.targetId` must equal the `targetId` of its referenced KPIObservation. The breach remains an immutable detection event; it does not own Alert acknowledgement/resolution. Use a narrow table-specific database mechanism or a fully expressive composite FK if available, plus transactional service validation. Validate INSERT and updates to `observationId`/`targetId`, and protect against parent reassignment drift.
 
-### NWR-OWN-008 — Alert assignment, observation and breach must form one KPI chain
+### NWR-OWN-020 — Alert assignment, observation and breach must form one KPI chain
 
 **Decision: APPROVED — DESIGN.**
 
@@ -155,7 +155,7 @@ A SupportTicketMessage must have exactly one of `authorUserId` or `authorOperato
 - A row-local CHECK enforces the XOR condition; a narrow table-specific mechanism and service validation enforce customer author/ticket tenant consistency.
 - Validate INSERT and relevant UPDATE. Never infer platform support authority from the presence of `authorOperatorId`.
 
-### NWR-OWN-009 — Comment and Evidence each attach to exactly one canonical parent
+### NWR-OWN-021 — Comment and Evidence each attach to exactly one canonical parent
 
 **Decision: APPROVED — DESIGN; grounded in ERD-CL-03.**
 
@@ -170,13 +170,13 @@ The three nullable parent references (`alertId`, `observationId`, `teamActivityI
 
 This explicitly resolves the earlier open question; no further approval is required.
 
-### NWR-OWN-010 — Notification recipient is exactly one identity domain
+### NWR-OWN-022 — Notification recipient is exactly one identity domain
 
 **Decision: APPROVED — DESIGN.**
 
 Exactly one of `recipientUserId` or `recipientPlatformOperatorId` must be populated. Enforce with a row-local CHECK. Customer and platform delivery, read and authorization paths remain separate. A notification row does not grant resource access.
 
-### NWR-OWN-011 — AlertEscalation uses exactly one routing path
+### NWR-OWN-023 — AlertEscalation uses exactly one routing path
 
 **Decision: APPROVED — DESIGN; confirms NWR-DB-001.**
 
@@ -206,7 +206,7 @@ Preserve:
 
 Use AuditEvent-specific CHECK + FK + narrowly scoped trigger/backend validation. Do not use a simplistic exactly-one-of-all-actor-columns CHECK.
 
-### NWR-OWN-012 — RecoveryCase identity-domain separation remains mandatory
+### NWR-OWN-024 — RecoveryCase identity-domain separation remains mandatory
 
 **Decision: APPROVED — DESIGN; confirms NWR-REC-001.**
 
@@ -304,7 +304,7 @@ The existing `nuweraa` database is protected. No destructive operation, migratio
 | Execution pack review | CODE COMPLETE | Roadmap, charter, integrated MVP scope and workstream documents present in supplied archive |
 | Parent model extraction review (12 models) | CODE COMPLETE | Full PowerShell output supplied and inspected |
 | Dependent model extraction review (10 models) | CODE COMPLETE | Full PowerShell output supplied and inspected |
-| Ownership and dependent-model findings | APPROVED — DESIGN | Decisions NWR-OWN-002 through NWR-OWN-012 in this record |
+| Ownership and dependent-model findings | APPROVED — DESIGN | Decisions NWR-OWN-002 and NWR-OWN-015 through NWR-OWN-024 in this record |
 | SupportTicket tenant bridge | APPROVED — DESIGN | NWR-SUP-001 / NWR-SUP-002 |
 | AuditEvent actor/scope correction | APPROVED — DESIGN | NWR-AUD-001 / NWR-AUD-002; v1.6.1 preserved |
 | Candidate SQL disposition | APPROVED — DESIGN; SQL NOT APPROVED | Whole candidate file must not be executed |
