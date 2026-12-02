@@ -2,13 +2,13 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 8c7651a4aca1763852f6be0cb5ef874ef38e1421179856d87a9e18fd24d1a244 -->
-<!-- generated-at: 2026-12-02T17:48:48.057Z -->
-<!-- source-main-commit: 7e50d8aed56c7a420404540f25bcf5d85ea84615 -->
+<!-- data-fingerprint: 6a4aca1abc588e2a0b375807ac4b25553935f54ac4373c85185d59f8cc3e725f -->
+<!-- generated-at: 2026-12-02T17:54:11.457Z -->
+<!-- source-main-commit: 7edb4f786bb6871ed8f705d18a75ba6f947ba435 -->
 
-- **Generated at:** 2026-12-02T17:48:48.057Z
-- **Source main commit:** [7e50d8aed56c7a420404540f25bcf5d85ea84615](https://github.com/Team-Smist/NUWERAA/commit/7e50d8aed56c7a420404540f25bcf5d85ea84615)
-- **Source commit date:** 2026-12-02 17:31:50 UTC
+- **Generated at:** 2026-12-02T17:54:11.457Z
+- **Source main commit:** [7edb4f786bb6871ed8f705d18a75ba6f947ba435](https://github.com/Team-Smist/NUWERAA/commit/7edb4f786bb6871ed8f705d18a75ba6f947ba435)
+- **Source commit date:** 2026-12-02 17:53:33 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
@@ -16,9 +16,9 @@
 ## Latest main CI evidence
 
 - **Workflow:** CI — in_progress / no conclusion
-- **Run:** [#121 (46934666304)](https://github.com/Team-Smist/NUWERAA/actions/runs/46934666304)
-- **Commit:** [7e50d8aed56c7a420404540f25bcf5d85ea84615](https://github.com/Team-Smist/NUWERAA/commit/7e50d8aed56c7a420404540f25bcf5d85ea84615)
-- **Updated:** 2026-12-02 17:48:40 UTC
+- **Run:** [#122 (46934979171)](https://github.com/Team-Smist/NUWERAA/actions/runs/46934979171)
+- **Commit:** [7edb4f786bb6871ed8f705d18a75ba6f947ba435](https://github.com/Team-Smist/NUWERAA/commit/7edb4f786bb6871ed8f705d18a75ba6f947ba435)
+- **Updated:** 2026-12-02 17:54:06 UTC
 
 ## Release gates
 
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#60 docs(database): record local PostgreSQL environment handover](https://github.com/Team-Smist/NUWERAA/pull/60) | CLOSED | Yes — 2026-12-02 17:53:33 UTC | 2026-12-02 17:53:33 UTC | [7edb4f786bb6](https://github.com/Team-Smist/NUWERAA/commit/7edb4f786bb6871ed8f705d18a75ba6f947ba435) |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | CLOSED | Yes — 2026-12-02 17:31:51 UTC | 2026-12-02 17:31:51 UTC | [7e50d8aed56c](https://github.com/Team-Smist/NUWERAA/commit/7e50d8aed56c7a420404540f25bcf5d85ea84615) |
 | [#59 docs(member-01): prepare ownership integrity approval pack](https://github.com/Team-Smist/NUWERAA/pull/59) | CLOSED | Yes — 2026-12-02 17:19:55 UTC | 2026-12-02 17:19:55 UTC | [e66695395e19](https://github.com/Team-Smist/NUWERAA/commit/e66695395e19da568074b7557cd39e2c8ff23efd) |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | CLOSED | Yes — 2026-12-02 16:57:51 UTC | 2026-12-02 17:18:21 UTC | [44809ccdd79c](https://github.com/Team-Smist/NUWERAA/commit/44809ccdd79c51e633cd641c4e1b69bb134a0a7a) |
@@ -56,7 +57,6 @@
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 15:54:46 UTC | — |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 09:52:17 UTC | [1562facbc4d0](https://github.com/Team-Smist/NUWERAA/commit/1562facbc4d0de03cf1e29693f1bb5cac137733d) |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN (draft) | No | 2026-12-01 08:19:26 UTC | [a3a3190be314](https://github.com/Team-Smist/NUWERAA/commit/a3a3190be314fae9609333f2030dbdff09c77f62) |
-| [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN (draft) | No | 2026-11-30 18:52:24 UTC | [75f3162c2b26](https://github.com/Team-Smist/NUWERAA/commit/75f3162c2b267423aa95e7df4a3da0e0e2cc403c) |
 
 ## Interpretation rules
 
