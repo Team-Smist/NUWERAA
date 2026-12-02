@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: d646820499e67a5d43017ef150424ec6944194af4504ce1f47c7ea72141d4bd7 -->
-<!-- generated-at: 2026-12-02T15:45:46.853Z -->
+<!-- data-fingerprint: 8c6c15c874595c0e8bf9ec538be886bf63c9e16a69cca0c5ddf1193f8a148b01 -->
+<!-- generated-at: 2026-12-02T15:46:03.419Z -->
 <!-- source-main-commit: 107c25a74e13e4d9bbd0f42f3ee48f39778b5a95 -->
 
-- **Generated at:** 2026-12-02T15:45:46.853Z
+- **Generated at:** 2026-12-02T15:46:03.419Z
 - **Source main commit:** [107c25a74e13e4d9bbd0f42f3ee48f39778b5a95](https://github.com/Team-Smist/NUWERAA/commit/107c25a74e13e4d9bbd0f42f3ee48f39778b5a95)
 - **Source commit date:** 2026-12-02 13:01:02 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | No | 2026-12-02 15:45:43 UTC | [182b2e7e8448](https://github.com/Team-Smist/NUWERAA/commit/182b2e7e8448777e02f35a0d67cca85666810cf7) |
+| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | No | 2026-12-02 15:45:43 UTC | [82f16545e4a2](https://github.com/Team-Smist/NUWERAA/commit/82f16545e4a2382e292c0831827fb70fd00f21d5) |
 | [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | No | 2026-12-02 15:37:11 UTC | [d2350981f7a9](https://github.com/Team-Smist/NUWERAA/commit/d2350981f7a9df53e11cb2d1364205d4900b3fc1) |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | No | 2026-12-02 13:52:49 UTC | [e29cc50cb305](https://github.com/Team-Smist/NUWERAA/commit/e29cc50cb3053e2f525687f057aa877b665c0e70) |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | No | 2026-12-02 13:14:48 UTC | [071af026669c](https://github.com/Team-Smist/NUWERAA/commit/071af026669c8fb3d86b3d9506e76c452fff549e) |
