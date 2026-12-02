@@ -276,3 +276,13 @@ The Member 05 follow-up review and Member 04 AuditEvent review have been address
 - The CUSTOMER / PLATFORM / SYSTEM matrix and SYSTEM initiating-user exception remain exactly as specified in `AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md`.
 
 **Status:** documentation corrections prepared; both cross-owner reviews remain APPROVED WITH CHANGES — DESIGN ONLY until Member 05 confirms the permission mapping and self-approval safeguard and Member 04 confirms the added producer/append-only/read-export clauses. No schema, SQL, migration, API, runtime or database implementation is claimed. Existing `nuweraa` remains untouched.
+
+
+## 15. Project-level cross-owner design disposition — 02 December 2026
+
+The project-level decisions are recorded in `CROSS_OWNER_DESIGN_DISPOSITION_PR54_v1.0.md` and are approved as documentation/design baseline only.
+
+- Member 04 AuditEvent review conditions are incorporated: canonical v1.6.1 actor matrix, SYSTEM initiating-user exception, per-domain producer ownership, trusted server-derived actor/resource scope, metadata minimization, append-only behavior and independently authorized/audited read/export.
+- Member 05 RecoveryCase review conditions are resolved by explicit logical policy action keys, least-privilege mapping to existing generic PermissionCode values, PLATFORM scope, active/effective Platform Super Admin assignment, session/MFA assurance, revalidation at every transition, single-use 30-minute action and separation of duties. Member 01 identity-record/provisioning ownership and Member 05 enforcement ownership remain distinct.
+- SupportTicket creator/tenant bridge is dispositioned at project level: User → Organization → Tenant derivation, transactional validation, immutable ticket tenant for ordinary updates, controlled same-tenant creator reassignment, and cross-tenant access denial. Member 02 retains SupportTicket workflow implementation ownership.
+- These are project design approvals, not claims of formal Member 02/04/05 GitHub approval and not implementation/migration authorization.
