@@ -247,3 +247,42 @@ This plan is complete only when:
 - The existing `nuweraa` database remains unchanged.
 
 **Current status after this document:** findings have been clarified and allocated on paper only. No implementation finding is marked fixed, and migration/release gates remain OPEN.
+
+
+## 12. Revised Member 01 approval specification — v1.1
+
+The Member 01 OWN-edge enforcement design has been revised following the review findings. The approval-ready design package is now maintained in [`MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md`](MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md). That document supersedes the blanket per-child-table trigger proposal for Member 01's OWN-004–014, OWN-048–058 and OWN-060–061 rows and sets out the corrected FK-inheritance, cross-parent and cross-parent-tenant classifications.
+
+The revision also makes explicit: (a) why `ON UPDATE RESTRICT` alone does not prevent child-FK reassignment; (b) the two additional AdminCoverageAssignment → RoleAssignment → User → Organization checks; (c) temporal/cardinality review for TeamLeaderAssignment and TeamMembership; (d) RecoveryCase customer/platform identity separation; and (e) SupportTicket and AuditEvent as separate shared gates. No schema, SQL, migration, API or database change is authorized by the documentation revision. All implementation and verification gates remain open until owners approve and evidence is produced.
+
+
+## 13. RecoveryCase cross-owner contract — Member 01 + Member 05
+
+The Member 05 review condition on PR #54 is addressed by the detailed D-034/D-037 workflow contract in Section 8.1–8.2 of `MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md`, with a summary in Section 9 of `61_OWNERSHIP_CHAIN_ENFORCEMENT_AND_TEST_SPEC.md`.
+
+The design explicitly allocates Support Agent intake/triage/coordination; Member 05-owned PlatformOperator identity proofing, authorization, MFA/session enforcement and recovery execution; and Platform Super Admin approval under active/effective assignment, PLATFORM scope and explicit permission. It applies the D-037 single-use 30-minute recovery-action expiry and audit requirements. It separately preserves Member 01's customer User → Organization → Tenant and SupportTicket customer-context responsibility, and the v1.6.1 audit actor-domain boundary. Ambiguous or mixed identity-domain workflows fail closed; no unapproved schema-level XOR/cardinality rule is introduced.
+
+This is a documentation/design correction only. No Prisma schema, SQL, migration, API, runtime configuration, credential operation, database change or browser verification is claimed. Member 05 review of the platform-owned contract and all implementation/verification gates remain pending.
+
+
+## 14. Cross-owner review corrections — PR #54 follow-up
+
+The Member 05 follow-up review and Member 04 AuditEvent review have been addressed in the approval package and the 61-edge specification.
+
+- **Member 01:** owns PlatformOperator identity records and provisioning, alongside customer identity, organization and tenant integrity. This follows the audited individual work distribution's Member 01 Control Layer allocation.
+- **Member 05:** owns platform authentication, MFA/session enforcement, runtime platform authorization and execution of platform recovery, consuming Member 01-owned PlatformOperator identity records. Member 05 must confirm exact permission identifiers for verification, approval and completion. No permission codes are invented or approved by this documentation update.
+- **Separation of duties:** preventing a target PlatformOperator from approving their own recovery remains a proposed safeguard only. It is not approved policy or an implementation/test requirement until Member 05 explicitly confirms or rejects it.
+- **Member 04:** owns the shared AuditEvent envelope/conventions, producer guidance, audit queries/views, append-only application behavior and audit read/export authorization. Each feature owner emits its own domain mutation events. Producers use trusted server-derived actor/scope context; audit read and export are independently authorized and audited.
+- The CUSTOMER / PLATFORM / SYSTEM matrix and SYSTEM initiating-user exception remain exactly as specified in `AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md`.
+
+**Status:** documentation corrections prepared; both cross-owner reviews remain APPROVED WITH CHANGES — DESIGN ONLY until Member 05 confirms the permission mapping and self-approval safeguard and Member 04 confirms the added producer/append-only/read-export clauses. No schema, SQL, migration, API, runtime or database implementation is claimed. Existing `nuweraa` remains untouched.
+
+
+## 15. Project-level cross-owner design disposition — 02 December 2026
+
+The project-level decisions are recorded in `CROSS_OWNER_DESIGN_DISPOSITION_PR54_v1.0.md` and are approved as documentation/design baseline only.
+
+- Member 04 AuditEvent review conditions are incorporated: canonical v1.6.1 actor matrix, SYSTEM initiating-user exception, per-domain producer ownership, trusted server-derived actor/resource scope, metadata minimization, append-only behavior and independently authorized/audited read/export.
+- Member 05 RecoveryCase review conditions are resolved by explicit logical policy action keys, least-privilege mapping to existing generic PermissionCode values, PLATFORM scope, active/effective Platform Super Admin assignment, session/MFA assurance, revalidation at every transition, single-use 30-minute action and separation of duties. Member 01 identity-record/provisioning ownership and Member 05 enforcement ownership remain distinct.
+- SupportTicket creator/tenant bridge is dispositioned at project level: User → Organization → Tenant derivation, transactional validation, immutable ticket tenant for ordinary updates, controlled same-tenant creator reassignment, and cross-tenant access denial. Member 02 retains SupportTicket workflow implementation ownership.
+- These are project design approvals, not claims of formal Member 02/04/05 GitHub approval and not implementation/migration authorization.
