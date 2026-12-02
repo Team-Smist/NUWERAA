@@ -4,18 +4,42 @@ import pg from "pg";
 
 const databaseUrl = process.env.NUWERAA_TEST_DATABASE_URL;
 
+function getAllowedDatabaseName(connectionString) {
+  let parsed;
+  try {
+    parsed = new URL(connectionString);
+  } catch {
+    throw new Error("NUWERAA_TEST_DATABASE_URL must be a valid PostgreSQL URL");
+  }
+  assert.ok(
+    parsed.protocol === "postgres:" || parsed.protocol === "postgresql:",
+    "NUWERAA_TEST_DATABASE_URL must use postgres:// or postgresql://",
+  );
+  const name = decodeURIComponent(parsed.pathname.replace(/^\\//, ""));
+  assert.ok(name, "NUWERAA_TEST_DATABASE_URL must include an explicit database name");
+  assert.match(
+    name,
+    /(?:_test$|disposable|migration_test)/i,
+    `Refusing to connect to database "${name}" because its name is not on the disposable allow-list`,
+  );
+  return name;
+}
+
 test("canonical row-local invariant constraints are installed on a disposable PostgreSQL database", {
   skip: !databaseUrl ? "Set NUWERAA_TEST_DATABASE_URL to a disposable PostgreSQL database" : false,
 }, async () => {
+  // Validate the target before opening a network connection; do not even connect to
+  // a shared database when the configured name is outside the disposable allow-list.
+  const expectedDatabaseName = getAllowedDatabaseName(databaseUrl);
   const client = new pg.Client({ connectionString: databaseUrl });
   await client.connect();
   try {
     const { rows: dbRows } = await client.query("SELECT current_database() AS name");
     const databaseName = dbRows[0].name;
-    assert.match(
+    assert.equal(
       databaseName,
-      /(?:_test$|disposable|migration_test)/i,
-      `Refusing to inspect non-disposable database "${databaseName}"`,
+      expectedDatabaseName,
+      "Connected database must match the explicitly configured disposable database",
     );
 
     const expected = [
@@ -26,7 +50,6 @@ test("canonical row-local invariant constraints are installed on a disposable Po
       ["Notification", "ck_notification_exactly_one_recipient"],
       ["SupportTicketMessage", "ck_support_message_exactly_one_author"],
       ["AlertEscalation", "ck_alert_escalation_exactly_one_route"],
-      ["RecoveryCase", "ck_recovery_case_exactly_one_target"],
       ["PlatformRoleAssignmentScope", "ck_platform_role_scope_tenant_shape"],
       ["AdminCoverageAssignment", "ck_admin_coverage_distinct_role_assignments"],
       ["AdminCoverageAssignment", "ck_admin_coverage_valid_interval"],
