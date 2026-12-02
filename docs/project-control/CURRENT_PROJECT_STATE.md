@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: ae0e1fa0480b36fa3b70a032b017c232fbb1ea4ef89bf60ca7b5fb05b9b75938 -->
-<!-- generated-at: 2026-12-02T18:32:08.499Z -->
+<!-- data-fingerprint: 58636d97206b7c00d32eebac158e37153dcab590bd86b691978974e42a4b46aa -->
+<!-- generated-at: 2026-12-02T18:40:23.127Z -->
 <!-- source-main-commit: 7edb4f786bb6871ed8f705d18a75ba6f947ba435 -->
 
-- **Generated at:** 2026-12-02T18:32:08.499Z
+- **Generated at:** 2026-12-02T18:40:23.127Z
 - **Source main commit:** [7edb4f786bb6871ed8f705d18a75ba6f947ba435](https://github.com/Team-Smist/NUWERAA/commit/7edb4f786bb6871ed8f705d18a75ba6f947ba435)
 - **Source commit date:** 2026-12-02 17:53:33 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | OPEN (draft) | No | 2026-12-02 18:31:47 UTC | [4e318148677d](https://github.com/Team-Smist/NUWERAA/commit/4e318148677d9adcf74cae62c25a21fd852ebb6a) |
+| [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | OPEN | No | 2026-12-02 18:38:06 UTC | [c9f835ea1133](https://github.com/Team-Smist/NUWERAA/commit/c9f835ea1133fbd952e1b9bc902b83069aa8fadc) |
 | [#60 docs(database): record local PostgreSQL environment handover](https://github.com/Team-Smist/NUWERAA/pull/60) | CLOSED | Yes — 2026-12-02 17:53:33 UTC | 2026-12-02 17:53:33 UTC | [7edb4f786bb6](https://github.com/Team-Smist/NUWERAA/commit/7edb4f786bb6871ed8f705d18a75ba6f947ba435) |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | CLOSED | Yes — 2026-12-02 17:31:51 UTC | 2026-12-02 17:31:51 UTC | [7e50d8aed56c](https://github.com/Team-Smist/NUWERAA/commit/7e50d8aed56c7a420404540f25bcf5d85ea84615) |
 | [#59 docs(member-01): prepare ownership integrity approval pack](https://github.com/Team-Smist/NUWERAA/pull/59) | CLOSED | Yes — 2026-12-02 17:19:55 UTC | 2026-12-02 17:19:55 UTC | [e66695395e19](https://github.com/Team-Smist/NUWERAA/commit/e66695395e19da568074b7557cd39e2c8ff23efd) |
