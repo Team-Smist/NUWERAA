@@ -254,3 +254,12 @@ This plan is complete only when:
 The Member 01 OWN-edge enforcement design has been revised following the review findings. The approval-ready design package is now maintained in [`MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md`](MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md). That document supersedes the blanket per-child-table trigger proposal for Member 01's OWN-004–014, OWN-048–058 and OWN-060–061 rows and sets out the corrected FK-inheritance, cross-parent and cross-parent-tenant classifications.
 
 The revision also makes explicit: (a) why `ON UPDATE RESTRICT` alone does not prevent child-FK reassignment; (b) the two additional AdminCoverageAssignment → RoleAssignment → User → Organization checks; (c) temporal/cardinality review for TeamLeaderAssignment and TeamMembership; (d) RecoveryCase customer/platform identity separation; and (e) SupportTicket and AuditEvent as separate shared gates. No schema, SQL, migration, API or database change is authorized by the documentation revision. All implementation and verification gates remain open until owners approve and evidence is produced.
+
+
+## 13. RecoveryCase cross-owner contract — Member 01 + Member 05
+
+The Member 05 review condition on PR #54 is addressed by the detailed D-034/D-037 workflow contract in Section 8.1–8.2 of `MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md`, with a summary in Section 9 of `61_OWNERSHIP_CHAIN_ENFORCEMENT_AND_TEST_SPEC.md`.
+
+The design explicitly allocates Support Agent intake/triage/coordination; Member 05-owned PlatformOperator identity proofing, authorization, MFA/session enforcement and recovery execution; and Platform Super Admin approval under active/effective assignment, PLATFORM scope and explicit permission. It applies the D-037 single-use 30-minute recovery-action expiry and audit requirements. It separately preserves Member 01's customer User → Organization → Tenant and SupportTicket customer-context responsibility, and the v1.6.1 audit actor-domain boundary. Ambiguous or mixed identity-domain workflows fail closed; no unapproved schema-level XOR/cardinality rule is introduced.
+
+This is a documentation/design correction only. No Prisma schema, SQL, migration, API, runtime configuration, credential operation, database change or browser verification is claimed. Member 05 review of the platform-owned contract and all implementation/verification gates remain pending.
