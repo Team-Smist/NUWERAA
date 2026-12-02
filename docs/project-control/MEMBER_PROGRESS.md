@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: e9072fce78f133c37b52d909915c11615b451f499e5b5353016eba45a3bf110e -->
-<!-- generated-at: 2026-12-02T16:43:02.507Z -->
-<!-- source-main-commit: 96738e06df9ca1a377130269f913c59317f30844 -->
+<!-- data-fingerprint: 84e894e950d47fb8b6eb31f22b6d73f7c48f4be177d5c1820a2e114e62fb4993 -->
+<!-- generated-at: 2026-12-02T16:47:51.669Z -->
+<!-- source-main-commit: 9eb489a0732968828f0f29d7799f98c95f8dc137 -->
 
-- **Generated at:** 2026-12-02T16:43:02.507Z
-- **Source main commit:** [96738e06df9ca1a377130269f913c59317f30844](https://github.com/Team-Smist/NUWERAA/commit/96738e06df9ca1a377130269f913c59317f30844)
+- **Generated at:** 2026-12-02T16:47:51.669Z
+- **Source main commit:** [9eb489a0732968828f0f29d7799f98c95f8dc137](https://github.com/Team-Smist/NUWERAA/commit/9eb489a0732968828f0f29d7799f98c95f8dc137)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | docs/member-01-ownership-approval-spec-v1.1 | 2026-12-02 16:39:19 UTC |
+| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | MERGED | docs/member-01-ownership-approval-spec-v1.1 | 2026-12-02 16:47:35 UTC |
 | [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | MERGED | docs/member-05-ownership-approval-v1.0 | 2026-12-02 16:29:03 UTC |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | docs/member-02-ownership-approval-v1.0 | 2026-12-02 13:52:49 UTC |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | docs/member-04-ownership-approval-v1.0 | 2026-12-02 13:14:48 UTC |
