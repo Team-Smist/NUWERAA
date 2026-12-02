@@ -15,7 +15,7 @@ function getAllowedDatabaseName(connectionString) {
     parsed.protocol === "postgres:" || parsed.protocol === "postgresql:",
     "NUWERAA_TEST_DATABASE_URL must use postgres:// or postgresql://",
   );
-  const name = decodeURIComponent(parsed.pathname.replace(/^\\//, ""));
+  const name = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
   assert.ok(name, "NUWERAA_TEST_DATABASE_URL must include an explicit database name");
   assert.match(
     name,
