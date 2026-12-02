@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: db846b8d6028a69fac3770dce6d40a80d94cc8231a0c0341216a7d61a7a90847 -->
-<!-- generated-at: 2026-12-02T20:02:42.081Z -->
-<!-- source-main-commit: c0018f1ca09cae4d15967def1e69e54753cd8ade -->
+<!-- data-fingerprint: 4ce471a6c83b2766486e27debc9d0da87c15d31ee63241d904d18b67a0d1b2ba -->
+<!-- generated-at: 2026-12-02T20:03:12.374Z -->
+<!-- source-main-commit: 529c381e2356c321e9b7f9ea08ccdb0e8b58772c -->
 
-- **Generated at:** 2026-12-02T20:02:42.081Z
-- **Source main commit:** [c0018f1ca09cae4d15967def1e69e54753cd8ade](https://github.com/Team-Smist/NUWERAA/commit/c0018f1ca09cae4d15967def1e69e54753cd8ade)
+- **Generated at:** 2026-12-02T20:03:12.374Z
+- **Source main commit:** [529c381e2356c321e9b7f9ea08ccdb0e8b58772c](https://github.com/Team-Smist/NUWERAA/commit/529c381e2356c321e9b7f9ea08ccdb0e8b58772c)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,8 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | MERGED | feature/database-invariant-checks-tests | 2026-12-02 20:02:56 UTC |
 | [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | MERGED | docs/database-first-migration-dispositions | 2026-12-02 20:02:29 UTC |
-| [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | OPEN | feature/database-invariant-checks-tests | 2026-12-02 19:36:33 UTC |
 | [#63 docs(database): correct ownership decision ID collisions](https://github.com/Team-Smist/NUWERAA/pull/63) | MERGED | docs/fix-ownership-decision-ids-2026-12-03 | 2026-12-02 19:19:49 UTC |
 | [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | MERGED | chore/finalize-canonical-prisma-schema-baseline | 2026-12-02 19:15:32 UTC |
 | [#62 docs(database): record approved ownership integrity decisions and execution handover](https://github.com/Team-Smist/NUWERAA/pull/62) | MERGED | docs/ownership-integrity-decisions-2026-12-03 | 2026-12-02 19:14:16 UTC |
