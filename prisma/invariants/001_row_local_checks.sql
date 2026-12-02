@@ -39,9 +39,9 @@ ALTER TABLE "AlertEscalation"
   ADD CONSTRAINT "ck_alert_escalation_exactly_one_route"
   CHECK (num_nonnulls("recipientUserId", "coverageAssignmentId") = 1);
 
-ALTER TABLE "RecoveryCase"
-  ADD CONSTRAINT "ck_recovery_case_exactly_one_target"
-  CHECK (num_nonnulls("targetUserId", "targetPlatformOperatorId") = 1);
+-- RecoveryCase target XOR is intentionally omitted: the approved design requires
+-- customer/platform identity separation, but the canonical workflow must be checked
+-- before deciding whether an open/non-target case may exist.
 
 ALTER TABLE "PlatformRoleAssignmentScope"
   ADD CONSTRAINT "ck_platform_role_scope_tenant_shape"
