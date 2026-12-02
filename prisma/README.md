@@ -71,3 +71,10 @@ The shared npm workspace and GitHub Actions workflow were merged through PR #32,
 The user-confirmed actor-domain and scope rules are recorded in [docs/database/AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md](../docs/database/AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md). The existing Prisma AuditEvent fields/relations are sufficient; no schema field/model change is required by the decisions.
 
 The AuditEvent design-choice gap is clarified, but PostgreSQL CHECK/FK/trigger enforcement, backend validation/authorization, generated SQL review and positive/negative disposable-database tests remain pending. No migration has been generated or applied as part of this documentation update.
+
+
+## First-migration decision register — 03 December 2026
+
+The project-level design dispositions for the open items in this README and `docs/database/SCHEMA_REVIEW_AND_OPEN_ITEMS.md` are consolidated in [NWR-DB-MIG-001 — First Migration Blocker Disposition Register](../docs/database/FIRST_MIGRATION_BLOCKER_DISPOSITIONS_NWR-DB-MIG-001.md). Treat that register as the single source for settled design choices; do not reopen them or repeat approval requests. It explicitly dispositions all 17 existing composite unique constraints, the four candidate temporal partial indexes, row-local CHECK rules, ownership chains, KPI/Alert/Recovery/PayHere/Evidence/Audit/retention rules, and first-migration exclusions.
+
+**Status remains gated:** design dispositions are APPROVED — DESIGN only. No initial migration is approved/generated/applied by this documentation change. Before generating it, implement and review the exact ownership enforcement, correct candidate SQL, run current-main Prisma 7.10.1 checks, replay on a newly provisioned disposable PostgreSQL database, and pass positive/negative two-tenant tests. Preserve the existing `nuweraa` database. PR #64 remains a draft review artifact and must not be copied wholesale or treated as migration approval.
