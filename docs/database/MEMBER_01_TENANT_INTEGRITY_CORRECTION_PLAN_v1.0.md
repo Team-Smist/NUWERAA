@@ -263,3 +263,16 @@ The Member 05 review condition on PR #54 is addressed by the detailed D-034/D-03
 The design explicitly allocates Support Agent intake/triage/coordination; Member 05-owned PlatformOperator identity proofing, authorization, MFA/session enforcement and recovery execution; and Platform Super Admin approval under active/effective assignment, PLATFORM scope and explicit permission. It applies the D-037 single-use 30-minute recovery-action expiry and audit requirements. It separately preserves Member 01's customer User → Organization → Tenant and SupportTicket customer-context responsibility, and the v1.6.1 audit actor-domain boundary. Ambiguous or mixed identity-domain workflows fail closed; no unapproved schema-level XOR/cardinality rule is introduced.
 
 This is a documentation/design correction only. No Prisma schema, SQL, migration, API, runtime configuration, credential operation, database change or browser verification is claimed. Member 05 review of the platform-owned contract and all implementation/verification gates remain pending.
+
+
+## 14. Cross-owner review corrections — PR #54 follow-up
+
+The Member 05 follow-up review and Member 04 AuditEvent review have been addressed in the approval package and the 61-edge specification.
+
+- **Member 01:** owns PlatformOperator identity records and provisioning, alongside customer identity, organization and tenant integrity. This follows the audited individual work distribution's Member 01 Control Layer allocation.
+- **Member 05:** owns platform authentication, MFA/session enforcement, runtime platform authorization and execution of platform recovery, consuming Member 01-owned PlatformOperator identity records. Member 05 must confirm exact permission identifiers for verification, approval and completion. No permission codes are invented or approved by this documentation update.
+- **Separation of duties:** preventing a target PlatformOperator from approving their own recovery remains a proposed safeguard only. It is not approved policy or an implementation/test requirement until Member 05 explicitly confirms or rejects it.
+- **Member 04:** owns the shared AuditEvent envelope/conventions, producer guidance, audit queries/views, append-only application behavior and audit read/export authorization. Each feature owner emits its own domain mutation events. Producers use trusted server-derived actor/scope context; audit read and export are independently authorized and audited.
+- The CUSTOMER / PLATFORM / SYSTEM matrix and SYSTEM initiating-user exception remain exactly as specified in `AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md`.
+
+**Status:** documentation corrections prepared; both cross-owner reviews remain APPROVED WITH CHANGES — DESIGN ONLY until Member 05 confirms the permission mapping and self-approval safeguard and Member 04 confirms the added producer/append-only/read-export clauses. No schema, SQL, migration, API, runtime or database implementation is claimed. Existing `nuweraa` remains untouched.
