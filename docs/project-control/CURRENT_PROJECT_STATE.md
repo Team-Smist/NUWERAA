@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: e6847245d0bdd550d2ce7b64c84d3df07754e833d17ae249c74c58d21b7c36ea -->
-<!-- generated-at: 2026-12-02T21:14:06.426Z -->
+<!-- data-fingerprint: c6821af42e8889a4e0a5f97b0000e99c1a24b8c09b751403eab32be01715bf69 -->
+<!-- generated-at: 2026-12-02T21:20:58.539Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-02T21:14:06.426Z
+- **Generated at:** 2026-12-02T21:20:58.539Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 - **Source commit date:** 2026-12-02 21:12:50 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#68 docs(database): record AuditEvent PostgreSQL verification and fix disposable DB guard](https://github.com/Team-Smist/NUWERAA/pull/68) | CLOSED | Yes — 2026-12-02 21:12:51 UTC | 2026-12-02 21:12:51 UTC | [128e764b44e3](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8) |
+| [#68 docs(database): record AuditEvent PostgreSQL verification and fix disposable DB guard](https://github.com/Team-Smist/NUWERAA/pull/68) | CLOSED | Yes — 2026-12-02 21:12:51 UTC | 2026-12-02 21:20:41 UTC | [128e764b44e3](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8) |
 | [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | CLOSED | Yes — 2026-12-02 20:34:55 UTC | 2026-12-02 20:34:55 UTC | [98fb6ccf5c52](https://github.com/Team-Smist/NUWERAA/commit/98fb6ccf5c52b93706bbb314a6144db46a871c24) |
 | [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | CLOSED | Yes — 2026-12-02 20:29:26 UTC | 2026-12-02 20:29:26 UTC | [31b01e722389](https://github.com/Team-Smist/NUWERAA/commit/31b01e722389984318a25d64c3b9d46c43edec05) |
 | [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | CLOSED | Yes — 2026-12-02 20:02:56 UTC | 2026-12-02 20:02:56 UTC | [529c381e2356](https://github.com/Team-Smist/NUWERAA/commit/529c381e2356c321e9b7f9ea08ccdb0e8b58772c) |
