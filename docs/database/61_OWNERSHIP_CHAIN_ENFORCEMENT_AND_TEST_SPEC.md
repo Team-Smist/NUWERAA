@@ -204,3 +204,17 @@ The 61 edges resolve to **35 child tables**. Implement one dedicated validator p
 - [ ] Existing `nuweraa` database untouched.
 
 **No implementation/test pass is claimed here.** This document supplies the complete edge-level enforcement proposal and test specification; implementation, owner approval, SQL, PostgreSQL replay and runtime evidence remain separate gates.
+
+## 9. RecoveryCase cross-owner workflow addendum — D-034 / D-037
+
+The detailed workflow contract is in Section 8.1–8.2 of `MEMBER_01_OWNERSHIP_APPROVAL_SPEC_v1.1.md` and is authoritative for the Member 01 / Member 05 RecoveryCase boundary.
+
+- Support Agent: intake, triage, assignment, update, closure and recovery coordination only; no identity verification, approval, credential/MFA changes, session revocation or secret access.
+- Member 05-owned platform identity/recovery service: platform identity proofing, server-side authorization, MFA/session checks and recovery execution.
+- Platform Super Admin: approval of a verified PlatformOperator recovery under an active/effective assignment, PLATFORM scope and explicit permission. If the target is a Platform Super Admin, another eligible Platform Super Admin must approve; otherwise fail closed.
+- Recovery action: single-use, time-limited, audited and expires after 30 minutes under D-037.
+- Member 01: customer User → Organization → Tenant and SupportTicket creator/tenant consistency. That customer context never substitutes for platform authorization.
+- PlatformOperator references remain separate from customer User references. No schema-level XOR/cardinality rule is added; ambiguous or mixed actor/target domains block execution pending canonical decision.
+- All transitions must use trusted server-resolved actor context, Role + Scope + Permission default-deny, active/effective assignment, valid session and required MFA, and correct v1.6.1 audit actor-domain conventions.
+
+This is a design clarification only. It does not implement runtime authorization, proofing, MFA, sessions, credentials, audit writes, schema, SQL or migrations. Member 05 review and runtime/database evidence remain required before VERIFIED.
