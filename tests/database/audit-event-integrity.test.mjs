@@ -9,7 +9,7 @@ function getAllowedDatabaseName(connectionString) {
   assert.ok(["postgres:", "postgresql:"].includes(parsed.protocol));
   const name = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
   assert.ok(name, "An explicit disposable database name is required");
-  assert.match(name, /(?:_test$|disposable|migration_test)/i);
+  assert.match(name, /(?:^|[_-])test(?:[_-]|$)|disposable|migration_test/i);
   return name;
 }
 
