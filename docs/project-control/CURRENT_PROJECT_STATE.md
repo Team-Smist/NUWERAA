@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 13a4aea2700836d3092a62b42139e227910d0d87cd70079ac3f7be31832eff8f -->
-<!-- generated-at: 2026-12-02T12:46:13.744Z -->
-<!-- source-main-commit: 65007aa7a02acfb1b35b7796bc93ad1f168b8adb -->
+<!-- data-fingerprint: af8ab982abc4603ef235bf1d5b6724e4fbad16411436c914f6b313c17684b797 -->
+<!-- generated-at: 2026-12-02T13:01:16.487Z -->
+<!-- source-main-commit: 107c25a74e13e4d9bbd0f42f3ee48f39778b5a95 -->
 
-- **Generated at:** 2026-12-02T12:46:13.744Z
-- **Source main commit:** [65007aa7a02acfb1b35b7796bc93ad1f168b8adb](https://github.com/Team-Smist/NUWERAA/commit/65007aa7a02acfb1b35b7796bc93ad1f168b8adb)
-- **Source commit date:** 2026-12-01 18:14:04 UTC
+- **Generated at:** 2026-12-02T13:01:16.487Z
+- **Source main commit:** [107c25a74e13e4d9bbd0f42f3ee48f39778b5a95](https://github.com/Team-Smist/NUWERAA/commit/107c25a74e13e4d9bbd0f42f3ee48f39778b5a95)
+- **Source commit date:** 2026-12-02 13:01:02 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#84 (46712348679)](https://github.com/Team-Smist/NUWERAA/actions/runs/46712348679)
-- **Commit:** [65007aa7a02acfb1b35b7796bc93ad1f168b8adb](https://github.com/Team-Smist/NUWERAA/commit/65007aa7a02acfb1b35b7796bc93ad1f168b8adb)
-- **Updated:** 2026-12-01 18:15:13 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#96 (46887019413)](https://github.com/Team-Smist/NUWERAA/actions/runs/46887019413)
+- **Commit:** [107c25a74e13e4d9bbd0f42f3ee48f39778b5a95](https://github.com/Team-Smist/NUWERAA/commit/107c25a74e13e4d9bbd0f42f3ee48f39778b5a95)
+- **Updated:** 2026-12-02 13:01:09 UTC
 
 ## Release gates
 
@@ -45,13 +45,13 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | CLOSED | Yes — 2026-12-02 13:01:02 UTC | 2026-12-02 13:01:03 UTC | [107c25a74e13](https://github.com/Team-Smist/NUWERAA/commit/107c25a74e13e4d9bbd0f42f3ee48f39778b5a95) |
 | [#59 docs(member-01): prepare ownership integrity approval pack](https://github.com/Team-Smist/NUWERAA/pull/59) | OPEN (draft) | No | 2026-12-02 12:45:54 UTC | [c49703c83082](https://github.com/Team-Smist/NUWERAA/commit/c49703c830827ab48fb613b69eb366219dbd828e) |
-| [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | No | 2026-12-02 00:21:11 UTC | [071af026669c](https://github.com/Team-Smist/NUWERAA/commit/071af026669c8fb3d86b3d9506e76c452fff549e) |
-| [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | No | 2026-12-01 20:06:15 UTC | [40a92d18c634](https://github.com/Team-Smist/NUWERAA/commit/40a92d18c634f873681ab38a4f4a8f79bf85b502) |
+| [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | No | 2026-12-02 13:01:07 UTC | [071af026669c](https://github.com/Team-Smist/NUWERAA/commit/071af026669c8fb3d86b3d9506e76c452fff549e) |
+| [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | No | 2026-12-01 20:06:15 UTC | [8a276f5239d6](https://github.com/Team-Smist/NUWERAA/commit/8a276f5239d65ecdc6bad19bb9f4dfddb0346d47) |
 | [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | CLOSED | Yes — 2026-12-01 18:13:46 UTC | 2026-12-01 19:37:04 UTC | [ed5b04f33c97](https://github.com/Team-Smist/NUWERAA/commit/ed5b04f33c9701c498a407cda1736347df38c59d) |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | No | 2026-12-01 19:30:59 UTC | [a6336176700b](https://github.com/Team-Smist/NUWERAA/commit/a6336176700b89395a80366509c2e7ad3306c458) |
-| [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | OPEN | No | 2026-12-01 18:54:58 UTC | [649bfcaa876e](https://github.com/Team-Smist/NUWERAA/commit/649bfcaa876e1d3b031e59be5bd4d9d417165f9f) |
-| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | No | 2026-12-01 18:37:30 UTC | [a466b50ac446](https://github.com/Team-Smist/NUWERAA/commit/a466b50ac446f6d29a66028f8e75b49728a00a6f) |
+| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | No | 2026-12-01 18:37:30 UTC | [c0080b5b9b74](https://github.com/Team-Smist/NUWERAA/commit/c0080b5b9b748739a2f632db36a507ecfef5f083) |
 | [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | CLOSED | Yes — 2026-12-01 18:14:05 UTC | 2026-12-01 18:14:05 UTC | [65007aa7a02a](https://github.com/Team-Smist/NUWERAA/commit/65007aa7a02acfb1b35b7796bc93ad1f168b8adb) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-01 15:54:46 UTC | — |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-01 09:52:17 UTC | [1562facbc4d0](https://github.com/Team-Smist/NUWERAA/commit/1562facbc4d0de03cf1e29693f1bb5cac137733d) |
