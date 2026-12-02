@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 79bbb6229cd9b981d1247c925bb7d5e2d319f39658b54c420dcb4c60420f0db2 -->
-<!-- generated-at: 2026-12-02T13:53:05.728Z -->
+<!-- data-fingerprint: 1460ebdf87701ed4e0e8203459c23df23d8285423ae12c749ce8337eccdc6f00 -->
+<!-- generated-at: 2026-12-02T15:26:16.281Z -->
 <!-- source-main-commit: 107c25a74e13e4d9bbd0f42f3ee48f39778b5a95 -->
 
-- **Generated at:** 2026-12-02T13:53:05.728Z
+- **Generated at:** 2026-12-02T15:26:16.281Z
 - **Source main commit:** [107c25a74e13e4d9bbd0f42f3ee48f39778b5a95](https://github.com/Team-Smist/NUWERAA/commit/107c25a74e13e4d9bbd0f42f3ee48f39778b5a95)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,9 +22,9 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | docs/member-05-ownership-approval-v1.0 | 2026-12-02 15:25:48 UTC |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | docs/member-02-ownership-approval-v1.0 | 2026-12-02 13:52:49 UTC |
 | [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | docs/member-01-ownership-approval-spec-v1.1 | 2026-12-02 13:33:00 UTC |
-| [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | docs/member-05-ownership-approval-v1.0 | 2026-12-02 13:18:02 UTC |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | docs/member-04-ownership-approval-v1.0 | 2026-12-02 13:14:48 UTC |
 | [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | MERGED | docs/member-03-ownership-approval-v1.0 | 2026-12-02 13:01:03 UTC |
 | [#59 docs(member-01): prepare ownership integrity approval pack](https://github.com/Team-Smist/NUWERAA/pull/59) | OPEN | docs/member-01-ownership-approval-pack | 2026-12-02 12:45:54 UTC |
