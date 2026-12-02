@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: f2562c75cb5b56d7517e6ff8cfa180b12b0c4e25e606eddd6a406ec1c7f2054e -->
-<!-- generated-at: 2026-12-02T19:53:22.185Z -->
-<!-- source-main-commit: e20b803b2a8d3630b208c24733e9477d4848a14d -->
+<!-- data-fingerprint: db846b8d6028a69fac3770dce6d40a80d94cc8231a0c0341216a7d61a7a90847 -->
+<!-- generated-at: 2026-12-02T20:02:42.081Z -->
+<!-- source-main-commit: c0018f1ca09cae4d15967def1e69e54753cd8ade -->
 
-- **Generated at:** 2026-12-02T19:53:22.185Z
-- **Source main commit:** [e20b803b2a8d3630b208c24733e9477d4848a14d](https://github.com/Team-Smist/NUWERAA/commit/e20b803b2a8d3630b208c24733e9477d4848a14d)
+- **Generated at:** 2026-12-02T20:02:42.081Z
+- **Source main commit:** [c0018f1ca09cae4d15967def1e69e54753cd8ade](https://github.com/Team-Smist/NUWERAA/commit/c0018f1ca09cae4d15967def1e69e54753cd8ade)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | OPEN | docs/database-first-migration-dispositions | 2026-12-02 19:53:02 UTC |
+| [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | MERGED | docs/database-first-migration-dispositions | 2026-12-02 20:02:29 UTC |
 | [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | OPEN | feature/database-invariant-checks-tests | 2026-12-02 19:36:33 UTC |
 | [#63 docs(database): correct ownership decision ID collisions](https://github.com/Team-Smist/NUWERAA/pull/63) | MERGED | docs/fix-ownership-decision-ids-2026-12-03 | 2026-12-02 19:19:49 UTC |
 | [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | MERGED | chore/finalize-canonical-prisma-schema-baseline | 2026-12-02 19:15:32 UTC |
