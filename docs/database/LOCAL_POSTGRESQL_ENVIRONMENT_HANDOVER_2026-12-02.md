@@ -70,6 +70,26 @@ The contributor subsequently ran the Docker CLI successfully after opening Docke
 
 This confirms the Docker CLI can reach the Engine and Docker reports the PostgreSQL container as healthy. It also confirms a named volume with the Compose-generated name exists. It does **not yet** prove that this volume is mounted by this container, identify the mount destination, verify a SQL connection, or establish the application database's schema/data state.
 
+## Verification update — volume mount and PostgreSQL readiness — 2 December 2026
+
+The contributor supplied the following successful read-only/runtime checks:
+
+| Check | Result |
+|---|---|
+| Container state | `running` |
+| Docker healthcheck | `healthy` |
+| Persistent volume mount | Confirmed: volume `nuweraa_nuweraa_postgres_data` mounted read/write at `/var/lib/postgresql/data` |
+| PostgreSQL readiness | `pg_isready -U nuweraa_app -d nuweraa_dev` returned `/var/run/postgresql:5432 - accepting connections` |
+
+### Log observations
+
+- PostgreSQL 16.6 reports that the data directory already contains a database and skips initialization. This is evidence of existing database files; it is not proof of which application tables or records are present.
+- Logs show at least one earlier fast shutdown and at least one subsequent interrupted-startup recovery. PostgreSQL completed WAL redo/checkpoint recovery and reported that the database system was ready to accept connections.
+- The latest supplied log tail ends with PostgreSQL ready to accept connections. The container healthcheck is currently reported healthy.
+- The logs alone do not establish whether the earlier shutdown was caused by a host restart, Docker Desktop lifecycle, or another event. Do not infer corruption from the recovery messages; continue to preserve the volume and inspect database contents read-only.
+
+**Remaining verification:** run a read-only SQL inventory against `nuweraa_dev` to confirm database identity, schemas, tables and Prisma migration metadata. Do not disclose credentials or print the full `DATABASE_URL`.
+
 ## Next safe verification sequence
 
 Run from the repository root after Docker Desktop reports that its Engine is running:
