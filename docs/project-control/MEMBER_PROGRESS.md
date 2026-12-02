@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 9717fe5be6d73292e9abf7d1e6b9c7a456fe9563be0e9b7c6f4003d0c2dd9fde -->
-<!-- generated-at: 2026-12-02T19:43:45.519Z -->
+<!-- data-fingerprint: 3169f6da93b18504ece573b367b053ba68dbda1bc5d349a010705b252c43c8a1 -->
+<!-- generated-at: 2026-12-02T19:51:08.886Z -->
 <!-- source-main-commit: e20b803b2a8d3630b208c24733e9477d4848a14d -->
 
-- **Generated at:** 2026-12-02T19:43:45.519Z
+- **Generated at:** 2026-12-02T19:51:08.886Z
 - **Source main commit:** [e20b803b2a8d3630b208c24733e9477d4848a14d](https://github.com/Team-Smist/NUWERAA/commit/e20b803b2a8d3630b208c24733e9477d4848a14d)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | OPEN | docs/database-first-migration-dispositions | 2026-12-02 19:43:29 UTC |
+| [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | OPEN | docs/database-first-migration-dispositions | 2026-12-02 19:50:52 UTC |
 | [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | OPEN | feature/database-invariant-checks-tests | 2026-12-02 19:36:33 UTC |
 | [#63 docs(database): correct ownership decision ID collisions](https://github.com/Team-Smist/NUWERAA/pull/63) | MERGED | docs/fix-ownership-decision-ids-2026-12-03 | 2026-12-02 19:19:49 UTC |
 | [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | MERGED | chore/finalize-canonical-prisma-schema-baseline | 2026-12-02 19:15:32 UTC |
