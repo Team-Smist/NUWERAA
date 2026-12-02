@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 7dd330b2d0f9eb48afe35074449af0117e34e61f762eb2cac71588ce7923a426 -->
-<!-- generated-at: 2026-12-02T20:32:47.585Z -->
-<!-- source-main-commit: 31b01e722389984318a25d64c3b9d46c43edec05 -->
+<!-- data-fingerprint: 0c56a9235cf4186299698de7c64f6e6650da2b42673079950cb6bbfa8a5eb0fb -->
+<!-- generated-at: 2026-12-02T20:35:10.251Z -->
+<!-- source-main-commit: 98fb6ccf5c52b93706bbb314a6144db46a871c24 -->
 
-- **Generated at:** 2026-12-02T20:32:47.585Z
-- **Source main commit:** [31b01e722389984318a25d64c3b9d46c43edec05](https://github.com/Team-Smist/NUWERAA/commit/31b01e722389984318a25d64c3b9d46c43edec05)
-- **Source commit date:** 2026-12-02 20:29:26 UTC
+- **Generated at:** 2026-12-02T20:35:10.251Z
+- **Source main commit:** [98fb6ccf5c52b93706bbb314a6144db46a871c24](https://github.com/Team-Smist/NUWERAA/commit/98fb6ccf5c52b93706bbb314a6144db46a871c24)
+- **Source commit date:** 2026-12-02 20:34:54 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#140 (46963890441)](https://github.com/Team-Smist/NUWERAA/actions/runs/46963890441)
-- **Commit:** [31b01e722389984318a25d64c3b9d46c43edec05](https://github.com/Team-Smist/NUWERAA/commit/31b01e722389984318a25d64c3b9d46c43edec05)
-- **Updated:** 2026-12-02 20:30:42 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#142 (46964924280)](https://github.com/Team-Smist/NUWERAA/actions/runs/46964924280)
+- **Commit:** [98fb6ccf5c52b93706bbb314a6144db46a871c24](https://github.com/Team-Smist/NUWERAA/commit/98fb6ccf5c52b93706bbb314a6144db46a871c24)
+- **Updated:** 2026-12-02 20:35:01 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | OPEN | No | 2026-12-02 20:32:27 UTC | [80db2b1b0c50](https://github.com/Team-Smist/NUWERAA/commit/80db2b1b0c509423f26ec7fb6fc3d0e1fe6805de) |
+| [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | CLOSED | Yes — 2026-12-02 20:34:55 UTC | 2026-12-02 20:34:55 UTC | [98fb6ccf5c52](https://github.com/Team-Smist/NUWERAA/commit/98fb6ccf5c52b93706bbb314a6144db46a871c24) |
 | [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | CLOSED | Yes — 2026-12-02 20:29:26 UTC | 2026-12-02 20:29:26 UTC | [31b01e722389](https://github.com/Team-Smist/NUWERAA/commit/31b01e722389984318a25d64c3b9d46c43edec05) |
 | [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | CLOSED | Yes — 2026-12-02 20:02:56 UTC | 2026-12-02 20:02:56 UTC | [529c381e2356](https://github.com/Team-Smist/NUWERAA/commit/529c381e2356c321e9b7f9ea08ccdb0e8b58772c) |
 | [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | CLOSED | Yes — 2026-12-02 20:02:28 UTC | 2026-12-02 20:02:29 UTC | [c0018f1ca09c](https://github.com/Team-Smist/NUWERAA/commit/c0018f1ca09cae4d15967def1e69e54753cd8ade) |

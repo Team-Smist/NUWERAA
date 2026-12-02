@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 7dd330b2d0f9eb48afe35074449af0117e34e61f762eb2cac71588ce7923a426 -->
-<!-- generated-at: 2026-12-02T20:32:47.585Z -->
-<!-- source-main-commit: 31b01e722389984318a25d64c3b9d46c43edec05 -->
+<!-- data-fingerprint: 0c56a9235cf4186299698de7c64f6e6650da2b42673079950cb6bbfa8a5eb0fb -->
+<!-- generated-at: 2026-12-02T20:35:10.251Z -->
+<!-- source-main-commit: 98fb6ccf5c52b93706bbb314a6144db46a871c24 -->
 
-- **Generated at:** 2026-12-02T20:32:47.585Z
-- **Source main commit:** [31b01e722389984318a25d64c3b9d46c43edec05](https://github.com/Team-Smist/NUWERAA/commit/31b01e722389984318a25d64c3b9d46c43edec05)
+- **Generated at:** 2026-12-02T20:35:10.251Z
+- **Source main commit:** [98fb6ccf5c52b93706bbb314a6144db46a871c24](https://github.com/Team-Smist/NUWERAA/commit/98fb6ccf5c52b93706bbb314a6144db46a871c24)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | OPEN | feat/database-audit-event-integrity | 2026-12-02 20:32:27 UTC |
+| [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | MERGED | feat/database-audit-event-integrity | 2026-12-02 20:34:55 UTC |
 | [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | MERGED | docs/database-local-verification-evidence-2026-12-03 | 2026-12-02 20:29:26 UTC |
 | [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | MERGED | feature/database-invariant-checks-tests | 2026-12-02 20:02:56 UTC |
 | [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | MERGED | docs/database-first-migration-dispositions | 2026-12-02 20:02:29 UTC |
