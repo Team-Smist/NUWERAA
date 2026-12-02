@@ -9,7 +9,7 @@ disposable PostgreSQL database and the cross-table trigger set is reviewed.
 
 ## Included row-local rules
 
-- exactly-one scope / target / parent / recipient / author / route shapes;
+- exactly-one scope / parent / recipient / author / route shapes;
 - KPI target discriminator shape;
 - platform scope type/tenant shape;
 - Admin coverage distinct assignments and valid time interval;
@@ -36,7 +36,7 @@ $env:NUWERAA_TEST_DATABASE_URL = "postgresql://.../nuweraa_migration_test"
 node --test tests/database/row-invariant-checks.test.mjs
 ```
 
-The test suite intentionally refuses database names outside that allow-list. It verifies
-that all named constraints are installed. Further positive/negative row fixtures and
+The test suite validates the URL and database-name allow-list before connecting, then verifies
+that all named constraints are installed. Behavioral positive/negative row fixtures and
 cross-table ownership/concurrency tests are separate required gates; this test alone does
 not establish complete database integrity.
