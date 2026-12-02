@@ -107,6 +107,20 @@ The contributor executed these read-only SQL checks inside `nuweraa-postgres-dev
 
 These results establish that the selected `nuweraa_dev` database is reachable and currently has no tables in the non-system schemas visible through `pg_tables`, and no `public._prisma_migrations` relation. They do not prove that every schema/object category is absent, nor do they inspect another database such as `nuweraa`. No schema or data was changed.
 
+## Verification update — schema, extensions and database size — 2 December 2026
+
+The contributor ran three additional read-only SQL inventory queries against `nuweraa_dev`:
+
+| Check | Result |
+|---|---|
+| Schemas | `information_schema`, `pg_catalog`, `pg_toast`, `public` (4 rows) |
+| Installed extensions | `plpgsql` version `1.0` only |
+| Current database size | `7484 kB` |
+
+Combined with the earlier inventory, the observed `nuweraa_dev` state is: PostgreSQL 16.6 is accepting connections; only the standard schemas were listed; no non-system tables were returned by the `pg_tables` query; `public._prisma_migrations` was absent; and only the built-in `plpgsql` extension was listed. These are query-scoped observations, not a claim that every possible PostgreSQL object type has been exhaustively inspected.
+
+No database objects or data were changed by these checks.
+
 ## Next safe verification sequence
 
 Run from the repository root after Docker Desktop reports that its Engine is running:
