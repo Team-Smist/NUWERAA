@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 4e3c136266ba0e56ef9d917a8da0c626bfd782a708e72af201b8406e48b62607 -->
-<!-- generated-at: 2026-12-02T19:22:10.510Z -->
+<!-- data-fingerprint: 5ce7b28570b8ca2c668df3c103b23ae9103464607922feb7fae296c2e5cffd36 -->
+<!-- generated-at: 2026-12-02T19:33:58.655Z -->
 <!-- source-main-commit: e20b803b2a8d3630b208c24733e9477d4848a14d -->
 
-- **Generated at:** 2026-12-02T19:22:10.510Z
+- **Generated at:** 2026-12-02T19:33:58.655Z
 - **Source main commit:** [e20b803b2a8d3630b208c24733e9477d4848a14d](https://github.com/Team-Smist/NUWERAA/commit/e20b803b2a8d3630b208c24733e9477d4848a14d)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | OPEN | feature/database-invariant-checks-tests | 2026-12-02 19:31:52 UTC |
 | [#63 docs(database): correct ownership decision ID collisions](https://github.com/Team-Smist/NUWERAA/pull/63) | MERGED | docs/fix-ownership-decision-ids-2026-12-03 | 2026-12-02 19:19:49 UTC |
 | [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | MERGED | chore/finalize-canonical-prisma-schema-baseline | 2026-12-02 19:15:32 UTC |
 | [#62 docs(database): record approved ownership integrity decisions and execution handover](https://github.com/Team-Smist/NUWERAA/pull/62) | MERGED | docs/ownership-integrity-decisions-2026-12-03 | 2026-12-02 19:14:16 UTC |
@@ -41,7 +42,6 @@
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-30 18:37:50 UTC |
 | [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | OPEN | feature/control-console-ui-foundation | 2026-11-30 17:09:35 UTC |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | feature/member-05-control-console-operations | 2026-11-30 14:27:42 UTC |
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | MERGED | feature/member-03-kpi-engine-lifecycle | 2026-11-29 19:19:31 UTC |
 
 ## Owner update protocol
 
