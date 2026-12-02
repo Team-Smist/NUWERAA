@@ -1,6 +1,6 @@
-// NUWERAA canonical working Prisma schema baseline (v1.6.1).
+// NUWERAA canonical working Prisma schema baseline.
 // This is the single shared schema for all five feature owners, derived from the approved
-// 81-entity Master ERD and governed by the approved project engineering decision register.
+// v1.5 Canonical Master ERD and governed by NWR-DB-001 in the approved engineering decision register.
 // Keep this model baseline stable; do not regenerate it from an older ERD or create a parallel schema.
 // Prisma relations express model structure and foreign keys. Cross-row CHECK/trigger invariants,
 // ownership-chain consistency and trusted-actor authorization require separately reviewed
