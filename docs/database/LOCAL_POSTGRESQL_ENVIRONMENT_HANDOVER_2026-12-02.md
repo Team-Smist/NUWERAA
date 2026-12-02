@@ -121,28 +121,23 @@ Combined with the earlier inventory, the observed `nuweraa_dev` state is: Postgr
 
 No database objects or data were changed by these checks.
 
-## Next safe verification sequence
+## Verification outcome and continuation point — 2 December 2026
 
-Run from the repository root after Docker Desktop reports that its Engine is running:
+The Docker Engine, container, persistent volume, PostgreSQL readiness and read-only SQL inventory checks listed above have now been completed using contributor-supplied PowerShell/SQL output.
 
-```powershell
-docker context ls
-docker version
-docker ps -a
-docker inspect postgres-dev --format "Status={{.State.Status}} | Health={{if .State.Health}}{{.State.Health.Status}}{{else}}No healthcheck{{end}} | Mounts={{json .Mounts}}"
-docker volume ls
-docker logs --tail 40 postgres-dev
-```
+**Do not repeat the completed Docker/SQL discovery sequence unless the environment changes or new contradictory evidence appears.** The verified continuation point is:
 
-If the container's actual name differs, use the exact name shown by `docker ps -a` in the later commands. Record the output, especially:
+- Docker context: `desktop-linux`; Docker Desktop 4.101.0; Engine 29.10.1.
+- Container: `nuweraa-postgres-dev`, image `postgres:16.6`, healthy at the time checked.
+- Published endpoint: `127.0.0.1:54329`.
+- Persistent volume: `nuweraa_nuweraa_postgres_data`, mounted read/write at `/var/lib/postgresql/data`.
+- `nuweraa_dev`: PostgreSQL 16.6, connected as `nuweraa_app`; `pg_isready` accepted connections.
+- Read-only inventory: no rows from the non-system `pg_tables` query; `public._prisma_migrations` absent; standard four schemas; `plpgsql` 1.0 only; database size 7484 kB.
+- No schema or data changes were made.
 
-1. Docker Server version and active context.
-2. Exact container name, image tag, state, health and published ports.
-3. Mount source/type/destination, confirming whether the expected named volume is attached.
-4. Whether `nuweraa_postgres_data` exists.
-5. PostgreSQL startup/readiness logs.
+These are scoped observations of `nuweraa_dev`; they do not establish the state of the separate `nuweraa` database or exhaustively enumerate every PostgreSQL object category.
 
-After the container and volume are verified, confirm database readiness using the repository's documented healthcheck and a non-destructive connection check. Do not print or share the password or full `DATABASE_URL`. If connection details need to be checked, redact credentials.
+The next engineering activity is **not another Docker setup check and not a repeat of the ownership-design approval exercise**. Continue from the canonical project decision register and the current implementation evidence. Any migration work remains subject to the explicit implementation/migration gates in that register and must use a disposable database for replay.
 
 ## Strict safety boundaries
 
@@ -158,8 +153,9 @@ After the container and volume are verified, confirm database readiness using th
 
 - Docker Desktop UI opened: **Observed** (contributor screenshot).
 - PostgreSQL container visible in Docker Desktop: **Observed** (contributor screenshot).
-- Docker Engine CLI connection after opening Desktop: **Pending verification**.
-- Container health, PostgreSQL readiness and volume persistence: **Pending verification**.
-- Application schema installation and initial migration: **Blocked by existing schema/ownership approval gates; intentionally not started**.
+- Docker Engine CLI connection after opening Desktop: **Verified by contributor-supplied CLI output**.
+- Container health, PostgreSQL readiness and volume persistence: **Verified by contributor-supplied Docker inspect / pg_isready output**.
+- Read-only `nuweraa_dev` inventory: **Completed; empty application-table inventory and no public Prisma migration table observed**.
+- Application schema installation and initial migration: **Not started; still gated by implementation/migration approval and disposable-database replay requirements**.
 
 Update this document only when new command output or other direct evidence changes one of these statuses. Keep the evidence date and distinguish contributor-reported results from CI/runtime verification.
