@@ -1,6 +1,6 @@
 # NUWERAA — Member 01 Ownership Integrity Approval Specification v1.1
 
-**Status:** Revised approval package — **APPROVAL REQUESTED; NOT YET APPROVED**. Documentation-only change.
+**Status:** Member 01 accountable-owner disposition recorded as APPROVED for Member 01 scope; Member 04 and Member 05 cross-owner reviews are APPROVED WITH CHANGES — DESIGN ONLY, with conditions still open. No implementation or migration approval. Documentation-only change.
 **Supersedes:** Member 01 enforcement wording in OWN-004–014, OWN-048–058 and OWN-060–061 of `61_OWNERSHIP_CHAIN_ENFORCEMENT_AND_TEST_SPEC.md`.
 **Inputs reconciled:** Current `prisma/schema.prisma`, `MEMBER_01_TENANT_INTEGRITY_CORRECTION_PLAN_v1.0.md`, `TENANT_ISOLATION_CORRECTION_REGISTER_v1.0.md`, `TENANT_ISOLATION_INTEGRITY_REVIEW.md`, and `AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md`.
 **Change boundary:** No Prisma schema, SQL, migration, API, runtime configuration or database changed by this specification.
@@ -121,7 +121,7 @@ Current model fields distinguish:
 - customer target/approver: `targetUserId`, `approvedByCustomerSuperAdminUserId`;
 - platform target/verifier/approver: `targetPlatformOperatorId`, `verifiedByOperatorId`, `approvedByPlatformOperatorId`.
 
-Member 01 owns customer User → Organization → Tenant consistency for OWN-060/061. Member 05 owns PlatformOperator identity, platform authentication, MFA, session lifecycle, platform authorization and platform recovery enforcement. The SupportTicket tenant and customer creator are validated independently from PlatformOperator authorization. The canonical Prisma model keeps the customer and platform references separate and nullable; this document does not add a schema-level target/approver XOR or alter field nullability.
+**Identity-record ownership:** Member 01 owns the PlatformOperator identity records and provisioning boundary, including the identity-record lifecycle and provisioning/bootstrap boundary, as allocated in the audited individual work distribution. **Platform security enforcement:** Member 05 owns platform authentication mechanisms, MFA/session enforcement, runtime platform authorization and execution of platform recovery. Member 05 consumes Member 01-owned PlatformOperator identity records and must not create a competing identity store or take over identity-record provisioning. Member 01 also owns customer User → Organization → Tenant consistency for OWN-060/061. The SupportTicket tenant and customer creator are validated independently from PlatformOperator authorization. The canonical Prisma model keeps the customer and platform references separate and nullable; this document does not add a schema-level target/approver XOR or alter field nullability.
 
 ### 8.1 Recovery policy and responsibility contract (D-034 / D-037)
 
@@ -137,11 +137,11 @@ This section records the cross-owner workflow contract requested by the Member 0
 | Stage | Responsible actor/service | Allowed responsibility | Prohibited responsibility |
 |---|---|---|---|
 | Initiate / intake | Target PlatformOperator requests assistance; Support Agent may receive the request and open/triage/assign/update the authorized SupportTicket/recovery case | Capture the request, link the support case, coordinate evidence and route it to the platform identity owner | Support Agent cannot verify platform identity, approve recovery, reset credentials, change MFA, revoke sessions or view secrets |
-| Verify | Member 05-owned platform identity/recovery service, using the approved operator-assisted proofing procedure; any human verifier must be a separately authenticated PlatformOperator with the specific effective permission | Validate target PlatformOperator status and proofing evidence; record the verifier in `verifiedByOperatorId` only after successful verification | A Support Agent or caller-supplied identity/role/scope claim cannot act as verifier; a database FK alone is not verification |
+| Verify | Member 05-owned platform authentication/recovery service, consuming the Member 01-owned PlatformOperator identity record and using the approved operator-assisted proofing procedure; any human verifier must be a separately authenticated PlatformOperator with the specific effective permission | Validate target PlatformOperator status and proofing evidence; record the verifier in `verifiedByOperatorId` only after successful verification | A Support Agent or caller-supplied identity/role/scope claim cannot act as verifier; a database FK alone is not verification |
 | Approve | An authorized Platform Super Admin, resolved from trusted platform actor context and holding an active/effective PlatformRoleAssignment plus the explicit recovery-approval permission | Approve the specific verified target and recovery action within PLATFORM scope; record `approvedByPlatformOperatorId` | Support Agent, Operations Agent, customer Super Admin, the target's customer User identity, or an unscoped/caller-asserted platform role cannot approve |
 | Complete | Member 05-owned platform authentication/recovery service | Execute only after verification and approval; apply the approved credential/MFA recovery and session-security actions; issue/consume a single-use recovery action that expires within 30 minutes; audit the result | Support Agent or Member 01 customer-auth service cannot directly mutate PlatformOperator credentials, MFA factors or platform sessions |
 
-The Platform Super Admin approval above is the proposed operational mapping of D-037's operator-assisted platform recovery to the D-034 Platform Super Admin capability to manage platform operators. D-034/D-037 do not specify the exact verifier/approver permission identifiers or every human hand-off; Member 05 must confirm those platform-owned details before implementation. This proposal does not create a separate independent second-approver requirement. As a proposed separation-of-duties safeguard, the target PlatformOperator must not approve their own recovery; Member 05 must confirm this rule as part of the platform recovery contract. Until the approver and verifier permissions and this safeguard are confirmed, the platform recovery transition remains default-deny. If no eligible approver exists, fail closed and escalate through the platform governance process rather than bypassing the gate.
+The Platform Super Admin approval above is the proposed operational mapping of D-037's operator-assisted platform recovery to the D-034 Platform Super Admin capability to manage platform operators. D-034/D-037 do not define exact permission identifiers for verification, approval or completion, nor every human hand-off. **No exact permission code is approved by this specification.** Member 05 must confirm the exact existing permission identifiers (or submit a separately reviewed contract change if new identifiers are required) before implementation; do not invent or silently add enum values. Until that mapping is confirmed, each platform recovery transition remains default-deny. This proposal does not create a separate independent second-approver requirement. The restriction preventing a target PlatformOperator from approving their own recovery is a **proposed separation-of-duties safeguard only**, not an approved canonical rule. Member 05 must explicitly confirm or reject it. Do not implement it or assert it as an acceptance requirement until that decision is recorded. If no eligible approver exists under the confirmed policy, fail closed and escalate through the platform governance process rather than bypassing the gate.
 
 **Server-side authorization contract for every platform recovery transition:**
 1. Resolve the acting principal as a trusted PlatformOperator context; never accept caller-supplied operator ID, role, scope, permission or tenant as authority.
@@ -170,14 +170,14 @@ Before this contract can be marked VERIFIED, tests must cover:
 - Customer Super Admin / customer User cannot be substituted for a PlatformOperator verifier or approver; PlatformOperator cannot be substituted for a customer User.
 - Customer target/approver tenant mismatch through User → Organization → Tenant is rejected independently of platform authorization.
 - SupportTicket creator/tenant mismatch is rejected independently of PlatformOperator scope.
-- Target Platform Super Admin cannot approve their own recovery; no eligible approver means fail closed.
+- No eligible approver under the Member 05-confirmed approval policy means fail closed. The proposed target-self-approval prohibition remains unapproved and is not a test expectation until Member 05 confirms it.
 - Verification and approval are re-checked before execution; stale approval, expired session, revoked assignment or missing MFA blocks completion.
 - Recovery action is single-use, expires after 30 minutes, and cannot be replayed; completion and session revocation are audited.
 - All transitions are atomic; failure leaves no partially applied credential/session changes.
 - Audit actor-domain fields comply with v1.6.1 for CUSTOMER, PLATFORM and SYSTEM; no cross-domain actor substitution.
 - No test uses or modifies the existing `nuweraa` database; database tests use a disposable PostgreSQL database.
 
-**Ownership and status:** Member 01 owns the customer User → Organization → Tenant and SupportTicket customer-context contract. Member 05 owns PlatformOperator identity, proofing, platform authorization, MFA/session enforcement and execution of platform recovery. Both owners must review the integration boundary. This is a design addendum only: no schema, SQL, migration, API, runtime configuration, credential operation or database change is authorized here.
+**Ownership and status:** Member 01 owns PlatformOperator identity records and provisioning, as well as the customer User → Organization → Tenant and SupportTicket customer-context contract. Member 05 owns platform authentication, MFA/session enforcement, runtime authorization and platform recovery execution, consuming the Member 01-owned PlatformOperator identity boundary. Member 05 must confirm exact permission identifiers for verification/approval/completion and explicitly decide whether target-self-approval is prohibited. Those details remain unresolved and fail closed pending confirmation. Both owners must review the integration boundary. This is a design addendum only: no schema, SQL, migration, API, runtime configuration, credential operation or database change is authorized here.
 
 ## 9. Shared Member 01 gates outside the 24 OWN edges
 
@@ -199,13 +199,24 @@ The user-confirmed `AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md` is authoritative
 | PLATFORM | actorPlatformOperatorId required; global event has tenantId and organizationId both NULL; tenant-specific event has both populated and Organization belongs to Tenant. Platform authorization scope is checked independently. |
 | SYSTEM | systemActorKey required; actorUserId optional only as initiating customer-user context. If present, tenantId and organizationId are required and User → Organization → Tenant must match. Global SYSTEM event has actorUserId, tenantId and organizationId all NULL. |
 
+**Producer and envelope contract (Member 04-owned; all feature owners are producers):**
+- Each feature-owning member emits audit facts for that member's own domain mutations; Member 04 owns the shared event envelope/conventions, producer guidance, queries and views, not every domain-specific producer.
+- Every producer uses the canonical D-044 AuditEvent envelope and the v1.6.1 actor-domain matrix.
+- Actor identity and affected-resource tenant/organization scope are derived from trusted server-side context. Caller-supplied actor IDs, tenant IDs, organization IDs, roles, scopes or permissions are never authorization authority.
+- SYSTEM producers provide a stable `systemActorKey` and preserve optional initiating-customer-user context when applicable, with matching tenant/organization scope.
+- Metadata is minimized/masked and must not contain passwords, access/refresh tokens, TOTP/MFA secrets, recovery codes, raw evidence or unnecessary sensitive payloads.
+
+**Append-only contract:** normal application roles must not UPDATE or DELETE historical AuditEvent rows. Enforce this through reviewed database privileges/controls and Member 04's append-only application/service policy together. Corrections are represented by new events, not rewriting historical records.
+
+**Audit read/export authorization:** audit viewing and export are independently authorized operations. Each must derive tenant/organization and actor context server-side; enforce Role + Scope + Permission with default deny and tenant/organization isolation; require an explicit EXPORT permission for exports; ignore caller-supplied scope/permission claims; and emit auditable events for audit-read and export activity. Member 04 owns the audit query/view/read/export policy and Member 01 owns actor/tenant integrity. These are design requirements, not implementation evidence.
+
 Required enforcement split:
 - row-local actor-domain and all-or-none scope combinations: reviewed CHECK constraints;
 - referenced actor/Tenant/Organization existence and delete behavior: FKs;
 - conditional User → Organization and Organization → Tenant coherence: AuditEvent-specific database validation plus backend server-derived actor/scope validation;
 - append-only event behavior and authorized audit reads/exports: database permissions/controls plus Member 04 service policy.
 
-PostgreSQL nullable composite-FK MATCH SIMPLE behavior does not prove the conditional User-to-Organization match when a component is NULL. Keep explicit conditional validation. Parent ownership changes must be addressed; insert-only validation is insufficient. Member 01 approves tenant/actor integrity; Member 04 owns event conventions, producer contract, audit views/read/export policy. Jointly review exact SQL and API contract before migration.
+PostgreSQL nullable composite-FK MATCH SIMPLE behavior does not prove the conditional User-to-Organization match when a component is NULL. Keep explicit conditional validation. Parent ownership changes must be addressed; insert-only validation is insufficient. Member 01 owns tenant/actor integrity; Member 04 owns event conventions, producer contract, audit views/read/export policy. Jointly review exact SQL and API contract before migration.
 
 ## 10. Backend authorization requirements
 
