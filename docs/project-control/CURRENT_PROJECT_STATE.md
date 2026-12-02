@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: b849766265867264e5fe23570987b56e7e73e07585c1d0b3cd9c3b179127aae3 -->
-<!-- generated-at: 2026-12-02T13:32:56.702Z -->
+<!-- data-fingerprint: e00a57d7df29b539493084131c92653b4ed6ddc384a19c1c780dc0dfbc524e54 -->
+<!-- generated-at: 2026-12-02T13:33:21.129Z -->
 <!-- source-main-commit: 107c25a74e13e4d9bbd0f42f3ee48f39778b5a95 -->
 
-- **Generated at:** 2026-12-02T13:32:56.702Z
+- **Generated at:** 2026-12-02T13:33:21.129Z
 - **Source main commit:** [107c25a74e13e4d9bbd0f42f3ee48f39778b5a95](https://github.com/Team-Smist/NUWERAA/commit/107c25a74e13e4d9bbd0f42f3ee48f39778b5a95)
 - **Source commit date:** 2026-12-02 13:01:02 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | No | 2026-12-02 13:32:42 UTC | [797dd5300618](https://github.com/Team-Smist/NUWERAA/commit/797dd5300618294adb28e1f38b417c655f9e6d54) |
+| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | OPEN | No | 2026-12-02 13:33:00 UTC | [797dd5300618](https://github.com/Team-Smist/NUWERAA/commit/797dd5300618294adb28e1f38b417c655f9e6d54) |
 | [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | OPEN | No | 2026-12-02 13:18:02 UTC | [8a276f5239d6](https://github.com/Team-Smist/NUWERAA/commit/8a276f5239d65ecdc6bad19bb9f4dfddb0346d47) |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | OPEN | No | 2026-12-02 13:14:48 UTC | [071af026669c](https://github.com/Team-Smist/NUWERAA/commit/071af026669c8fb3d86b3d9506e76c452fff549e) |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | OPEN | No | 2026-12-02 13:19:54 UTC | [00d6eabbebc0](https://github.com/Team-Smist/NUWERAA/commit/00d6eabbebc0b0e7ce65507766b1807fe66d80bc) |
