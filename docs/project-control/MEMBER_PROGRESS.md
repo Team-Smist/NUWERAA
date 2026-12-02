@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: c6821af42e8889a4e0a5f97b0000e99c1a24b8c09b751403eab32be01715bf69 -->
-<!-- generated-at: 2026-12-02T21:20:58.539Z -->
+<!-- data-fingerprint: 6a334c098cb9884414cabca6eb7fee3ba7b7e69a45035a5a4c3aad4300452eeb -->
+<!-- generated-at: 2026-12-02T21:21:29.973Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-02T21:20:58.539Z
+- **Generated at:** 2026-12-02T21:21:29.973Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-02 21:21:11 UTC |
 | [#68 docs(database): record AuditEvent PostgreSQL verification and fix disposable DB guard](https://github.com/Team-Smist/NUWERAA/pull/68) | MERGED | docs/database-auditevent-local-verification-2026-12-03 | 2026-12-02 21:20:41 UTC |
 | [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | MERGED | feat/database-audit-event-integrity | 2026-12-02 20:34:55 UTC |
 | [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | MERGED | docs/database-local-verification-evidence-2026-12-03 | 2026-12-02 20:29:26 UTC |
@@ -41,7 +42,6 @@
 | [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | MERGED | feature/postgres-local-foundation | 2026-12-01 18:14:05 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-01 15:54:46 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-01 09:52:17 UTC |
-| [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | OPEN | feature/member-01-security-foundation | 2026-12-01 08:19:26 UTC |
 
 ## Owner update protocol
 
