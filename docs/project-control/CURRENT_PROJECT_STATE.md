@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 7846a2fcbdbe16576675bcf5dd1d1db6038b1a40893912fcccb81f8fb5a0c2e9 -->
-<!-- generated-at: 2026-12-03T11:35:28.424Z -->
+<!-- data-fingerprint: 649cbc868fa3928240de26c3b2515bc3842f1f6f157947197ebf7c781052e1fc -->
+<!-- generated-at: 2026-12-03T11:37:44.639Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:35:28.424Z
+- **Generated at:** 2026-12-03T11:37:44.639Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 - **Source commit date:** 2026-12-02 21:12:50 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | OPEN | No | 2026-12-03 11:37:24 UTC | [7aba7c3420ca](https://github.com/Team-Smist/NUWERAA/commit/7aba7c3420cad174ea7ba34570c6628731076a2e) |
 | [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | OPEN (draft) | No | 2026-12-03 11:35:21 UTC | [ea352492c71e](https://github.com/Team-Smist/NUWERAA/commit/ea352492c71e689551b5504d4678115e98183506) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 11:35:12 UTC | [ab8784bb7439](https://github.com/Team-Smist/NUWERAA/commit/ab8784bb74393663089cbe16cca637352ab7603f) |
 | [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN (draft) | No | 2026-12-03 11:32:12 UTC | [045aed23fe6e](https://github.com/Team-Smist/NUWERAA/commit/045aed23fe6efc31407cf4c96d2ca0af5f8b4cc2) |
@@ -56,7 +57,6 @@
 | [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | CLOSED | Yes — 2026-12-02 20:34:55 UTC | 2026-12-02 20:34:55 UTC | [98fb6ccf5c52](https://github.com/Team-Smist/NUWERAA/commit/98fb6ccf5c52b93706bbb314a6144db46a871c24) |
 | [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | CLOSED | Yes — 2026-12-02 20:29:26 UTC | 2026-12-02 20:29:26 UTC | [31b01e722389](https://github.com/Team-Smist/NUWERAA/commit/31b01e722389984318a25d64c3b9d46c43edec05) |
 | [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | CLOSED | Yes — 2026-12-02 20:02:56 UTC | 2026-12-02 20:02:56 UTC | [529c381e2356](https://github.com/Team-Smist/NUWERAA/commit/529c381e2356c321e9b7f9ea08ccdb0e8b58772c) |
-| [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | CLOSED | Yes — 2026-12-02 20:02:28 UTC | 2026-12-02 20:02:29 UTC | [c0018f1ca09c](https://github.com/Team-Smist/NUWERAA/commit/c0018f1ca09cae4d15967def1e69e54753cd8ade) |
 
 ## Interpretation rules
 
