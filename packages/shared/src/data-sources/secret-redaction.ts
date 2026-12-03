@@ -1,28 +1,40 @@
 export const REDACTED_VALUE = "[REDACTED]" as const;
+const CIRCULAR_REFERENCE = "[CIRCULAR_REFERENCE]" as const;
 const SENSITIVE_KEY = /(?:password|passwd|secret|token|api[-_]?key|authorization|credential|private[-_]?key|connection[-_]?string)/i;
-
-/**
- * Produces a non-mutating, JSON-safe copy with credential-bearing fields redacted.
- * Apply this only at logging/response boundaries; it is not a secret store or authorization control.
- */
+/** Non-mutating JSON-safe copy for logging/response boundaries; not a secret store or authorization control. */
 export function redactSensitiveValue(value: unknown): unknown {
-  const visited = new WeakMap<object, unknown>();
+  const completed = new WeakMap<object, unknown>();
+  const active = new WeakSet<object>();
   const visit = (input: unknown): unknown => {
     if (input === null || typeof input !== "object") return input;
     if (input instanceof Date) return Number.isNaN(input.getTime()) ? "[INVALID_DATE]" : input.toISOString();
-    const existing = visited.get(input);
-    if (existing !== undefined) return "[CIRCULAR_REFERENCE]";
-    if (Array.isArray(input)) {
-      const output: unknown[] = [];
-      visited.set(input, output);
-      for (const item of input) output.push(visit(item));
-      return output;
+    if (active.has(input)) return CIRCULAR_REFERENCE;
+    if (completed.has(input)) return completed.get(input);
+    active.add(input);
+    let output: unknown;
+    if (input instanceof Error) {
+      output = { name: input.name, message: "[ERROR_MESSAGE_REDACTED]" };
+    } else if (input instanceof Map) {
+      const entries: unknown[] = [];
+      output = entries;
+      for (const [key, nested] of input.entries()) entries.push([visit(key), visit(nested)]);
+    } else if (input instanceof Set) {
+      const entries: unknown[] = [];
+      output = entries;
+      for (const nested of input.values()) entries.push(visit(nested));
+    } else if (Array.isArray(input)) {
+      const entries: unknown[] = [];
+      output = entries;
+      for (const nested of input) entries.push(visit(nested));
+    } else {
+      const record: Record<string, unknown> = {};
+      output = record;
+      for (const [key, nested] of Object.entries(input as Record<string, unknown>)) {
+        record[key] = SENSITIVE_KEY.test(key) ? REDACTED_VALUE : visit(nested);
+      }
     }
-    const output: Record<string, unknown> = {};
-    visited.set(input, output);
-    for (const [key, nested] of Object.entries(input as Record<string, unknown>)) {
-      output[key] = SENSITIVE_KEY.test(key) ? REDACTED_VALUE : visit(nested);
-    }
+    active.delete(input);
+    completed.set(input, output);
     return output;
   };
   return visit(value);

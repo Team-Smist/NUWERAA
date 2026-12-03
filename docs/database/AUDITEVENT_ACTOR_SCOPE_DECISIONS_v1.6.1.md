@@ -117,3 +117,18 @@ All items below remain pending until implementation evidence is attached:
 ## 9. Decision status
 
 The policy choices in this addendum are recorded from explicit user answers on 27 November 2026. This addendum does not claim formal supervisor approval, implementation completion, migration approval, successful PostgreSQL tests or release-gate closure.
+
+
+## 10. Implementation update — 03 December 2026
+
+A draft, AuditEvent-specific PostgreSQL enforcement fragment has been added at
+`prisma/invariants/002_audit_event_integrity.sql` on the implementation branch.
+
+It implements:
+- a row trigger that locks and validates Organization → Tenant and, when present, actor User → Organization on AuditEvent INSERT and relevant UPDATE;
+- parent-side guards against Organization.tenantId / User.organizationId changes that would invalidate existing AuditEvent rows;
+- append-only row guards for UPDATE and DELETE and a statement guard for TRUNCATE.
+
+The existing actor-domain CHECK in `001_row_local_checks.sql` remains authoritative and preserves the SYSTEM initiating-user exception. No schema field, model, generic trigger framework, RLS or denormalized tenant column is introduced.
+
+**Status: CODE DRAFT — NOT VERIFIED.** The SQL has not yet been replayed on PostgreSQL; behavioral tests, concurrent reassignment tests, rollback tests, runtime-role privilege configuration and Member 04 API/event integration remain open. The runtime role must be separate from migration ownership and must not own the AuditEvent table or have trigger/DDL privileges. Do not infer append-only protection against table owners/superusers from triggers alone.

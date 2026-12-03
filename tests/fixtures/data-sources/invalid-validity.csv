@@ -1,6 +1,0 @@
-record_id,team_id,recorded_date,tasks_completed,customer_satisfaction_score,response_time_minutes,status
-REC-3001,team-alpha,not-a-date,42,4.8,12.5,FINAL
-REC-3002,team-alpha,2026-11-21T09:00:00Z,forty-two,4.5,14.2,FINAL
-REC-3003,team-beta,2026-11-21T08:30:00Z,55,invalid_score,9.8,FINAL
-REC-3004,team-beta,2026-11-21T10:00:00Z,47,4.2,NaN,PROVISIONAL
-REC-3005,team-gamma,2026-11-21T09:15:00Z,31,4.7,11.3,UNKNOWN_STATUS

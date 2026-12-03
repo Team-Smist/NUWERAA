@@ -20,3 +20,8 @@ The module makes these boundaries explicit so profiling/authorization failures c
 ## Connector Runtime Boundary
 - **Included in this PR**: Discriminated union connector configuration contracts (`connectors.ts`) and RFC 4180 CSV parsing (`parseSimpleCsv`).
 - **Deferred runtime connectors**: Live database, REST API, Excel, and Google Sheets connector execution, credential resolution, and connection-test orchestration are deferred to follow-up API/runtime work (Owner: Member 02, Dependency: Member 01 secret-management & auth boundaries).
+
+
+## Deferred operational implementation and ownership
+
+The shared package exports deterministic contracts and pure validation/mapping helpers only. It does not establish runtime authorization, persistence, secret custody, connector execution, activation workflow persistence, audit writes, or OpenMetadata profiling. These are explicitly tracked in [Issue #50](https://github.com/Team-Smist/NUWERAA/issues/50), owned by Member 02 and blocked on Member 01 Issue #25 plus the canonical Member 04 audit boundary. The current PR must not be represented as completing those runtime capabilities.

@@ -98,3 +98,10 @@ The explicit actor-domain, event-scope and integrity decisions are recorded in [
 **Enforcement decision:** AuditEvent-specific hybrid enforcement (row-level CHECK constraints, FKs, a narrowly scoped cross-table consistency trigger, and backend validation/authorization). Referenced actor hard deletion is restricted; AuditEvent is append-only.
 
 **Still open:** exact SQL, trigger and FK action review, backend implementation, generated-SQL inspection, and positive/negative PostgreSQL tests. No migration is approved by this clarification.
+
+
+## First-migration blocker disposition — 03 December 2026
+
+The previously open design questions are now dispositioned in the canonical [NWR-DB-MIG-001 First Migration Blocker Disposition Register](FIRST_MIGRATION_BLOCKER_DISPOSITIONS_NWR-DB-MIG-001.md). This register is the single source of truth for all 17 composite unique constraints, candidate temporal partial indexes, row-local CHECK rules, ownership-chain enforcement, OrganizationUnit hierarchy, KPI/Alert/Recovery workflows, AlertEscalation routing, Evidence, PayHere, AuditEvent, retention and migration inclusion/exclusion decisions. Do not reopen these routine design choices or ask the project lead to approve them again.
+
+**Important status distinction:** the design questions are APPROVED — DESIGN. SQL implementation, current-main CLI checks, disposable PostgreSQL migration replay and two-tenant positive/negative tests are still implementation gates; no migration is approved or claimed generated/applied by this decision record. The existing `nuweraa` database remains protected. See section 9 of NWR-DB-MIG-001 for owner/status/evidence requirements.

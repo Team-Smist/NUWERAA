@@ -1,0 +1,96 @@
+# Local PostgreSQL Environment Readiness Handover — 2 December 2026
+
+## Purpose
+
+Preserve the current local Docker/PostgreSQL setup state so the next engineering session can continue from verified evidence rather than repeat discovery. This is an operational handover, not approval to install the application schema or generate/apply migrations.
+
+## Repository baseline and existing database gates
+
+The repository's existing database guidance remains authoritative:
+
+- [Local PostgreSQL development database](LOCAL_POSTGRESQL_SETUP.md)
+- [Database engineering baseline](README.md)
+- [Prisma schema review and open items](SCHEMA_REVIEW_AND_OPEN_ITEMS.md)
+- [Prisma database notes](../../prisma/README.md)
+
+The intended local development database is `nuweraa_dev`, using PostgreSQL on host port `54329` and the named Docker volume `nuweraa_postgres_data`, as defined by the repository's root Compose configuration and local setup guide.
+
+The canonical Prisma schema is still an implementation draft. The initial migration has not been approved. Do not run `prisma migrate dev`, `prisma migrate reset`, `prisma db push`, or candidate SQL against the existing/shared `nuweraa` database. Migration work must wait for the documented schema/ownership review gates and use a separately disposable PostgreSQL database for migration replay and integration tests.
+
+## Current workstation observations
+
+Evidence supplied by the contributor on 2 December 2026:
+
+| Item | Observed state | Evidence / qualification |
+|---|---|---|
+| Docker CLI | Installed, version `29.10.1` | `docker version` showed the client version. |
+| Docker Desktop service | Running | `Get-Service com.docker.service` returned `Running`. |
+| Docker Desktop UI | Open | Contributor subsequently supplied a Docker Desktop Containers screenshot. |
+| Compose project entry | `nuweraa` visible | Screenshot shows a green status indicator and an expanded project row. |
+| PostgreSQL container display name | `postgres-dev` | Visible as a child row in the screenshot. |
+| Container ID prefix | `e0e202c5e21f` | Visible in the screenshot; treat as a visual identifier, not a substitute for fresh CLI inspection. |
+| Published port | `54329:5432` | Visible in the screenshot. |
+| Image | `postgres:1…` | The image tag is truncated in the screenshot; exact version is not established by this evidence. |
+| Container health | Not verified | Green UI indicator is not a recorded Docker healthcheck result. |
+| Persistent volume attachment | Not verified | No successful `docker inspect` output has yet been recorded after Docker Desktop was opened. |
+| PostgreSQL readiness / SQL connectivity | Not verified | No successful post-start `docker compose ps`, healthcheck, `pg_isready`, or SQL connection result has yet been recorded. |
+| Local `.env` file | Present | `Test-Path .env` returned `True`; its contents were not inspected or disclosed. Never commit it or paste secrets into issues/PRs. |
+| Root `docker-compose.yml` | Present | `Test-Path docker-compose.yml` returned `True`. |
+| Local `prisma/migrations` directory | Absent at the time checked | `Test-Path prisma/migrations` returned `False`; re-check before future migration work. |
+
+### Docker connection sequence
+
+Before Docker Desktop was opened, the Docker CLI could not connect to the selected `desktop-linux` endpoint:
+
+`npipe:////./pipe/dockerDesktopLinuxEngine`
+
+The error reported that the named pipe could not be found. At that time:
+
+- `docker version` showed a client but no server version.
+- `docker ps`, `docker volume ls`, and `docker inspect` failed because the Engine endpoint was unavailable.
+- The Docker Desktop Windows service was running, but no `Docker Desktop` process was found by the supplied PowerShell check.
+
+The contributor then opened Docker Desktop. Its Containers screen displayed the `nuweraa` project and `postgres-dev` child container with the port mapping above. **The Docker CLI/Engine connection has not yet been re-tested after the UI was opened.** Therefore container, volume and database health remain pending CLI verification.
+
+## Next safe verification sequence
+
+Run from the repository root after Docker Desktop reports that its Engine is running:
+
+```powershell
+docker context ls
+docker version
+docker ps -a
+docker inspect postgres-dev --format "Status={{.State.Status}} | Health={{if .State.Health}}{{.State.Health.Status}}{{else}}No healthcheck{{end}} | Mounts={{json .Mounts}}"
+docker volume ls
+docker logs --tail 40 postgres-dev
+```
+
+If the container's actual name differs, use the exact name shown by `docker ps -a` in the later commands. Record the output, especially:
+
+1. Docker Server version and active context.
+2. Exact container name, image tag, state, health and published ports.
+3. Mount source/type/destination, confirming whether the expected named volume is attached.
+4. Whether `nuweraa_postgres_data` exists.
+5. PostgreSQL startup/readiness logs.
+
+After the container and volume are verified, confirm database readiness using the repository's documented healthcheck and a non-destructive connection check. Do not print or share the password or full `DATABASE_URL`. If connection details need to be checked, redact credentials.
+
+## Strict safety boundaries
+
+- Do not click Delete in Docker Desktop for the project, container or volume.
+- Do not run `docker compose down -v`, `docker volume rm`, `docker system prune`, or any command that removes persistent data.
+- Do not run `docker compose up` until the current container/volume state has been inspected and reconciled with the Compose configuration.
+- Do not run `prisma migrate reset`, `prisma db push`, `prisma migrate dev`, or candidate SQL against the existing `nuweraa` database.
+- Do not generate or apply the first migration until schema blockers, ownership enforcement and required approvals/reviews are closed.
+- Use a separately disposable PostgreSQL database/instance for migration replay and positive same-tenant / negative cross-tenant integration tests.
+- Never commit `.env`, credentials, database dumps or secret values.
+
+## Handover status
+
+- Docker Desktop UI opened: **Observed** (contributor screenshot).
+- PostgreSQL container visible in Docker Desktop: **Observed** (contributor screenshot).
+- Docker Engine CLI connection after opening Desktop: **Pending verification**.
+- Container health, PostgreSQL readiness and volume persistence: **Pending verification**.
+- Application schema installation and initial migration: **Blocked by existing schema/ownership approval gates; intentionally not started**.
+
+Update this document only when new command output or other direct evidence changes one of these statuses. Keep the evidence date and distinguish contributor-reported results from CI/runtime verification.
