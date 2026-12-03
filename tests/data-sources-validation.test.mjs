@@ -239,8 +239,8 @@ test("out-of-range fixture fails RANGE check on negative and out-of-bound values
 test("activation gate blocks non-compliant data sources and allows compliant ones", () => {
   const summary = (status = "PASSED") => ({
     dataSourceId: "ds",
-    startedAt: "",
-    completedAt: "",
+    startedAt: new Date().toISOString(),
+    completedAt: new Date().toISOString(),
     overallStatus: status,
     totalRulesChecked: 5,
     passedRulesCount: status === "PASSED" ? 5 : 4,
@@ -387,8 +387,8 @@ test("activation gate rejects missing dimensions, mismatched sourceId, and incon
     ...base,
     validationSummary: {
       dataSourceId: "ds-1",
-      startedAt: "",
-      completedAt: "",
+      startedAt: new Date().toISOString(),
+      completedAt: new Date().toISOString(),
       overallStatus: "PASSED",
       totalRulesChecked: 1,
       passedRulesCount: 1,
@@ -403,8 +403,8 @@ test("activation gate rejects missing dimensions, mismatched sourceId, and incon
     ...base,
     validationSummary: {
       dataSourceId: "ds-other",
-      startedAt: "",
-      completedAt: "",
+      startedAt: new Date().toISOString(),
+      completedAt: new Date().toISOString(),
       overallStatus: "PASSED",
       totalRulesChecked: 1,
       passedRulesCount: 1,
