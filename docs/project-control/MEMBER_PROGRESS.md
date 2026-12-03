@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 2f94690ce31d434e411d2bfd1a34d8eb8dd8214dc6d21c3db72dfdc97c0d7233 -->
-<!-- generated-at: 2026-12-03T11:38:20.337Z -->
+<!-- data-fingerprint: 8b93f6139fcb0499679eab0ea4c11f95cb68a85b1a1bb90a9f22e86c1b160be2 -->
+<!-- generated-at: 2026-12-03T11:39:04.697Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:38:20.337Z
+- **Generated at:** 2026-12-03T11:39:04.697Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,10 +22,10 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN | fix/member-05-pr42-main-integration | 2026-12-03 11:38:51 UTC |
 | [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | OPEN | test/postgres-ci-smoke-check | 2026-12-03 11:38:16 UTC |
 | [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | OPEN | ci/disposable-postgres-invariant-smoke | 2026-12-03 11:35:21 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-12-03 11:35:12 UTC |
-| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN | fix/member-05-pr42-main-integration | 2026-12-03 11:32:12 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-03 11:17:38 UTC |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-03 11:07:31 UTC |
 | [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED | fix/member-02-pr40-main-sync | 2026-12-03 11:06:32 UTC |
