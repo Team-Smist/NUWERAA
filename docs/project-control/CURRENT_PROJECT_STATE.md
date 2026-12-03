@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: ed5c37c360a4a91c9aef0a686c893ea72757f7ea634fb69bd2870a0c4e76ce0e -->
-<!-- generated-at: 2026-12-03T11:17:53.698Z -->
+<!-- data-fingerprint: d089abae758d60cf2205327e3a14264fed850b40aabbb1f99fd2248c439239cf -->
+<!-- generated-at: 2026-12-03T11:23:48.061Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:17:53.698Z
+- **Generated at:** 2026-12-03T11:23:48.061Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 - **Source commit date:** 2026-12-02 21:12:50 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,8 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN (draft) | No | 2026-12-03 11:23:41 UTC | [b5623b0a9687](https://github.com/Team-Smist/NUWERAA/commit/b5623b0a9687d1b681e666a8633176631abd69a5) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-03 11:17:38 UTC | [d1c5f3097fe6](https://github.com/Team-Smist/NUWERAA/commit/d1c5f3097fe60a1e153208ecf5d8052f25355dee) |
-| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN (draft) | No | 2026-12-03 11:16:46 UTC | [c9e73188d3b9](https://github.com/Team-Smist/NUWERAA/commit/c9e73188d3b9a856b5eb3bc81cb17d5017cc0853) |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | No | 2026-12-03 11:07:31 UTC | [19ef5fab673f](https://github.com/Team-Smist/NUWERAA/commit/19ef5fab673f731eed64696d6eef4828d22c99d9) |
 | [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED (draft) | No | 2026-12-03 11:06:32 UTC | [907ec34cc77f](https://github.com/Team-Smist/NUWERAA/commit/907ec34cc77f9b9dca8869446116629124c86366) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 10:56:05 UTC | [ce33ee3e6e5c](https://github.com/Team-Smist/NUWERAA/commit/ce33ee3e6e5c8d8d9125f4bf1943bcb0d5a65f3c) |
