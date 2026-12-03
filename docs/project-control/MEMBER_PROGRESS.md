@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 83d3baecae1b580c9df540fdd9fcb9740c7d481d156a18ae1b3b91c7512c55cd -->
-<!-- generated-at: 2026-12-03T11:06:38.252Z -->
+<!-- data-fingerprint: d8b7e90af9c55af4b7cd7c0b8e98a205673bd891ceae260a6cc4b5f8c2ded00f -->
+<!-- generated-at: 2026-12-03T11:06:59.752Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:06:38.252Z
+- **Generated at:** 2026-12-03T11:06:59.752Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,11 +22,11 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-03 11:06:47 UTC |
 | [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED | fix/member-02-pr40-main-sync | 2026-12-03 11:06:32 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-03 11:06:23 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-12-03 10:56:05 UTC |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | MERGED | docs/member-02-ownership-approval-v1.0 | 2026-12-03 05:51:20 UTC |
-| [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-02 21:28:10 UTC |
 | [#68 docs(database): record AuditEvent PostgreSQL verification and fix disposable DB guard](https://github.com/Team-Smist/NUWERAA/pull/68) | MERGED | docs/database-auditevent-local-verification-2026-12-03 | 2026-12-02 21:20:41 UTC |
 | [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | MERGED | feat/database-audit-event-integrity | 2026-12-02 20:34:55 UTC |
 | [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | MERGED | docs/database-local-verification-evidence-2026-12-03 | 2026-12-02 20:29:26 UTC |
