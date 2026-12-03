@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 19a4b3ba941edd6a62cf4e5118f3ca67a75bfb7b1ee4fb76a54edda5912a43b6 -->
-<!-- generated-at: 2026-12-03T10:56:20.317Z -->
+<!-- data-fingerprint: bb0a79daa6d3647c74184184c93006402a4b56a05c317c735507daf17578ab64 -->
+<!-- generated-at: 2026-12-03T10:59:59.230Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T10:56:20.317Z
+- **Generated at:** 2026-12-03T10:59:59.230Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 - **Source commit date:** 2026-12-02 21:12:50 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | OPEN (draft) | No | 2026-12-03 10:59:35 UTC | [8276a1d560c2](https://github.com/Team-Smist/NUWERAA/commit/8276a1d560c286d1f4a312ed3308dc20cfc8b22d) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 10:56:05 UTC | [ce33ee3e6e5c](https://github.com/Team-Smist/NUWERAA/commit/ce33ee3e6e5c8d8d9125f4bf1943bcb0d5a65f3c) |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | CLOSED | Yes — 2026-12-02 16:57:51 UTC | 2026-12-03 05:51:20 UTC | [44809ccdd79c](https://github.com/Team-Smist/NUWERAA/commit/44809ccdd79c51e633cd641c4e1b69bb134a0a7a) |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | No | 2026-12-02 21:28:10 UTC | [08bd70e40d08](https://github.com/Team-Smist/NUWERAA/commit/08bd70e40d089b3d737bea1164b0580c20743924) |
@@ -56,7 +57,6 @@
 | [#63 docs(database): correct ownership decision ID collisions](https://github.com/Team-Smist/NUWERAA/pull/63) | CLOSED | Yes — 2026-12-02 19:19:49 UTC | 2026-12-02 19:19:49 UTC | [e20b803b2a8d](https://github.com/Team-Smist/NUWERAA/commit/e20b803b2a8d3630b208c24733e9477d4848a14d) |
 | [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | CLOSED | Yes — 2026-12-02 19:15:32 UTC | 2026-12-02 19:15:32 UTC | [ee1e47167c71](https://github.com/Team-Smist/NUWERAA/commit/ee1e47167c719fb8a6d7e90b4a9aba463b732e6b) |
 | [#62 docs(database): record approved ownership integrity decisions and execution handover](https://github.com/Team-Smist/NUWERAA/pull/62) | CLOSED | Yes — 2026-12-02 19:14:16 UTC | 2026-12-02 19:14:16 UTC | [cc1828255337](https://github.com/Team-Smist/NUWERAA/commit/cc18282553379c222ae49ac24fc4227841a12273) |
-| [#60 docs(database): record local PostgreSQL environment handover](https://github.com/Team-Smist/NUWERAA/pull/60) | CLOSED | Yes — 2026-12-02 17:53:33 UTC | 2026-12-02 17:53:33 UTC | [7edb4f786bb6](https://github.com/Team-Smist/NUWERAA/commit/7edb4f786bb6871ed8f705d18a75ba6f947ba435) |
 
 ## Interpretation rules
 
