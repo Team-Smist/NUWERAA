@@ -248,22 +248,55 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
       );
     }
 
+    if (this.isTestFallback) {
+      return;
+    }
+
     try {
       await this.client.$connect();
-      this.logger.log('Prisma connected successfully');
+      this.logger.log('Prisma client initialized; database connectivity will be verified by readiness probes');
     } catch (err: any) {
+      // Keep the HTTP process alive. The readiness probe will report the database as
+      // unavailable and Prisma can reconnect on a later query after recovery.
       this.logger.error(
-        `Fatal: Prisma database connection failed during onModuleInit: ${err.message}`
+        `Prisma initial connection failed: ${this.redactCredentials(err?.message ?? String(err))}`
       );
-      throw new Error(
-        `Fatal: Prisma database connection failed during onModuleInit: ${err.message}`
+    }
+  }
+
+  /**
+   * Performs a real, bounded-by-driver database round trip for readiness checks.
+   * The query is a fixed constant and never includes caller-controlled input.
+   */
+  async isDatabaseReady(): Promise<boolean> {
+    if (!this.client || this.isTestFallback) {
+      return false;
+    }
+
+    try {
+      if (typeof this.client.$queryRawUnsafe !== 'function') {
+        return false;
+      }
+      await this.client.$queryRawUnsafe('SELECT 1');
+      return true;
+    } catch (err: any) {
+      this.logger.warn(
+        `Prisma readiness probe failed: ${this.redactCredentials(err?.message ?? String(err))}`
       );
+      return false;
     }
   }
 
   async onModuleDestroy(): Promise<void> {
     if (this.client && typeof this.client.$disconnect === 'function') {
-      await this.client.$disconnect();
+      try {
+        await this.client.$disconnect();
+      } catch (err: any) {
+        this.logger.error(
+          `Prisma disconnect failed: ${this.redactCredentials(err?.message ?? String(err))}`
+        );
+        throw err;
+      }
     }
   }
 
