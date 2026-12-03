@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 50d7ba7a70c01119e1df13985bae05d0a3b7213087a0b5d839ece728f735e338 -->
-<!-- generated-at: 2026-12-03T11:47:32.391Z -->
+<!-- data-fingerprint: 4eabe85eacc0c8a0601d70d298a97d95c42c3513dd95a71216781cb0d42c9260 -->
+<!-- generated-at: 2026-12-03T13:25:45.759Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:47:32.391Z
+- **Generated at:** 2026-12-03T13:25:45.759Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,9 +22,9 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | CLOSED | ci/disposable-postgres-invariant-smoke | 2026-12-03 13:25:30 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-03 11:47:23 UTC |
 | [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | CLOSED | test/postgres-ci-smoke-check | 2026-12-03 11:47:13 UTC |
-| [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | CLOSED | ci/disposable-postgres-invariant-smoke | 2026-12-03 11:47:10 UTC |
 | [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN | fix/member-05-pr42-main-integration | 2026-12-03 11:43:56 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-12-03 11:43:16 UTC |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-03 11:07:31 UTC |
