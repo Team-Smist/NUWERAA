@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: feb95ce24203cf70bc8279ae4a8a36716ac2a32081eb41a195e25841f3b064be -->
-<!-- generated-at: 2026-12-03T11:44:09.633Z -->
+<!-- data-fingerprint: 795bbe1e73812ef62ebac5b2802df769c1d5c5b92fa37ed72d4350335cf12e2a -->
+<!-- generated-at: 2026-12-03T11:47:17.877Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:44:09.633Z
+- **Generated at:** 2026-12-03T11:47:17.877Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,11 +22,11 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | CLOSED | test/postgres-ci-smoke-check | 2026-12-03 11:47:13 UTC |
+| [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | CLOSED | ci/disposable-postgres-invariant-smoke | 2026-12-03 11:47:10 UTC |
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-03 11:47:09 UTC |
 | [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN | fix/member-05-pr42-main-integration | 2026-12-03 11:43:56 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-12-03 11:43:16 UTC |
-| [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | OPEN | test/postgres-ci-smoke-check | 2026-12-03 11:38:16 UTC |
-| [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | OPEN | ci/disposable-postgres-invariant-smoke | 2026-12-03 11:35:21 UTC |
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-03 11:17:38 UTC |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-03 11:07:31 UTC |
 | [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED | fix/member-02-pr40-main-sync | 2026-12-03 11:06:32 UTC |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | MERGED | docs/member-02-ownership-approval-v1.0 | 2026-12-03 05:51:20 UTC |
