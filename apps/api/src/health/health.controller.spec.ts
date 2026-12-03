@@ -9,7 +9,7 @@ describe("HealthController", () => {
     prisma = {
       isDatabaseReady: jest.fn(),
     };
-    controller = new HealthController(prisma as PrismaService);
+    controller = new HealthController(prisma);
   });
 
   it("keeps liveness independent of database availability", () => {
