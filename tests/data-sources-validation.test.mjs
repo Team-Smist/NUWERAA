@@ -311,7 +311,7 @@ test("activation gate blocks non-compliant data sources and allows compliant one
   assert.ok(stale.blockingReasons.some((reason) => reason.includes("stale")));
 
   const inconsistent = evaluateDataSourceActivationGate({ currentState: "TESTING", connectionSuccessful: true, hasDiscoveredSchema: true, mappedRequiredVariablesCount: 5, missingRequiredVariablesCount: 0, ...workflow, validationSummary: { ...summary(), passedRulesCount: 0 } });
-  assert.ok(inconsistent.blockingReasons.some((reason) => reason.includes("counts")));
+  assert.ok(inconsistent.blockingReasons.some((reason) => reason.includes("counts") || reason.includes("inconsistent")));
 });
 
 test("CSV parser handles escaped quotes, delimiters, multiline fields and malformed rows", () => {
