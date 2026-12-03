@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 800be024e35c8fa75dd59a4dd42dee4513130dcfb8bb1b6b95f3591beca96bf1 -->
-<!-- generated-at: 2026-12-03T11:14:54.934Z -->
+<!-- data-fingerprint: 1ff638bbecf5bdc2cb911b71d15fb1d6b2452d497eaa7e1a647629f7d3991a40 -->
+<!-- generated-at: 2026-12-03T11:17:01.631Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:14:54.934Z
+- **Generated at:** 2026-12-03T11:17:01.631Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN | fix/member-05-pr42-main-integration | 2026-12-03 11:16:46 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-03 11:14:35 UTC |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-03 11:07:31 UTC |
 | [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED | fix/member-02-pr40-main-sync | 2026-12-03 11:06:32 UTC |
@@ -41,7 +42,6 @@
 | [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | MERGED | docs/member-01-ownership-approval-spec-v1.1 | 2026-12-02 16:47:35 UTC |
 | [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | MERGED | docs/member-05-ownership-approval-v1.0 | 2026-12-02 16:29:03 UTC |
 | [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | MERGED | docs/member-03-ownership-approval-v1.0 | 2026-12-02 13:01:03 UTC |
-| [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | MERGED | docs/member-01-156-relationship-ownership-matrix | 2026-12-01 19:37:04 UTC |
 
 ## Owner update protocol
 

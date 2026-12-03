@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 800be024e35c8fa75dd59a4dd42dee4513130dcfb8bb1b6b95f3591beca96bf1 -->
-<!-- generated-at: 2026-12-03T11:14:54.934Z -->
+<!-- data-fingerprint: 1ff638bbecf5bdc2cb911b71d15fb1d6b2452d497eaa7e1a647629f7d3991a40 -->
+<!-- generated-at: 2026-12-03T11:17:01.631Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:14:54.934Z
+- **Generated at:** 2026-12-03T11:17:01.631Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 - **Source commit date:** 2026-12-02 21:12:50 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN (draft) | No | 2026-12-03 11:16:46 UTC | [c9e73188d3b9](https://github.com/Team-Smist/NUWERAA/commit/c9e73188d3b9a856b5eb3bc81cb17d5017cc0853) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-03 11:14:35 UTC | [d1c5f3097fe6](https://github.com/Team-Smist/NUWERAA/commit/d1c5f3097fe60a1e153208ecf5d8052f25355dee) |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | No | 2026-12-03 11:07:31 UTC | [19ef5fab673f](https://github.com/Team-Smist/NUWERAA/commit/19ef5fab673f731eed64696d6eef4828d22c99d9) |
 | [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED (draft) | No | 2026-12-03 11:06:32 UTC | [907ec34cc77f](https://github.com/Team-Smist/NUWERAA/commit/907ec34cc77f9b9dca8869446116629124c86366) |
@@ -56,7 +57,6 @@
 | [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | CLOSED | Yes — 2026-12-02 20:02:56 UTC | 2026-12-02 20:02:56 UTC | [529c381e2356](https://github.com/Team-Smist/NUWERAA/commit/529c381e2356c321e9b7f9ea08ccdb0e8b58772c) |
 | [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | CLOSED | Yes — 2026-12-02 20:02:28 UTC | 2026-12-02 20:02:29 UTC | [c0018f1ca09c](https://github.com/Team-Smist/NUWERAA/commit/c0018f1ca09cae4d15967def1e69e54753cd8ade) |
 | [#63 docs(database): correct ownership decision ID collisions](https://github.com/Team-Smist/NUWERAA/pull/63) | CLOSED | Yes — 2026-12-02 19:19:49 UTC | 2026-12-02 19:19:49 UTC | [e20b803b2a8d](https://github.com/Team-Smist/NUWERAA/commit/e20b803b2a8d3630b208c24733e9477d4848a14d) |
-| [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | CLOSED | Yes — 2026-12-02 19:15:32 UTC | 2026-12-02 19:15:32 UTC | [ee1e47167c71](https://github.com/Team-Smist/NUWERAA/commit/ee1e47167c719fb8a6d7e90b4a9aba463b732e6b) |
 
 ## Interpretation rules
 
