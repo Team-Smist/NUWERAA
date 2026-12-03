@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: bb0a79daa6d3647c74184184c93006402a4b56a05c317c735507daf17578ab64 -->
-<!-- generated-at: 2026-12-03T10:59:59.230Z -->
+<!-- data-fingerprint: bad3e51fc52cd30aec293eda9743109e2ae2836999bb98b7429f1dd61b261862 -->
+<!-- generated-at: 2026-12-03T11:00:32.894Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T10:59:59.230Z
+- **Generated at:** 2026-12-03T11:00:32.894Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 - **Source commit date:** 2026-12-02 21:12:50 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | OPEN (draft) | No | 2026-12-03 10:59:35 UTC | [8276a1d560c2](https://github.com/Team-Smist/NUWERAA/commit/8276a1d560c286d1f4a312ed3308dc20cfc8b22d) |
+| [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | OPEN (draft) | No | 2026-12-03 11:00:16 UTC | [63409c0d8b2b](https://github.com/Team-Smist/NUWERAA/commit/63409c0d8b2b793dbce88e4f03ccaf33bede7adf) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 10:56:05 UTC | [ce33ee3e6e5c](https://github.com/Team-Smist/NUWERAA/commit/ce33ee3e6e5c8d8d9125f4bf1943bcb0d5a65f3c) |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | CLOSED | Yes — 2026-12-02 16:57:51 UTC | 2026-12-03 05:51:20 UTC | [44809ccdd79c](https://github.com/Team-Smist/NUWERAA/commit/44809ccdd79c51e633cd641c4e1b69bb134a0a7a) |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | No | 2026-12-02 21:28:10 UTC | [08bd70e40d08](https://github.com/Team-Smist/NUWERAA/commit/08bd70e40d089b3d737bea1164b0580c20743924) |
