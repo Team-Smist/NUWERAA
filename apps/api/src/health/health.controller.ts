@@ -1,11 +1,14 @@
-import { Controller, Get, HttpStatus, Res } from "@nestjs/common";
+import { Controller, Get, HttpStatus, Inject, Res } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 
 type DependencyState = "healthy" | "unavailable" | "not_integrated";
 
 @Controller("health")
 export class HealthController {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService)
+    private readonly prisma: Pick<PrismaService, "isDatabaseReady">,
+  ) {}
 
   @Get("live")
   live(): { status: "ok"; service: "nuweraa-api" } {
