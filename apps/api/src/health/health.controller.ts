@@ -1,5 +1,4 @@
 import { Controller, Get, HttpStatus, Res } from "@nestjs/common";
-import type { Response } from "express";
 import { PrismaService } from "../prisma/prisma.service";
 
 type DependencyState = "healthy" | "unavailable" | "not_integrated";
@@ -15,7 +14,7 @@ export class HealthController {
 
   @Get("ready")
   async ready(
-    @Res({ passthrough: true }) response: Response,
+    @Res({ passthrough: true }) response: { status(code: number): unknown },
   ): Promise<{
     status: "ready" | "not_ready";
     checks: {
