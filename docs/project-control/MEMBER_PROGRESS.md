@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 2f37f4f561b71f53280862a44f2c3b61e41a5ac6fff9238a6dbad6689cbe5eaf -->
-<!-- generated-at: 2026-11-30T18:38:03.813Z -->
-<!-- source-main-commit: 75d0f80199289377fa6bc5f338555733ffcafb23 -->
+<!-- data-fingerprint: f6814e57310d90f9659524bc61a33ed4095d1ea2232939fdc6e4f3a1d1b97a71 -->
+<!-- generated-at: 2026-12-02T21:28:24.827Z -->
+<!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-11-30T18:38:03.813Z
-- **Source main commit:** [75d0f80199289377fa6bc5f338555733ffcafb23](https://github.com/Team-Smist/NUWERAA/commit/75d0f80199289377fa6bc5f338555733ffcafb23)
+- **Generated at:** 2026-12-02T21:28:24.827Z
+- **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,26 +22,26 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | OPEN | feature/member-04-alert-lifecycle | 2026-11-30 18:37:50 UTC |
-| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | OPEN | feature/control-console-ui-foundation | 2026-11-30 17:09:35 UTC |
-| [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | OPEN | feature/member-05-control-console-operations | 2026-11-30 14:27:42 UTC |
-| [#36 feat(kpi): Restricted KPI DSL Parser, Deterministic Engine & Lifecycle Persistence (Member 03)](https://github.com/Team-Smist/NUWERAA/pull/36) | MERGED | feature/member-03-kpi-engine-lifecycle | 2026-11-29 19:19:31 UTC |
-| [#44 docs(database): clarify Member 01 tenant integrity corrections](https://github.com/Team-Smist/NUWERAA/pull/44) | MERGED | docs/member-01-tenant-integrity-corrections | 2026-11-29 18:32:56 UTC |
-| [#43 docs(database): add tenant isolation correction register](https://github.com/Team-Smist/NUWERAA/pull/43) | MERGED | docs/tenant-isolation-findings-register | 2026-11-29 16:58:56 UTC |
-| [#40 feat(member-02): add data connector contracts, fixtures, and quality …](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-11-27 05:27:07 UTC |
-| [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | OPEN | feature/member-05-ai-operations | 2026-11-27 05:18:50 UTC |
-| [#41 docs: record AuditEvent actor and scope decisions](https://github.com/Team-Smist/NUWERAA/pull/41) | MERGED | docs/auditevent-actor-scope-decisions-v1.6.1 | 2026-11-26 18:55:22 UTC |
-| [#38 docs: add tenant isolation integrity findings register](https://github.com/Team-Smist/NUWERAA/pull/38) | MERGED | feature/member-01-tenant-isolation-review | 2026-11-20 15:33:30 UTC |
-| [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
-| [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | MERGED | docs/post-shared-foundation-verification-2026-11-19 | 2026-11-19 07:17:28 UTC |
-| [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | MERGED | fix/vite-dev-shared-package-optimization-2026-11-19 | 2026-11-19 06:44:49 UTC |
-| [#32 feat: add shared development foundation scaffold](https://github.com/Team-Smist/NUWERAA/pull/32) | MERGED | feat/shared-development-foundation-2026-11-19 | 2026-11-19 06:07:53 UTC |
-| [#31 docs: align shared foundation with team lead ownership](https://github.com/Team-Smist/NUWERAA/pull/31) | MERGED | docs/team-lead-shared-foundation-ownership-2026-11-19 | 2026-11-19 05:13:29 UTC |
-| [#29 docs: prepare accelerated five-member development start](https://github.com/Team-Smist/NUWERAA/pull/29) | MERGED | chore/accelerated-development-start-pack-2026-11-19 | 2026-11-19 05:02:11 UTC |
-| [#23 docs: update implementation readiness and repository status](https://github.com/Team-Smist/NUWERAA/pull/23) | MERGED | fix/database-integrity-enforcement | 2026-11-19 04:27:28 UTC |
-| [#22 fix(database): add organization-scoped composite foreign keys](https://github.com/Team-Smist/NUWERAA/pull/22) | MERGED | fix/tenant-isolation-composite-fks | 2026-11-18 19:45:04 UTC |
-| [#21 docs(database): review tenant isolation integrity](https://github.com/Team-Smist/NUWERAA/pull/21) | MERGED | docs/tenant-isolation-integrity-review | 2026-11-18 19:07:09 UTC |
-| [#20 chore(database): approve Prisma install scripts](https://github.com/Team-Smist/NUWERAA/pull/20) | MERGED | chore/approve-prisma-install-scripts | 2026-11-18 15:22:09 UTC |
+| [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-02 21:28:10 UTC |
+| [#68 docs(database): record AuditEvent PostgreSQL verification and fix disposable DB guard](https://github.com/Team-Smist/NUWERAA/pull/68) | MERGED | docs/database-auditevent-local-verification-2026-12-03 | 2026-12-02 21:20:41 UTC |
+| [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | MERGED | feat/database-audit-event-integrity | 2026-12-02 20:34:55 UTC |
+| [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | MERGED | docs/database-local-verification-evidence-2026-12-03 | 2026-12-02 20:29:26 UTC |
+| [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | MERGED | feature/database-invariant-checks-tests | 2026-12-02 20:02:56 UTC |
+| [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | MERGED | docs/database-first-migration-dispositions | 2026-12-02 20:02:29 UTC |
+| [#63 docs(database): correct ownership decision ID collisions](https://github.com/Team-Smist/NUWERAA/pull/63) | MERGED | docs/fix-ownership-decision-ids-2026-12-03 | 2026-12-02 19:19:49 UTC |
+| [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | MERGED | chore/finalize-canonical-prisma-schema-baseline | 2026-12-02 19:15:32 UTC |
+| [#62 docs(database): record approved ownership integrity decisions and execution handover](https://github.com/Team-Smist/NUWERAA/pull/62) | MERGED | docs/ownership-integrity-decisions-2026-12-03 | 2026-12-02 19:14:16 UTC |
+| [#60 docs(database): record local PostgreSQL environment handover](https://github.com/Team-Smist/NUWERAA/pull/60) | MERGED | docs/database-environment-readiness-handover-2026-12-02 | 2026-12-02 17:53:33 UTC |
+| [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | MERGED | docs/member-04-ownership-approval-v1.0 | 2026-12-02 17:31:51 UTC |
+| [#59 docs(member-01): prepare ownership integrity approval pack](https://github.com/Team-Smist/NUWERAA/pull/59) | MERGED | docs/member-01-ownership-approval-pack | 2026-12-02 17:19:55 UTC |
+| [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | MERGED | docs/member-02-ownership-approval-v1.0 | 2026-12-02 17:18:21 UTC |
+| [#54 docs(member-01): revise tenant ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/54) | MERGED | docs/member-01-ownership-approval-spec-v1.1 | 2026-12-02 16:47:35 UTC |
+| [#58 docs(member-05): clarify AI ownership technical review scope](https://github.com/Team-Smist/NUWERAA/pull/58) | MERGED | docs/member-05-ownership-approval-v1.0 | 2026-12-02 16:29:03 UTC |
+| [#56 docs(member-03): add KPI ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/56) | MERGED | docs/member-03-ownership-approval-v1.0 | 2026-12-02 13:01:03 UTC |
+| [#53 docs(database): add 156 relationship ownership matrix](https://github.com/Team-Smist/NUWERAA/pull/53) | MERGED | docs/member-01-156-relationship-ownership-matrix | 2026-12-01 19:37:04 UTC |
+| [#52 chore(database): add isolated local PostgreSQL foundation](https://github.com/Team-Smist/NUWERAA/pull/52) | MERGED | feature/postgres-local-foundation | 2026-12-01 18:14:05 UTC |
+| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-01 15:54:46 UTC |
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-01 09:52:17 UTC |
 
 ## Owner update protocol
 
