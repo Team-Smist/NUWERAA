@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 051daca6bcd5b27e47c510ece7b28a16a7eba553a3584343d8f970f367c0e646 -->
-<!-- generated-at: 2026-12-03T11:38:04.531Z -->
+<!-- data-fingerprint: 2f94690ce31d434e411d2bfd1a34d8eb8dd8214dc6d21c3db72dfdc97c0d7233 -->
+<!-- generated-at: 2026-12-03T11:38:20.337Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-03T11:38:04.531Z
+- **Generated at:** 2026-12-03T11:38:20.337Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 - **Source commit date:** 2026-12-02 21:12:50 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | OPEN | No | 2026-12-03 11:37:56 UTC | [e10e11e065da](https://github.com/Team-Smist/NUWERAA/commit/e10e11e065da9445f5887e1981d0c3bb998e445e) |
+| [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | OPEN | No | 2026-12-03 11:38:16 UTC | [e10e11e065da](https://github.com/Team-Smist/NUWERAA/commit/e10e11e065da9445f5887e1981d0c3bb998e445e) |
 | [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | OPEN (draft) | No | 2026-12-03 11:35:21 UTC | [ea352492c71e](https://github.com/Team-Smist/NUWERAA/commit/ea352492c71e689551b5504d4678115e98183506) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 11:35:12 UTC | [ab8784bb7439](https://github.com/Team-Smist/NUWERAA/commit/ab8784bb74393663089cbe16cca637352ab7603f) |
 | [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN (draft) | No | 2026-12-03 11:32:12 UTC | [045aed23fe6e](https://github.com/Team-Smist/NUWERAA/commit/045aed23fe6efc31407cf4c96d2ca0af5f8b4cc2) |
