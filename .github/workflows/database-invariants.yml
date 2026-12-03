@@ -1,0 +1,115 @@
+name: Disposable PostgreSQL invariant smoke tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'prisma/schema.prisma'
+      - 'prisma7.config.ts'
+      - 'prisma/invariants/**'
+      - 'tests/database/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/database-invariants.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'prisma/schema.prisma'
+      - 'prisma7.config.ts'
+      - 'prisma/invariants/**'
+      - 'tests/database/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/database-invariants.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-invariants-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres-invariants:
+    name: Candidate invariant installation (disposable DB only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: nuweraa_ci_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d nuweraa_ci_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nuweraa_ci_test
+      NUWERAA_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/nuweraa_ci_test
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # reviewed actions/checkout snapshot
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388 # reviewed actions/setup-node snapshot
+        with:
+          node-version: 24
+          cache: npm
+          package-manager-cache: false
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate canonical Prisma schema
+        run: npm run db:validate
+
+      - name: Generate base DDL from the canonical Prisma schema
+        run: |
+          npx prisma migrate diff \
+            --from-empty \
+            --to-schema prisma/schema.prisma \
+            --script \
+            --output /tmp/nuweraa-ci-base-schema.sql
+
+      - name: Assert the connection targets only the disposable CI database
+        run: |
+          actual_db="$(psql "$DATABASE_URL" --no-psqlrc --tuples-only --no-align --command 'SELECT current_database()')"
+          test "$actual_db" = "nuweraa_ci_test"
+          case "$DATABASE_URL" in
+            *nuweraa_ci_test) ;;
+            *) echo "Refusing unexpected database URL"; exit 1 ;;
+          esac
+
+      - name: Create canonical tables in the ephemeral PostgreSQL service
+        run: psql "$DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file /tmp/nuweraa-ci-base-schema.sql
+
+      - name: Install the reviewed row-local invariant fragment
+        run: psql "$DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file prisma/invariants/001_row_local_checks.sql
+
+      - name: Install the AuditEvent integrity fragment
+        run: psql "$DATABASE_URL" --no-psqlrc --set ON_ERROR_STOP=1 --file prisma/invariants/002_audit_event_integrity.sql
+
+      - name: Run PostgreSQL invariant installation tests
+        run: |
+          node --test \
+            tests/database/row-invariant-checks.test.mjs \
+            tests/database/audit-event-integrity.test.mjs
+
+      - name: State verification boundary
+        if: success()
+        run: |
+          echo "::notice title=Verification boundary::This job proves schema generation, SQL installation and named constraint/trigger presence on an ephemeral PostgreSQL database only. It does not approve a migration or prove behavioral ownership, actor-scope, append-only, concurrency, rollback, API authorization or production readiness."
