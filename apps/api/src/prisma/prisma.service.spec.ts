@@ -69,15 +69,34 @@ describe('PrismaService (F-01 & Issue #1: No Hardcoded DB Fallbacks & Fail-Fast 
     expect(redacted).toContain('postgresql://***:***@db.internal:5432/prod');
   });
 
-  it('should throw explicit fatal error if onModuleInit fails database connection', async () => {
+  it('keeps the API process alive when the initial database connection fails', async () => {
     const service = new PrismaService();
-    const client = (service as any).client;
-    expect(client).toBeDefined();
+    const client = {
+      $connect: jest.fn().mockRejectedValue(new Error('Connection refused')),
+    };
+    (service as any).client = client;
+    (service as any).isTestFallback = false;
 
-    jest.spyOn(client, '$connect').mockRejectedValueOnce(new Error('Connection refused'));
-    await expect(service.onModuleInit()).rejects.toThrow(
-      /Fatal: Prisma database connection failed during onModuleInit/
-    );
+    await expect(service.onModuleInit()).resolves.toBeUndefined();
+    expect(client.$connect).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports database readiness only after a successful real query', async () => {
+    const service = new PrismaService();
+    const query = jest.fn().mockResolvedValue([{ '?column?': 1 }]);
+    (service as any).client = { $queryRawUnsafe: query };
+    (service as any).isTestFallback = false;
+
+    await expect(service.isDatabaseReady()).resolves.toBe(true);
+    expect(query).toHaveBeenCalledWith('SELECT 1');
+
+    query.mockRejectedValueOnce(new Error('Connection refused'));
+    await expect(service.isDatabaseReady()).resolves.toBe(false);
+  });
+
+  it('never reports the unit-test fallback as database ready', async () => {
+    const service = new PrismaService();
+    await expect(service.isDatabaseReady()).resolves.toBe(false);
   });
 
   it('should throw explicit fatal error in onModuleInit if fallback is active outside test environment', async () => {
