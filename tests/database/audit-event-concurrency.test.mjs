@@ -1,0 +1,145 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import pg from "pg";
+
+const databaseUrl = process.env.NUWERAA_TEST_DATABASE_URL;
+
+function assertDisposableDatabase(connectionString) {
+  const parsed = new URL(connectionString);
+  assert.ok(["postgres:", "postgresql:"].includes(parsed.protocol));
+  const name = decodeURIComponent(parsed.pathname.replace(/^\//, ""));
+  assert.ok(name, "An explicit disposable database name is required");
+  assert.match(name, /(?:^|[_-])test(?:[_-]|$)|disposable|migration_test/i);
+  return name;
+}
+
+function pause(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function waitForLock(observer, applicationName, timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const result = await observer.query(
+      `SELECT wait_event_type
+         FROM pg_stat_activity
+        WHERE application_name = $1
+          AND state = 'active'`,
+      [applicationName],
+    );
+    if (result.rows.some((row) => row.wait_event_type === "Lock")) return;
+    await pause(50);
+  }
+  assert.fail(`Timed out waiting for PostgreSQL lock wait: ${applicationName}`);
+}
+
+test("AuditEvent ownership locks serialize concurrent reassignment", {
+  skip: !databaseUrl ? "Set NUWERAA_TEST_DATABASE_URL to a disposable PostgreSQL database" : false,
+}, async () => {
+  const expectedDatabaseName = assertDisposableDatabase(databaseUrl);
+  const suffix = randomUUID().replaceAll("-", "").slice(0, 12);
+  const appInsertOrg = `audit-concurrency-org-insert-${suffix}`;
+  const appInsertUser = `audit-concurrency-user-insert-${suffix}`;
+  const owner = new pg.Client({ connectionString: databaseUrl, application_name: `audit-concurrency-owner-${suffix}` });
+  const insertOrg = new pg.Client({ connectionString: databaseUrl, application_name: appInsertOrg });
+  const insertUser = new pg.Client({ connectionString: databaseUrl, application_name: appInsertUser });
+  const observer = new pg.Client({ connectionString: databaseUrl, application_name: `audit-concurrency-observer-${suffix}` });
+  const ids = {
+    tenantA: randomUUID(), tenantB: randomUUID(),
+    orgA: randomUUID(), orgB: randomUUID(),
+    userA: randomUUID(),
+  };
+
+  try {
+    await Promise.all([owner.connect(), insertOrg.connect(), insertUser.connect(), observer.connect()]);
+    for (const client of [owner, insertOrg, insertUser]) {
+      await client.query("SET lock_timeout = '10s'");
+      await client.query("SET statement_timeout = '15s'");
+    }
+
+    const db = await owner.query("SELECT current_database() AS name");
+    assert.equal(db.rows[0].name, expectedDatabaseName);
+
+    // These committed fixtures are intentionally confined to the explicitly
+    // disposable test database; concurrent transactions cannot see uncommitted fixtures.
+    await owner.query(
+      `INSERT INTO public."Tenant"
+        ("id", "tenantCode", "contactEmail", "lifecycleState", "createdAt")
+       VALUES ($1, $2, $3, 'ACTIVE', NOW()), ($4, $5, $6, 'ACTIVE', NOW())`,
+      [ids.tenantA, `RACE-A-${suffix}`, `race-a-${suffix}@example.invalid`,
+       ids.tenantB, `RACE-B-${suffix}`, `race-b-${suffix}@example.invalid`],
+    );
+    await owner.query(
+      `INSERT INTO public."Organization"
+        ("id", "tenantId", "name", "timezone", "status", "createdAt")
+       VALUES ($1, $2, 'Audit Race Organization A', 'UTC', 'ACTIVE', NOW()),
+              ($3, $4, 'Audit Race Organization B', 'UTC', 'ACTIVE', NOW())`,
+      [ids.orgA, ids.tenantA, ids.orgB, ids.tenantB],
+    );
+    await owner.query(
+      `INSERT INTO public."User"
+        ("id", "organizationId", "displayName", "email", "passwordHash",
+         "accountStatus", "mfaStatus", "createdAt")
+       VALUES ($1, $2, 'Audit Race User', $3, 'not-a-real-password-hash',
+         'ACTIVE', 'ENABLED', NOW())`,
+      [ids.userA, ids.orgA, `race-user-${suffix}@example.invalid`],
+    );
+
+    // Race 1: parent Organization owns its row lock and changes tenant while
+    // the AuditEvent trigger waits to lock that same Organization.
+    await owner.query("BEGIN");
+    await owner.query('SELECT "id" FROM public."Organization" WHERE "id" = $1 FOR UPDATE', [ids.orgA]);
+    await insertOrg.query("BEGIN");
+    const orgInsert = insertOrg.query(
+      `INSERT INTO public."AuditEvent"
+        ("id", "actorDomain", "actorUserId", "systemActorKey", "tenantId",
+         "organizationId", "action", "resourceType", "resourceId", "outcome",
+         "correlationId", "metadata", "occurredAt")
+       VALUES ($1, 'SYSTEM', $2, 'audit-concurrency-test', $3, $4,
+         'CONCURRENCY_TEST', 'Organization', $4, 'SUCCESS', $5, '{}'::jsonb, NOW())`,
+      [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
+    );
+    await waitForLock(observer, appInsertOrg);
+    await owner.query('UPDATE public."Organization" SET "tenantId" = $1 WHERE "id" = $2', [ids.tenantB, ids.orgA]);
+    await owner.query("COMMIT");
+    await assert.rejects(orgInsert, (error) => error.code === "23514");
+    await insertOrg.query("ROLLBACK");
+
+    // Restore organization ownership before the independent User race.
+    await owner.query('UPDATE public."Organization" SET "tenantId" = $1 WHERE "id" = $2', [ids.tenantA, ids.orgA]);
+
+    // Race 2: parent User owns its row lock and changes organization while
+    // the AuditEvent trigger has locked Organization and waits for that User.
+    await owner.query("BEGIN");
+    await owner.query('SELECT "id" FROM public."User" WHERE "id" = $1 FOR UPDATE', [ids.userA]);
+    await insertUser.query("BEGIN");
+    const userInsert = insertUser.query(
+      `INSERT INTO public."AuditEvent"
+        ("id", "actorDomain", "actorUserId", "systemActorKey", "tenantId",
+         "organizationId", "action", "resourceType", "resourceId", "outcome",
+         "correlationId", "metadata", "occurredAt")
+       VALUES ($1, 'SYSTEM', $2, 'audit-concurrency-test', $3, $4,
+         'CONCURRENCY_TEST', 'User', $2, 'SUCCESS', $5, '{}'::jsonb, NOW())`,
+      [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
+    );
+    await waitForLock(observer, appInsertUser);
+    await owner.query('UPDATE public."User" SET "organizationId" = $1 WHERE "id" = $2', [ids.orgB, ids.userA]);
+    await owner.query("COMMIT");
+    await assert.rejects(userInsert, (error) => error.code === "23514");
+    await insertUser.query("ROLLBACK");
+
+    const auditRows = await owner.query(
+      `SELECT COUNT(*)::int AS count FROM public."AuditEvent"
+        WHERE "systemActorKey" = 'audit-concurrency-test'
+          AND "resourceId" IN ($1, $2)`,
+      [ids.orgA, ids.userA],
+    );
+    assert.equal(auditRows.rows[0].count, 0, "No stale-scope AuditEvent may commit");
+  } finally {
+    for (const client of [owner, insertOrg, insertUser, observer]) {
+      try { await client.query("ROLLBACK"); } catch {}
+      try { await client.end(); } catch {}
+    }
+  }
+});
