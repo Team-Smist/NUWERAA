@@ -75,7 +75,7 @@ The database phase is complete only when all applicable evidence is recorded:
 
 ### 3.4 Member 01 transitions to Super Admin delivery
 
-After the database handover gate is accepted, Member 01 moves to the same parallel interface-delivery phase as the other members and owns the Customer Platform Super Admin experience. Database ownership does not disappear: Member 01 remains the sole database change owner and handles database change requests through the controlled process while implementing Super Admin features.
+After both the database and authentication handover gates are accepted, Member 01 moves to the same parallel interface-delivery phase as the other members and owns the Customer Platform Super Admin experience. Database ownership does not disappear: Member 01 remains the sole database change owner and handles database change requests through the controlled process while implementing Super Admin features.
 
 ## 4. Phase A2 — Member 02 owns Authentication & Authorization in parallel
 
@@ -136,8 +136,8 @@ The approved role blueprints and Control Layer requirements define the exact pow
 
 The existing domain work-pack boundaries remain in force unless separately changed through formal change control. In particular:
 
-- Member 01 remains accountable for customer identity, authorization/tenant foundation and database implementation.
-- Member 02 remains accountable for data-source, semantic-mapping, data-quality and source-support domain behavior.
+- Member 01 remains accountable for the customer identity model, tenant foundation and exclusive database implementation; Member 02 owns the Authentication & Authorization implementation described in Phase A2.
+- Member 02 also retains the existing accountability for data-source, semantic-mapping, data-quality and source-support domain behavior; the project owner must explicitly review this combined workload and may adjust sequencing or capacity without weakening the authentication gate.
 - Member 03 remains accountable for KPI calculation, KPI lifecycle, dashboard facts and billing/subscription domain behavior.
 - Member 04 remains accountable for alert lifecycle, root-cause/follow-up, reporting/export and audit-domain conventions/views.
 - Member 05 remains accountable for AI adapter and platform-operations domain behavior, coordinating the platform identity/control-layer boundary with Member 01 as already required.
