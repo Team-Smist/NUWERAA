@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: ecc4ba8cfbdd30a1c0c0c0bf465ede55bcb67cd2a3f4f354bc5c055b2f6cbfab -->
-<!-- generated-at: 2026-12-06T11:48:17.433Z -->
+<!-- data-fingerprint: eb72646bd8d5142b048b10f390320382c7002503b2b03ca9f9eab6b16bdf4dcf -->
+<!-- generated-at: 2026-12-06T11:48:37.410Z -->
 <!-- source-main-commit: 128e764b44e3ccfa142475949cddd285bafd8fd8 -->
 
-- **Generated at:** 2026-12-06T11:48:17.433Z
+- **Generated at:** 2026-12-06T11:48:37.410Z
 - **Source main commit:** [128e764b44e3ccfa142475949cddd285bafd8fd8](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8)
 - **Source commit date:** 2026-12-02 21:12:50 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | No | 2026-12-06 11:48:07 UTC | [e477f2113a25](https://github.com/Team-Smist/NUWERAA/commit/e477f2113a25d613c68ba19e6f06e640ff5c507d) |
+| [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | No | 2026-12-06 11:48:20 UTC | [0ab64b7605a9](https://github.com/Team-Smist/NUWERAA/commit/0ab64b7605a9ab8526cff5e70c10720a167239f3) |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 13:39:39 UTC | [ab8784bb7439](https://github.com/Team-Smist/NUWERAA/commit/ab8784bb74393663089cbe16cca637352ab7603f) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-03 13:26:19 UTC | [1e3a9a60305c](https://github.com/Team-Smist/NUWERAA/commit/1e3a9a60305c2d1d2317b01f0497dd9916712739) |
 | [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | CLOSED (draft) | No | 2026-12-03 13:25:30 UTC | [ea352492c71e](https://github.com/Team-Smist/NUWERAA/commit/ea352492c71e689551b5504d4678115e98183506) |
