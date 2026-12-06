@@ -10,8 +10,9 @@
 This document records the project-owner-directed delivery sequence and work allocation:
 
 1. Member 01 is the **sole implementation owner for the entire database**.
-2. Member 01 completes the database work and hands over a verified, approved database foundation.
-3. After that handover gate, all five members work in parallel on five assigned user-facing systems:
+2. In parallel with Member 01's database work, Member 02 owns the **shared Authentication & Authorization implementation** for the customer and platform identity domains, using agreed contracts with Member 01.
+3. Member 01 and Member 02 complete their respective foundations and pass the database and authentication handover gates.
+4. After both gates are accepted, all five members work in parallel on five assigned user-facing systems:
    - Member 01 — Customer Platform Super Admin
    - Member 02 — Customer Platform Admin
    - Member 03 — Customer Platform Team Leader
@@ -76,7 +77,48 @@ The database phase is complete only when all applicable evidence is recorded:
 
 After the database handover gate is accepted, Member 01 moves to the same parallel interface-delivery phase as the other members and owns the Customer Platform Super Admin experience. Database ownership does not disappear: Member 01 remains the sole database change owner and handles database change requests through the controlled process while implementing Super Admin features.
 
-## 4. Phase B — Five independent full-stack interface workstreams
+## 4. Phase A2 — Member 02 owns Authentication & Authorization in parallel
+
+Member 02 is the single implementation owner for the shared Authentication & Authorization application capability. This work proceeds in parallel with Member 01's database engineering, using reviewed contracts and a dependency agreement between the two owners.
+
+### 4.1 Authentication implementation ownership
+
+Member 02 owns the implementation, integration and tests for:
+
+- Customer `User` authentication and the separate platform `PlatformOperator` authentication flow.
+- Login, logout, credential verification, password hashing, password change and recovery.
+- MFA enrollment, challenge, verification and recovery flows.
+- Session/token issuance, rotation, expiry, revocation and secure cookie/header handling as approved by the architecture.
+- Account invitation, activation and authentication lifecycle integration.
+- Authentication guards/strategies and the shared authorization integration points for Role + Scope + Permission enforcement.
+- Default-deny behavior, server-derived actor context, authorization tests and authentication-related audit events.
+- Security-focused unit, integration and end-to-end tests, documentation and handover evidence.
+
+This assignment does not transfer database ownership to Member 02. Member 01 remains the only person authorized to implement changes to the canonical Prisma schema, migrations, constraints, indexes, SQL invariants and shared database fixtures. Member 02 specifies required persistence fields/relations and submits database change requests to Member 01; Member 01 reviews and implements approved changes through the database change-control process.
+
+### 4.2 Parallel-work contract and security boundaries
+
+The two owners must agree before dependent implementation on the identity model, actor claims/context, tenant/scope derivation, permission contract, MFA/session persistence requirements, audit event contract, API DTOs, error semantics and test fixtures. Member 02 may build against an agreed interface or isolated test adapter while a database dependency is pending, but must not present that adapter as completed persistence or bypass Member 01's schema ownership.
+
+Customer `User` and platform `PlatformOperator` remain separate identity domains. Control Console authentication must use the approved platform identity domain; it must not reuse customer Super Admin identity or privileges. Tenant IDs, roles, permissions and scopes must be derived and enforced server-side, never trusted from caller input. Default deny, tenant isolation, MFA and audit requirements apply from the first implementation increment.
+
+### 4.3 Authentication completion and handover gate
+
+Authentication is complete only when the following evidence is reviewed and accepted:
+
+- [ ] Customer and platform identity flows are demonstrably separate.
+- [ ] Login/logout, credential lifecycle, recovery, MFA and session/token lifecycle work through the real API and approved persistence.
+- [ ] Role + Scope + Permission checks are enforced server-side with default deny and server-derived actor/tenant/scope context.
+- [ ] Positive authorization and negative unauthorized/cross-tenant tests pass for the covered endpoints.
+- [ ] Authentication and authorization audit events are recorded through the approved audit boundary.
+- [ ] Security-focused unit, integration and end-to-end tests pass; commands, environment and actual results are recorded.
+- [ ] Browser verification demonstrates the real authentication flows in an approved development/staging environment.
+- [ ] Threat/security review findings and known limitations are resolved or explicitly accepted by the authorized reviewer.
+- [ ] Member 02 hands over contracts, integration instructions, test fixtures and operational/security notes.
+
+The authentication gate does not permit weakening the existing production release gates. No secrets or real customer credentials may be used in demonstrations.
+
+## 5. Phase B — Five independent full-stack interface workstreams
 
 Each member owns the end-to-end delivery of their assigned interface experience: interface requirements traceability, screens and navigation, frontend implementation, interface-specific API integration, presentation/orchestration logic, validation and error states, accessibility/responsive behavior, automated tests, browser verification and demonstration evidence.
 
@@ -90,7 +132,7 @@ Each member owns the end-to-end delivery of their assigned interface experience:
 
 The approved role blueprints and Control Layer requirements define the exact powers and workflows. This table allocates interface delivery; it does not grant permissions or change the role model.
 
-### 4.1 Interface ownership is not duplicate domain ownership
+### 5.1 Interface ownership is not duplicate domain ownership
 
 The existing domain work-pack boundaries remain in force unless separately changed through formal change control. In particular:
 
@@ -102,7 +144,7 @@ The existing domain work-pack boundaries remain in force unless separately chang
 
 An interface owner may implement its screens, client integration, interface-specific orchestration and tests. The owner of the authoritative domain service remains responsible for that domain's business rules and shared service contract. Do not copy business logic into multiple interfaces or bypass the owning domain service. Cross-owner changes require an agreed contract and review by the affected owner.
 
-### 4.2 API and shared-contract requirements
+### 5.2 API and shared-contract requirements
 
 Before a dependent interface integrates a shared operation, its producer and consumer must agree and record:
 
@@ -116,9 +158,9 @@ Before a dependent interface integrates a shared operation, its producer and con
 
 Use real API contracts. Mocks may support isolated UI development only when clearly labelled; they do not count as feature completion or demo acceptance.
 
-## 5. Phase C — Independent development without blocking
+## 6. Phase C — Independent development without blocking
 
-After the database handover and shared API/security contract gates are accepted:
+After both the database handover and authentication handover gates, plus the relevant shared API/security contract gates, are accepted:
 
 1. Each member creates a small feature branch from the latest approved `main`.
 2. Each member implements their assigned interface in reviewable vertical slices.
@@ -130,7 +172,7 @@ After the database handover and shared API/security contract gates are accepted:
 
 The team must not interpret “independent systems” as five separately deployed or separately secured backends. The target is five independently owned interface workstreams integrated into the one existing NUWERAA application architecture.
 
-## 6. Phase D — Continuous integration and integrated product verification
+## 7. Phase D — Continuous integration and integrated product verification
 
 Integration is continuous, not a final one-time merge event.
 
@@ -144,7 +186,7 @@ Integration is continuous, not a final one-time merge event.
 
 No interface is considered integrated merely because its branch builds or its PR merges.
 
-## 7. Phase E — Frequent working-feature demonstrations
+## 8. Phase E — Frequent working-feature demonstrations
 
 NUWERAA must be demonstrable throughout development. Do not wait for all five interfaces to be complete.
 
@@ -177,7 +219,7 @@ Recommended cadence:
 - Weekly: conduct a five-interface working-software review; each owner demonstrates completed vertical slices and records gaps.
 - At each accepted increment: update the feature evidence and project status; do not wait for the weekly meeting to record a verified result.
 
-## 8. Work status and definition of done
+## 9. Work status and definition of done
 
 Use the project status vocabulary consistently:
 
@@ -197,7 +239,7 @@ Every implementation increment reports:
 - Browser/runtime evidence.
 - Remaining limitations and next owner/action.
 
-## 9. Governance, review and enforcement
+## 10. Governance, review and enforcement
 
 - This document records the project-owner-directed operating model and must be reviewed and merged through the repository's normal PR process before it is treated as the current repository procedure.
 - The project owner/authorized reviewers retain approval authority for architecture, canonical-model changes, migration gates and release acceptance.
@@ -207,19 +249,20 @@ Every implementation increment reports:
 - Existing open PRs, branches, work and commits must be audited and dispositioned individually. Do not close, discard, rewrite or reassign them merely because this operating model is adopted.
 - The 2 January 2027 MVP target remains a delivery constraint, not permission to weaken security, architecture, data integrity, testing or approval requirements. If full scope cannot responsibly be completed, report the verified scope and explicit limitations.
 
-## 10. Adoption checklist
+## 11. Adoption checklist
 
 - [ ] Project owner confirms this document as the current work-allocation decision.
 - [ ] Existing open PRs, active branches and current main are mapped to the new workstreams without losing valid work.
 - [ ] Member 01 accepts exclusive database implementation ownership and the database handover gate.
-- [ ] Members 02–05 submit their database requirements to Member 01 and acknowledge that they cannot independently change database-definition artifacts.
+- [ ] Member 02 accepts Authentication & Authorization implementation ownership and the authentication handover gate.
+- [ ] Member 02 submits authentication persistence requirements to Member 01; Members 03–05 submit their database requirements to Member 01; all acknowledge that they cannot independently change database-definition artifacts.
 - [ ] Five interface scopes are mapped to the approved role blueprints and Control Layer requirements.
 - [ ] Domain owners and interface owners agree the first shared API contracts.
-- [ ] Database gate is verified before database-dependent full-stack integration is treated as unblocked.
+- [ ] Database and authentication gates are both verified before the five role-based full-stack workstreams begin.
 - [ ] Five workstreams begin short, reviewable vertical slices after the gates.
 - [ ] Integrated browser demonstrations and evidence are updated continuously.
 
-## 11. Relationship to existing source documents
+## 12. Relationship to existing source documents
 
 Read this document together with:
 
