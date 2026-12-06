@@ -1,6 +1,6 @@
 # NUWERAA Database-First, Five-Interface Engineering Operating Model
 
-**Decision authority:** Explicit project-owner direction recorded 3 December 2026  
+**Decision authority:** Explicit project-owner directions recorded 3 and 6 December 2026  
 **Status:** Submitted for repository review; effective as the team operating procedure when merged  
 **Target:** Integrated, demonstrable MVP by 2 January 2027, subject to the approved release gates  
 **Applies to:** All five members, the existing monorepo, the Customer Web, Control Console, NestJS API, shared packages and canonical PostgreSQL/Prisma data model
@@ -18,7 +18,7 @@ This document records the project-owner-directed delivery sequence and work allo
    - Member 03 — Customer Platform Team Leader
    - Member 04 — Customer Platform Member
    - Member 05 — Control Console
-4. The five workstreams are integrated continuously into one NUWERAA product and demonstrated through working browser-visible features throughout development.
+5. The five workstreams are integrated continuously into one NUWERAA product and demonstrated through working browser-visible features throughout development.
 
 This is an ownership and delivery-process decision. It does **not** replace or weaken the approved v1.2/v1.3/v1.4 requirements, v1.5 canonical ERD, Version 1.2 architecture decisions, security controls, current canonical model, existing monorepo or MVP release gates.
 
