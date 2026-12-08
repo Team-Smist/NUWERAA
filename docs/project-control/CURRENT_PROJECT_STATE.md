@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 5ed3535a366176edbd587a4c9684c7b3a6debfaba5da9c66ccfd5ecb8cc9afef -->
-<!-- generated-at: 2026-12-08T15:59:12.282Z -->
+<!-- data-fingerprint: b7f7eff362a0b90218f7b8644012fd42421042311d45bd53bbaf0abd1e2ccf66 -->
+<!-- generated-at: 2026-12-08T15:59:29.611Z -->
 <!-- source-main-commit: f159e623815fefabf437074e1e6ba7595310980d -->
 
-- **Generated at:** 2026-12-08T15:59:12.282Z
+- **Generated at:** 2026-12-08T15:59:29.611Z
 - **Source main commit:** [f159e623815fefabf437074e1e6ba7595310980d](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d)
 - **Source commit date:** 2026-12-08 15:59:05 UTC
 - **Member tracking issues open:** 4 of 6
@@ -15,10 +15,10 @@
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / failure
-- **Run:** [#176 (48095307876)](https://github.com/Team-Smist/NUWERAA/actions/runs/48095307876)
-- **Commit:** [4e730653b38e35982c75e0aa9a50a044c652780b](https://github.com/Team-Smist/NUWERAA/commit/4e730653b38e35982c75e0aa9a50a044c652780b)
-- **Updated:** 2026-12-08 15:36:16 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#177 (48100235798)](https://github.com/Team-Smist/NUWERAA/actions/runs/48100235798)
+- **Commit:** [f159e623815fefabf437074e1e6ba7595310980d](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d)
+- **Updated:** 2026-12-08 15:59:16 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | CLOSED | Yes — 2026-12-08 15:59:05 UTC | 2026-12-08 15:59:05 UTC | [f159e623815f](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d) |
+| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | CLOSED | Yes — 2026-12-08 15:59:05 UTC | 2026-12-08 15:59:09 UTC | [f159e623815f](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d) |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | No | 2026-12-06 11:48:20 UTC | — |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 13:39:39 UTC | — |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-03 13:26:19 UTC | — |
