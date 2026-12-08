@@ -1,9 +1,7 @@
--- NUWERAA PostgreSQL invariant constraints.
--- Reviewable implementation fragment; apply only after the canonical initial schema
--- has been generated and replayed on a disposable PostgreSQL database.
--- This file is NOT a standalone migration and MUST NOT be run against shared/production DBs.
--- Cross-table ownership is intentionally handled separately by named, table-specific
--- constraint triggers and trusted service transactions; CHECK constraints stay row-local.
+-- NUWERAA PostgreSQL row-local invariant constraints (001).
+-- Canonical implementation fragment integrated into the single ordered Prisma migration stream
+-- under D-053 / D-054 and replayed exclusively against disposable nuweraa_migration_test.
+-- Cross-table ownership and AuditEvent append-only / scope bridges are enforced in 002 and 003.
 
 ALTER TABLE "DataSourceAccessGrant"
   ADD CONSTRAINT "ck_data_source_access_grant_exactly_one_scope"
@@ -39,9 +37,16 @@ ALTER TABLE "AlertEscalation"
   ADD CONSTRAINT "ck_alert_escalation_exactly_one_route"
   CHECK (num_nonnulls("recipientUserId", "coverageAssignmentId") = 1);
 
--- RecoveryCase target XOR is intentionally omitted: the approved design requires
--- customer/platform identity separation, but the canonical workflow must be checked
--- before deciding whether an open/non-target case may exist.
+ALTER TABLE "CustomerInvitation"
+  ADD CONSTRAINT "ck_customer_invitation_inviter_xor"
+  CHECK (
+    num_nonnulls("invitedByUserId", "invitedByPlatformOperatorId") = 1
+    AND ("invitedByPlatformOperatorId" IS NULL OR "intendedRole" = 'SUPER_ADMIN')
+  );
+
+ALTER TABLE "RecoveryCase"
+  ADD CONSTRAINT "ck_recovery_case_target_xor"
+  CHECK (num_nonnulls("targetUserId", "targetPlatformOperatorId") = 1);
 
 ALTER TABLE "PlatformRoleAssignmentScope"
   ADD CONSTRAINT "ck_platform_role_scope_tenant_shape"
@@ -75,13 +80,5 @@ ALTER TABLE "AuditEvent"
   CHECK (
     ("actorDomain" = 'CUSTOMER' AND "actorUserId" IS NOT NULL AND "actorPlatformOperatorId" IS NULL AND "systemActorKey" IS NULL AND "tenantId" IS NOT NULL AND "organizationId" IS NOT NULL) OR
     ("actorDomain" = 'PLATFORM' AND "actorUserId" IS NULL AND "actorPlatformOperatorId" IS NOT NULL AND "systemActorKey" IS NULL AND (("tenantId" IS NULL AND "organizationId" IS NULL) OR ("tenantId" IS NOT NULL AND "organizationId" IS NOT NULL))) OR
-    ("actorDomain" = 'SYSTEM' AND "actorPlatformOperatorId" IS NULL AND "systemActorKey" IS NOT NULL AND (("actorUserId" IS NULL AND "tenantId" IS NULL AND "organizationId" IS NULL) OR ("actorUserId" IS NOT NULL AND "tenantId" IS NOT NULL AND "organizationId" IS NOT NULL)))
+    ("actorDomain" = 'SYSTEM' AND "actorPlatformOperatorId" IS NULL AND "systemActorKey" IS NOT NULL AND (("tenantId" IS NULL AND "organizationId" IS NULL AND "actorUserId" IS NULL) OR ("tenantId" IS NOT NULL AND "organizationId" IS NOT NULL)))
   );
-
--- Deliberately excluded:
--- * active-role / active-leader / primary-membership / open-subscription partial unique indexes:
---   lifecycle cardinality and concurrency fixtures are not yet evidenced.
--- * EvidenceVersion size CHECK: quarantine/scan and upload policy require exact model review.
--- * Any generic trigger/RLS or denormalized tenant column.
--- * AuditEvent cross-table Organization->Tenant and optional User->Organization checks:
---   these require the dedicated deferred trigger and API transaction work, not a CHECK.

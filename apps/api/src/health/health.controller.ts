@@ -1,22 +1,56 @@
-import { Controller, Get, HttpCode, HttpStatus } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Optional,
+  Res,
+} from "@nestjs/common";
+import { HealthLivenessResponseDto } from "@nuweraa/shared";
+import { PrismaService } from "../prisma/prisma.service";
+import { WorkerRuntimeService } from "../worker/worker-runtime.service";
+import { HealthService, RuntimeReadinessResponseDto } from "./health.service";
+import { Public } from "./public.decorator";
 
+export interface HttpStatusCarrier {
+  status?: (statusCode: number) => unknown;
+}
+
+@Public()
 @Controller("health")
 export class HealthController {
-  @Get("live")
-  live(): { status: "ok"; service: "nuweraa-api" } {
-    return { status: "ok", service: "nuweraa-api" };
+  private readonly fallbackService: HealthService;
+
+  constructor(
+    @Optional() private readonly healthService?: HealthService,
+    @Optional() prisma?: PrismaService,
+    @Optional() workerRuntime?: WorkerRuntimeService,
+  ) {
+    this.fallbackService = new HealthService(prisma, workerRuntime);
   }
 
-  // Fail closed until real database and worker dependency checks are integrated.
+  private resolveService(): HealthService {
+    return this.healthService ?? this.fallbackService;
+  }
+
+  @Public()
+  @Get("live")
+  @HttpCode(HttpStatus.OK)
+  live(): HealthLivenessResponseDto {
+    return this.resolveService().checkLiveness();
+  }
+
+  @Public()
   @Get("ready")
-  @HttpCode(HttpStatus.SERVICE_UNAVAILABLE)
-  ready(): {
-    status: "not_ready";
-    checks: { database: "not_integrated"; worker: "not_integrated" };
-  } {
-    return {
-      status: "not_ready",
-      checks: { database: "not_integrated", worker: "not_integrated" },
-    };
+  async ready(
+    @Res({ passthrough: true }) res?: HttpStatusCarrier,
+  ): Promise<RuntimeReadinessResponseDto> {
+    const readiness = await this.resolveService().checkReadiness();
+    const statusCode =
+      readiness.status === "ready"
+        ? HttpStatus.OK
+        : HttpStatus.SERVICE_UNAVAILABLE;
+    res?.status?.(statusCode);
+    return readiness;
   }
 }
