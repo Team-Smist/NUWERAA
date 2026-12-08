@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: b7f7eff362a0b90218f7b8644012fd42421042311d45bd53bbaf0abd1e2ccf66 -->
-<!-- generated-at: 2026-12-08T15:59:29.611Z -->
+<!-- data-fingerprint: 1c12663f3fd29154be0b023c9b004d75c5172c7d0b5e2da6af5d57baba568788 -->
+<!-- generated-at: 2026-12-08T16:00:09.345Z -->
 <!-- source-main-commit: f159e623815fefabf437074e1e6ba7595310980d -->
 
-- **Generated at:** 2026-12-08T15:59:29.611Z
+- **Generated at:** 2026-12-08T16:00:09.345Z
 - **Source main commit:** [f159e623815fefabf437074e1e6ba7595310980d](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | MERGED | feature/control-console-ui-foundation | 2026-12-08 15:59:09 UTC |
+| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | MERGED | feature/control-console-ui-foundation | 2026-12-08 15:59:52 UTC |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | docs/database-first-five-interface-operating-model | 2026-12-06 11:48:20 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-12-03 13:39:39 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-03 13:26:19 UTC |
