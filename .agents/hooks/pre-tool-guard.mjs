@@ -14,10 +14,12 @@ function deny(reason) {
   process.exit(0);
 }
 
+
 function passThrough() {
-  process.stdout.write("{}\n");
+  process.stdout.write('{"decision":"allow"}\n');
   process.exit(0);
 }
+
 
 const payload = readStdinJson();
 const toolName = String(payload?.toolCall?.name ?? "").toLowerCase();
