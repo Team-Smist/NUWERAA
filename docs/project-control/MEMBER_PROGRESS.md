@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: cb3f5fc230f441501295e50ea216b174b87a68a2c70f09f059cc52f98b2aa21b -->
-<!-- generated-at: 2026-12-08T15:36:31.573Z -->
-<!-- source-main-commit: 4e730653b38e35982c75e0aa9a50a044c652780b -->
+<!-- data-fingerprint: 5ed3535a366176edbd587a4c9684c7b3a6debfaba5da9c66ccfd5ecb8cc9afef -->
+<!-- generated-at: 2026-12-08T15:59:12.282Z -->
+<!-- source-main-commit: f159e623815fefabf437074e1e6ba7595310980d -->
 
-- **Generated at:** 2026-12-08T15:36:31.573Z
-- **Source main commit:** [4e730653b38e35982c75e0aa9a50a044c652780b](https://github.com/Team-Smist/NUWERAA/commit/4e730653b38e35982c75e0aa9a50a044c652780b)
+- **Generated at:** 2026-12-08T15:59:12.282Z
+- **Source main commit:** [f159e623815fefabf437074e1e6ba7595310980d](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | MERGED | feature/control-console-ui-foundation | 2026-12-08 15:59:05 UTC |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | docs/database-first-five-interface-operating-model | 2026-12-06 11:48:20 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-12-03 13:39:39 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-03 13:26:19 UTC |
@@ -41,7 +42,6 @@
 | [#62 docs(database): record approved ownership integrity decisions and execution handover](https://github.com/Team-Smist/NUWERAA/pull/62) | MERGED | docs/ownership-integrity-decisions-2026-12-03 | 2026-12-02 19:14:16 UTC |
 | [#60 docs(database): record local PostgreSQL environment handover](https://github.com/Team-Smist/NUWERAA/pull/60) | MERGED | docs/database-environment-readiness-handover-2026-12-02 | 2026-12-02 17:53:33 UTC |
 | [#57 docs(member-04): add alerts and audit ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/57) | MERGED | docs/member-04-ownership-approval-v1.0 | 2026-12-02 17:31:51 UTC |
-| [#59 docs(member-01): prepare ownership integrity approval pack](https://github.com/Team-Smist/NUWERAA/pull/59) | MERGED | docs/member-01-ownership-approval-pack | 2026-12-02 17:19:55 UTC |
 
 ## Owner update protocol
 
