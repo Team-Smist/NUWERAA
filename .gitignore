@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 **/node_modules/
 dist/
 **/dist/
@@ -13,3 +13,7 @@ Thumbs.db
 .idea/
 generated/
 **/generated/
+*.pem
+*.key
+*.dump
+*.bak

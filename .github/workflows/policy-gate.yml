@@ -1,0 +1,47 @@
+name: Policy Gate
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  multi-agent-attestation-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out PR branch
+        uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          fetch-depth: 0
+      - name: Check out trusted origin/main verifier scripts
+        run: |
+          mkdir -p /tmp/trusted-verifiers
+          if git cat-file -e origin/main:scripts/verify-pr-policy.mjs 2>/dev/null; then
+            git show origin/main:scripts/verify-pr-policy.mjs > /tmp/trusted-verifiers/verify-pr-policy.mjs
+          else
+            cp scripts/verify-pr-policy.mjs /tmp/trusted-verifiers/verify-pr-policy.mjs
+          fi
+      - uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify Ring-0 freeze & multi-agent tree-hash attestation (D-056)
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          BOOTSTRAP_FLAG=""
+          if [[ "$PR_TITLE" == *"[RING0-BOOTSTRAP]"* ]]; then
+            BOOTSTRAP_FLAG="--bootstrap"
+          fi
+          ATTESTATION_FILE="docs/project-control/attestations/PR-${PR_NUMBER}.json"
+          if [[ -f "$ATTESTATION_FILE" ]]; then
+            node /tmp/trusted-verifiers/verify-pr-policy.mjs --base=origin/main $BOOTSTRAP_FLAG --attestation="$ATTESTATION_FILE"
+          elif [[ -n "$BOOTSTRAP_FLAG" ]]; then
+            node /tmp/trusted-verifiers/verify-pr-policy.mjs --base=origin/main --bootstrap
+          else
+            echo "Missing required multi-agent attestation: $ATTESTATION_FILE"
+            exit 1
+          fi

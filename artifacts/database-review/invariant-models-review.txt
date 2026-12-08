@@ -1,0 +1,426 @@
+﻿===== MODEL: AuditEvent =====
+model AuditEvent {
+  id                                        String            @id @default(uuid()) @db.Uuid
+  actorDomain                               AuditActorDomain
+  actorUserId                               String?           @db.Uuid
+  actorPlatformOperatorId                   String?           @db.Uuid
+  systemActorKey                            String?           @db.VarChar(100)
+  tenantId                                  String?           @db.Uuid
+  organizationId                            String?           @db.Uuid
+  action                                    String            @db.VarChar(120)
+  resourceType                              String            @db.VarChar(80)
+  resourceId                                String            @db.Uuid
+  outcome                                   String            @db.VarChar(24)
+  reason                                    String?           @db.Text
+  correlationId                             String            @db.Uuid
+  metadata                                  Json              @db.JsonB
+  occurredAt                                DateTime          @db.Timestamptz(6)
+  userByActorUserId                         User?             @relation("AuditEvent_actorUserId", fields: [actorUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  platformOperatorByActorPlatformOperatorId PlatformOperator? @relation("AuditEvent_actorPlatformOperatorId", fields: [actorPlatformOperatorId], references: [id], onDelete: Restrict)
+  tenantByTenantId                          Tenant?           @relation("AuditEvent_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+  organizationByOrganizationId              Organization?     @relation("AuditEvent_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([actorUserId])
+  @@index([actorPlatformOperatorId])
+  @@index([tenantId])
+  @@index([organizationId])
+}
+
+===== MODEL: SupportTicket =====
+model SupportTicket {
+  id                                     String                 @id @default(uuid()) @db.Uuid
+  tenantId                               String                 @db.Uuid
+  createdByUserId                        String                 @db.Uuid
+  assignedToOperatorId                   String?                @db.Uuid
+  category                               String                 @db.VarChar(40)
+  priority                               String                 @db.VarChar(20)
+  status                                 String                 @db.VarChar(24)
+  subject                                String                 @db.VarChar(200)
+  description                            String                 @db.Text
+  createdAt                              DateTime               @db.Timestamptz(6)
+  closedAt                               DateTime?              @db.Timestamptz(6)
+  tenantByTenantId                       Tenant                 @relation("SupportTicket_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                  User                   @relation("SupportTicket_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+  platformOperatorByAssignedToOperatorId PlatformOperator?      @relation("SupportTicket_assignedToOperatorId", fields: [assignedToOperatorId], references: [id], onDelete: Restrict)
+  supportTicketMessageBySupportTicketId  SupportTicketMessage[] @relation("SupportTicketMessage_supportTicketId")
+  recoveryCaseBySupportTicketId          RecoveryCase?          @relation("RecoveryCase_supportTicketId")
+
+  @@index([tenantId])
+  @@index([createdByUserId])
+  @@index([assignedToOperatorId])
+}
+
+===== MODEL: SupportTicketMessage =====
+model SupportTicketMessage {
+  id                                 String            @id @default(uuid()) @db.Uuid
+  supportTicketId                    String            @db.Uuid
+  authorUserId                       String?           @db.Uuid
+  authorOperatorId                   String?           @db.Uuid
+  body                               String            @db.Text
+  createdAt                          DateTime          @db.Timestamptz(6)
+  supportTicketBySupportTicketId     SupportTicket     @relation("SupportTicketMessage_supportTicketId", fields: [supportTicketId], references: [id], onDelete: Restrict)
+  userByAuthorUserId                 User?             @relation("SupportTicketMessage_authorUserId", fields: [authorUserId], references: [id], onDelete: Restrict)
+  platformOperatorByAuthorOperatorId PlatformOperator? @relation("SupportTicketMessage_authorOperatorId", fields: [authorOperatorId], references: [id], onDelete: Restrict)
+
+  @@index([supportTicketId])
+  @@index([authorUserId])
+  @@index([authorOperatorId])
+}
+
+===== MODEL: RecoveryCase =====
+model RecoveryCase {
+  id                                             String            @id @default(uuid()) @db.Uuid
+  supportTicketId                                String            @unique @db.Uuid
+  targetUserId                                   String?           @db.Uuid
+  targetPlatformOperatorId                       String?           @db.Uuid
+  verifiedByOperatorId                           String?           @db.Uuid
+  approvedByCustomerSuperAdminUserId             String?           @db.Uuid
+  approvedByPlatformOperatorId                   String?           @db.Uuid
+  verificationMethod                             String            @db.VarChar(40)
+  verifiedAt                                     DateTime?         @db.Timestamptz(6)
+  verificationStatus                             String            @db.VarChar(24)
+  caseStatus                                     String            @db.VarChar(24)
+  openedAt                                       DateTime          @db.Timestamptz(6)
+  closedAt                                       DateTime?         @db.Timestamptz(6)
+  supportTicketBySupportTicketId                 SupportTicket     @relation("RecoveryCase_supportTicketId", fields: [supportTicketId], references: [id], onDelete: Restrict)
+  userByTargetUserId                             User?             @relation("RecoveryCase_targetUserId", fields: [targetUserId], references: [id], onDelete: Restrict)
+  platformOperatorByTargetPlatformOperatorId     PlatformOperator? @relation("RecoveryCase_targetPlatformOperatorId", fields: [targetPlatformOperatorId], references: [id], onDelete: Restrict)
+  platformOperatorByVerifiedByOperatorId         PlatformOperator? @relation("RecoveryCase_verifiedByOperatorId", fields: [verifiedByOperatorId], references: [id], onDelete: Restrict)
+  userByApprovedByCustomerSuperAdminUserId       User?             @relation("RecoveryCase_approvedByCustomerSuperAdminUserId", fields: [approvedByCustomerSuperAdminUserId], references: [id], onDelete: Restrict)
+  platformOperatorByApprovedByPlatformOperatorId PlatformOperator? @relation("RecoveryCase_approvedByPlatformOperatorId", fields: [approvedByPlatformOperatorId], references: [id], onDelete: Restrict)
+  recoveryActionByRecoveryCaseId                 RecoveryAction[]  @relation("RecoveryAction_recoveryCaseId")
+
+  @@index([targetUserId])
+  @@index([targetPlatformOperatorId])
+  @@index([verifiedByOperatorId])
+  @@index([approvedByCustomerSuperAdminUserId])
+  @@index([approvedByPlatformOperatorId])
+}
+
+===== MODEL: DataSourceAccessGrant =====
+model DataSourceAccessGrant {
+  id                                        String                       @id @default(uuid()) @db.Uuid
+  dataSourceId                              String                       @db.Uuid
+  organizationUnitId                        String?                      @db.Uuid
+  teamId                                    String?                      @db.Uuid
+  grantedByRoleAssignmentId                 String                       @db.Uuid
+  status                                    String                       @db.VarChar(20)
+  effectiveFrom                             DateTime                     @db.Timestamptz(6)
+  effectiveTo                               DateTime?                    @db.Timestamptz(6)
+  dataSourceByDataSourceId                  DataSource                   @relation("DataSourceAccessGrant_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
+  organizationUnitByOrganizationUnitId      OrganizationUnit?            @relation("DataSourceAccessGrant_organizationUnitId", fields: [organizationUnitId], references: [id], onDelete: Restrict)
+  teamByTeamId                              Team?                        @relation("DataSourceAccessGrant_teamId", fields: [teamId], references: [id], onDelete: Restrict)
+  roleAssignmentByGrantedByRoleAssignmentId RoleAssignment               @relation("DataSourceAccessGrant_grantedByRoleAssignmentId", fields: [grantedByRoleAssignmentId], references: [id], onDelete: Restrict)
+  dataSourceAccessPermissionByAccessGrantId DataSourceAccessPermission[] @relation("DataSourceAccessPermission_accessGrantId")
+
+  @@index([dataSourceId])
+  @@index([organizationUnitId])
+  @@index([teamId])
+  @@index([grantedByRoleAssignmentId])
+}
+
+===== MODEL: KPIAssignment =====
+model KPIAssignment {
+  id                                         String            @id @default(uuid()) @db.Uuid
+  organizationId                             String            @db.Uuid
+  kpiDefinitionId                            String            @db.Uuid
+  targetOrganizationUnitId                   String?           @db.Uuid
+  targetTeamId                               String?           @db.Uuid
+  targetMemberUserId                         String?           @db.Uuid
+  targetTeamLeaderUserId                     String?           @db.Uuid
+  targetType                                 KpiTargetType
+  createdByUserId                            String            @db.Uuid
+  status                                     String            @db.VarChar(24)
+  effectiveFrom                              DateTime          @db.Timestamptz(6)
+  effectiveTo                                DateTime?         @db.Timestamptz(6)
+  organizationByOrganizationId               Organization      @relation("KPIAssignment_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  kpiDefinitionByKpiDefinitionId             KPIDefinition     @relation("KPIAssignment_kpiDefinitionId", fields: [kpiDefinitionId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  organizationUnitByTargetOrganizationUnitId OrganizationUnit? @relation("KPIAssignment_targetOrganizationUnitId", fields: [targetOrganizationUnitId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  teamByTargetTeamId                         Team?             @relation("KPIAssignment_targetTeamId", fields: [targetTeamId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByTargetMemberUserId                   User?             @relation("KPIAssignment_targetMemberUserId", fields: [targetMemberUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByTargetTeamLeaderUserId               User?             @relation("KPIAssignment_targetTeamLeaderUserId", fields: [targetTeamLeaderUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByCreatedByUserId                      User              @relation("KPIAssignment_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  kpiTargetByAssignmentId                    KPITarget[]       @relation("KPITarget_assignmentId")
+  kpiObservationByAssignmentId               KPIObservation[]  @relation("KPIObservation_assignmentId")
+  kpiStatusByAssignmentId                    KPIStatus[]       @relation("KPIStatus_assignmentId")
+  alertByAssignmentId                        Alert[]           @relation("Alert_assignmentId")
+
+  @@index([organizationId])
+  @@index([kpiDefinitionId])
+  @@index([targetOrganizationUnitId])
+  @@index([targetTeamId])
+  @@index([targetMemberUserId])
+  @@index([targetTeamLeaderUserId])
+  @@index([createdByUserId])
+}
+
+===== MODEL: Comment =====
+model Comment {
+  id                            String          @id @default(uuid()) @db.Uuid
+  authorUserId                  String          @db.Uuid
+  alertId                       String?         @db.Uuid
+  observationId                 String?         @db.Uuid
+  teamActivityId                String?         @db.Uuid
+  commentType                   CommentType
+  body                          String          @db.Text
+  createdAt                     DateTime        @db.Timestamptz(6)
+  userByAuthorUserId            User            @relation("Comment_authorUserId", fields: [authorUserId], references: [id], onDelete: Restrict)
+  alertByAlertId                Alert?          @relation("Comment_alertId", fields: [alertId], references: [id], onDelete: Restrict)
+  kpiObservationByObservationId KPIObservation? @relation("Comment_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  teamActivityByTeamActivityId  TeamActivity?   @relation("Comment_teamActivityId", fields: [teamActivityId], references: [id], onDelete: Restrict)
+
+  @@index([authorUserId])
+  @@index([alertId])
+  @@index([observationId])
+  @@index([teamActivityId])
+}
+
+===== MODEL: Evidence =====
+model Evidence {
+  id                            String            @id @default(uuid()) @db.Uuid
+  uploadedByUserId              String            @db.Uuid
+  alertId                       String?           @db.Uuid
+  observationId                 String?           @db.Uuid
+  teamActivityId                String?           @db.Uuid
+  createdAt                     DateTime          @db.Timestamptz(6)
+  retentionUntil                DateTime?         @db.Timestamptz(6)
+  userByUploadedByUserId        User              @relation("Evidence_uploadedByUserId", fields: [uploadedByUserId], references: [id], onDelete: Restrict)
+  alertByAlertId                Alert?            @relation("Evidence_alertId", fields: [alertId], references: [id], onDelete: Restrict)
+  kpiObservationByObservationId KPIObservation?   @relation("Evidence_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  teamActivityByTeamActivityId  TeamActivity?     @relation("Evidence_teamActivityId", fields: [teamActivityId], references: [id], onDelete: Restrict)
+  evidenceVersionByEvidenceId   EvidenceVersion[] @relation("EvidenceVersion_evidenceId")
+
+  @@index([uploadedByUserId])
+  @@index([alertId])
+  @@index([observationId])
+  @@index([teamActivityId])
+}
+
+===== MODEL: EvidenceVersion =====
+model EvidenceVersion {
+  id                   String             @id @default(uuid()) @db.Uuid
+  evidenceId           String             @db.Uuid
+  versionNo            Int
+  storageKey           String             @db.VarChar(500)
+  fileName             String             @db.VarChar(255)
+  mediaType            String             @db.VarChar(80)
+  sizeBytes            BigInt
+  sha256               String             @db.Char(64)
+  scanStatus           EvidenceScanStatus
+  scannedAt            DateTime?          @db.Timestamptz(6)
+  uploadedAt           DateTime           @db.Timestamptz(6)
+  evidenceByEvidenceId Evidence           @relation("EvidenceVersion_evidenceId", fields: [evidenceId], references: [id], onDelete: Restrict)
+
+  @@unique([evidenceId, versionNo])
+  @@index([evidenceId])
+}
+
+===== MODEL: Notification =====
+model Notification {
+  id                                            String                        @id @default(uuid()) @db.Uuid
+  recipientUserId                               String?                       @db.Uuid
+  recipientPlatformOperatorId                   String?                       @db.Uuid
+  notificationType                              String                        @db.VarChar(80)
+  title                                         String                        @db.VarChar(200)
+  bodySummary                                   String?                       @db.Text
+  createdAt                                     DateTime                      @db.Timestamptz(6)
+  readAt                                        DateTime?                     @db.Timestamptz(6)
+  userByRecipientUserId                         User?                         @relation("Notification_recipientUserId", fields: [recipientUserId], references: [id], onDelete: Restrict)
+  platformOperatorByRecipientPlatformOperatorId PlatformOperator?             @relation("Notification_recipientPlatformOperatorId", fields: [recipientPlatformOperatorId], references: [id], onDelete: Restrict)
+  notificationDeliveryAttemptByNotificationId   NotificationDeliveryAttempt[] @relation("NotificationDeliveryAttempt_notificationId")
+
+  @@index([recipientUserId])
+  @@index([recipientPlatformOperatorId])
+}
+
+===== MODEL: PlatformRoleAssignmentScope =====
+model PlatformRoleAssignmentScope {
+  id                                               String                 @id @default(uuid()) @db.Uuid
+  platformRoleAssignmentId                         String                 @db.Uuid
+  tenantId                                         String?                @db.Uuid
+  scopeType                                        PlatformScopeType
+  createdAt                                        DateTime               @db.Timestamptz(6)
+  platformRoleAssignmentByPlatformRoleAssignmentId PlatformRoleAssignment @relation("PlatformRoleAssignmentScope_platformRoleAssignmentId", fields: [platformRoleAssignmentId], references: [id], onDelete: Restrict)
+  tenantByTenantId                                 Tenant?                @relation("PlatformRoleAssignmentScope_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+
+  @@index([platformRoleAssignmentId])
+  @@index([tenantId])
+}
+
+===== MODEL: AdminCoverageAssignment =====
+model AdminCoverageAssignment {
+  id                                            String                    @id @default(uuid()) @db.Uuid
+  organizationId                                String                    @db.Uuid
+  absentAdminRoleAssignmentId                   String                    @db.Uuid
+  coveringAdminRoleAssignmentId                 String                    @db.Uuid
+  createdByUserId                               String                    @db.Uuid
+  reason                                        String                    @db.Text
+  startsAt                                      DateTime                  @db.Timestamptz(6)
+  endsAt                                        DateTime                  @db.Timestamptz(6)
+  revokedAt                                     DateTime?                 @db.Timestamptz(6)
+  status                                        String                    @db.VarChar(24)
+  organizationByOrganizationId                  Organization              @relation("AdminCoverageAssignment_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
+  roleAssignmentByAbsentAdminRoleAssignmentId   RoleAssignment            @relation("AdminCoverageAssignment_absentAdminRoleAssignmentId", fields: [absentAdminRoleAssignmentId], references: [id], onDelete: Restrict)
+  roleAssignmentByCoveringAdminRoleAssignmentId RoleAssignment            @relation("AdminCoverageAssignment_coveringAdminRoleAssignmentId", fields: [coveringAdminRoleAssignmentId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId                         User                      @relation("AdminCoverageAssignment_createdByUserId", fields: [createdByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  adminCoverageScopeByCoverageAssignmentId      AdminCoverageScope[]      @relation("AdminCoverageScope_coverageAssignmentId")
+  adminCoveragePermissionByCoverageAssignmentId AdminCoveragePermission[] @relation("AdminCoveragePermission_coverageAssignmentId")
+  alertEscalationByCoverageAssignmentId         AlertEscalation[]         @relation("AlertEscalation_coverageAssignmentId")
+
+  @@index([organizationId])
+  @@index([absentAdminRoleAssignmentId])
+  @@index([coveringAdminRoleAssignmentId])
+  @@index([createdByUserId])
+}
+
+===== MODEL: PaymentGracePeriod =====
+model PaymentGracePeriod {
+  id                                     String         @id @default(uuid()) @db.Uuid
+  subscriptionId                         String         @db.Uuid
+  failedPaymentAttemptId                 String         @unique @db.Uuid
+  startsAt                               DateTime       @db.Timestamptz(6)
+  endsAt                                 DateTime       @db.Timestamptz(6)
+  status                                 String         @db.VarChar(20)
+  closedAt                               DateTime?      @db.Timestamptz(6)
+  subscriptionBySubscriptionId           Subscription   @relation("PaymentGracePeriod_subscriptionId", fields: [subscriptionId], references: [id], onDelete: Restrict)
+  paymentAttemptByFailedPaymentAttemptId PaymentAttempt @relation("PaymentGracePeriod_failedPaymentAttemptId", fields: [failedPaymentAttemptId], references: [id], onDelete: Restrict)
+
+  @@index([subscriptionId])
+}
+
+===== MODEL: KPIObservation =====
+model KPIObservation {
+  id                                        String                   @id @default(uuid()) @db.Uuid
+  assignmentId                              String                   @db.Uuid
+  definitionVersionId                       String                   @db.Uuid
+  targetId                                  String                   @db.Uuid
+  periodType                                KpiPeriodType
+  periodStart                               DateTime                 @db.Date
+  periodEnd                                 DateTime                 @db.Date
+  value                                     Decimal?                 @db.Decimal(20, 6)
+  calculationOutcome                        KpiCalculationOutcome
+  dataFreshness                             String                   @db.VarChar(24)
+  calculatedAt                              DateTime?                @db.Timestamptz(6)
+  configVersion                             String                   @db.VarChar(80)
+  kpiAssignmentByAssignmentId               KPIAssignment            @relation("KPIObservation_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
+  kpiDefinitionVersionByDefinitionVersionId KPIDefinitionVersion     @relation("KPIObservation_definitionVersionId", fields: [definitionVersionId], references: [id], onDelete: Restrict)
+  kpiTargetByTargetId                       KPITarget                @relation("KPIObservation_targetId", fields: [targetId], references: [id], onDelete: Restrict)
+  aiInsightObservationByObservationId       AIInsightObservation[]   @relation("AIInsightObservation_observationId")
+  kpiStatusByObservationId                  KPIStatus?               @relation("KPIStatus_observationId")
+  kpiBreachByObservationId                  KPIBreach[]              @relation("KPIBreach_observationId")
+  anomalyDetectionResultByObservationId     AnomalyDetectionResult[] @relation("AnomalyDetectionResult_observationId")
+  alertByObservationId                      Alert[]                  @relation("Alert_observationId")
+  commentByObservationId                    Comment[]                @relation("Comment_observationId")
+  evidenceByObservationId                   Evidence[]               @relation("Evidence_observationId")
+
+  @@index([assignmentId])
+  @@index([definitionVersionId])
+  @@index([targetId])
+}
+
+===== MODEL: KPIStatus =====
+model KPIStatus {
+  id                            String          @id @default(uuid()) @db.Uuid
+  assignmentId                  String          @db.Uuid
+  observationId                 String?         @unique @db.Uuid
+  targetId                      String          @db.Uuid
+  periodType                    KpiPeriodType
+  periodStart                   DateTime        @db.Date
+  periodEnd                     DateTime        @db.Date
+  status                        KpiStatusCode
+  configVersion                 String          @db.VarChar(80)
+  evaluatedAt                   DateTime        @db.Timestamptz(6)
+  kpiAssignmentByAssignmentId   KPIAssignment   @relation("KPIStatus_assignmentId", fields: [assignmentId], references: [id], onDelete: Restrict)
+  kpiObservationByObservationId KPIObservation? @relation("KPIStatus_observationId", fields: [observationId], references: [id], onDelete: Restrict)
+  kpiTargetByTargetId           KPITarget       @relation("KPIStatus_targetId", fields: [targetId], references: [id], onDelete: Restrict)
+
+  @@unique([assignmentId, periodType, periodStart, periodEnd])
+  @@index([assignmentId])
+  @@index([targetId])
+}
+
+===== MODEL: RoleAssignment =====
+model RoleAssignment {
+  id                                                     String                    @id @default(uuid()) @db.Uuid
+  userId                                                 String                    @db.Uuid
+  assignedByUserId                                       String?                   @db.Uuid
+  role                                                   CustomerRole
+  status                                                 String                    @db.VarChar(24)
+  effectiveFrom                                          DateTime                  @db.Timestamptz(6)
+  effectiveTo                                            DateTime?                 @db.Timestamptz(6)
+  reason                                                 String?                   @db.Text
+  userByUserId                                           User                      @relation("RoleAssignment_userId", fields: [userId], references: [id], onDelete: Restrict)
+  userByAssignedByUserId                                 User?                     @relation("RoleAssignment_assignedByUserId", fields: [assignedByUserId], references: [id], onDelete: Restrict)
+  roleAssignmentScopeByRoleAssignmentId                  RoleAssignmentScope[]     @relation("RoleAssignmentScope_roleAssignmentId")
+  adminCoverageAssignmentByAbsentAdminRoleAssignmentId   AdminCoverageAssignment[] @relation("AdminCoverageAssignment_absentAdminRoleAssignmentId")
+  adminCoverageAssignmentByCoveringAdminRoleAssignmentId AdminCoverageAssignment[] @relation("AdminCoverageAssignment_coveringAdminRoleAssignmentId")
+  dataSourceAccessGrantByGrantedByRoleAssignmentId       DataSourceAccessGrant[]   @relation("DataSourceAccessGrant_grantedByRoleAssignmentId")
+
+  @@index([userId])
+  @@index([assignedByUserId])
+}
+
+===== MODEL: TeamLeaderAssignment =====
+model TeamLeaderAssignment {
+  id                     String    @id @default(uuid()) @db.Uuid
+  teamId                 String    @db.Uuid
+  teamLeaderUserId       String    @db.Uuid
+  assignedByUserId       String?   @db.Uuid
+  startAt                DateTime  @db.Timestamptz(6)
+  endAt                  DateTime? @db.Timestamptz(6)
+  status                 String    @db.VarChar(24)
+  teamByTeamId           Team      @relation("TeamLeaderAssignment_teamId", fields: [teamId], references: [id], onDelete: Restrict)
+  userByTeamLeaderUserId User      @relation("TeamLeaderAssignment_teamLeaderUserId", fields: [teamLeaderUserId], references: [id], onDelete: Restrict)
+  userByAssignedByUserId User?     @relation("TeamLeaderAssignment_assignedByUserId", fields: [assignedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([teamId])
+  @@index([teamLeaderUserId])
+  @@index([assignedByUserId])
+}
+
+===== MODEL: TeamMembership =====
+model TeamMembership {
+  id                    String    @id @default(uuid()) @db.Uuid
+  teamId                String    @db.Uuid
+  memberUserId          String    @db.Uuid
+  createdByUserId       String?   @db.Uuid
+  startAt               DateTime  @db.Timestamptz(6)
+  endAt                 DateTime? @db.Timestamptz(6)
+  isPrimary             Boolean
+  status                String    @db.VarChar(24)
+  teamByTeamId          Team      @relation("TeamMembership_teamId", fields: [teamId], references: [id], onDelete: Restrict)
+  userByMemberUserId    User      @relation("TeamMembership_memberUserId", fields: [memberUserId], references: [id], onDelete: Restrict)
+  userByCreatedByUserId User?     @relation("TeamMembership_createdByUserId", fields: [createdByUserId], references: [id], onDelete: Restrict)
+
+  @@index([teamId])
+  @@index([memberUserId])
+  @@index([createdByUserId])
+}
+
+===== MODEL: Subscription =====
+model Subscription {
+  id                                     String                   @id @default(uuid()) @db.Uuid
+  tenantId                               String                   @db.Uuid
+  planVersionId                          String                   @db.Uuid
+  status                                 String                   @db.VarChar(24)
+  startedAt                              DateTime                 @db.Timestamptz(6)
+  trialStartedAt                         DateTime?                @db.Timestamptz(6)
+  trialEndsAt                            DateTime?                @db.Timestamptz(6)
+  periodStartsAt                         DateTime?                @db.Timestamptz(6)
+  periodEndsAt                           DateTime?                @db.Timestamptz(6)
+  cancelAtPeriodEnd                      Boolean
+  cancelledAt                            DateTime?                @db.Timestamptz(6)
+  endedAt                                DateTime?                @db.Timestamptz(6)
+  tenantByTenantId                       Tenant                   @relation("Subscription_tenantId", fields: [tenantId], references: [id], onDelete: Restrict)
+  planVersionByPlanVersionId             PlanVersion              @relation("Subscription_planVersionId", fields: [planVersionId], references: [id], onDelete: Restrict)
+  subscriptionChangeBySubscriptionId     SubscriptionChange[]     @relation("SubscriptionChange_subscriptionId")
+  paymentConsentBySubscriptionId         PaymentConsent[]         @relation("PaymentConsent_subscriptionId")
+  paymentMethodReferenceBySubscriptionId PaymentMethodReference[] @relation("PaymentMethodReference_subscriptionId")
+  paymentAttemptBySubscriptionId         PaymentAttempt[]         @relation("PaymentAttempt_subscriptionId")
+  paymentGracePeriodBySubscriptionId     PaymentGracePeriod[]     @relation("PaymentGracePeriod_subscriptionId")
+  paymentProviderEventBySubscriptionId   PaymentProviderEvent[]   @relation("PaymentProviderEvent_subscriptionId")
+
+  @@index([tenantId])
+  @@index([planVersionId])
+}
+

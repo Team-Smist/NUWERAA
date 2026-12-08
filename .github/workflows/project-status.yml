@@ -8,7 +8,10 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - 'docs/project-control/**'
+      - 'docs/project-control/CURRENT_PROJECT_STATE.md'
+      - 'docs/project-control/MEMBER_PROGRESS.md'
+      - 'docs/project-control/MILESTONE_STATUS.md'
+      - 'docs/project-control/STATUS_UPDATE_RULES.md'
   issues:
     types: [opened, edited, closed, reopened, assigned, unassigned, labeled, unlabeled]
   issue_comment:
