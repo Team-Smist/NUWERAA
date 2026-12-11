@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 0f953b54a665405c199abbac5fad96ad93ee90e85bc1c2a5442319ed223257fd -->
-<!-- generated-at: 2026-12-11T19:02:07.834Z -->
+<!-- data-fingerprint: 6249f7a11412b67a788c8c02d83420e5b9ae95ab2a0d0f7223b898c6fc9e4ffe -->
+<!-- generated-at: 2026-12-11T21:24:43.313Z -->
 <!-- source-main-commit: de68f418849c0f953b0d56af8e810b1768fa5c99 -->
 
-- **Generated at:** 2026-12-11T19:02:07.834Z
+- **Generated at:** 2026-12-11T21:24:43.313Z
 - **Source main commit:** [de68f418849c0f953b0d56af8e810b1768fa5c99](https://github.com/Team-Smist/NUWERAA/commit/de68f418849c0f953b0d56af8e810b1768fa5c99)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-11 21:24:28 UTC |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | feat/member-05-incident-operations | 2026-12-11 19:01:54 UTC |
 | [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | MERGED | feat/member-05-incident-operations | 2026-12-11 17:36:45 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-09 09:15:48 UTC |
@@ -41,7 +42,6 @@
 | [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | MERGED | docs/database-first-migration-dispositions | 2026-12-02 20:02:29 UTC |
 | [#63 docs(database): correct ownership decision ID collisions](https://github.com/Team-Smist/NUWERAA/pull/63) | MERGED | docs/fix-ownership-decision-ids-2026-12-03 | 2026-12-02 19:19:49 UTC |
 | [#61 chore(prisma): finalize canonical schema baseline declaration](https://github.com/Team-Smist/NUWERAA/pull/61) | MERGED | chore/finalize-canonical-prisma-schema-baseline | 2026-12-02 19:15:32 UTC |
-| [#62 docs(database): record approved ownership integrity decisions and execution handover](https://github.com/Team-Smist/NUWERAA/pull/62) | MERGED | docs/ownership-integrity-decisions-2026-12-03 | 2026-12-02 19:14:16 UTC |
 
 ## Owner update protocol
 
