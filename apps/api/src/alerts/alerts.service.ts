@@ -79,6 +79,9 @@ export class AlertsService {
 
     const assignmentFilter = {
       organizationId: actor.organizationId,
+      organizationByOrganizationId: {
+        is: { tenantId: actor.tenantId },
+      },
       ...scope,
     };
 
