@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { AiModule } from "./ai/ai.module";
+import { AlertsModule } from "./alerts/alerts.module";
 import { AuthModule } from "./auth/auth.module";
 import { HealthModule } from "./health/health.module";
 import { KpiModule } from "./kpi/kpi.module";
@@ -13,6 +14,7 @@ import { WorkerModule } from "./worker/worker.module";
     WorkerModule,
     HealthModule,
     AuthModule,
+    AlertsModule,
     AiModule,
     KpiModule,
     PlatformOperationsModule,

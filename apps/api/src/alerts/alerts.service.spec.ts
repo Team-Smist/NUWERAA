@@ -1,0 +1,233 @@
+import { AlertLifecycleError } from "@nuweraa/shared";
+import { AlertsService } from "./alerts.service";
+import { AuthHttpException } from "../auth/auth.exception";
+
+describe("AlertsService", () => {
+  const actor = {
+    domain: "CUSTOMER" as const,
+    actorId: "11111111-1111-4111-8111-111111111111",
+    tenantId: "22222222-2222-4222-8222-222222222222",
+    organizationId: "33333333-3333-4333-8333-333333333333",
+    role: "TEAM_LEADER" as const,
+    permissionCodes: ["VIEW", "UPDATE"] as const,
+    organizationUnitScopeIds: ["44444444-4444-4444-8444-444444444444"],
+    teamScopeIds: ["55555555-5555-4555-8555-555555555555"],
+  };
+
+  const alertFixture = () => ({
+    id: "66666666-6666-4666-8666-666666666666",
+    lifecycleState: "OPEN",
+    createdAt: new Date("2026-12-01T00:00:00.000Z"),
+    acknowledgedAt: null,
+    resolvedAt: null,
+    resolutionReason: null,
+    escalationLevel: 0,
+    followUpRequired: true,
+    kpiAssignmentByAssignmentId: {
+      id: "77777777-7777-4777-8777-777777777777",
+      organizationId: actor.organizationId,
+      targetType: "TEAM",
+      targetOrganizationUnitId: actor.organizationUnitScopeIds[0],
+      targetTeamId: actor.teamScopeIds[0],
+      targetMemberUserId: null,
+      organizationByOrganizationId: {
+        tenantId: actor.tenantId,
+        tenantByTenantId: { lifecycleState: "ACTIVE" },
+      },
+      teamByTargetTeamId: { organizationUnitId: actor.organizationUnitScopeIds[0] },
+    },
+    kpiBreachByKpiBreachId: {
+      id: "88888888-8888-4888-8888-888888888888",
+      breachType: "CRITICAL",
+      detectedAt: new Date("2026-12-01T00:00:00.000Z"),
+      configVersion: "v1.0.0",
+    },
+    followUpRecordByAlertId: null,
+    rootCauseRecordByAlertId: null,
+  });
+
+  const createHarness = (overrides: {
+    row?: any;
+    updateCount?: number;
+  } = {}) => {
+    let row = overrides.row ?? alertFixture();
+    const tx = {
+      alert: {
+        findFirst: jest.fn(async () => row),
+        updateMany: jest.fn(async ({ data }: any) => {
+          if (overrides.updateCount === 0) return { count: 0 };
+          row = { ...row, ...data };
+          return { count: 1 };
+        }),
+      },
+    };
+    const prisma = {
+      alert: {
+        findMany: jest.fn(async () => [row]),
+        findFirst: jest.fn(async () => row),
+      },
+      $transaction: jest.fn(async (callback: (client: any) => Promise<unknown>) =>
+        callback(tx),
+      ),
+    };
+    const audit = { record: jest.fn(async () => undefined) };
+    return {
+      service: new AlertsService(prisma as any, audit as any),
+      prisma,
+      tx,
+      audit,
+      getRow: () => row,
+    };
+  };
+
+  it("scopes Team Leader inbox queries to the resolved team and organization", async () => {
+    const h = createHarness();
+    await h.service.listForActor(actor);
+    const query = h.prisma.alert.findMany.mock.calls[0][0];
+    expect(query.where.kpiAssignmentByAssignmentId.is.organizationId).toBe(
+      actor.organizationId,
+    );
+    expect(
+      query.where.kpiAssignmentByAssignmentId.is.targetTeamId.in,
+    ).toEqual([actor.teamScopeIds[0]]);
+    expect(query.take).toBe(100);
+  });
+
+  it("acknowledges an OPEN alert and writes the audit event in the same transaction", async () => {
+    const h = createHarness();
+    const result = await h.service.acknowledge(
+      alertFixture().id,
+      actor,
+      "99999999-9999-4999-8999-999999999999",
+    );
+    expect(result.lifecycleState).toBe("ACKNOWLEDGED");
+    expect(h.tx.alert.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: alertFixture().id, lifecycleState: "OPEN" },
+        data: expect.objectContaining({
+          lifecycleState: "ACKNOWLEDGED",
+          acknowledgedByUserId: actor.actorId,
+        }),
+      }),
+    );
+    expect(h.audit.record).toHaveBeenCalledTimes(1);
+    expect(h.audit.record.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        action: "ALERT_ACKNOWLEDGED",
+        outcome: "SUCCESS",
+        actorUserId: actor.actorId,
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+      }),
+    );
+    expect(h.audit.record.mock.calls[0][1]).toBe(h.tx);
+  });
+
+  it("rejects resolution until the persisted mandatory follow-up is COMPLETED", async () => {
+    const h = createHarness();
+    await expect(
+      h.service.resolve(alertFixture().id, "Investigated", actor),
+    ).rejects.toBeInstanceOf(AuthHttpException);
+    expect(h.tx.alert.updateMany).not.toHaveBeenCalled();
+    expect(h.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "ALERT_RESOLUTION_DENIED",
+        outcome: "DENIED",
+        reason: "FOLLOW_UP_INCOMPLETE",
+      }),
+    );
+  });
+
+  it("resolves an ACKNOWLEDGED alert only after a persisted completed follow-up", async () => {
+    const row = alertFixture();
+    row.lifecycleState = "ACKNOWLEDGED";
+    row.followUpRecordByAlertId = {
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      alertId: row.id,
+      updatedByUserId: actor.actorId,
+      status: "COMPLETED",
+      summary: "Corrective action completed",
+      requiredForResolution: true,
+      updatedAt: new Date("2026-12-02T00:00:00.000Z"),
+    };
+    const h = createHarness({ row });
+    const result = await h.service.resolve(row.id, "Verified corrective action", actor);
+    expect(result.lifecycleState).toBe("RESOLVED");
+    expect(result.resolutionReason).toBe("Verified corrective action");
+    expect(h.audit.record.mock.calls[0][0]).toEqual(
+      expect.objectContaining({
+        action: "ALERT_RESOLVED",
+        outcome: "SUCCESS",
+      }),
+    );
+  });
+
+  it("uses optimistic state matching to reject concurrent acknowledgement attempts", async () => {
+    const h = createHarness({ updateCount: 0 });
+    await expect(
+      h.service.acknowledge(alertFixture().id, actor),
+    ).rejects.toMatchObject({ errorCode: "ALERT_CONCURRENT_MODIFICATION" });
+    expect(h.audit.record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        outcome: "FAILED",
+        reason: "ALERT_CONCURRENT_MODIFICATION",
+      }),
+    );
+  });
+
+  it("does not expose alerts outside the resolved Member assignment", async () => {
+    const member = {
+      ...actor,
+      role: "MEMBER" as const,
+      teamScopeIds: [],
+    };
+    const h = createHarness();
+    await h.service.getForActor(alertFixture().id, member);
+    expect(h.prisma.alert.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          kpiAssignmentByAssignmentId: {
+            is: expect.objectContaining({
+              organizationId: member.organizationId,
+              targetMemberUserId: member.actorId,
+            }),
+          },
+        }),
+      }),
+    );
+  });
+
+  it("denies a Member resolution even when the alert is otherwise in scope", async () => {
+    const member = {
+      ...actor,
+      role: "MEMBER" as const,
+      permissionCodes: ["VIEW", "UPDATE"] as const,
+    };
+    const row = alertFixture();
+    row.lifecycleState = "ACKNOWLEDGED";
+    row.followUpRecordByAlertId = {
+      id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+      alertId: row.id,
+      updatedByUserId: actor.actorId,
+      status: "COMPLETED",
+      summary: "Done",
+      requiredForResolution: true,
+      updatedAt: new Date(),
+    };
+    row.kpiAssignmentByAssignmentId.targetMemberUserId = member.actorId;
+    const h = createHarness({ row });
+    await expect(
+      h.service.resolve(row.id, "No longer breached", member),
+    ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
+    expect(h.tx.alert.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when a customer actor context is incomplete", async () => {
+    const incomplete = { ...actor, tenantId: "", organizationId: "" };
+    const h = createHarness();
+    expect(await h.service.listForActor(incomplete)).toEqual([]);
+    await expect(
+      h.service.acknowledge(alertFixture().id, incomplete),
+    ).rejects.toMatchObject({ errorCode: "ALERT_NOT_FOUND" });
+  });
+});
