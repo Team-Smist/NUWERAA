@@ -50,10 +50,10 @@ describe("AlertsService", () => {
     row?: any;
     updateCount?: number;
   } = {}) => {
-    let row = overrides.row ?? alertFixture();
+    let row: any = overrides.row ?? alertFixture();
     const tx = {
       alert: {
-        findFirst: jest.fn(async () => row),
+        findFirst: jest.fn(async (_query: any) => row),
         updateMany: jest.fn(async ({ data }: any) => {
           if (overrides.updateCount === 0) return { count: 0 };
           row = { ...row, ...data };
@@ -63,14 +63,14 @@ describe("AlertsService", () => {
     };
     const prisma = {
       alert: {
-        findMany: jest.fn(async () => [row]),
-        findFirst: jest.fn(async () => row),
+        findMany: jest.fn(async (_query: any) => [row]),
+        findFirst: jest.fn(async (_query: any) => row),
       },
       $transaction: jest.fn(async (callback: (client: any) => Promise<unknown>) =>
         callback(tx),
       ),
     };
-    const audit = { record: jest.fn(async () => undefined) };
+    const audit = { record: jest.fn(async (_event: any, _tx?: any) => undefined) };
     return {
       service: new AlertsService(prisma as any, audit as any),
       prisma,
@@ -83,7 +83,7 @@ describe("AlertsService", () => {
   it("scopes Team Leader inbox queries to the resolved team and organization", async () => {
     const h = createHarness();
     await h.service.listForActor(actor);
-    const query = h.prisma.alert.findMany.mock.calls[0][0];
+    const query = h.prisma.alert.findMany.mock.calls[0]?.[0] as any;
     expect(query.where.kpiAssignmentByAssignmentId.is.organizationId).toBe(
       actor.organizationId,
     );
