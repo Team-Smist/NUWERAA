@@ -3,9 +3,11 @@ import {
   evaluateReadinessStatus,
   type ApiErrorBody,
   type AuthLoginResponseDto,
+  type CreatePlatformInvitationRequestDto,
   type DependencyHealthState,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
+  type InvitationCreatedResponseDto,
   type LogoutResponseDto,
   type MfaChallengeRequestDto,
   type MfaChallengeResponseDto,
@@ -15,6 +17,9 @@ import {
   type MfaVerifyEnrollmentResponseDto,
   type PlatformLoginRequestDto,
   type PlatformSessionResponseDto,
+  type RedeemAccountRecoveryRequestDto,
+  type RedeemInvitationRequestDto,
+  type RedeemInvitationResponseDto,
   type ResolvedPlatformActorContext,
 } from "@nuweraa/shared";
 
@@ -518,5 +523,52 @@ export function logoutPlatform(): Promise<LogoutResponseDto> {
       body: JSON.stringify({}),
     },
     "Platform sign-out failed.",
+  );
+}
+
+export function createPlatformInvitation(
+  dto: CreatePlatformInvitationRequestDto,
+): Promise<InvitationCreatedResponseDto> {
+  return requestJson<InvitationCreatedResponseDto>(
+    `/api/${API_VERSION}/auth/platform/invitations`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create platform operator invitation.",
+  );
+}
+
+export function redeemPlatformInvitation(
+  dto: RedeemInvitationRequestDto,
+): Promise<RedeemInvitationResponseDto> {
+  return requestJson<RedeemInvitationResponseDto>(
+    `/api/${API_VERSION}/auth/platform/invitations/redeem`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to redeem platform operator invitation.",
+  );
+}
+
+export function redeemPlatformRecovery(
+  dto: RedeemAccountRecoveryRequestDto,
+): Promise<AuthLoginResponseDto> {
+  return requestJson<AuthLoginResponseDto>(
+    `/api/${API_VERSION}/auth/platform/recovery/redeem`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to redeem platform recovery token.",
+  );
+}
+
+export function isSessionInvalidationErrorCode(code: string): boolean {
+  return (
+    code === "SESSION_EXPIRED" ||
+    code === "SESSION_REVOKED" ||
+    code === "AUTH_REQUIRED"
   );
 }

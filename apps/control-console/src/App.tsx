@@ -5,12 +5,14 @@ import {
   fetchRuntimeHealth,
   logoutPlatform,
   probePlatformSession,
+  type ParsedApiError,
   type PlatformSessionProbeResult,
   type PlatformSessionView,
   type RuntimeHealthSnapshot,
 } from "./api";
 import { Icon } from "./components/Icons";
 import { PlatformAuthPanel } from "./components/PlatformAuthPanel";
+import { PlatformOperatorsPanel } from "./components/PlatformOperatorsPanel";
 import {
   overallHealthBadgeMeta,
   RuntimeHealthPanel,
@@ -134,6 +136,15 @@ export function App(): JSX.Element {
     setNotice(
       "Tenant creation is not submitted. Phase B tenant-provisioning API integration awaits handover gates.",
     );
+  }
+
+  function handleSessionInvalidated(err: ParsedApiError): void {
+    setActive("overview");
+    setMobileNavOpen(false);
+    setSessionState({
+      status: "unauthenticated",
+      error: err,
+    });
   }
 
   async function handleSignOut(): Promise<void> {
@@ -461,6 +472,13 @@ export function App(): JSX.Element {
             />
           )}
 
+          {resolvedSection === "operators" && actor && (
+            <PlatformOperatorsPanel
+              actor={actor}
+              onSessionInvalidated={handleSessionInvalidated}
+            />
+          )}
+
           {resolvedSection === "audit" && actor && (
             <Placeholder
               title="Audit events are not connected"
@@ -766,10 +784,27 @@ function Overview({
                 <h2>Server-Resolved Platform Operator Context</h2>
                 <p>
                   Derived strictly from{" "}
-                  <code>GET /api/v1/auth/platform/session</code>
+                  <code>GET /api/v1/auth/platform/session</code> · Session
+                  expires{" "}
+                  <strong data-testid="platform-session-expires">
+                    {new Date(
+                      authenticatedSession.sessionExpiresAt,
+                    ).toLocaleString()}
+                  </strong>
                 </p>
               </div>
-              <span className="status-pill tone-ready">MFA VERIFIED</span>
+              <div className="toolbar-actions">
+                <span className="status-pill tone-ready">MFA VERIFIED</span>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={() => void onRefreshSession()}
+                  data-testid="verify-platform-session-button"
+                >
+                  <Icon name="refresh" />
+                  <span>Verify session</span>
+                </button>
+              </div>
             </div>
             <div className="health-grid">
               <article className="health-tile">
@@ -796,7 +831,7 @@ function Overview({
                 <strong>{authenticatedSession.actor.scopeType}</strong>
                 <small>
                   {authenticatedSession.actor.scopeType === "TENANT"
-                    ? `${authenticatedSession.actor.tenantScopeIds.length} scoped tenant(s)`
+                    ? `Tenants: ${authenticatedSession.actor.tenantScopeIds.join(", ") || "none"}`
                     : "Platform-wide scope"}
                 </small>
               </article>

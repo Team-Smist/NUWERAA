@@ -6,6 +6,7 @@ export type Section =
   | "tenants"
   | "subscriptions"
   | "organizations"
+  | "operators"
   | "audit"
   | "health"
   | "support";
@@ -59,6 +60,16 @@ export const ALL_PLATFORM_NAV: readonly PlatformNavItem[] = [
     title: "Organization directory",
     description:
       "Explore organizations provisioned under platform tenants. Organization access follows the approved platform scope contract.",
+    requiresAuth: true,
+  },
+  {
+    id: "operators",
+    label: "Platform operators",
+    group: "GOVERNANCE",
+    eyebrow: "GOVERNANCE / IDENTITY & ACCESS",
+    title: "Platform operators & invitations",
+    description:
+      "Issue 24-hour single-use invitations for Platform Super Admin, Support Agent, and Operations Agent accounts via Member 02's platform auth contract.",
     requiresAuth: true,
   },
   {
@@ -132,6 +143,11 @@ export function isSectionAllowedForOperator(
     case "organizations":
       return (
         actor.role === "PLATFORM_SUPER_ADMIN" && hasPermission(perms, "VIEW")
+      );
+    case "operators":
+      return (
+        actor.role === "PLATFORM_SUPER_ADMIN" &&
+        hasPermission(perms, "ADMINISTER")
       );
     case "audit":
       return (

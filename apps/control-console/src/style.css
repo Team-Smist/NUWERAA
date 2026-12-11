@@ -56,3 +56,20 @@
 .spin-icon{animation:nuweraa-spin 1s linear infinite}
 @keyframes nuweraa-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 @media(max-width:760px){.health-timestamps{grid-template-columns:1fr}}
+
+/* Demo 03 Platform Operator Auth Tabs, Invitations & Session Expiry */
+.auth-mode-tabs{display:flex;gap:8px;padding:12px 20px;border-bottom:1px solid #edf0f2;background:#f8fafb;flex-wrap:wrap}
+.auth-mode-tab{padding:7px 12px;border:1px solid #dfe6ea;border-radius:6px;background:#fff;color:#4f6473;font-size:10px;font-weight:750}
+.auth-mode-tab-active{border-color:#153d57;background:#153d57;color:#fff}
+.session-expired-banner{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px;padding:13px 15px;border:1px solid #e5d2a7;border-radius:8px;background:#fbf6e9;color:#785317;font-size:11px}
+.session-expired-banner svg{width:16px;height:16px;flex:none;margin-top:2px}
+.session-expired-banner p{margin:4px 0 0;line-height:1.5}
+.operators-stack{display:flex;flex-direction:column;gap:16px}
+.invite-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.invite-success-banner{margin-bottom:16px;padding:13px 15px;border:1px solid #bfe2cc;border-radius:8px;background:#eef8f2;color:#1b6d3c;font-size:11px}
+.invite-success-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.invite-success-header svg{width:15px;height:15px;flex:none}
+.invite-success-banner p{margin:4px 0 0;line-height:1.5}
+.invite-meta{font-size:10px;opacity:.9}
+.role-matrix-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:17px 20px}
+@media(max-width:760px){.invite-form-grid,.role-matrix-grid{grid-template-columns:1fr}}

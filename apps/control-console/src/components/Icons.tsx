@@ -7,6 +7,8 @@ const ICON_PATHS: Record<string, string> = {
   subscriptions: "M3 7h18 M5 7V5h14v2 M5 7v12h14V7 M8 11h4 M8 15h8",
   organizations:
     "M3 21h18 M5 21V5h14v16 M9 9h2 M13 9h2 M9 13h2 M13 13h2 M10 21v-4h4v4",
+  operators:
+    "M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M23 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75",
   audit: "M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5",
   health: "M3 12h4l3-8 4 16 3-8h4",
   support: "M4 5h16v12H8l-4 4z M8 9h8 M8 13h5",
