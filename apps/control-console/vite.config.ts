@@ -8,7 +8,17 @@ export default defineConfig({
     include: ["@nuweraa/shared"],
   },
   plugins: [react()],
-  server: { host: "127.0.0.1", port: 5174, strictPort: true },
+  server: {
+    host: "127.0.0.1",
+    port: 5174,
+    strictPort: true,
+    proxy: {
+      "/api": {
+        target: process.env.VITE_API_PROXY_TARGET ?? "http://127.0.0.1:3000",
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     // The shared workspace package is a local CommonJS package outside node_modules.
     // Include it explicitly so Rollup converts its named exports for the browser bundles.

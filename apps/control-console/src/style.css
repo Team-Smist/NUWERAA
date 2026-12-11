@@ -2,3 +2,57 @@
 
 /* Tenant invitation and subscription workspace additions */
 .form-section-heading{margin:24px 0 8px;padding-top:17px;border-top:1px solid #edf0f2;color:#347e91;font-size:9px;font-weight:850;letter-spacing:.13em;text-transform:uppercase}.field-help{display:block;margin-top:7px;color:#87949d;font-size:9px;font-weight:400;line-height:1.55}.secondary-contract-note{margin-top:16px}.subscription-summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-bottom:17px}.subscription-surface,.plan-config-surface{margin-top:2px}.subscription-guidance{padding:16px 20px;border-bottom:1px solid #edf0f2;background:#fbfcfc}.subscription-guidance strong{color:#29465a;font-size:11px}.subscription-guidance p,.plan-config-copy p{max-width:850px;margin:6px 0 0;color:#83919b;font-size:10px;line-height:1.65}.plan-config-surface{margin-top:16px}.plan-config-copy{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 20px}.plan-config-copy .secondary-button{flex:none}.plan-config-copy .secondary-button:disabled{cursor:not-allowed;opacity:.5}@media(max-width:760px){.subscription-summary-grid{grid-template-columns:1fr}.plan-config-copy{align-items:flex-start;flex-direction:column}}
+
+/* Demo 01 Live Runtime Health & PlatformOperator Auth additions */
+.toolbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.topbar-health-pill,.status-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;border:1px solid #dfe6ea;font-size:10px;font-weight:750;background:#fff;color:#485e6e;white-space:nowrap}
+.topbar-health-pill{cursor:pointer}
+.status-indicator-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.tone-ready{background:#eef8f2;border-color:#bfe2cc;color:#1b6d3c}
+.tone-degraded{background:#fbf6e9;border-color:#e5d2a7;color:#8a621c}
+.tone-unavailable{background:#fdf1f1;border-color:#ecc1c1;color:#9c2b2b}
+.tone-neutral{background:#f1f5f7;border-color:#d7e1e7;color:#4f6473}
+.dot-ready{background:#2d9d5c}
+.dot-degraded{background:#d49b38}
+.dot-unavailable{background:#c93d3d}
+.health-tile.tone-ready{border-color:#bfe2cc;background:#f7fcf9}
+.health-tile.tone-degraded{border-color:#e5d2a7;background:#fdfaf2}
+.health-tile.tone-unavailable{border-color:#ecc1c1;background:#fef8f8}
+.health-tile-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dep-pill{font-style:normal;font-size:9px;font-weight:800;padding:2px 7px;border-radius:999px;border:1px solid currentColor}
+.health-failure-box{margin:0 20px 16px;padding:13px 15px;border-radius:8px;border:1px solid}
+.failure-box-header{display:flex;align-items:center;gap:8px;font-size:11px;margin-bottom:6px}
+.failure-box-header svg{width:15px;height:15px;flex:none}
+.health-failure-box ul{margin:0;padding-left:18px;font-size:10px;line-height:1.6}
+.health-timestamps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px 20px;border-top:1px solid #edf0f2;background:#fafbfc}
+.timestamp-item span{display:block;color:#7e8e99;font-size:9px;text-transform:uppercase;letter-spacing:.08em}
+.timestamp-item strong{display:block;margin-top:4px;color:#1e3a50;font-size:11px}
+.overview-stack{display:flex;flex-direction:column;gap:16px;margin-bottom:17px}
+.health-page-stack{display:flex;flex-direction:column;gap:16px}
+.platform-auth-body{padding:20px}
+.auth-intro{margin:0 0 12px;color:#526878;font-size:11px;line-height:1.6}
+.auth-form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.auth-mode-switch{margin-top:8px}
+.text-button{border:0;background:transparent;color:#276d82;font-size:10px;font-weight:700;padding:0;text-decoration:underline}
+.api-error-banner{margin-bottom:16px;padding:13px 15px;border:1px solid #ecc1c1;border-radius:8px;background:#fdf1f1;color:#872222;font-size:11px}
+.api-error-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.api-error-header svg{width:15px;height:15px;flex:none}
+.api-error-banner p{margin:4px 0 0;line-height:1.5}
+.api-error-hint{color:#6e2424;font-weight:600}
+.api-error-trace{font-size:10px;opacity:.85}
+.http-code-tag{margin-left:auto;padding:2px 6px;border-radius:4px;background:#f7dada;font-size:9px;font-weight:800}
+.mfa-secret-box{padding:12px;border:1px solid #dfe6ea;border-radius:8px;background:#f8fafb;margin-bottom:14px}
+.mfa-secret-row{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#586e7d;margin-bottom:6px}
+.mfa-manual-key,.otpauth-uri{display:block;word-break:break-all;font-size:11px;color:#14344d}
+.otpauth-details{margin-top:8px;font-size:10px;color:#586e7d}
+.recovery-codes-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.recovery-code-chip{padding:7px 10px;border:1px solid #dfe6ea;border-radius:6px;background:#f8fafb;font-size:11px;text-align:center}
+.operator-session-actions{display:flex;align-items:center;gap:10px}
+.operator-role-chip{padding:5px 10px;border-radius:999px;background:#eef4f5;border:1px solid #cde0e5;color:#174557;font-size:10px;font-weight:750}
+.topbar-logout-button{min-height:32px;padding:0 11px;font-size:10px}
+.topbar-logout-button svg,.secondary-button svg{width:14px;height:14px}
+.locked-nav-note{display:flex;gap:8px;margin:6px 10px 0;padding:10px;border:1px dashed #3d5d75;border-radius:8px;color:#9bb2c2;font-size:10px;line-height:1.5}
+.locked-nav-note svg{width:14px;height:14px;flex:none;margin-top:2px}
+.spin-icon{animation:nuweraa-spin 1s linear infinite}
+@keyframes nuweraa-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media(max-width:760px){.health-timestamps{grid-template-columns:1fr}}
