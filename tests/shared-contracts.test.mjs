@@ -65,6 +65,14 @@ import {
   PLATFORM_OPERATIONAL_ACTIONS,
   isAllowlistedPlatformOperationalAction,
   isPlatformOperationalActionAllowed,
+  OPERATIONAL_INCIDENT_SERVICES,
+  OPERATIONAL_INCIDENT_SEVERITIES,
+  OPERATIONAL_INCIDENT_ACTIONS,
+  isAllowlistedIncidentService,
+  isValidIncidentSeverity,
+  isAllowlistedIncidentAction,
+  isPlatformIncidentMutationAllowed,
+  canTransitionOperationalIncident,
   ANOMALY_DETECTION_POLICY,
   sanitizeAiContextPayload,
   validateAdvisoryAiResponse,
@@ -934,4 +942,25 @@ test("operations: allowlisted platform operational actions enforce D-034 role bo
     assert.equal(isPlatformOperationalActionAllowed("OPERATIONS_AGENT", action), true);
     assert.equal(isPlatformOperationalActionAllowed("SUPPORT_AGENT", action), false);
   }
+});
+
+test("operations: operational incident lifecycle, service/action allowlists, and D-034 role boundaries", () => {
+  assert.equal(isAllowlistedIncidentService("worker"), true);
+  assert.equal(isAllowlistedIncidentService("custom-sql"), false);
+  assert.equal(isValidIncidentSeverity("CRITICAL"), true);
+  assert.equal(isValidIncidentSeverity("SEV99"), false);
+  assert.equal(isAllowlistedIncidentAction("ACKNOWLEDGE"), true);
+  assert.equal(isAllowlistedIncidentAction("DELETE_INCIDENT"), false);
+
+  assert.equal(isPlatformIncidentMutationAllowed("PLATFORM_SUPER_ADMIN"), true);
+  assert.equal(isPlatformIncidentMutationAllowed("OPERATIONS_AGENT"), true);
+  assert.equal(isPlatformIncidentMutationAllowed("SUPPORT_AGENT"), false);
+
+  assert.equal(canTransitionOperationalIncident("OPEN", "ACKNOWLEDGE"), true);
+  assert.equal(canTransitionOperationalIncident("OPEN", "RESOLVE"), true);
+  assert.equal(canTransitionOperationalIncident("ACKNOWLEDGED", "ACKNOWLEDGE"), false);
+  assert.equal(canTransitionOperationalIncident("ACKNOWLEDGED", "RESOLVE"), true);
+  assert.equal(canTransitionOperationalIncident("RESOLVED", "ACKNOWLEDGE"), false);
+  assert.equal(canTransitionOperationalIncident("RESOLVED", "RESOLVE"), false);
+  assert.equal(canTransitionOperationalIncident("RESOLVED", "ADD_NOTE"), true);
 });
