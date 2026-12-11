@@ -145,3 +145,157 @@ export interface PlatformOperationalActionResponseDto {
   readonly auditRecorded: true;
   readonly workerRuntime: WorkerRuntimeSnapshotDto;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Operational Incident & Advisory Triage Contracts (`DEMO_14`, `D-034`, `D-049`) */
+/* -------------------------------------------------------------------------- */
+
+export const OPERATIONAL_INCIDENT_SERVICES = [
+  "api",
+  "database",
+  "worker",
+  "scheduler",
+  "ai-adapter",
+] as const;
+export type OperationalIncidentService =
+  (typeof OPERATIONAL_INCIDENT_SERVICES)[number];
+
+export const OPERATIONAL_INCIDENT_SEVERITIES = [
+  "LOW",
+  "MEDIUM",
+  "HIGH",
+  "CRITICAL",
+] as const;
+export type OperationalIncidentSeverity =
+  (typeof OPERATIONAL_INCIDENT_SEVERITIES)[number];
+
+export const OPERATIONAL_INCIDENT_STATUSES = [
+  "OPEN",
+  "ACKNOWLEDGED",
+  "RESOLVED",
+] as const;
+export type OperationalIncidentStatus =
+  (typeof OPERATIONAL_INCIDENT_STATUSES)[number];
+
+export const OPERATIONAL_INCIDENT_ACTIONS = [
+  "ACKNOWLEDGE",
+  "ADD_NOTE",
+  "RESOLVE",
+] as const;
+export type OperationalIncidentAction =
+  (typeof OPERATIONAL_INCIDENT_ACTIONS)[number];
+
+export const OPERATIONAL_INCIDENT_UPDATE_TYPES = [
+  "OPENED",
+  "ACKNOWLEDGED",
+  "NOTE",
+  "RESOLVED",
+] as const;
+export type OperationalIncidentUpdateType =
+  (typeof OPERATIONAL_INCIDENT_UPDATE_TYPES)[number];
+
+export const PLATFORM_ROLE_INCIDENT_MUTATION_ALLOWLIST: Readonly<
+  Record<PlatformRole, boolean>
+> = {
+  PLATFORM_SUPER_ADMIN: true,
+  OPERATIONS_AGENT: true,
+  SUPPORT_AGENT: false,
+};
+
+export function isAllowlistedIncidentService(
+  value: unknown,
+): value is OperationalIncidentService {
+  return (
+    typeof value === "string" &&
+    (OPERATIONAL_INCIDENT_SERVICES as readonly string[]).includes(value)
+  );
+}
+
+export function isValidIncidentSeverity(
+  value: unknown,
+): value is OperationalIncidentSeverity {
+  return (
+    typeof value === "string" &&
+    (OPERATIONAL_INCIDENT_SEVERITIES as readonly string[]).includes(value)
+  );
+}
+
+export function isAllowlistedIncidentAction(
+  value: unknown,
+): value is OperationalIncidentAction {
+  return (
+    typeof value === "string" &&
+    (OPERATIONAL_INCIDENT_ACTIONS as readonly string[]).includes(value)
+  );
+}
+
+export function isPlatformIncidentMutationAllowed(role: PlatformRole): boolean {
+  return PLATFORM_ROLE_INCIDENT_MUTATION_ALLOWLIST[role] === true;
+}
+
+export function canTransitionOperationalIncident(
+  currentStatus: OperationalIncidentStatus,
+  action: OperationalIncidentAction,
+): boolean {
+  switch (currentStatus) {
+    case "OPEN":
+      return true;
+    case "ACKNOWLEDGED":
+      return action === "ADD_NOTE" || action === "RESOLVE";
+    case "RESOLVED":
+      return action === "ADD_NOTE";
+    default:
+      return false;
+  }
+}
+
+export interface IncidentUpdateViewDto {
+  readonly id: string;
+  readonly incidentId: string;
+  readonly authorOperatorId: string;
+  readonly authorLabel: string;
+  readonly updateType: OperationalIncidentUpdateType;
+  readonly note: string;
+  readonly createdAt: string;
+}
+
+export interface OperationalIncidentViewDto {
+  readonly id: string;
+  readonly serviceName: OperationalIncidentService;
+  readonly severity: OperationalIncidentSeverity;
+  readonly status: OperationalIncidentStatus;
+  readonly title: string;
+  readonly openedAt: string;
+  readonly resolvedAt: string | null;
+  readonly acknowledgedByOperatorId: string | null;
+  readonly resolvedByOperatorId: string | null;
+  readonly updates: readonly IncidentUpdateViewDto[];
+}
+
+export interface OperationalIncidentListResponseDto {
+  readonly checkedAt: string;
+  readonly items: readonly OperationalIncidentViewDto[];
+}
+
+export interface CreateOperationalIncidentRequestDto {
+  readonly serviceName: OperationalIncidentService;
+  readonly severity: OperationalIncidentSeverity;
+  readonly title: string;
+  readonly note: string;
+}
+
+export interface ExecuteOperationalIncidentActionRequestDto {
+  readonly action: OperationalIncidentAction;
+  readonly note: string;
+}
+
+export interface OperationalIncidentAdvisoryResponseDto {
+  readonly incidentId: string;
+  readonly advisoryOnly: true;
+  readonly isFallback: boolean;
+  readonly summary: string;
+  readonly recommendedNextChecks: readonly string[];
+  readonly limitations: readonly string[];
+  readonly providerModel: string;
+  readonly generatedAt: string;
+}
