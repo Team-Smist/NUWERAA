@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 7c12f813a6d3500a4571861b84fcd0c37665db9fa5ec6bfc0cd1f610c42c4361 -->
-<!-- generated-at: 2026-12-11T17:13:16.364Z -->
+<!-- data-fingerprint: f00451228c2fd3e0a99cc63f70c4dae64b174f1a9fed2efeafe33f27e96948e1 -->
+<!-- generated-at: 2026-12-11T17:35:26.641Z -->
 <!-- source-main-commit: 851c6235df10b536eb1af4b8c56192c441ecc6bd -->
 
-- **Generated at:** 2026-12-11T17:13:16.364Z
+- **Generated at:** 2026-12-11T17:35:26.641Z
 - **Source main commit:** [851c6235df10b536eb1af4b8c56192c441ecc6bd](https://github.com/Team-Smist/NUWERAA/commit/851c6235df10b536eb1af4b8c56192c441ecc6bd)
 - **Source commit date:** 2026-12-11 17:11:57 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | OPEN | No | 2026-12-11 17:35:09 UTC | [ba0a7b443c1f](https://github.com/Team-Smist/NUWERAA/commit/ba0a7b443c1fcc5dca5dc2df5aadd92aa2ab88f7) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-09 09:15:48 UTC | — |
 | [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | CLOSED | Yes — 2026-12-08 15:59:05 UTC | 2026-12-08 15:59:52 UTC | [f159e623815f](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d) |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | No | 2026-12-06 11:48:20 UTC | — |
@@ -56,7 +57,6 @@
 | [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED (draft) | No | 2026-12-03 11:06:32 UTC | [907ec34cc77f](https://github.com/Team-Smist/NUWERAA/commit/907ec34cc77f9b9dca8869446116629124c86366) |
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | CLOSED | Yes — 2026-12-02 16:57:51 UTC | 2026-12-03 05:51:20 UTC | [44809ccdd79c](https://github.com/Team-Smist/NUWERAA/commit/44809ccdd79c51e633cd641c4e1b69bb134a0a7a) |
 | [#68 docs(database): record AuditEvent PostgreSQL verification and fix disposable DB guard](https://github.com/Team-Smist/NUWERAA/pull/68) | CLOSED | Yes — 2026-12-02 21:12:51 UTC | 2026-12-02 21:20:41 UTC | [128e764b44e3](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8) |
-| [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | CLOSED | Yes — 2026-12-02 20:34:55 UTC | 2026-12-02 20:34:55 UTC | [98fb6ccf5c52](https://github.com/Team-Smist/NUWERAA/commit/98fb6ccf5c52b93706bbb314a6144db46a871c24) |
 
 ## Interpretation rules
 
