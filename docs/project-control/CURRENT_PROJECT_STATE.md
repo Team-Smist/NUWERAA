@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 9dc5bec161e5e72dae95ec2c2d85a5596b9235b174b403ef666157d774944c65 -->
-<!-- generated-at: 2026-12-11T17:35:43.942Z -->
-<!-- source-main-commit: 851c6235df10b536eb1af4b8c56192c441ecc6bd -->
+<!-- data-fingerprint: ec121d9e623c0dbcba4a96b430c19a479fe1c7e6557e6ab3465f3a1425f7bdff -->
+<!-- generated-at: 2026-12-11T17:36:39.341Z -->
+<!-- source-main-commit: de68f418849c0f953b0d56af8e810b1768fa5c99 -->
 
-- **Generated at:** 2026-12-11T17:35:43.942Z
-- **Source main commit:** [851c6235df10b536eb1af4b8c56192c441ecc6bd](https://github.com/Team-Smist/NUWERAA/commit/851c6235df10b536eb1af4b8c56192c441ecc6bd)
-- **Source commit date:** 2026-12-11 17:11:57 UTC
+- **Generated at:** 2026-12-11T17:36:39.341Z
+- **Source main commit:** [de68f418849c0f953b0d56af8e810b1768fa5c99](https://github.com/Team-Smist/NUWERAA/commit/de68f418849c0f953b0d56af8e810b1768fa5c99)
+- **Source commit date:** 2026-12-11 17:36:25 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / failure
-- **Run:** [#180 (48833554319)](https://github.com/Team-Smist/NUWERAA/actions/runs/48833554319)
-- **Commit:** [851c6235df10b536eb1af4b8c56192c441ecc6bd](https://github.com/Team-Smist/NUWERAA/commit/851c6235df10b536eb1af4b8c56192c441ecc6bd)
-- **Updated:** 2026-12-11 17:13:03 UTC
+- **Workflow:** CI — queued / no conclusion
+- **Run:** [#182 (48838140535)](https://github.com/Team-Smist/NUWERAA/actions/runs/48838140535)
+- **Commit:** [de68f418849c0f953b0d56af8e810b1768fa5c99](https://github.com/Team-Smist/NUWERAA/commit/de68f418849c0f953b0d56af8e810b1768fa5c99)
+- **Updated:** 2026-12-11 17:36:29 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | OPEN | No | 2026-12-11 17:35:27 UTC | [ba0a7b443c1f](https://github.com/Team-Smist/NUWERAA/commit/ba0a7b443c1fcc5dca5dc2df5aadd92aa2ab88f7) |
+| [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | CLOSED | Yes — 2026-12-11 17:36:26 UTC | 2026-12-11 17:36:26 UTC | [de68f418849c](https://github.com/Team-Smist/NUWERAA/commit/de68f418849c0f953b0d56af8e810b1768fa5c99) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-09 09:15:48 UTC | — |
 | [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | CLOSED | Yes — 2026-12-08 15:59:05 UTC | 2026-12-08 15:59:52 UTC | [f159e623815f](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d) |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | No | 2026-12-06 11:48:20 UTC | — |
