@@ -1,31 +1,35 @@
 import { randomUUID } from "node:crypto";
 import {
   BadRequestException,
+  ForbiddenException,
   Inject,
   Injectable,
   Logger,
   Optional,
 } from "@nestjs/common";
 import {
+  AdvisoryAiStatusDto,
   AI_CAPABILITY_TYPES,
   AiCapabilityType,
   AiInsightRequestDto,
   AiInsightResponseDto,
   redactSensitiveString,
+  ResolvedCustomerActorContext,
   sanitizeAiContextPayload,
   validateAdvisoryAiResponse,
 } from "@nuweraa/shared";
+import {
+  AI_ADVISORY_PROVIDER,
+  AdvisoryAiProvider,
+} from "./ai-provider.interface";
+import {
+  FetchLike,
+  OpenAiAdvisoryProvider,
+} from "./openai-advisory.provider";
 
 export const AI_ADVISORY_OPTIONS = "NUWERAA_AI_ADVISORY_OPTIONS" as const;
 
-export type FetchLike = (
-  input: string,
-  init?: RequestInit,
-) => Promise<{
-  readonly ok: boolean;
-  readonly status: number;
-  text(): Promise<string>;
-}>;
+export type { FetchLike };
 
 export interface AiAdvisoryOptions {
   readonly apiKey?: string;
@@ -53,14 +57,6 @@ const CAPABILITY_FALLBACK_LABELS: Readonly<Record<AiCapabilityType, string>> = {
   HIERARCHY_DRAFT: "Organization Structure Draft Review",
 };
 
-function sanitizeLogText(error: unknown): string {
-  const raw = error instanceof Error ? error.message : String(error);
-  return redactSensitiveString(raw).replace(
-    /[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^\s"'<>]+/g,
-    "[REDACTED_URI]",
-  );
-}
-
 function parsePositiveInt(value: string | undefined, fallback: number): number {
   if (!value) return fallback;
   const parsed = Number(value);
@@ -69,24 +65,136 @@ function parsePositiveInt(value: string | undefined, fallback: number): number {
 
 /**
  * `D-049` & `D-11` Shared Bounded Advisory AI Adapter:
- * - Strictly enforces tenant & organization isolation (`tenantId`, `organizationId` mandatory).
+ * - Uses injectable `AdvisoryAiProvider` abstraction (`OpenAiAdvisoryProvider` default).
+ * - Enforces explicit authorization (`generateAuthorizedInsight`) + tenant & organization isolation.
  * - Scrubs secrets/credentials/tokens from context via `sanitizeAiContextPayload` before egress or fallback.
- * - Invokes configurable OpenAI chat completions endpoint ONLY when `OPENAI_API_KEY` is configured,
- *   guarded by `AbortController` timeout.
- * - Validates untrusted model JSON via `validateAdvisoryAiResponse` and degrades deterministically
- *   to `advisoryOnly: true, isFallback: true` whenever unconfigured, timed out, or malformed.
+ * - Enforces configurable timeout + strict `validateAdvisoryAiResponse` and deterministic fallback.
  */
 @Injectable()
 export class AiAdvisoryService {
   private readonly logger = new Logger(AiAdvisoryService.name);
   private readonly options?: AiAdvisoryOptions;
+  private readonly injectedProvider?: AdvisoryAiProvider;
 
   constructor(
     @Optional()
     @Inject(AI_ADVISORY_OPTIONS)
     options?: AiAdvisoryOptions,
+    @Optional()
+    @Inject(AI_ADVISORY_PROVIDER)
+    provider?: AdvisoryAiProvider,
   ) {
     this.options = options;
+    this.injectedProvider = provider;
+  }
+
+  private resolveProvider(): AdvisoryAiProvider {
+    if (this.injectedProvider) {
+      return this.injectedProvider;
+    }
+    return new OpenAiAdvisoryProvider({
+      apiKey: this.options?.apiKey,
+      endpoint: this.options?.endpoint,
+      model: this.options?.model,
+      fetchImpl: this.options?.fetchImpl,
+    });
+  }
+
+  private resolveModel(): string {
+    return (
+      this.options?.model ??
+      process.env.OPENAI_MODEL ??
+      "gpt-4o-mini"
+    ).trim();
+  }
+
+  private resolveTimeoutMs(): number {
+    return (
+      this.options?.timeoutMs ??
+      parsePositiveInt(process.env.OPENAI_TIMEOUT_MS, 8_000)
+    );
+  }
+
+  /**
+   * Returns safe, non-secret status metadata for Control Console AI-advisory visibility (`DEMO_14`).
+   */
+  public getAdvisoryStatus(): AdvisoryAiStatusDto {
+    const provider = this.resolveProvider();
+    return {
+      configured: provider.isConfigured(),
+      providerName: provider.providerName,
+      model: this.resolveModel(),
+      timeoutMs: this.resolveTimeoutMs(),
+      advisoryOnly: true,
+      fallbackMode: "DETERMINISTIC_FALLBACK",
+      capabilities: AI_CAPABILITY_TYPES,
+    };
+  }
+
+  /**
+   * Enforces explicit server-derived customer authorization before AI invocation (`D-033`, `D-042`, `D-049`, `D-11`).
+   */
+  public assertAuthorizedForAiInvocation(
+    actor: ResolvedCustomerActorContext,
+    request: Pick<AiInsightRequestDto, "tenantId" | "organizationId" | "actorUserId">,
+  ): void {
+    if (!actor || actor.domain !== "CUSTOMER") {
+      throw new ForbiddenException(
+        "Only authenticated customer actors may invoke advisory AI insights.",
+      );
+    }
+    if (actor.tenantLifecycleState === "DEACTIVATED") {
+      throw new ForbiddenException(
+        "Advisory AI is permanently disabled for deactivated tenants (D-042).",
+      );
+    }
+    if (actor.tenantLifecycleState === "SUSPENDED") {
+      throw new ForbiddenException(
+        "Advisory AI invocations are blocked while tenant is suspended (D-033).",
+      );
+    }
+    if (!actor.permissionCodes.includes("VIEW")) {
+      throw new ForbiddenException(
+        "Missing VIEW permission required for advisory AI invocation.",
+      );
+    }
+    if (request.tenantId && request.tenantId !== actor.tenantId) {
+      throw new ForbiddenException(
+        "Cross-tenant advisory AI request rejected.",
+      );
+    }
+    if (
+      request.organizationId &&
+      request.organizationId !== actor.organizationId
+    ) {
+      throw new ForbiddenException(
+        "Cross-organization advisory AI request rejected.",
+      );
+    }
+    if (request.actorUserId && request.actorUserId !== actor.actorId) {
+      throw new ForbiddenException(
+        "Actor identity mismatch in advisory AI request.",
+      );
+    }
+  }
+
+  public async generateAuthorizedInsight(
+    actor: ResolvedCustomerActorContext,
+    request: Omit<AiInsightRequestDto, "tenantId" | "organizationId" | "actorUserId"> &
+      Partial<Pick<AiInsightRequestDto, "tenantId" | "organizationId" | "actorUserId">>,
+  ): Promise<AiInsightResponseDto> {
+    this.assertAuthorizedForAiInvocation(actor, {
+      tenantId: request.tenantId ?? actor.tenantId,
+      organizationId: request.organizationId ?? actor.organizationId,
+      actorUserId: request.actorUserId ?? actor.actorId,
+    });
+
+    return this.generateInsight({
+      ...request,
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+      actorUserId: actor.actorId,
+    });
   }
 
   async generateInsight(
@@ -104,22 +212,11 @@ export class AiAdvisoryService {
       request.sanitizedContext ?? {},
     );
 
-    const apiKey = (
-      this.options?.apiKey ??
-      process.env.OPENAI_API_KEY ??
-      ""
-    ).trim();
-    const configuredModel = (
-      this.options?.model ??
-      process.env.OPENAI_MODEL ??
-      "gpt-4o-mini"
-    ).trim();
-    const endpoint = this.resolveEndpoint();
-    const timeoutMs =
-      this.options?.timeoutMs ??
-      parsePositiveInt(process.env.OPENAI_TIMEOUT_MS, 8_000);
+    const configuredModel = this.resolveModel();
+    const timeoutMs = this.resolveTimeoutMs();
+    const provider = this.resolveProvider();
 
-    if (!apiKey) {
+    if (!provider.isConfigured()) {
       return this.buildDeterministicFallback({
         tenantId,
         organizationId,
@@ -132,10 +229,18 @@ export class AiAdvisoryService {
       });
     }
 
-    const fetchFn: FetchLike | undefined =
-      this.options?.fetchImpl ?? (globalThis.fetch as FetchLike | undefined);
+    const providerResult = await provider.complete({
+      tenantId,
+      organizationId,
+      capability: request.capability,
+      scopedResourceIds: request.scopedResourceIds,
+      scrubbedContext,
+      model: configuredModel,
+      timeoutMs,
+      correlationId: request.correlationId,
+    });
 
-    if (typeof fetchFn !== "function") {
+    if (!providerResult.ok) {
       return this.buildDeterministicFallback({
         tenantId,
         organizationId,
@@ -143,100 +248,21 @@ export class AiAdvisoryService {
         scopedResourceIds: request.scopedResourceIds,
         scrubbedContext,
         promptVersion,
-        limitationReason:
-          "HTTP fetch runtime is unavailable; returning deterministic advisory summary.",
+        limitationReason: providerResult.limitationReason,
       });
     }
 
-    const controller = new AbortController();
-    const timeoutHandle = setTimeout(() => {
-      controller.abort();
-    }, timeoutMs);
-    timeoutHandle.unref?.();
-
-    try {
-      const response = await fetchFn(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model: configuredModel,
-          temperature: 0.2,
-          response_format: { type: "json_object" },
-          messages: [
-            {
-              role: "system",
-              content:
-                "You are NUWERAA's bounded advisory analytics assistant (D-049). " +
-                "Respond ONLY with a valid JSON object containing keys: " +
-                '{"summary": string, "highlights": string[], "confidenceNote": string, "limitations": string[]}. ' +
-                "All guidance is strictly advisory and never alters KPI truth, permissions, alerts, or lifecycle states.",
-            },
-            {
-              role: "user",
-              content: JSON.stringify({
-                capability: request.capability,
-                tenantId,
-                organizationId,
-                scopedResourceIds: request.scopedResourceIds,
-                context: scrubbedContext,
-              }),
-            },
-          ],
-        }),
-        signal: controller.signal,
-      });
-
-      if (!response.ok) {
-        this.logger.warn(
-          `Advisory AI provider returned HTTP ${response.status} for correlationId=${redactSensitiveString(request.correlationId)}`,
-        );
-        return this.buildDeterministicFallback({
-          tenantId,
-          organizationId,
-          capability: request.capability,
-          scopedResourceIds: request.scopedResourceIds,
-          scrubbedContext,
-          promptVersion,
-          limitationReason: `External AI provider returned HTTP ${response.status}; returning deterministic advisory fallback.`,
-        });
-      }
-
-      const rawBodyText = await response.text();
-      return this.parseAndValidateProviderPayload({
-        rawBodyText,
-        tenantId,
-        organizationId,
-        capability: request.capability,
-        scopedResourceIds: request.scopedResourceIds,
-        scrubbedContext,
-        configuredModel,
-        promptVersion,
-        correlationId: request.correlationId,
-      });
-    } catch (error: unknown) {
-      const isAbort =
-        (error instanceof Error && error.name === "AbortError") ||
-        controller.signal.aborted;
-      this.logger.warn(
-        `Advisory AI provider call degraded (${isAbort ? "timeout" : "error"}): ${sanitizeLogText(error)}`,
-      );
-      return this.buildDeterministicFallback({
-        tenantId,
-        organizationId,
-        capability: request.capability,
-        scopedResourceIds: request.scopedResourceIds,
-        scrubbedContext,
-        promptVersion,
-        limitationReason: isAbort
-          ? `External AI provider timed out after ${timeoutMs}ms; returning deterministic advisory fallback.`
-          : "External AI provider request failed; returning deterministic advisory fallback.",
-      });
-    } finally {
-      clearTimeout(timeoutHandle);
-    }
+    return this.parseAndValidateProviderPayload({
+      rawBodyText: providerResult.rawBodyText,
+      tenantId,
+      organizationId,
+      capability: request.capability,
+      scopedResourceIds: request.scopedResourceIds,
+      scrubbedContext,
+      configuredModel: providerResult.model ?? configuredModel,
+      promptVersion,
+      correlationId: request.correlationId,
+    });
   }
 
   private assertValidRequest(request: AiInsightRequestDto): void {
@@ -279,19 +305,6 @@ export class AiAdvisoryService {
         "scopedResourceIds must be an array of authorized resource identifiers.",
       );
     }
-  }
-
-  private resolveEndpoint(): string {
-    const raw = (
-      this.options?.endpoint ??
-      process.env.OPENAI_API_ENDPOINT ??
-      process.env.OPENAI_API_BASE_URL ??
-      "https://api.openai.com/v1/chat/completions"
-    ).trim();
-    if (raw.endsWith("/chat/completions")) {
-      return raw;
-    }
-    return `${raw.replace(/\/+$/, "")}/chat/completions`;
   }
 
   private parseAndValidateProviderPayload(params: {
@@ -393,8 +406,6 @@ export class AiAdvisoryService {
         ? redactSensitiveString(parsedContent.confidenceNote.trim())
         : undefined;
 
-    // Preserve any untrusted overrides on advisoryOnly / tenantId / organizationId / capability
-    // so validateAdvisoryAiResponse catches and rejects attempted scope or authority tampering!
     const candidate = {
       requestId: randomUUID(),
       tenantId:

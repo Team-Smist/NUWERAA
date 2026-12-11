@@ -16,6 +16,9 @@ import {
   type MfaVerifyEnrollmentRequestDto,
   type MfaVerifyEnrollmentResponseDto,
   type PlatformLoginRequestDto,
+  type PlatformOperationalActionRequestDto,
+  type PlatformOperationalActionResponseDto,
+  type PlatformRuntimeOverviewDto,
   type PlatformSessionResponseDto,
   type RedeemAccountRecoveryRequestDto,
   type RedeemInvitationRequestDto,
@@ -570,5 +573,33 @@ export function isSessionInvalidationErrorCode(code: string): boolean {
     code === "SESSION_EXPIRED" ||
     code === "SESSION_REVOKED" ||
     code === "AUTH_REQUIRED"
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Platform Operations Runtime & Allowlisted Actions (`/api/v1/platform/operations`) */
+/* -------------------------------------------------------------------------- */
+
+export function fetchPlatformRuntimeOverview(): Promise<PlatformRuntimeOverviewDto> {
+  return requestJson<PlatformRuntimeOverviewDto>(
+    `/api/${API_VERSION}/platform/operations/runtime`,
+    {
+      method: "GET",
+      cache: "no-store",
+    },
+    "Unable to load platform worker, scheduler, and AI status.",
+  );
+}
+
+export function executePlatformOperationalAction(
+  dto: PlatformOperationalActionRequestDto,
+): Promise<PlatformOperationalActionResponseDto> {
+  return requestJson<PlatformOperationalActionResponseDto>(
+    `/api/${API_VERSION}/platform/operations/actions`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to execute allowlisted operational action.",
   );
 }

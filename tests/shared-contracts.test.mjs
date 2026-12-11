@@ -62,6 +62,9 @@ import {
   // Operations & Advisory AI (D-09, D-11)
   DEPENDENCY_HEALTH_STATES,
   evaluateReadinessStatus,
+  PLATFORM_OPERATIONAL_ACTIONS,
+  isAllowlistedPlatformOperationalAction,
+  isPlatformOperationalActionAllowed,
   ANOMALY_DETECTION_POLICY,
   sanitizeAiContextPayload,
   validateAdvisoryAiResponse,
@@ -913,4 +916,22 @@ test("operations & ai: fail-closed readiness (D-09) and strictly advisory AI val
     ).valid,
     false,
   );
+});
+
+test("operations: allowlisted platform operational actions enforce D-034 role boundaries", () => {
+  assert.deepEqual(PLATFORM_OPERATIONAL_ACTIONS, [
+    "TRIGGER_WORKER_TICK",
+    "TRIGGER_SCHEDULER_TICK",
+    "RESTART_WORKER",
+    "RESTART_SCHEDULER",
+  ]);
+  assert.equal(isAllowlistedPlatformOperationalAction("TRIGGER_WORKER_TICK"), true);
+  assert.equal(isAllowlistedPlatformOperationalAction("DROP_DATABASE"), false);
+  assert.equal(isAllowlistedPlatformOperationalAction("RUN_SHELL"), false);
+
+  for (const action of PLATFORM_OPERATIONAL_ACTIONS) {
+    assert.equal(isPlatformOperationalActionAllowed("PLATFORM_SUPER_ADMIN", action), true);
+    assert.equal(isPlatformOperationalActionAllowed("OPERATIONS_AGENT", action), true);
+    assert.equal(isPlatformOperationalActionAllowed("SUPPORT_AGENT", action), false);
+  }
 });

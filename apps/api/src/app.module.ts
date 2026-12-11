@@ -3,6 +3,7 @@ import { AiModule } from "./ai/ai.module";
 import { AuthModule } from "./auth/auth.module";
 import { HealthModule } from "./health/health.module";
 import { KpiModule } from "./kpi/kpi.module";
+import { PlatformOperationsModule } from "./operations/platform-operations.module";
 import { PrismaModule } from "./prisma/prisma.module";
 import { WorkerModule } from "./worker/worker.module";
 
@@ -14,6 +15,7 @@ import { WorkerModule } from "./worker/worker.module";
     AuthModule,
     AiModule,
     KpiModule,
+    PlatformOperationsModule,
   ],
 })
 export class AppModule {}

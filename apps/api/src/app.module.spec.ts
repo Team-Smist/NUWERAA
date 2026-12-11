@@ -201,30 +201,39 @@ describe("AppModule Demo 01 Wiring (Health, Worker, Auth, AI, KPI)", () => {
     expect(upBody.failureReasons).toEqual([]);
   });
 
-  it("enforces NuweraaGlobalAuthGuard default-deny (401 AUTH_REQUIRED) on session endpoints while keeping health routes @Public()", async () => {
+  it("enforces NuweraaGlobalAuthGuard default-deny (401 AUTH_REQUIRED) on session and platform-operations endpoints while keeping health routes @Public()", async () => {
     const nestApp = await createTestApp();
 
-    const [liveRes, readyRes, platformSessionRes, customerSessionRes] =
-      await Promise.all([
-        invokeHttp(nestApp, "GET", "/api/v1/health/live"),
-        invokeHttp(nestApp, "GET", "/api/v1/health/ready"),
-        invokeHttp(nestApp, "GET", "/api/v1/auth/platform/session"),
-        invokeHttp(nestApp, "GET", "/api/v1/auth/customer/session"),
-      ]);
+    const [
+      liveRes,
+      readyRes,
+      platformSessionRes,
+      customerSessionRes,
+      platformOpsRuntimeRes,
+      platformOpsActionRes,
+    ] = await Promise.all([
+      invokeHttp(nestApp, "GET", "/api/v1/health/live"),
+      invokeHttp(nestApp, "GET", "/api/v1/health/ready"),
+      invokeHttp(nestApp, "GET", "/api/v1/auth/platform/session"),
+      invokeHttp(nestApp, "GET", "/api/v1/auth/customer/session"),
+      invokeHttp(nestApp, "GET", "/api/v1/platform/operations/runtime"),
+      invokeHttp(nestApp, "POST", "/api/v1/platform/operations/actions"),
+    ]);
 
     expect(liveRes.status).toBe(200);
     expect(readyRes.status).toBe(200);
 
-    expect(platformSessionRes.status).toBe(401);
-    const platformBody = platformSessionRes.body as {
-      error?: { code?: string };
-    };
-    expect(platformBody.error?.code).toBe("AUTH_REQUIRED");
-
-    expect(customerSessionRes.status).toBe(401);
-    const customerBody = customerSessionRes.body as {
-      error?: { code?: string };
-    };
-    expect(customerBody.error?.code).toBe("AUTH_REQUIRED");
+    for (const protectedRes of [
+      platformSessionRes,
+      customerSessionRes,
+      platformOpsRuntimeRes,
+      platformOpsActionRes,
+    ]) {
+      expect(protectedRes.status).toBe(401);
+      const body = protectedRes.body as {
+        error?: { code?: string };
+      };
+      expect(body.error?.code).toBe("AUTH_REQUIRED");
+    }
   });
 });

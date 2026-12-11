@@ -12,6 +12,7 @@ import {
 } from "./api";
 import { Icon } from "./components/Icons";
 import { PlatformAuthPanel } from "./components/PlatformAuthPanel";
+import { PlatformOperationsPanel } from "./components/PlatformOperationsPanel";
 import { PlatformOperatorsPanel } from "./components/PlatformOperatorsPanel";
 import {
   overallHealthBadgeMeta,
@@ -493,6 +494,13 @@ export function App(): JSX.Element {
                 isRefreshing={isHealthRefreshing}
                 onRefresh={() => void refreshHealth()}
               />
+              {actor && (
+                <PlatformOperationsPanel
+                  actor={actor}
+                  onSessionInvalidated={handleSessionInvalidated}
+                  onAfterAction={refreshHealth}
+                />
+              )}
               <section className="surface incident-queue-surface">
                 <div className="surface-toolbar">
                   <div>
