@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: f00451228c2fd3e0a99cc63f70c4dae64b174f1a9fed2efeafe33f27e96948e1 -->
-<!-- generated-at: 2026-12-11T17:35:26.641Z -->
+<!-- data-fingerprint: 9dc5bec161e5e72dae95ec2c2d85a5596b9235b174b403ef666157d774944c65 -->
+<!-- generated-at: 2026-12-11T17:35:43.942Z -->
 <!-- source-main-commit: 851c6235df10b536eb1af4b8c56192c441ecc6bd -->
 
-- **Generated at:** 2026-12-11T17:35:26.641Z
+- **Generated at:** 2026-12-11T17:35:43.942Z
 - **Source main commit:** [851c6235df10b536eb1af4b8c56192c441ecc6bd](https://github.com/Team-Smist/NUWERAA/commit/851c6235df10b536eb1af4b8c56192c441ecc6bd)
 - **Source commit date:** 2026-12-11 17:11:57 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | OPEN | No | 2026-12-11 17:35:09 UTC | [ba0a7b443c1f](https://github.com/Team-Smist/NUWERAA/commit/ba0a7b443c1fcc5dca5dc2df5aadd92aa2ab88f7) |
+| [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | OPEN | No | 2026-12-11 17:35:27 UTC | [ba0a7b443c1f](https://github.com/Team-Smist/NUWERAA/commit/ba0a7b443c1fcc5dca5dc2df5aadd92aa2ab88f7) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-09 09:15:48 UTC | — |
 | [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | CLOSED | Yes — 2026-12-08 15:59:05 UTC | 2026-12-08 15:59:52 UTC | [f159e623815f](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d) |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | No | 2026-12-06 11:48:20 UTC | — |
