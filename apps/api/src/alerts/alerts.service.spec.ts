@@ -203,7 +203,7 @@ describe("AlertsService", () => {
       role: "MEMBER" as const,
       permissionCodes: ["VIEW", "UPDATE"] as const,
     };
-    const row = alertFixture();
+    const row: any = alertFixture();
     row.lifecycleState = "ACKNOWLEDGED";
     row.followUpRecordByAlertId = {
       id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
