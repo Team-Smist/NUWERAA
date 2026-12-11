@@ -267,21 +267,26 @@ export class AlertsService {
       const code =
         error instanceof AlertLifecycleError ? error.code : error.errorCode;
       const message = error.message;
-      await this.audit.record({
-        actorDomain: "CUSTOMER",
-        actorUserId: actor.actorId,
-        tenantId: actor.tenantId,
-        organizationId: actor.organizationId,
-        action: action === "ACKNOWLEDGE"
-          ? "ALERT_ACKNOWLEDGEMENT_DENIED"
-          : "ALERT_RESOLUTION_DENIED",
-        resourceType: "Alert",
-        resourceId: isValidUuid(alertId) ? alertId : undefined,
-        outcome: code === "ALERT_CONCURRENT_MODIFICATION" ? "FAILED" : "DENIED",
-        reason: code,
-        correlationId,
-        metadata: { attemptedAction: action },
-      });
+      // Never manufacture an AuditEvent with missing trusted customer ownership.
+      // The global auth guard normally guarantees these fields; this service also
+      // fails closed when called directly with an incomplete context.
+      if (actor.actorId && actor.tenantId && actor.organizationId) {
+        await this.audit.record({
+          actorDomain: "CUSTOMER",
+          actorUserId: actor.actorId,
+          tenantId: actor.tenantId,
+          organizationId: actor.organizationId,
+          action: action === "ACKNOWLEDGE"
+            ? "ALERT_ACKNOWLEDGEMENT_DENIED"
+            : "ALERT_RESOLUTION_DENIED",
+          resourceType: "Alert",
+          resourceId: isValidUuid(alertId) ? alertId : undefined,
+          outcome: code === "ALERT_CONCURRENT_MODIFICATION" ? "FAILED" : "DENIED",
+          reason: code,
+          correlationId,
+          metadata: { attemptedAction: action },
+        });
+      }
 
       if (error instanceof AuthHttpException) throw error;
       const status = error.code === "FORBIDDEN"
