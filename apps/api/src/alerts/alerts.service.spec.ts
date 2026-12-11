@@ -139,7 +139,7 @@ describe("AlertsService", () => {
   });
 
   it("resolves an ACKNOWLEDGED alert only after a persisted completed follow-up", async () => {
-    const row = alertFixture();
+    const row: any = alertFixture();
     row.lifecycleState = "ACKNOWLEDGED";
     row.followUpRecordByAlertId = {
       id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
