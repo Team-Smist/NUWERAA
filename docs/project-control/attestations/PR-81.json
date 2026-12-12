@@ -1,0 +1,40 @@
+{
+  "prNumber": 81,
+  "branch": "feat/m01-d051-shared-db-fixtures",
+  "commitSha": "a53c6256386ec6acab7462195149323c62383f3f",
+  "attestedSourceTreeSha": "00778139b342419e3056329991b9b69fcfad41b18a528702dc117135e727769c",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-07-database-prisma-architect"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "5371e128-c4ac-4c76-b231-bad81b277a4c",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-12T19:46:17Z",
+      "summary": "Verified canonical Prisma alignment, D-040 NULL priceAmount, M02 VERIFIED mfaStatus, @nuweraa/shared RETAIL_D051_FIXTURE_IDS export, and Member 01 sole DB fixture ownership on a53c625."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "591b80d9-138c-4d70-9093-a92362e60122",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-12T19:47:16Z",
+      "summary": "Verified M02 VERIFIED mfaStatus, @nuweraa/shared RETAIL_D051_FIXTURE_IDS parity, zero top-level await, D-040/D-051/D-057/D-058 compliance, and npm run typecheck PASS on a53c625."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "cee6d0ca-abfe-43bc-994a-45857dfbe909",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-12T19:46:14Z",
+      "summary": "Verified assertDisposableDatabaseUrl refusal of nuweraa/remote hosts, non-login placeholder hashes, v1.6.1 AuditEvent SYSTEM scope, D-040 NULL pricing, and mfaStatus=VERIFIED on a53c625."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "e7aaa093-60ed-412d-b508-b2ed0d8d8de5",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-12T19:47:38Z",
+      "summary": "Verified @nuweraa/shared build/typecheck, RETAIL_D051_FIXTURE_IDS parity, retail-d051-seed.test.mjs, Windows CLI guard, and verify-migration-policy.mjs PASS on a53c625."
+    }
+  ]
+}
