@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 73e1119470e62c2bc1c162e699913dc15139f0d9cddeb7dbfc9686d871f14467 -->
-<!-- generated-at: 2026-12-12T19:59:30.432Z -->
+<!-- data-fingerprint: 362642e7edb9d9033c2c3c77433d666c057730877d698eea58a93d8e37f587b2 -->
+<!-- generated-at: 2026-12-12T20:04:10.627Z -->
 <!-- source-main-commit: db1aca8087312a90df707fe45361a27c8eba3f72 -->
 
-- **Generated at:** 2026-12-12T19:59:30.432Z
+- **Generated at:** 2026-12-12T20:04:10.627Z
 - **Source main commit:** [db1aca8087312a90df707fe45361a27c8eba3f72](https://github.com/Team-Smist/NUWERAA/commit/db1aca8087312a90df707fe45361a27c8eba3f72)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | feat/m01-customer-super-admin-org-ui | 2026-12-12 20:03:56 UTC |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | feat/m01-d051-shared-db-fixtures | 2026-12-12 19:59:17 UTC |
 | [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | fix/m01-db-concurrency-and-tenancy | 2026-12-12 18:33:03 UTC |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | feat/m03-issue-46-ownership-validators | 2026-12-12 14:38:02 UTC |
@@ -41,7 +42,6 @@
 | [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | MERGED | docs/member-02-ownership-approval-v1.0 | 2026-12-03 05:51:20 UTC |
 | [#68 docs(database): record AuditEvent PostgreSQL verification and fix disposable DB guard](https://github.com/Team-Smist/NUWERAA/pull/68) | MERGED | docs/database-auditevent-local-verification-2026-12-03 | 2026-12-02 21:20:41 UTC |
 | [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | MERGED | feat/database-audit-event-integrity | 2026-12-02 20:34:55 UTC |
-| [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | MERGED | docs/database-local-verification-evidence-2026-12-03 | 2026-12-02 20:29:26 UTC |
 
 ## Owner update protocol
 
