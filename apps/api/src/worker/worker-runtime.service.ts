@@ -6,7 +6,12 @@ import {
   OnModuleInit,
   Optional,
 } from "@nestjs/common";
-import { DependencyHealthState, redactSensitiveString } from "@nuweraa/shared";
+import {
+  DependencyHealthState,
+  redactSensitiveString,
+  ScheduledJobStatusDto,
+  WorkerRuntimeSnapshotDto,
+} from "@nuweraa/shared";
 
 export const WORKER_RUNTIME_OPTIONS = "NUWERAA_WORKER_RUNTIME_OPTIONS" as const;
 
@@ -38,22 +43,7 @@ export interface WorkerRuntimeOptions {
   readonly now?: () => number;
 }
 
-export interface WorkerRuntimeSnapshot {
-  readonly workerRunning: boolean;
-  readonly schedulerRunning: boolean;
-  readonly workerState: DependencyHealthState;
-  readonly schedulerState: DependencyHealthState;
-  readonly lastWorkerHeartbeatAt: string | null;
-  readonly lastSchedulerTickAt: string | null;
-  readonly workerHeartbeatAgeMs: number | null;
-  readonly schedulerTickAgeMs: number | null;
-  readonly heartbeatStaleThresholdMs: number;
-  readonly registeredJobs: number;
-  readonly pendingQueueDepth: number;
-  readonly processedTaskCount: number;
-  readonly failedTaskCount: number;
-  readonly schedulerTickCount: number;
-}
+export type WorkerRuntimeSnapshot = WorkerRuntimeSnapshotDto;
 
 function sanitizeOperationalError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
@@ -205,6 +195,20 @@ export class WorkerRuntimeService implements OnModuleInit, OnModuleDestroy {
 
   getRegisteredJobCount(): number {
     return this.jobs.size;
+  }
+
+  getScheduledJobsSnapshot(): ScheduledJobStatusDto[] {
+    return Array.from(this.jobs.values()).map((job) => ({
+      id: job.id,
+      name: job.name,
+      intervalMs: job.intervalMs,
+      lastRunAt:
+        job.lastRunAtMs !== null
+          ? new Date(job.lastRunAtMs).toISOString()
+          : null,
+      lastError: job.lastError,
+      inFlight: job.inFlight,
+    }));
   }
 
   enqueueTask(name: string, execute: () => Promise<void> | void): string {

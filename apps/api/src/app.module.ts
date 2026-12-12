@@ -1,10 +1,21 @@
 import { Module } from "@nestjs/common";
-import { HealthController } from "./health/health.controller";
-import { PrismaModule } from "./prisma/prisma.module";
+import { AiModule } from "./ai/ai.module";
+import { AuthModule } from "./auth/auth.module";
+import { HealthModule } from "./health/health.module";
 import { KpiModule } from "./kpi/kpi.module";
+import { PlatformOperationsModule } from "./operations/platform-operations.module";
+import { PrismaModule } from "./prisma/prisma.module";
+import { WorkerModule } from "./worker/worker.module";
 
 @Module({
-  imports: [PrismaModule, KpiModule],
-  controllers: [HealthController],
+  imports: [
+    PrismaModule,
+    WorkerModule,
+    HealthModule,
+    AuthModule,
+    AiModule,
+    KpiModule,
+    PlatformOperationsModule,
+  ],
 })
 export class AppModule {}

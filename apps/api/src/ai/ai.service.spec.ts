@@ -1,7 +1,11 @@
 import "reflect-metadata";
-import { BadRequestException, Logger } from "@nestjs/common";
-import { AiInsightRequestDto } from "@nuweraa/shared";
+import { BadRequestException, ForbiddenException, Logger } from "@nestjs/common";
+import {
+  AiInsightRequestDto,
+  ResolvedCustomerActorContext,
+} from "@nuweraa/shared";
 import { AiAdvisoryService, FetchLike } from "./ai-advisory.service";
+import type { AdvisoryAiProvider } from "./ai-provider.interface";
 import {
   AnomalyDetectionService,
   MODIFIED_Z_SCORE_CONSTANT,
@@ -345,6 +349,107 @@ describe("AnomalyDetectionService & AiAdvisoryService (D-048, D-049, D-11)", () 
         expect(result.organizationId).toBe(baseRequest.organizationId);
         expect(result.limitations.length).toBeGreaterThan(0);
       }
+    });
+
+    it("supports custom AdvisoryAiProvider abstraction and exposes non-secret status metadata", async () => {
+      const customProvider: AdvisoryAiProvider = {
+        providerName: "custom-advisory-provider",
+        isConfigured: () => true,
+        complete: jest.fn(async () => ({
+          ok: true as const,
+          model: "custom-model-v1",
+          rawBodyText: JSON.stringify({
+            summary: "Provider abstraction returned bounded advisory output.",
+            limitations: ["Advisory only."],
+          }),
+        })),
+      };
+
+      const service = new AiAdvisoryService(
+        { apiKey: "secret-api-key-must-never-leak", timeoutMs: 4500 },
+        customProvider,
+      );
+
+      const status = service.getAdvisoryStatus();
+      expect(status.configured).toBe(true);
+      expect(status.providerName).toBe("custom-advisory-provider");
+      expect(status.advisoryOnly).toBe(true);
+      expect(status.timeoutMs).toBe(4500);
+      expect(JSON.stringify(status)).not.toContain("secret-api-key-must-never-leak");
+
+      const result = await service.generateInsight(baseRequest);
+      expect(result.isFallback).toBe(false);
+      expect(result.providerModel).toBe("custom-model-v1");
+      expect(result.summary).toContain("bounded advisory output");
+    });
+
+    it("enforces explicit customer authorization before AI invocation (D-033, D-042, R+S+P)", async () => {
+      const customProvider: AdvisoryAiProvider = {
+        providerName: "auth-guard-test-provider",
+        isConfigured: () => true,
+        complete: jest.fn(async () => ({
+          ok: true as const,
+          rawBodyText: JSON.stringify({
+            summary: "Authorized advisory insight.",
+            limitations: ["Advisory only."],
+          }),
+        })),
+      };
+      const service = new AiAdvisoryService(undefined, customProvider);
+
+      const activeActor: ResolvedCustomerActorContext = {
+        domain: "CUSTOMER",
+        actorId: "user-uuid-1",
+        tenantId: "tenant-uuid-1",
+        organizationId: "org-uuid-1",
+        role: "TEAM_LEADER",
+        permissionCodes: ["VIEW"],
+        organizationUnitScopeIds: [],
+        teamScopeIds: ["team-1"],
+        mfaVerified: true,
+        sessionId: "sess-1",
+        tenantLifecycleState: "ACTIVE",
+      };
+
+      await expect(
+        service.generateAuthorizedInsight(
+          { ...activeActor, tenantLifecycleState: "SUSPENDED" },
+          baseRequest,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      await expect(
+        service.generateAuthorizedInsight(
+          { ...activeActor, tenantLifecycleState: "DEACTIVATED" },
+          baseRequest,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      await expect(
+        service.generateAuthorizedInsight(
+          { ...activeActor, permissionCodes: [] },
+          baseRequest,
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      await expect(
+        service.generateAuthorizedInsight(activeActor, {
+          ...baseRequest,
+          tenantId: "tenant-other",
+        }),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(customProvider.complete).not.toHaveBeenCalled();
+
+      const ok = await service.generateAuthorizedInsight(activeActor, {
+        capability: "ANOMALY_EXPLANATION",
+        correlationId: "corr-auth-1",
+        scopedResourceIds: ["kpi-1"],
+        sanitizedContext: { currentValue: 120 },
+      });
+      expect(ok.tenantId).toBe("tenant-uuid-1");
+      expect(ok.advisoryOnly).toBe(true);
+      expect(customProvider.complete).toHaveBeenCalledTimes(1);
     });
   });
 });
