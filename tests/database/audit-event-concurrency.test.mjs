@@ -127,22 +127,29 @@ test("AuditEvent ownership locks serialize concurrent reassignment across 4 Post
       ids.orgA,
     ]);
     await insertOrg.query("BEGIN");
-    const orgInsert = insertOrg.query(
-      `INSERT INTO public."AuditEvent"
-        ("id", "actorDomain", "actorUserId", "systemActorKey", "tenantId",
-         "organizationId", "action", "resourceType", "resourceId", "outcome",
-         "correlationId", "metadata", "occurredAt")
-       VALUES ($1, 'SYSTEM', $2, 'audit-concurrency-test', $3, $4,
-         'CONCURRENCY_TEST', 'Organization', $4, 'SUCCESS', $5, '{}'::jsonb, NOW())`,
-      [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
-    );
+    const orgInsert = insertOrg
+      .query(
+        `INSERT INTO public."AuditEvent"
+          ("id", "actorDomain", "actorUserId", "systemActorKey", "tenantId",
+           "organizationId", "action", "resourceType", "resourceId", "outcome",
+           "correlationId", "metadata", "occurredAt")
+         VALUES ($1, 'SYSTEM', $2, 'audit-concurrency-test', $3, $4,
+           'CONCURRENCY_TEST', 'Organization', $4, 'SUCCESS', $5, '{}'::jsonb, NOW())`,
+        [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
+      )
+      .then(
+        () => ({ ok: true }),
+        (error) => ({ ok: false, error }),
+      );
     await waitForLock(observer, appInsertOrg);
     await owner.query('UPDATE public."Organization" SET "tenantId" = $1 WHERE "id" = $2', [
       ids.tenantC,
       ids.orgA,
     ]);
     await owner.query("COMMIT");
-    await assert.rejects(orgInsert, (error) => error.code === "23514");
+    const orgInsertResult = await orgInsert;
+    assert.equal(orgInsertResult.ok, false);
+    assert.equal(orgInsertResult.error?.code, "23514");
     await insertOrg.query("ROLLBACK");
 
     // Restore organization ownership before independent User race.
@@ -156,22 +163,32 @@ test("AuditEvent ownership locks serialize concurrent reassignment across 4 Post
     await owner.query("BEGIN");
     await owner.query('SELECT "id" FROM public."User" WHERE "id" = $1 FOR UPDATE', [ids.userA]);
     await insertUser.query("BEGIN");
-    const userInsert = insertUser.query(
-      `INSERT INTO public."AuditEvent"
-        ("id", "actorDomain", "actorUserId", "systemActorKey", "tenantId",
-         "organizationId", "action", "resourceType", "resourceId", "outcome",
-         "correlationId", "metadata", "occurredAt")
-       VALUES ($1, 'SYSTEM', $2, 'audit-concurrency-test', $3, $4,
-         'CONCURRENCY_TEST', 'User', $2, 'SUCCESS', $5, '{}'::jsonb, NOW())`,
-      [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
-    );
+    const userInsert = userInsertPromise();
+    function userInsertPromise() {
+      return insertUser
+        .query(
+          `INSERT INTO public."AuditEvent"
+            ("id", "actorDomain", "actorUserId", "systemActorKey", "tenantId",
+             "organizationId", "action", "resourceType", "resourceId", "outcome",
+             "correlationId", "metadata", "occurredAt")
+           VALUES ($1, 'SYSTEM', $2, 'audit-concurrency-test', $3, $4,
+             'CONCURRENCY_TEST', 'User', $2, 'SUCCESS', $5, '{}'::jsonb, NOW())`,
+          [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
+        )
+        .then(
+          () => ({ ok: true }),
+          (error) => ({ ok: false, error }),
+        );
+    }
     await waitForLock(observer, appInsertUser);
     await owner.query('UPDATE public."User" SET "organizationId" = $1 WHERE "id" = $2', [
       ids.orgB,
       ids.userA,
     ]);
     await owner.query("COMMIT");
-    await assert.rejects(userInsert, (error) => error.code === "23514");
+    const userInsertResult = await userInsert;
+    assert.equal(userInsertResult.ok, false);
+    assert.equal(userInsertResult.error?.code, "23514");
     await insertUser.query("ROLLBACK");
 
     const auditRows = await owner.query(

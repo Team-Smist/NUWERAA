@@ -1,0 +1,605 @@
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  NotFoundException,
+} from "@nestjs/common";
+import {
+  PERMANENT_TENANT_DELETION_EXECUTION_STATE,
+  ResolvedCustomerActorContext,
+  ResolvedPlatformActorContext,
+} from "@nuweraa/shared";
+import { CustomerAuthService } from "../auth";
+import { PrismaService } from "../prisma/prisma.service";
+import { TenancyService } from "./tenancy.service";
+
+const PLATFORM_SUPER_ADMIN: ResolvedPlatformActorContext = {
+  domain: "PLATFORM",
+  actorId: "11111111-1111-4111-8111-111111111111",
+  role: "PLATFORM_SUPER_ADMIN",
+  scopeType: "PLATFORM",
+  tenantScopeIds: [],
+  permissionCodes: [
+    "VIEW",
+    "CREATE",
+    "UPDATE",
+    "DELETE",
+    "EXPORT",
+    "ASSIGN",
+    "APPROVE",
+    "ADMINISTER",
+  ],
+};
+
+const TENANT_A_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+const TENANT_B_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const ORG_A_ID = "10000000-0000-4000-8000-000000000001";
+const ORG_B_ID = "20000000-0000-4000-8000-000000000002";
+
+const OU_ROOT_A = "30000000-0000-4000-8000-000000000001";
+const OU_CHILD_A = "30000000-0000-4000-8000-000000000002";
+const OU_OTHER_A = "30000000-0000-4000-8000-000000000003";
+const OU_ORG_B = "40000000-0000-4000-8000-000000000001";
+
+const TEAM_IN_CHILD_A = "50000000-0000-4000-8000-000000000001";
+const TEAM_IN_OTHER_A = "50000000-0000-4000-8000-000000000002";
+
+function makeCustomerActor(
+  overrides: Partial<ResolvedCustomerActorContext> = {},
+): ResolvedCustomerActorContext {
+  return {
+    domain: "CUSTOMER",
+    actorId: "99999999-9999-4999-8999-999999999999",
+    tenantId: TENANT_A_ID,
+    organizationId: ORG_A_ID,
+    role: "SUPER_ADMIN",
+    permissionCodes: ["VIEW", "CREATE", "UPDATE", "DELETE", "ADMINISTER"],
+    organizationUnitScopeIds: [],
+    teamScopeIds: [],
+    ...overrides,
+  };
+}
+
+function createMockContext() {
+  const tenants = new Map<string, any>();
+  const organizations = new Map<string, any>();
+  const attempts = new Map<string, any[]>();
+  const deletionRequests = new Map<string, any>();
+  const organizationUnits = new Map<string, any>();
+  const teams = new Map<string, any>();
+  const auditEvents: any[] = [];
+
+  const prismaMock: any = {
+    tenant: {
+      findUnique: jest.fn(async ({ where, include }: any) => {
+        let found: any = null;
+        if (where.id) {
+          found = tenants.get(where.id) ?? null;
+        } else if (where.tenantCode) {
+          for (const t of tenants.values()) {
+            if (t.tenantCode === where.tenantCode) {
+              found = t;
+              break;
+            }
+          }
+        }
+        if (!found) return null;
+        const org =
+          Array.from(organizations.values()).find(
+            (o) => o.tenantId === found.id,
+          ) ?? null;
+        return {
+          ...found,
+          ...(include?.organizationByTenantId
+            ? { organizationByTenantId: org }
+            : {}),
+          ...(include?.tenantProvisioningAttemptByTenantId
+            ? {
+                tenantProvisioningAttemptByTenantId:
+                  attempts.get(found.id) ?? [],
+              }
+            : {}),
+        };
+      }),
+      findMany: jest.fn(async ({ where }: any = {}) => {
+        const ids: string[] | undefined = where?.id?.in;
+        const list = Array.from(tenants.values()).filter((t) =>
+          ids ? ids.includes(t.id) : true,
+        );
+        return list.map((t) => ({
+          ...t,
+          organizationByTenantId:
+            Array.from(organizations.values()).find(
+              (o) => o.tenantId === t.id,
+            ) ?? null,
+        }));
+      }),
+      create: jest.fn(async ({ data }: any) => {
+        tenants.set(data.id, { ...data });
+        return { ...data };
+      }),
+      update: jest.fn(async ({ where, data, include }: any) => {
+        const existing = tenants.get(where.id);
+        const updated = { ...existing, ...data };
+        tenants.set(where.id, updated);
+        const org =
+          Array.from(organizations.values()).find(
+            (o) => o.tenantId === updated.id,
+          ) ?? null;
+        return {
+          ...updated,
+          ...(include?.organizationByTenantId
+            ? { organizationByTenantId: org }
+            : {}),
+        };
+      }),
+    },
+    tenantProvisioningAttempt: {
+      create: jest.fn(async ({ data }: any) => {
+        const list = attempts.get(data.tenantId) ?? [];
+        list.push({ ...data });
+        attempts.set(data.tenantId, list);
+        return { ...data };
+      }),
+      update: jest.fn(async ({ where, data }: any) => {
+        for (const [tid, list] of attempts.entries()) {
+          const idx = list.findIndex((a) => a.id === where.id);
+          if (idx >= 0) {
+            list[idx] = { ...list[idx], ...data };
+            attempts.set(tid, list);
+            return { ...list[idx] };
+          }
+        }
+        return null;
+      }),
+    },
+    tenantDeletionRequest: {
+      create: jest.fn(async ({ data }: any) => {
+        deletionRequests.set(data.id, { ...data });
+        return { ...data };
+      }),
+    },
+    organization: {
+      create: jest.fn(async ({ data }: any) => {
+        organizations.set(data.id, { ...data });
+        return { ...data };
+      }),
+      findFirst: jest.fn(async ({ where }: any) => {
+        const org = organizations.get(where.id);
+        if (!org || (where.tenantId && org.tenantId !== where.tenantId)) {
+          return null;
+        }
+        return {
+          ...org,
+          tenantByTenantId: tenants.get(org.tenantId) ?? null,
+        };
+      }),
+    },
+    organizationUnit: {
+      findUnique: jest.fn(async ({ where }: any) => {
+        return organizationUnits.get(where.id) ?? null;
+      }),
+      findMany: jest.fn(async ({ where }: any) => {
+        return Array.from(organizationUnits.values()).filter((u) =>
+          where?.organizationId ? u.organizationId === where.organizationId : true,
+        );
+      }),
+      create: jest.fn(async ({ data }: any) => {
+        organizationUnits.set(data.id, { ...data });
+        return { ...data };
+      }),
+    },
+    team: {
+      findMany: jest.fn(async ({ where }: any) => {
+        return Array.from(teams.values()).filter((t) =>
+          where?.organizationId ? t.organizationId === where.organizationId : true,
+        );
+      }),
+      create: jest.fn(async ({ data }: any) => {
+        teams.set(data.id, { ...data });
+        return { ...data };
+      }),
+    },
+    auditEvent: {
+      create: jest.fn(async ({ data }: any) => {
+        auditEvents.push({ ...data });
+        return { id: `aud-${auditEvents.length}`, ...data };
+      }),
+    },
+  };
+
+  prismaMock.$transaction = jest.fn(async (fn: any) => fn(prismaMock));
+
+  const customerAuthMock = {
+    createInitialSuperAdminInvitationByPlatformOperator: jest.fn(
+      async (_actor: any, params: any) => ({
+        response: {
+          invitationId: "inv-0001",
+          actorDomain: "CUSTOMER" as const,
+          email: params.email,
+          targetRole: "SUPER_ADMIN" as const,
+          expiresAt: new Date(Date.now() + 86400_000).toISOString(),
+        },
+        rawInvitationToken: "cinv_mock_token",
+      }),
+    ),
+  };
+
+  const service = new TenancyService(
+    prismaMock as unknown as PrismaService,
+    customerAuthMock as unknown as CustomerAuthService,
+  );
+
+  return {
+    service,
+    prismaMock,
+    customerAuthMock,
+    stores: {
+      tenants,
+      organizations,
+      attempts,
+      deletionRequests,
+      organizationUnits,
+      teams,
+      auditEvents,
+    },
+  };
+}
+
+describe("TenancyService (Member 01 Domain Foundation)", () => {
+  it("provisions a 1:1 Tenant + Organization with distinct UUIDs, audit events, and initial Super Admin invitation", async () => {
+    const { service, customerAuthMock, stores } = createMockContext();
+
+    const result = await service.createAndProvisionTenant(PLATFORM_SUPER_ADMIN, {
+      tenantCode: "retail_lk",
+      contactEmail: "Owner@Retail.lk",
+      organizationName: "Retail Lanka Pvt Ltd",
+      timezone: "Asia/Colombo",
+      initialSuperAdminEmail: "Admin@Retail.lk",
+    });
+
+    expect(result.tenant.code).toBe("RETAIL_LK");
+    expect(result.tenant.lifecycleState).toBe("ACTIVE");
+    expect(result.organization.id).toBeTruthy();
+    expect(result.tenant.id).toBeTruthy();
+    expect(result.tenant.id).not.toBe(result.organization.id);
+    expect(result.tenant.organizationId).toBe(result.organization.id);
+    expect(result.provisioningAttempt.state).toBe("COMPLETED");
+    expect(result.initialSuperAdminInvitation?.email).toBe("admin@retail.lk");
+    expect(
+      customerAuthMock.createInitialSuperAdminInvitationByPlatformOperator,
+    ).toHaveBeenCalledTimes(1);
+
+    const actions = stores.auditEvents.map((e) => e.action);
+    expect(actions).toEqual(["TENANT_CREATED", "TENANT_PROVISIONED"]);
+    expect(stores.auditEvents[0].actorDomain).toBe("PLATFORM");
+
+    // Idempotent retry returns existing tenant/org without creating duplicates
+    const retry = await service.createAndProvisionTenant(PLATFORM_SUPER_ADMIN, {
+      tenantCode: "RETAIL_LK",
+      contactEmail: "owner@retail.lk",
+      organizationName: "Retail Lanka Pvt Ltd",
+    });
+    expect(retry.tenant.id).toBe(result.tenant.id);
+    expect(stores.tenants.size).toBe(1);
+    expect(stores.organizations.size).toBe(1);
+  });
+
+  it("enforces D-034 TENANT-scoped platform operator isolation on listTenants and getTenantDetail", async () => {
+    const { service, stores } = createMockContext();
+    const now = new Date();
+    stores.tenants.set(TENANT_A_ID, {
+      id: TENANT_A_ID,
+      tenantCode: "TENANT_A",
+      contactEmail: "a@example.com",
+      lifecycleState: "ACTIVE",
+      suspensionReason: null,
+      createdAt: now,
+      activatedAt: now,
+      deactivatedAt: null,
+    });
+    stores.tenants.set(TENANT_B_ID, {
+      id: TENANT_B_ID,
+      tenantCode: "TENANT_B",
+      contactEmail: "b@example.com",
+      lifecycleState: "ACTIVE",
+      suspensionReason: null,
+      createdAt: now,
+      activatedAt: now,
+      deactivatedAt: null,
+    });
+
+    const supportScopedToA: ResolvedPlatformActorContext = {
+      domain: "PLATFORM",
+      actorId: "22222222-2222-4222-8222-222222222222",
+      role: "SUPPORT_AGENT",
+      scopeType: "TENANT",
+      tenantScopeIds: [TENANT_A_ID],
+      permissionCodes: ["VIEW"],
+    };
+
+    const list = await service.listTenants(supportScopedToA);
+    expect(list.map((t) => t.id)).toEqual([TENANT_A_ID]);
+
+    const detailA = await service.getTenantDetail(supportScopedToA, TENANT_A_ID);
+    expect(detailA.id).toBe(TENANT_A_ID);
+
+    await expect(
+      service.getTenantDetail(supportScopedToA, TENANT_B_ID),
+    ).rejects.toThrow(ForbiddenException);
+  });
+
+  it("enforces D-042 lifecycle state machine and blocks transitions out of terminal DEACTIVATED", async () => {
+    const { service, stores } = createMockContext();
+    const now = new Date();
+    stores.tenants.set(TENANT_A_ID, {
+      id: TENANT_A_ID,
+      tenantCode: "TENANT_A",
+      contactEmail: "a@example.com",
+      lifecycleState: "ACTIVE",
+      suspensionReason: null,
+      createdAt: now,
+      activatedAt: now,
+      deactivatedAt: null,
+    });
+
+    const suspended = await service.transitionTenantLifecycle(
+      PLATFORM_SUPER_ADMIN,
+      TENANT_A_ID,
+      {
+        targetState: "SUSPENDED",
+        suspensionReason: "PAYMENT_FAILURE",
+        reason: "Invoice overdue",
+      },
+    );
+    expect(suspended.lifecycleState).toBe("SUSPENDED");
+    expect(suspended.suspensionReason).toBe("PAYMENT_FAILURE");
+
+    const restored = await service.transitionTenantLifecycle(
+      PLATFORM_SUPER_ADMIN,
+      TENANT_A_ID,
+      {
+        targetState: "ACTIVE",
+        paymentVerifiedAndEligible: true,
+        reason: "Payment verified",
+      },
+    );
+    expect(restored.lifecycleState).toBe("ACTIVE");
+    expect(restored.suspensionReason).toBeNull();
+
+    const deactivated = await service.transitionTenantLifecycle(
+      PLATFORM_SUPER_ADMIN,
+      TENANT_A_ID,
+      {
+        targetState: "DEACTIVATED",
+        reason: "Customer offboarded",
+      },
+    );
+    expect(deactivated.lifecycleState).toBe("DEACTIVATED");
+
+    await expect(
+      service.transitionTenantLifecycle(PLATFORM_SUPER_ADMIN, TENANT_A_ID, {
+        targetState: "ACTIVE",
+        reason: "Attempt reactivation",
+      }),
+    ).rejects.toThrow(ConflictException);
+  });
+
+  it("enforces D-035 deletion request gate and always blocks permanent deletion execution", async () => {
+    const { service, stores } = createMockContext();
+    const now = new Date();
+    stores.tenants.set(TENANT_A_ID, {
+      id: TENANT_A_ID,
+      tenantCode: "TENANT_A",
+      contactEmail: "a@example.com",
+      lifecycleState: "DEACTIVATED",
+      suspensionReason: null,
+      createdAt: now,
+      activatedAt: now,
+      deactivatedAt: now,
+    });
+
+    const req = await service.requestTenantDeletion(
+      PLATFORM_SUPER_ADMIN,
+      TENANT_A_ID,
+      { reason: "GDPR closure request" },
+    );
+    expect(req.executionGate).toBe(PERMANENT_TENANT_DELETION_EXECUTION_STATE);
+    expect(req.status).toBe("REQUESTED");
+
+    await expect(
+      service.executePermanentTenantDeletion(
+        PLATFORM_SUPER_ADMIN,
+        TENANT_A_ID,
+        req.id,
+      ),
+    ).rejects.toThrow(ForbiddenException);
+
+    expect(
+      stores.auditEvents.some(
+        (e) =>
+          e.action === "TENANT_PERMANENT_DELETION_EXECUTION_BLOCKED" &&
+          e.outcome === "DENIED",
+      ),
+    ).toBe(true);
+  });
+
+  it("enforces OrganizationUnit & Team role boundaries, descendant OU scope, and cross-tenant IDOR protection", async () => {
+    const { service, stores } = createMockContext();
+    const now = new Date();
+
+    stores.tenants.set(TENANT_A_ID, {
+      id: TENANT_A_ID,
+      tenantCode: "TENANT_A",
+      contactEmail: "a@example.com",
+      lifecycleState: "ACTIVE",
+      suspensionReason: null,
+      createdAt: now,
+      activatedAt: now,
+      deactivatedAt: null,
+    });
+    stores.organizations.set(ORG_A_ID, {
+      id: ORG_A_ID,
+      tenantId: TENANT_A_ID,
+      name: "Org A",
+      industry: "Retail",
+      timezone: "Asia/Colombo",
+      status: "ACTIVE",
+      createdAt: now,
+    });
+    stores.organizations.set(ORG_B_ID, {
+      id: ORG_B_ID,
+      tenantId: TENANT_B_ID,
+      name: "Org B",
+      industry: "Retail",
+      timezone: "UTC",
+      status: "ACTIVE",
+      createdAt: now,
+    });
+
+    stores.organizationUnits.set(OU_ROOT_A, {
+      id: OU_ROOT_A,
+      organizationId: ORG_A_ID,
+      parentUnitId: null,
+      name: "Western Province",
+      unitType: "REGION",
+      status: "ACTIVE",
+      createdAt: now,
+    });
+    stores.organizationUnits.set(OU_CHILD_A, {
+      id: OU_CHILD_A,
+      organizationId: ORG_A_ID,
+      parentUnitId: OU_ROOT_A,
+      name: "Colombo Branch",
+      unitType: "BRANCH",
+      status: "ACTIVE",
+      createdAt: now,
+    });
+    stores.organizationUnits.set(OU_OTHER_A, {
+      id: OU_OTHER_A,
+      organizationId: ORG_A_ID,
+      parentUnitId: null,
+      name: "Central Province",
+      unitType: "REGION",
+      status: "ACTIVE",
+      createdAt: now,
+    });
+    stores.organizationUnits.set(OU_ORG_B, {
+      id: OU_ORG_B,
+      organizationId: ORG_B_ID,
+      parentUnitId: null,
+      name: "Tenant B Unit",
+      unitType: "REGION",
+      status: "ACTIVE",
+      createdAt: now,
+    });
+
+    stores.teams.set(TEAM_IN_CHILD_A, {
+      id: TEAM_IN_CHILD_A,
+      organizationId: ORG_A_ID,
+      organizationUnitId: OU_CHILD_A,
+      name: "Checkout Team",
+      status: "ACTIVE",
+      createdAt: now,
+    });
+    stores.teams.set(TEAM_IN_OTHER_A, {
+      id: TEAM_IN_OTHER_A,
+      organizationId: ORG_A_ID,
+      organizationUnitId: OU_OTHER_A,
+      name: "Kandy Team",
+      status: "ACTIVE",
+      createdAt: now,
+    });
+
+    const superAdminA = makeCustomerActor({ role: "SUPER_ADMIN" });
+    const adminScopedToRootA = makeCustomerActor({
+      role: "ADMIN",
+      organizationUnitScopeIds: [OU_ROOT_A],
+    });
+    const teamLeaderA = makeCustomerActor({
+      role: "TEAM_LEADER",
+      teamScopeIds: [TEAM_IN_CHILD_A],
+    });
+    const memberA = makeCustomerActor({
+      role: "MEMBER",
+      teamScopeIds: [TEAM_IN_CHILD_A],
+    });
+
+    // 1. SUPER_ADMIN sees full org; ADMIN sees root + child; TEAM_LEADER sees active team
+    const fullCtx = await service.getOrganizationContext(superAdminA);
+    expect(fullCtx.organizationUnits).toHaveLength(3);
+    expect(fullCtx.teams).toHaveLength(2);
+
+    const adminCtx = await service.getOrganizationContext(adminScopedToRootA);
+    expect(adminCtx.organizationUnits.map((u) => u.id)).toEqual([
+      OU_ROOT_A,
+      OU_CHILD_A,
+    ]);
+    expect(adminCtx.teams.map((t) => t.id)).toEqual([TEAM_IN_CHILD_A]);
+
+    const leaderTeams = await service.listTeams(teamLeaderA);
+    expect(leaderTeams.map((t) => t.id)).toEqual([TEAM_IN_CHILD_A]);
+
+    // 2. ADMIN in-scope descendant OU team creation succeeds; out-of-scope OU denied
+    const createdTeam = await service.createTeam(adminScopedToRootA, {
+      name: "Cashier Team",
+      organizationUnitId: OU_CHILD_A,
+    });
+    expect(createdTeam.organizationId).toBe(ORG_A_ID);
+
+    await expect(
+      service.createTeam(adminScopedToRootA, {
+        name: "Unauthorized Kandy Team",
+        organizationUnitId: OU_OTHER_A,
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 3. TEAM_LEADER & MEMBER denied OU and Team creation
+    await expect(
+      service.createOrganizationUnit(teamLeaderA, { name: "Blocked OU" }),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      service.createTeam(teamLeaderA, {
+        name: "Blocked Team",
+        organizationUnitId: OU_CHILD_A,
+      }),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      service.createTeam(memberA, {
+        name: "Blocked Team",
+        organizationUnitId: OU_CHILD_A,
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 4. Cross-tenant IDOR: Tenant A actor linking/creating inside Tenant B OU -> 403
+    await expect(
+      service.createOrganizationUnit(superAdminA, {
+        name: "Cross-Org Child",
+        parentUnitId: OU_ORG_B,
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    await expect(
+      service.createTeam(superAdminA, {
+        name: "Cross-Org Team",
+        organizationUnitId: OU_ORG_B,
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 5. Caller-supplied tenantId/organizationId spoof rejected
+    await expect(
+      service.createOrganizationUnit(superAdminA, {
+        name: "Spoofed OU",
+        tenantId: TENANT_B_ID,
+      } as any),
+    ).rejects.toThrow(BadRequestException);
+
+    // 6. Missing parent unit returns 404
+    await expect(
+      service.createOrganizationUnit(superAdminA, {
+        name: "Orphan OU",
+        parentUnitId: "99999999-0000-4000-8000-000000000000",
+      }),
+    ).rejects.toThrow(NotFoundException);
+  });
+});
