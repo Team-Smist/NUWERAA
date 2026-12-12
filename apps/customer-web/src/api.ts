@@ -15,7 +15,10 @@ import {
   type MfaEnrollResponseDto,
   type MfaVerifyEnrollmentRequestDto,
   type MfaVerifyEnrollmentResponseDto,
+  type OrganizationContextDto,
+  type OrganizationUnitNodeDto,
   type ResolvedCustomerActorContext,
+  type TeamScopeDto,
 } from "@nuweraa/shared";
 
 const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -508,5 +511,58 @@ export function logoutCustomer(): Promise<LogoutResponseDto> {
       body: JSON.stringify({}),
     },
     "Sign-out failed.",
+  );
+}
+
+export function getCustomerOrganizationContext(): Promise<OrganizationContextDto> {
+  return requestJson<OrganizationContextDto>(
+    `/api/${API_VERSION}/customer/organization`,
+    { method: "GET" },
+    "Unable to load organization context.",
+  );
+}
+
+export function listCustomerOrganizationUnits(): Promise<OrganizationUnitNodeDto[]> {
+  return requestJson<OrganizationUnitNodeDto[]>(
+    `/api/${API_VERSION}/customer/organization/units`,
+    { method: "GET" },
+    "Unable to load organization units.",
+  );
+}
+
+export function createCustomerOrganizationUnit(dto: {
+  readonly name: string;
+  readonly unitType?: string;
+  readonly parentUnitId?: string | null;
+}): Promise<OrganizationUnitNodeDto> {
+  return requestJson<OrganizationUnitNodeDto>(
+    `/api/${API_VERSION}/customer/organization/units`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create organization unit.",
+  );
+}
+
+export function listCustomerTeams(): Promise<TeamScopeDto[]> {
+  return requestJson<TeamScopeDto[]>(
+    `/api/${API_VERSION}/customer/organization/teams`,
+    { method: "GET" },
+    "Unable to load teams.",
+  );
+}
+
+export function createCustomerTeam(dto: {
+  readonly name: string;
+  readonly organizationUnitId: string;
+}): Promise<TeamScopeDto> {
+  return requestJson<TeamScopeDto>(
+    `/api/${API_VERSION}/customer/organization/teams`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create team.",
   );
 }
