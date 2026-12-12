@@ -65,7 +65,6 @@ export interface ProvisionedTenantResult {
 export interface TransitionTenantLifecycleDto {
   readonly targetState: TenantLifecycleState;
   readonly suspensionReason?: TenantSuspensionReason;
-  readonly paymentVerifiedAndEligible?: boolean;
   readonly reason: string;
   readonly correlationId?: string;
 }
@@ -590,7 +589,10 @@ export class TenancyService {
       existing.lifecycleState === "SUSPENDED" &&
       dto.targetState === "ACTIVE" &&
       isPaymentSuspension
-        ? await this.hasServerVerifiedPaymentAndEligibility(normalizedTenantId)
+        ? await this.hasServerVerifiedPaymentAndEligibility(
+            normalizedTenantId,
+            effectiveSuspensionReason,
+          )
         : false;
 
     const allowed = canTransitionTenantLifecycle(
@@ -1236,16 +1238,44 @@ export class TenancyService {
 
   private async hasServerVerifiedPaymentAndEligibility(
     tenantId: string,
+    suspensionReason?: TenantSuspensionReason,
   ): Promise<boolean> {
+    const now = new Date();
+    const allowedStatuses =
+      suspensionReason === "PAYMENT_FAILURE"
+        ? ["ACTIVE"]
+        : ["ACTIVE", "TRIALING"];
+
     const activeSubscription = (await this.prisma.subscription?.findFirst?.({
       where: {
         tenantId,
-        status: { in: ["ACTIVE", "TRIALING"] },
+        status: { in: allowedStatuses },
       },
       orderBy: { startedAt: "desc" },
-    })) as { readonly id: string } | null | undefined;
+    })) as
+      | {
+          readonly id: string;
+          readonly status?: string;
+          readonly endedAt?: Date | null;
+          readonly cancelAtPeriodEnd?: boolean;
+          readonly periodEndsAt?: Date | null;
+        }
+      | null
+      | undefined;
 
     if (!activeSubscription) {
+      return false;
+    }
+
+    if (activeSubscription.endedAt && activeSubscription.endedAt <= now) {
+      return false;
+    }
+
+    if (
+      activeSubscription.cancelAtPeriodEnd &&
+      activeSubscription.periodEndsAt &&
+      activeSubscription.periodEndsAt <= now
+    ) {
       return false;
     }
 
@@ -1254,12 +1284,42 @@ export class TenancyService {
         subscriptionId: activeSubscription.id,
       },
       orderBy: { attemptNo: "desc" },
-    })) as { readonly id: string; readonly status?: string } | null | undefined;
+    })) as
+      | {
+          readonly id: string;
+          readonly status?: string;
+          readonly attemptedAt?: Date | null;
+        }
+      | null
+      | undefined;
 
-    return Boolean(
-      latestPaymentAttempt?.status &&
-        ["SUCCEEDED", "PAID", "COMPLETED"].includes(latestPaymentAttempt.status),
-    );
+    if (
+      !latestPaymentAttempt?.status ||
+      !["SUCCEEDED", "PAID", "COMPLETED"].includes(latestPaymentAttempt.status)
+    ) {
+      return false;
+    }
+
+    const latestSuspensionEvent = (await this.prisma.auditEvent?.findFirst?.({
+      where: {
+        resourceType: "Tenant",
+        resourceId: tenantId,
+        outcome: "SUCCESS",
+        action: "TENANT_LIFECYCLE_SUSPENDED",
+      },
+      orderBy: { occurredAt: "desc" },
+    })) as { readonly occurredAt?: Date } | null | undefined;
+
+    if (
+      latestSuspensionEvent?.occurredAt &&
+      latestPaymentAttempt.attemptedAt &&
+      new Date(latestPaymentAttempt.attemptedAt) <
+        new Date(latestSuspensionEvent.occurredAt)
+    ) {
+      return false;
+    }
+
+    return true;
   }
 
   private async resolveLatestLifecycleUpdatedAt(

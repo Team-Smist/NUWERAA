@@ -249,20 +249,20 @@ describeDisposable("TenancyService — Disposable PostgreSQL Integration (Member
     });
     expect(teamA.organizationUnitId).toBe(childA.id);
 
-    // Cross-tenant parent OU & Team creation must fail cleanly
+    // Cross-tenant parent OU & Team creation must fail cleanly with ForbiddenException
     await expect(
       tenancy.createOrganizationUnit(actorB, {
         name: "Cross-Tenant Child",
         parentUnitId: rootA.id,
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ForbiddenException);
 
     await expect(
       tenancy.createTeam(actorB, {
         name: "Cross-Tenant Team",
         organizationUnitId: childA.id,
       }),
-    ).rejects.toThrow();
+    ).rejects.toThrow(ForbiddenException);
 
     const orgBUnits = await tenancy.listOrganizationUnits(actorB);
     expect(orgBUnits.length).toBe(0);

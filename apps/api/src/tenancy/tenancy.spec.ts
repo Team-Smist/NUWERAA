@@ -264,31 +264,71 @@ function createMockContext() {
     },
     customerInvitation: {
       findFirst: jest.fn(async ({ where }: any) => {
-        for (const inv of customerInvitations.values()) {
-          if (
-            where?.organizationId &&
-            inv.organizationId !== where.organizationId
-          ) {
-            continue;
-          }
-          if (where?.targetRole && inv.targetRole !== where.targetRole) {
-            continue;
-          }
-          if (
-            where?.status?.in &&
-            !where.status.in.includes(inv.status)
-          ) {
-            continue;
-          }
-          return inv;
-        }
-        return null;
+        const now = new Date();
+        const matchesOr = (inv: any, clauses: any[]): boolean =>
+          clauses.some((clause) => {
+            if (clause.status?.in && !clause.status.in.includes(inv.status)) {
+              return false;
+            }
+            if (typeof clause.status === "string" && inv.status !== clause.status) {
+              return false;
+            }
+            if (
+              clause.expiresAt?.gt &&
+              (!inv.expiresAt || new Date(inv.expiresAt) <= new Date(clause.expiresAt.gt))
+            ) {
+              return false;
+            }
+            return true;
+          });
+
+        const matching = Array.from(customerInvitations.values())
+          .filter((inv) => {
+            if (
+              where?.organizationId &&
+              inv.organizationId !== where.organizationId
+            ) {
+              return false;
+            }
+            if (
+              where?.intendedRole &&
+              inv.intendedRole !== where.intendedRole
+            ) {
+              return false;
+            }
+            if (where?.status?.in && !where.status.in.includes(inv.status)) {
+              return false;
+            }
+            if (Array.isArray(where?.OR) && !matchesOr(inv, where.OR)) {
+              return false;
+            }
+            return inv.expiresAt ? new Date(inv.expiresAt) > new Date(0) && now !== undefined : true;
+          })
+          .sort(
+            (a, b) =>
+              new Date(b.expiresAt ?? 0).getTime() -
+              new Date(a.expiresAt ?? 0).getTime(),
+          );
+        return matching[0] ?? null;
       }),
+    },
+    user: {
+      findFirst: jest.fn(async () => null),
     },
     auditEvent: {
       findFirst: jest.fn(async ({ where }: any) => {
         const matching = auditEvents.filter((e) => {
           if (where?.tenantId && e.tenantId !== where.tenantId) return false;
+          if (where?.resourceType && e.resourceType !== where.resourceType) {
+            return false;
+          }
+          if (where?.resourceId && e.resourceId !== where.resourceId) {
+            return false;
+          }
+          if (where?.outcome && e.outcome !== where.outcome) return false;
+          if (typeof where?.action === "string" && e.action !== where.action) {
+            return false;
+          }
           if (where?.action?.in && !where.action.in.includes(e.action)) {
             return false;
           }
@@ -317,12 +357,14 @@ function createMockContext() {
     createInitialSuperAdminInvitationByPlatformOperator: jest.fn(
       async (_actor: any, params: any) => {
         const invitationId = `inv-${String(customerInvitations.size + 1).padStart(4, "0")}`;
+        const expiresAt = new Date(Date.now() + 86400_000);
         customerInvitations.set(invitationId, {
           id: invitationId,
           organizationId: params.organizationId,
-          email: params.email,
-          targetRole: "SUPER_ADMIN",
+          inviteeEmail: params.email,
+          intendedRole: "SUPER_ADMIN",
           status: "PENDING",
+          expiresAt,
         });
         return {
           response: {
@@ -330,7 +372,7 @@ function createMockContext() {
             actorDomain: "CUSTOMER" as const,
             email: params.email,
             targetRole: "SUPER_ADMIN" as const,
-            expiresAt: new Date(Date.now() + 86400_000).toISOString(),
+            expiresAt: expiresAt.toISOString(),
           },
           rawInvitationToken: "cinv_mock_token",
         };
@@ -953,5 +995,83 @@ describe("TenancyService (Member 01 Domain Foundation)", () => {
       expect.any(Function),
       expect.objectContaining({ isolationLevel: "RepeatableRead" }),
     );
+
+    // 13. QA-1: Same-email replay reuses unexpired invitation; different-email replay throws 409; expired PENDING reissues
+    const sameEmailReplay = await service.createAndProvisionTenant(
+      PLATFORM_SUPER_ADMIN,
+      {
+        tenantCode: "retry_org",
+        contactEmail: "owner@retry.lk",
+        organizationName: "Retry Org",
+        initialSuperAdminEmail: "admin@retry.lk",
+      },
+    );
+    expect(sameEmailReplay.initialSuperAdminInvitation?.invitationId).toBe(
+      retried.initialSuperAdminInvitation?.invitationId,
+    );
+    expect(
+      customerAuthMock.createInitialSuperAdminInvitationByPlatformOperator,
+    ).toHaveBeenCalledTimes(2);
+
+    await expect(
+      service.createAndProvisionTenant(PLATFORM_SUPER_ADMIN, {
+        tenantCode: "retry_org",
+        contactEmail: "owner@retry.lk",
+        organizationName: "Retry Org",
+        initialSuperAdminEmail: "other@retry.lk",
+      }),
+    ).rejects.toThrow(ConflictException);
+
+    // Expire existing PENDING invitation and verify reissue
+    const invRecord = stores.customerInvitations.get(
+      retried.initialSuperAdminInvitation!.invitationId,
+    );
+    invRecord.expiresAt = new Date(Date.now() - 60_000);
+    const reissued = await service.createAndProvisionTenant(
+      PLATFORM_SUPER_ADMIN,
+      {
+        tenantCode: "retry_org",
+        contactEmail: "owner@retry.lk",
+        organizationName: "Retry Org",
+        initialSuperAdminEmail: "admin@retry.lk",
+      },
+    );
+    expect(reissued.initialSuperAdminInvitation?.invitationId).not.toBe(
+      retried.initialSuperAdminInvitation?.invitationId,
+    );
+
+    // 14. QA-3: getTenantDetail & listTenants advance updatedAt from latest TENANT_LIFECYCLE_* event
+    const futureLifecycleTs = new Date(Date.now() + 30_000);
+    stores.auditEvents.push({
+      tenantId: created.tenant.id,
+      resourceType: "Tenant",
+      resourceId: created.tenant.id,
+      outcome: "SUCCESS",
+      action: "TENANT_LIFECYCLE_SUSPENDED",
+      occurredAt: futureLifecycleTs,
+    });
+    const detailWithUpdatedAt = await service.getTenantDetail(
+      PLATFORM_SUPER_ADMIN,
+      created.tenant.id,
+    );
+    expect(detailWithUpdatedAt.updatedAt).toBe(futureLifecycleTs.toISOString());
+    const listWithUpdatedAt = await service.listTenants(PLATFORM_SUPER_ADMIN);
+    const listedRetry = listWithUpdatedAt.find(
+      (t) => t.id === created.tenant.id,
+    );
+    expect(listedRetry?.updatedAt).toBe(futureLifecycleTs.toISOString());
+
+    // 15. QA-3: P2002 race on tenant.create catches conflict and replays winner idempotently
+    prismaMock.tenant.findUnique.mockResolvedValueOnce(null);
+    prismaMock.tenant.create.mockRejectedValueOnce({ code: "P2002" });
+    const raceReplay = await service.createAndProvisionTenant(
+      PLATFORM_SUPER_ADMIN,
+      {
+        tenantCode: "retry_org",
+        contactEmail: "owner@retry.lk",
+        organizationName: "Retry Org",
+      },
+    );
+    expect(raceReplay.tenant.id).toBe(created.tenant.id);
   });
 });
