@@ -252,7 +252,9 @@ function createMockContext() {
     paymentAttempt: {
       findFirst: jest.fn(async ({ where }: any) => {
         const statuses: string[] | undefined = where?.status?.in;
-        const list = paymentAttempts.get(where?.subscriptionId) ?? [];
+        const list = [...(paymentAttempts.get(where?.subscriptionId) ?? [])].sort(
+          (a, b) => (b.attemptNo ?? 0) - (a.attemptNo ?? 0),
+        );
         for (const attempt of list) {
           if (statuses && !statuses.includes(attempt.status)) continue;
           return attempt;
@@ -864,14 +866,28 @@ describe("TenancyService (Member 01 Domain Foundation)", () => {
       } as never),
     ).rejects.toThrow(ConflictException);
 
-    // Add ACTIVE Subscription + SUCCEEDED PaymentAttempt -> restoration succeeds
+    // Add ACTIVE Subscription with earlier SUCCEEDED then later FAILED attempt -> stays blocked
     stores.subscriptions.set("sub-1", {
       id: "sub-1",
       tenantId: created.tenant.id,
       status: "ACTIVE",
     });
     stores.paymentAttempts.set("sub-1", [
-      { id: "pay-1", subscriptionId: "sub-1", status: "SUCCEEDED" },
+      { id: "pay-1", subscriptionId: "sub-1", attemptNo: 1, status: "SUCCEEDED" },
+      { id: "pay-2", subscriptionId: "sub-1", attemptNo: 2, status: "FAILED" },
+    ]);
+    await expect(
+      service.transitionTenantLifecycle(PLATFORM_SUPER_ADMIN, created.tenant.id, {
+        targetState: "ACTIVE",
+        reason: "Earlier success should not bypass later failure",
+      }),
+    ).rejects.toThrow(ConflictException);
+
+    // Add recovery SUCCEEDED attempt (attemptNo: 3) -> restoration succeeds
+    stores.paymentAttempts.set("sub-1", [
+      { id: "pay-1", subscriptionId: "sub-1", attemptNo: 1, status: "SUCCEEDED" },
+      { id: "pay-2", subscriptionId: "sub-1", attemptNo: 2, status: "FAILED" },
+      { id: "pay-3", subscriptionId: "sub-1", attemptNo: 3, status: "SUCCEEDED" },
     ]);
     const restored = await service.transitionTenantLifecycle(
       PLATFORM_SUPER_ADMIN,

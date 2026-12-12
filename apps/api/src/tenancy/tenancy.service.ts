@@ -1144,7 +1144,10 @@ export class TenancyService {
       where: {
         organizationId: params.organizationId,
         intendedRole: "SUPER_ADMIN",
-        status: { in: ["PENDING", "ACCEPTED", "CONSUMED"] },
+        OR: [
+          { status: { in: ["ACCEPTED", "CONSUMED"] } },
+          { status: "PENDING", expiresAt: { gt: new Date() } },
+        ],
       },
       orderBy: { expiresAt: "desc" },
     })) as
@@ -1179,6 +1182,16 @@ export class TenancyService {
             ? "DELIVERY_UNAVAILABLE_PENDING_OUTBOX_ADAPTER"
             : "DISPATCHED_DEV_OUTBOX",
       };
+    }
+
+    const existingUser = await this.prisma.user?.findFirst?.({
+      where: { organizationId: params.organizationId },
+      select: { id: true },
+    });
+    if (existingUser) {
+      throw new ConflictException(
+        "Organization already has an active user; initial SUPER_ADMIN onboarding is already complete.",
+      );
     }
 
     const inviteResult =
@@ -1236,15 +1249,17 @@ export class TenancyService {
       return false;
     }
 
-    const verifiedPayment = (await this.prisma.paymentAttempt?.findFirst?.({
+    const latestPaymentAttempt = (await this.prisma.paymentAttempt?.findFirst?.({
       where: {
         subscriptionId: activeSubscription.id,
-        status: { in: ["SUCCEEDED", "PAID", "COMPLETED"] },
       },
       orderBy: { attemptNo: "desc" },
-    })) as { readonly id: string } | null | undefined;
+    })) as { readonly id: string; readonly status?: string } | null | undefined;
 
-    return Boolean(verifiedPayment);
+    return Boolean(
+      latestPaymentAttempt?.status &&
+        ["SUCCEEDED", "PAID", "COMPLETED"].includes(latestPaymentAttempt.status),
+    );
   }
 
   private async resolveLatestLifecycleUpdatedAt(
@@ -1270,7 +1285,13 @@ export class TenancyService {
   }
 
   private requireValidEmail(value: unknown, field: string): string {
-    const normalized = this.requireNonEmptyString(value, field, 255).toLowerCase();
+    const raw = this.requireNonEmptyString(value, field, 255);
+    const normalized = raw.toLowerCase();
+    if (normalized.length > 255) {
+      throw new BadRequestException(
+        `${field} must be at most 255 characters after normalization.`,
+      );
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
       throw new BadRequestException(`${field} must be a valid email address.`);
     }
