@@ -9,8 +9,6 @@ import {
   createCustomerOrganizationUnit,
   createCustomerTeam,
   getCustomerOrganizationContext,
-  listCustomerOrganizationUnits,
-  listCustomerTeams,
   type CustomerActorView,
 } from "../api";
 import { hasPermission, isTenantSuspended } from "../navigation";
@@ -31,7 +29,14 @@ export function OrganizationGovernancePanel({
   readonly actor: CustomerActorView;
 }): JSX.Element {
   const suspended = isTenantSuspended(actor);
-  const canCreate = hasPermission(actor.permissionCodes, "CREATE") && !suspended;
+  const canCreateOu =
+    actor.role === "SUPER_ADMIN" &&
+    hasPermission(actor.permissionCodes, "ADMINISTER") &&
+    !suspended;
+  const canCreateTeam =
+    (actor.role === "SUPER_ADMIN" || actor.role === "ADMIN") &&
+    hasPermission(actor.permissionCodes, "CREATE") &&
+    !suspended;
 
   const [state, setState] = useState<LoadState>({
     loading: true,
@@ -59,20 +64,16 @@ export function OrganizationGovernancePanel({
   const loadHierarchy = useCallback(async () => {
     setState((prev) => ({ ...prev, loading: true, error: null, apiPendingMerge: false }));
     try {
-      const [organization, units, teams] = await Promise.all([
-        getCustomerOrganizationContext(),
-        listCustomerOrganizationUnits(),
-        listCustomerTeams(),
-      ]);
+      const ctx = await getCustomerOrganizationContext();
       setState({
         loading: false,
-        organization,
-        units,
-        teams,
+        organization: ctx.organization,
+        units: ctx.organizationUnits,
+        teams: ctx.teams,
         error: null,
         apiPendingMerge: false,
       });
-      setTeamUnitId((prev) => prev || (units[0]?.id ?? ""));
+      setTeamUnitId((prev) => prev || (ctx.organizationUnits[0]?.id ?? ""));
     } catch (err) {
       const isNotFound = err instanceof ApiRequestError && err.status === 404;
       setState({
@@ -297,7 +298,7 @@ export function OrganizationGovernancePanel({
               </div>
             )}
 
-            {canCreate && (
+            {canCreateOu && (
               <form
                 onSubmit={(e) => void handleCreateOu(e)}
                 className="scope-preview-row"
@@ -385,7 +386,7 @@ export function OrganizationGovernancePanel({
               </div>
             )}
 
-            {canCreate && state.units.length > 0 && (
+            {canCreateTeam && state.units.length > 0 && (
               <form
                 onSubmit={(e) => void handleCreateTeam(e)}
                 className="scope-preview-row"

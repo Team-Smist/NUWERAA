@@ -514,8 +514,14 @@ export function logoutCustomer(): Promise<LogoutResponseDto> {
   );
 }
 
-export function getCustomerOrganizationContext(): Promise<OrganizationContextDto> {
-  return requestJson<OrganizationContextDto>(
+export interface CustomerOrganizationContextResponseDto {
+  readonly organization: OrganizationContextDto;
+  readonly organizationUnits: readonly OrganizationUnitNodeDto[];
+  readonly teams: readonly TeamScopeDto[];
+}
+
+export function getCustomerOrganizationContext(): Promise<CustomerOrganizationContextResponseDto> {
+  return requestJson<CustomerOrganizationContextResponseDto>(
     `/api/${API_VERSION}/customer/organization`,
     { method: "GET" },
     "Unable to load organization context.",
