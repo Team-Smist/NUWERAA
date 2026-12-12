@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 31b55a51e87c73cac6393269533c7cf17d94f4e54b05fd1fd0c1ee90749a6094 -->
-<!-- generated-at: 2026-12-12T18:22:36.489Z -->
+<!-- data-fingerprint: ab4bbd388a8321f9dc1d647aa68e2bafa68408f0c0b021e89487dd987bb1fc9e -->
+<!-- generated-at: 2026-12-12T18:23:13.002Z -->
 <!-- source-main-commit: db1aca8087312a90df707fe45361a27c8eba3f72 -->
 
-- **Generated at:** 2026-12-12T18:22:36.489Z
+- **Generated at:** 2026-12-12T18:23:13.002Z
 - **Source main commit:** [db1aca8087312a90df707fe45361a27c8eba3f72](https://github.com/Team-Smist/NUWERAA/commit/db1aca8087312a90df707fe45361a27c8eba3f72)
 - **Source commit date:** 2026-12-12 16:25:22 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | No | 2026-12-12 18:22:22 UTC | [f4d1bf0a6f56](https://github.com/Team-Smist/NUWERAA/commit/f4d1bf0a6f56f50028d709c4a245dfb9ea1743b6) |
+| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | No | 2026-12-12 18:22:58 UTC | [f4d1bf0a6f56](https://github.com/Team-Smist/NUWERAA/commit/f4d1bf0a6f56f50028d709c4a245dfb9ea1743b6) |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | No | 2026-12-12 14:38:02 UTC | [08026af32117](https://github.com/Team-Smist/NUWERAA/commit/08026af3211773fd1da20e46c08b2f7ad6dd1330) |
 | [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | OPEN | No | 2026-12-12 14:04:06 UTC | [8d1f8c2a51d8](https://github.com/Team-Smist/NUWERAA/commit/8d1f8c2a51d8f41b62be96f4968494bebb3141cc) |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN (draft) | No | 2026-12-12 10:57:06 UTC | [0b1813828a84](https://github.com/Team-Smist/NUWERAA/commit/0b1813828a8487d8bc2f6c73aa4600a388f833a6) |
