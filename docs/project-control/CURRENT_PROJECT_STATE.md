@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 58f1ff5eacef4572c381605aeb0014ab304bb2766c98f8b893607bc5a19c3d28 -->
-<!-- generated-at: 2026-12-12T10:47:08.709Z -->
+<!-- data-fingerprint: cfa7e3e69a7ee4d113a7da9d7d837c1941efe59e7f8de38597e74298eeb8d531 -->
+<!-- generated-at: 2026-12-12T10:51:24.883Z -->
 <!-- source-main-commit: de68f418849c0f953b0d56af8e810b1768fa5c99 -->
 
-- **Generated at:** 2026-12-12T10:47:08.709Z
+- **Generated at:** 2026-12-12T10:51:24.883Z
 - **Source main commit:** [de68f418849c0f953b0d56af8e810b1768fa5c99](https://github.com/Team-Smist/NUWERAA/commit/de68f418849c0f953b0d56af8e810b1768fa5c99)
 - **Source commit date:** 2026-12-11 17:36:25 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN (draft) | No | 2026-12-12 10:46:57 UTC | [b8bb1931a520](https://github.com/Team-Smist/NUWERAA/commit/b8bb1931a520966e5b8fe25a5843fe481d388638) |
+| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN (draft) | No | 2026-12-12 10:51:10 UTC | [0b1813828a84](https://github.com/Team-Smist/NUWERAA/commit/0b1813828a8487d8bc2f6c73aa4600a388f833a6) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-11 19:01:54 UTC | [6e83a05afc69](https://github.com/Team-Smist/NUWERAA/commit/6e83a05afc695ace457d189251e7e22387a1a45c) |
 | [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | CLOSED | Yes — 2026-12-11 17:36:26 UTC | 2026-12-11 17:36:45 UTC | [de68f418849c](https://github.com/Team-Smist/NUWERAA/commit/de68f418849c0f953b0d56af8e810b1768fa5c99) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-09 09:15:48 UTC | — |
