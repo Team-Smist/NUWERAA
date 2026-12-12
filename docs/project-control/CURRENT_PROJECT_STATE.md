@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 8eb5710bf03cd0c97fdb99ea06ae870dcb5daae51cc33b3860ff37b56f02322d -->
-<!-- generated-at: 2026-12-12T10:57:21.700Z -->
+<!-- data-fingerprint: 764f88881d1353d7776c7602bc6c103b787aefc71019234ad2d3cbe8528ee26e -->
+<!-- generated-at: 2026-12-12T13:52:49.178Z -->
 <!-- source-main-commit: de68f418849c0f953b0d56af8e810b1768fa5c99 -->
 
-- **Generated at:** 2026-12-12T10:57:21.700Z
+- **Generated at:** 2026-12-12T13:52:49.178Z
 - **Source main commit:** [de68f418849c0f953b0d56af8e810b1768fa5c99](https://github.com/Team-Smist/NUWERAA/commit/de68f418849c0f953b0d56af8e810b1768fa5c99)
 - **Source commit date:** 2026-12-11 17:36:25 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | OPEN | No | 2026-12-12 13:52:33 UTC | [8d1f8c2a51d8](https://github.com/Team-Smist/NUWERAA/commit/8d1f8c2a51d8f41b62be96f4968494bebb3141cc) |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN (draft) | No | 2026-12-12 10:57:06 UTC | [0b1813828a84](https://github.com/Team-Smist/NUWERAA/commit/0b1813828a8487d8bc2f6c73aa4600a388f833a6) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-11 19:01:54 UTC | [6e83a05afc69](https://github.com/Team-Smist/NUWERAA/commit/6e83a05afc695ace457d189251e7e22387a1a45c) |
 | [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | CLOSED | Yes — 2026-12-11 17:36:26 UTC | 2026-12-11 17:36:45 UTC | [de68f418849c](https://github.com/Team-Smist/NUWERAA/commit/de68f418849c0f953b0d56af8e810b1768fa5c99) |
@@ -56,7 +57,6 @@
 | [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | CLOSED | No | 2026-12-03 11:47:13 UTC | [e10e11e065da](https://github.com/Team-Smist/NUWERAA/commit/e10e11e065da9445f5887e1981d0c3bb998e445e) |
 | [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN (draft) | No | 2026-12-03 11:43:56 UTC | — |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | No | 2026-12-03 11:07:31 UTC | — |
-| [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED (draft) | No | 2026-12-03 11:06:32 UTC | [907ec34cc77f](https://github.com/Team-Smist/NUWERAA/commit/907ec34cc77f9b9dca8869446116629124c86366) |
 
 ## Interpretation rules
 
