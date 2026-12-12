@@ -68,6 +68,10 @@ function createMockContext() {
   const organizationUnits = new Map<string, any>();
   const teams = new Map<string, any>();
   const auditEvents: any[] = [];
+  const subscriptions = new Map<string, any>();
+  const paymentAttempts = new Map<string, any[]>();
+  const customerInvitations = new Map<string, any>();
+  const teamLeaderAssignments = new Map<string, any[]>();
 
   const prismaMock: any = {
     tenant: {
@@ -133,6 +137,24 @@ function createMockContext() {
             : {}),
         };
       }),
+      updateMany: jest.fn(async ({ where, data }: any) => {
+        const existing = tenants.get(where.id);
+        if (!existing) return { count: 0 };
+        if (
+          where.lifecycleState !== undefined &&
+          existing.lifecycleState !== where.lifecycleState
+        ) {
+          return { count: 0 };
+        }
+        if (
+          where.suspensionReason !== undefined &&
+          existing.suspensionReason !== where.suspensionReason
+        ) {
+          return { count: 0 };
+        }
+        tenants.set(where.id, { ...existing, ...data });
+        return { count: 1 };
+      }),
     },
     tenantProvisioningAttempt: {
       create: jest.fn(async ({ data }: any) => {
@@ -190,17 +212,94 @@ function createMockContext() {
       }),
     },
     team: {
-      findMany: jest.fn(async ({ where }: any) => {
-        return Array.from(teams.values()).filter((t) =>
-          where?.organizationId ? t.organizationId === where.organizationId : true,
-        );
+      findMany: jest.fn(async ({ where, include }: any) => {
+        return Array.from(teams.values())
+          .filter((t) =>
+            where?.organizationId ? t.organizationId === where.organizationId : true,
+          )
+          .map((t) => ({
+            ...t,
+            ...(include?.teamLeaderAssignmentByTeamId
+              ? {
+                  teamLeaderAssignmentByTeamId: (
+                    teamLeaderAssignments.get(t.id) ?? []
+                  ).filter((a) =>
+                    include.teamLeaderAssignmentByTeamId?.where?.status
+                      ? a.status ===
+                        include.teamLeaderAssignmentByTeamId.where.status
+                      : true,
+                  ),
+                }
+              : {}),
+          }));
       }),
       create: jest.fn(async ({ data }: any) => {
         teams.set(data.id, { ...data });
         return { ...data };
       }),
     },
+    subscription: {
+      findFirst: jest.fn(async ({ where }: any) => {
+        const statuses: string[] | undefined = where?.status?.in;
+        for (const sub of subscriptions.values()) {
+          if (where?.tenantId && sub.tenantId !== where.tenantId) continue;
+          if (statuses && !statuses.includes(sub.status)) continue;
+          return sub;
+        }
+        return null;
+      }),
+    },
+    paymentAttempt: {
+      findFirst: jest.fn(async ({ where }: any) => {
+        const statuses: string[] | undefined = where?.status?.in;
+        const list = paymentAttempts.get(where?.subscriptionId) ?? [];
+        for (const attempt of list) {
+          if (statuses && !statuses.includes(attempt.status)) continue;
+          return attempt;
+        }
+        return null;
+      }),
+    },
+    customerInvitation: {
+      findFirst: jest.fn(async ({ where }: any) => {
+        for (const inv of customerInvitations.values()) {
+          if (
+            where?.organizationId &&
+            inv.organizationId !== where.organizationId
+          ) {
+            continue;
+          }
+          if (where?.targetRole && inv.targetRole !== where.targetRole) {
+            continue;
+          }
+          if (
+            where?.status?.in &&
+            !where.status.in.includes(inv.status)
+          ) {
+            continue;
+          }
+          return inv;
+        }
+        return null;
+      }),
+    },
     auditEvent: {
+      findFirst: jest.fn(async ({ where }: any) => {
+        const matching = auditEvents.filter((e) => {
+          if (where?.tenantId && e.tenantId !== where.tenantId) return false;
+          if (where?.action?.in && !where.action.in.includes(e.action)) {
+            return false;
+          }
+          if (
+            where?.action?.startsWith &&
+            !String(e.action ?? "").startsWith(where.action.startsWith)
+          ) {
+            return false;
+          }
+          return true;
+        });
+        return matching.length > 0 ? matching[matching.length - 1] : null;
+      }),
       create: jest.fn(async ({ data }: any) => {
         auditEvents.push({ ...data });
         return { id: `aud-${auditEvents.length}`, ...data };
@@ -208,20 +307,32 @@ function createMockContext() {
     },
   };
 
-  prismaMock.$transaction = jest.fn(async (fn: any) => fn(prismaMock));
+  prismaMock.$transaction = jest.fn(async (fn: any, _options?: any) =>
+    fn(prismaMock),
+  );
 
   const customerAuthMock = {
     createInitialSuperAdminInvitationByPlatformOperator: jest.fn(
-      async (_actor: any, params: any) => ({
-        response: {
-          invitationId: "inv-0001",
-          actorDomain: "CUSTOMER" as const,
+      async (_actor: any, params: any) => {
+        const invitationId = `inv-${String(customerInvitations.size + 1).padStart(4, "0")}`;
+        customerInvitations.set(invitationId, {
+          id: invitationId,
+          organizationId: params.organizationId,
           email: params.email,
-          targetRole: "SUPER_ADMIN" as const,
-          expiresAt: new Date(Date.now() + 86400_000).toISOString(),
-        },
-        rawInvitationToken: "cinv_mock_token",
-      }),
+          targetRole: "SUPER_ADMIN",
+          status: "PENDING",
+        });
+        return {
+          response: {
+            invitationId,
+            actorDomain: "CUSTOMER" as const,
+            email: params.email,
+            targetRole: "SUPER_ADMIN" as const,
+            expiresAt: new Date(Date.now() + 86400_000).toISOString(),
+          },
+          rawInvitationToken: "cinv_mock_token",
+        };
+      },
     ),
   };
 
@@ -242,6 +353,10 @@ function createMockContext() {
       organizationUnits,
       teams,
       auditEvents,
+      subscriptions,
+      paymentAttempts,
+      customerInvitations,
+      teamLeaderAssignments,
     },
   };
 }
@@ -264,7 +379,7 @@ describe("TenancyService (Member 01 Domain Foundation)", () => {
     expect(result.tenant.id).toBeTruthy();
     expect(result.tenant.id).not.toBe(result.organization.id);
     expect(result.tenant.organizationId).toBe(result.organization.id);
-    expect(result.provisioningAttempt.state).toBe("COMPLETED");
+    expect(result.provisioningAttempt?.state).toBe("COMPLETED");
     expect(result.initialSuperAdminInvitation?.email).toBe("admin@retail.lk");
     expect(
       customerAuthMock.createInitialSuperAdminInvitationByPlatformOperator,
@@ -355,12 +470,20 @@ describe("TenancyService (Member 01 Domain Foundation)", () => {
     expect(suspended.lifecycleState).toBe("SUSPENDED");
     expect(suspended.suspensionReason).toBe("PAYMENT_FAILURE");
 
+    stores.subscriptions.set("sub-lifecycle-a", {
+      id: "sub-lifecycle-a",
+      tenantId: TENANT_A_ID,
+      status: "ACTIVE",
+    });
+    stores.paymentAttempts.set("sub-lifecycle-a", [
+      { id: "pay-lifecycle-a", subscriptionId: "sub-lifecycle-a", status: "SUCCEEDED" },
+    ]);
+
     const restored = await service.transitionTenantLifecycle(
       PLATFORM_SUPER_ADMIN,
       TENANT_A_ID,
       {
         targetState: "ACTIVE",
-        paymentVerifiedAndEligible: true,
         reason: "Payment verified",
       },
     );
@@ -601,5 +724,218 @@ describe("TenancyService (Member 01 Domain Foundation)", () => {
         parentUnitId: "99999999-0000-4000-8000-000000000000",
       }),
     ).rejects.toThrow(NotFoundException);
+  });
+
+  it("enforces PR #80 security, concurrency, validation, redaction, and snapshot remediations", async () => {
+    const { service, prismaMock, customerAuthMock, stores } = createMockContext();
+
+    // 1. Pre-validates initialSuperAdminEmail before creating Tenant/Organization
+    await expect(
+      service.createAndProvisionTenant(PLATFORM_SUPER_ADMIN, {
+        tenantCode: "bad_email_tenant",
+        contactEmail: "owner@example.com",
+        organizationName: "Bad Email Org",
+        initialSuperAdminEmail: "not-an-email",
+      }),
+    ).rejects.toThrow(BadRequestException);
+    expect(stores.tenants.size).toBe(0);
+    expect(stores.organizations.size).toBe(0);
+
+    // 2. TENANT-scoped PLATFORM_SUPER_ADMIN cannot create tenants
+    const tenantScopedPsa: ResolvedPlatformActorContext = {
+      ...PLATFORM_SUPER_ADMIN,
+      scopeType: "TENANT",
+      tenantScopeIds: [TENANT_A_ID],
+    };
+    await expect(
+      service.createAndProvisionTenant(tenantScopedPsa, {
+        tenantCode: "scoped_create",
+        contactEmail: "owner@example.com",
+        organizationName: "Scoped Create Org",
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 3. Provision without initialSuperAdminEmail -> invitationDeliveryStatus = NOT_REQUESTED
+    const created = await service.createAndProvisionTenant(PLATFORM_SUPER_ADMIN, {
+      tenantCode: "retry_org",
+      contactEmail: "owner@retry.lk",
+      organizationName: "Retry Org",
+    });
+    expect(created.invitationDeliveryStatus).toBe("NOT_REQUESTED");
+    expect(created.provisioningAttempt?.state).toBe("COMPLETED");
+
+    // 4. Retry with initialSuperAdminEmail resumes missing SUPER_ADMIN invitation
+    const retried = await service.createAndProvisionTenant(PLATFORM_SUPER_ADMIN, {
+      tenantCode: "retry_org",
+      contactEmail: "owner@retry.lk",
+      organizationName: "Retry Org",
+      initialSuperAdminEmail: "admin@retry.lk",
+    });
+    expect(retried.initialSuperAdminInvitation?.email).toBe("admin@retry.lk");
+    expect(retried.invitationDeliveryStatus).toBe("DISPATCHED_DEV_OUTBOX");
+    expect(
+      customerAuthMock.createInitialSuperAdminInvitationByPlatformOperator,
+    ).toHaveBeenCalledTimes(1);
+
+    // 5. Production env reports DELIVERY_UNAVAILABLE_PENDING_OUTBOX_ADAPTER without leaking token
+    const prevNodeEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      const prodCreated = await service.createAndProvisionTenant(
+        PLATFORM_SUPER_ADMIN,
+        {
+          tenantCode: "prod_org",
+          contactEmail: "owner@prod.lk",
+          organizationName: "Prod Org",
+          initialSuperAdminEmail: "admin@prod.lk",
+        },
+      );
+      expect(prodCreated.invitationDeliveryStatus).toBe(
+        "DELIVERY_UNAVAILABLE_PENDING_OUTBOX_ADAPTER",
+      );
+      expect(JSON.stringify(prodCreated)).not.toContain("cinv_");
+    } finally {
+      process.env.NODE_ENV = prevNodeEnv;
+    }
+
+    // 6. Legacy tenant without TenantProvisioningAttempt returns null on idempotent replay (no fabricated UUID)
+    stores.attempts.delete(created.tenant.id);
+    const noAttemptReplay = await service.createAndProvisionTenant(
+      PLATFORM_SUPER_ADMIN,
+      {
+        tenantCode: "retry_org",
+        contactEmail: "owner@retry.lk",
+        organizationName: "Retry Org",
+      },
+    );
+    expect(noAttemptReplay.provisioningAttempt).toBeNull();
+
+    // 7. listTenants and getTenantDetail write audit events
+    await service.getTenantDetail(PLATFORM_SUPER_ADMIN, created.tenant.id);
+    await service.listTenants(PLATFORM_SUPER_ADMIN);
+    expect(
+      stores.auditEvents.some((e) => e.action === "TENANT_LIST_VIEWED"),
+    ).toBe(true);
+    expect(
+      stores.auditEvents.some((e) => e.action === "TENANT_DETAIL_VIEWED"),
+    ).toBe(true);
+
+    // 8. TENANT-scoped operator out of scope is forbidden on lifecycle & deletion mutations
+    await expect(
+      service.transitionTenantLifecycle(tenantScopedPsa, created.tenant.id, {
+        targetState: "SUSPENDED",
+        suspensionReason: "PLATFORM_POLICY",
+        reason: "Out of scope",
+      }),
+    ).rejects.toThrow(ForbiddenException);
+    await expect(
+      service.requestTenantDeletion(tenantScopedPsa, created.tenant.id, {
+        reason: "Out of scope",
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 9. Suspend for PAYMENT_FAILURE and verify restoration requires server-side Subscription + PaymentAttempt
+    const suspended = await service.transitionTenantLifecycle(
+      PLATFORM_SUPER_ADMIN,
+      created.tenant.id,
+      {
+        targetState: "SUSPENDED",
+        suspensionReason: "PAYMENT_FAILURE",
+        reason: "Authorization: Bearer secret_tok_12345 overdue",
+      },
+    );
+    expect(suspended.lifecycleState).toBe("SUSPENDED");
+    expect(suspended.updatedAt).toBeTruthy();
+
+    const suspendAudit = stores.auditEvents.find(
+      (e) =>
+        e.tenantId === created.tenant.id &&
+        e.action === "TENANT_LIFECYCLE_SUSPENDED",
+    );
+    expect(suspendAudit?.reason).not.toContain("secret_tok_12345");
+    expect(suspendAudit?.reason).toContain("[REDACTED]");
+
+    // Without Subscription + PaymentAttempt, restoration is rejected even with caller flag
+    await expect(
+      service.transitionTenantLifecycle(PLATFORM_SUPER_ADMIN, created.tenant.id, {
+        targetState: "ACTIVE",
+        restoredByPlatformSuperAdmin: true,
+        reason: "Manual attempt without billing evidence",
+      } as never),
+    ).rejects.toThrow(ConflictException);
+
+    // Add ACTIVE Subscription + SUCCEEDED PaymentAttempt -> restoration succeeds
+    stores.subscriptions.set("sub-1", {
+      id: "sub-1",
+      tenantId: created.tenant.id,
+      status: "ACTIVE",
+    });
+    stores.paymentAttempts.set("sub-1", [
+      { id: "pay-1", subscriptionId: "sub-1", status: "SUCCEEDED" },
+    ]);
+    const restored = await service.transitionTenantLifecycle(
+      PLATFORM_SUPER_ADMIN,
+      created.tenant.id,
+      {
+        targetState: "ACTIVE",
+        reason: "Verified payment received",
+      },
+    );
+    expect(restored.lifecycleState).toBe("ACTIVE");
+
+    // 10. Concurrent updateMany returning count=0 throws 409 ConflictException
+    prismaMock.tenant.updateMany.mockResolvedValueOnce({ count: 0 });
+    await expect(
+      service.transitionTenantLifecycle(PLATFORM_SUPER_ADMIN, created.tenant.id, {
+        targetState: "SUSPENDED",
+        suspensionReason: "PLATFORM_POLICY",
+        reason: "Concurrent race simulation",
+      }),
+    ).rejects.toThrow(ConflictException);
+
+    // 11. Malformed parentUnitId (empty string / non-string) rejected with 400 BadRequestException
+    const superAdminRetry: ResolvedCustomerActorContext = {
+      domain: "CUSTOMER",
+      actorId: "33333333-3333-4333-8333-333333333333",
+      tenantId: created.tenant.id,
+      organizationId: created.organization.id,
+      role: "SUPER_ADMIN",
+      organizationUnitScopeIds: [],
+      teamScopeIds: [],
+      permissionCodes: ["VIEW", "CREATE", "UPDATE", "DELETE", "ADMINISTER"],
+    };
+    await expect(
+      service.createOrganizationUnit(superAdminRetry, {
+        name: "Malformed Parent",
+        parentUnitId: "   ",
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    // 12. Hierarchy snapshot uses RepeatableRead and populates activeTeamLeaderUserId
+    const unit = await service.createOrganizationUnit(superAdminRetry, {
+      name: "Colombo Branch",
+    });
+    const team = await service.createTeam(superAdminRetry, {
+      name: "Sales Team",
+      organizationUnitId: unit.id,
+    });
+    stores.teamLeaderAssignments.set(team.id, [
+      {
+        id: "tla-1",
+        teamId: team.id,
+        teamLeaderUserId: "44444444-4444-4444-8444-444444444444",
+        status: "ACTIVE",
+        startAt: new Date(Date.now() - 60_000),
+        endAt: null,
+      },
+    ]);
+    const listedTeams = await service.listTeams(superAdminRetry);
+    expect(listedTeams[0]?.activeTeamLeaderUserId).toBe(
+      "44444444-4444-4444-8444-444444444444",
+    );
+    expect(prismaMock.$transaction).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.objectContaining({ isolationLevel: "RepeatableRead" }),
+    );
   });
 });

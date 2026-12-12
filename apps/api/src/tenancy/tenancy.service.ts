@@ -13,6 +13,7 @@ import {
   OrganizationContextDto,
   OrganizationUnitNodeDto,
   PERMANENT_TENANT_DELETION_EXECUTION_STATE,
+  redactSensitiveString,
   resolveDescendantOrganizationUnitIds,
   ResolvedCustomerActorContext,
   ResolvedPlatformActorContext,
@@ -42,6 +43,11 @@ export interface CreateAndProvisionTenantDto {
   readonly correlationId?: string;
 }
 
+export type InvitationDeliveryStatus =
+  | "NOT_REQUESTED"
+  | "DISPATCHED_DEV_OUTBOX"
+  | "DELIVERY_UNAVAILABLE_PENDING_OUTBOX_ADAPTER";
+
 export interface ProvisionedTenantResult {
   readonly tenant: TenantSummaryDto;
   readonly organization: OrganizationContextDto;
@@ -51,8 +57,9 @@ export interface ProvisionedTenantResult {
     readonly state: string;
     readonly startedAt: string;
     readonly completedAt: string | null;
-  };
+  } | null;
   readonly initialSuperAdminInvitation?: InvitationCreatedResponseDto;
+  readonly invitationDeliveryStatus: InvitationDeliveryStatus;
 }
 
 export interface TransitionTenantLifecycleDto {
@@ -139,6 +146,8 @@ interface TeamRecordLike {
   readonly teamLeaderAssignmentByTeamId?: ReadonlyArray<{
     readonly teamLeaderUserId: string;
     readonly status: string;
+    readonly startAt?: Date;
+    readonly endAt?: Date | null;
   }>;
 }
 
@@ -160,8 +169,15 @@ export class TenancyService {
     this.assertPlatformSuperAdmin(actor);
 
     const tenantCode = this.requireNonEmptyString(dto?.tenantCode, "tenantCode", 40).toUpperCase();
-    const contactEmail = this.requireNonEmptyString(dto?.contactEmail, "contactEmail", 255).toLowerCase();
+    const contactEmail = this.requireValidEmail(dto?.contactEmail, "contactEmail");
     const organizationName = this.requireNonEmptyString(dto?.organizationName, "organizationName", 200);
+    const initialSuperAdminEmail =
+      dto?.initialSuperAdminEmail !== undefined && dto?.initialSuperAdminEmail !== null
+        ? this.requireValidEmail(
+            dto.initialSuperAdminEmail,
+            "initialSuperAdminEmail",
+          )
+        : null;
     const timezone =
       typeof dto?.timezone === "string" && dto.timezone.trim().length > 0
         ? dto.timezone.trim().slice(0, 64)
@@ -173,27 +189,31 @@ export class TenancyService {
     const correlationId = resolveCorrelationUuid(dto?.correlationId);
     const now = new Date();
 
-    const existing = (await this.prisma.tenant.findUnique({
-      where: { tenantCode },
-      include: {
-        organizationByTenantId: true,
-        tenantProvisioningAttemptByTenantId: {
-          orderBy: { attemptNo: "asc" },
+    const loadExistingByCode = () =>
+      this.prisma.tenant.findUnique({
+        where: { tenantCode },
+        include: {
+          organizationByTenantId: true,
+          tenantProvisioningAttemptByTenantId: {
+            orderBy: { attemptNo: "asc" },
+          },
         },
-      },
-    })) as
-      | (TenantRecordLike & {
-          readonly tenantProvisioningAttemptByTenantId?: ReadonlyArray<{
-            readonly id: string;
-            readonly attemptNo: number;
-            readonly state: string;
-            readonly startedAt: Date;
-            readonly completedAt: Date | null;
-          }>;
-        })
-      | null;
+      }) as Promise<
+        | (TenantRecordLike & {
+            readonly tenantProvisioningAttemptByTenantId?: ReadonlyArray<{
+              readonly id: string;
+              readonly attemptNo: number;
+              readonly state: string;
+              readonly startedAt: Date;
+              readonly completedAt: Date | null;
+            }>;
+          })
+        | null
+      >;
 
-    if (existing) {
+    const handleExistingReplay = async (
+      existing: NonNullable<Awaited<ReturnType<typeof loadExistingByCode>>>,
+    ): Promise<ProvisionedTenantResult> => {
       if (
         existing.lifecycleState === "ACTIVE" &&
         existing.organizationByTenantId &&
@@ -202,10 +222,29 @@ export class TenancyService {
         const completedAttempt =
           existing.tenantProvisioningAttemptByTenantId?.find(
             (a) => a.state === "COMPLETED",
-          ) ?? existing.tenantProvisioningAttemptByTenantId?.[0];
+          ) ??
+          existing.tenantProvisioningAttemptByTenantId?.[0] ??
+          null;
+
+        const inviteResume = await this.ensureInitialSuperAdminInvitation({
+          actor,
+          organizationId: existing.organizationByTenantId.id,
+          tenantId: existing.id,
+          initialSuperAdminEmail,
+          correlationId,
+          now,
+        });
+
+        const latestUpdatedAt = await this.resolveLatestLifecycleUpdatedAt(
+          existing,
+        );
 
         return {
-          tenant: this.toTenantSummaryDto(existing, existing.organizationByTenantId),
+          tenant: this.toTenantSummaryDto(
+            existing,
+            existing.organizationByTenantId,
+            latestUpdatedAt,
+          ),
           organization: this.toOrganizationContextDto(
             existing.organizationByTenantId,
             existing,
@@ -220,144 +259,164 @@ export class TenancyService {
                   ? completedAttempt.completedAt.toISOString()
                   : null,
               }
-            : {
-                id: randomUUID(),
-                attemptNo: 1,
-                state: "COMPLETED",
-                startedAt: existing.createdAt.toISOString(),
-                completedAt: (existing.activatedAt ?? existing.createdAt).toISOString(),
-              },
+            : null,
+          ...(inviteResume.invitation
+            ? { initialSuperAdminInvitation: inviteResume.invitation }
+            : {}),
+          invitationDeliveryStatus: inviteResume.deliveryStatus,
         };
       }
 
       throw new ConflictException(
         `Tenant with code "${tenantCode}" already exists.`,
       );
+    };
+
+    const existing = await loadExistingByCode();
+    if (existing) {
+      return handleExistingReplay(existing);
     }
 
     const tenantId = randomUUID();
     const organizationId = randomUUID();
     const attemptId = randomUUID();
 
-    const provisioned = await this.prisma.$transaction(async (tx: any) => {
-      await tx.tenant.create({
-        data: {
-          id: tenantId,
-          tenantCode,
-          contactEmail,
-          lifecycleState: "PENDING",
-          suspensionReason: null,
-          createdAt: now,
-          activatedAt: null,
-          deactivatedAt: null,
-        },
-      });
-
-      const attempt = await tx.tenantProvisioningAttempt.create({
-        data: {
-          id: attemptId,
-          tenantId,
-          attemptNo: 1,
-          state: "STARTED",
-          startedAt: now,
-          completedAt: null,
-          errorCode: null,
-          retryAt: null,
-        },
-      });
-
-      await tx.tenant.update({
-        where: { id: tenantId },
-        data: { lifecycleState: "PROVISIONING" },
-      });
-
-      const organization = (await tx.organization.create({
-        data: {
-          id: organizationId,
-          tenantId,
-          name: organizationName,
-          industry,
-          timezone,
-          status: "ACTIVE",
-          createdAt: now,
-        },
-      })) as OrganizationRecordLike;
-
-      const activeTenant = (await tx.tenant.update({
-        where: { id: tenantId },
-        data: {
-          lifecycleState: "ACTIVE",
-          activatedAt: now,
-        },
-      })) as TenantRecordLike;
-
-      const completedAttempt = await tx.tenantProvisioningAttempt.update({
-        where: { id: attempt.id },
-        data: {
-          state: "COMPLETED",
-          completedAt: now,
-        },
-      });
-
-      await this.recordAuditEvent(tx, {
-        actorDomain: "PLATFORM",
-        actorPlatformOperatorId: actor.actorId,
-        tenantId,
-        organizationId,
-        action: "TENANT_CREATED",
-        resourceType: "Tenant",
-        resourceId: tenantId,
-        outcome: "SUCCESS",
-        correlationId,
-        metadata: { tenantCode, organizationId },
-      });
-
-      await this.recordAuditEvent(tx, {
-        actorDomain: "PLATFORM",
-        actorPlatformOperatorId: actor.actorId,
-        tenantId,
-        organizationId,
-        action: "TENANT_PROVISIONED",
-        resourceType: "TenantProvisioningAttempt",
-        resourceId: completedAttempt.id,
-        outcome: "SUCCESS",
-        correlationId,
-        metadata: {
-          tenantCode,
-          organizationId,
-          attemptNo: completedAttempt.attemptNo,
-        },
-      });
-
-      return {
-        tenant: activeTenant,
-        organization,
-        attempt: completedAttempt,
+    let provisioned: {
+      readonly tenant: TenantRecordLike;
+      readonly organization: OrganizationRecordLike;
+      readonly attempt: {
+        readonly id: string;
+        readonly attemptNo: number;
+        readonly state: string;
+        readonly startedAt: Date;
+        readonly completedAt: Date | null;
       };
-    });
+    };
 
-    let initialSuperAdminInvitation: InvitationCreatedResponseDto | undefined;
-    if (
-      typeof dto?.initialSuperAdminEmail === "string" &&
-      dto.initialSuperAdminEmail.trim().length > 0
-    ) {
-      const inviteResult =
-        await this.customerAuth.createInitialSuperAdminInvitationByPlatformOperator(
-          actor,
-          {
-            organizationId: provisioned.organization.id,
-            email: dto.initialSuperAdminEmail.trim().toLowerCase(),
-            correlationId,
-            now,
+    try {
+      provisioned = await this.prisma.$transaction(async (tx: any) => {
+        await tx.tenant.create({
+          data: {
+            id: tenantId,
+            tenantCode,
+            contactEmail,
+            lifecycleState: "PENDING",
+            suspensionReason: null,
+            createdAt: now,
+            activatedAt: null,
+            deactivatedAt: null,
           },
+        });
+
+        const attempt = await tx.tenantProvisioningAttempt.create({
+          data: {
+            id: attemptId,
+            tenantId,
+            attemptNo: 1,
+            state: "STARTED",
+            startedAt: now,
+            completedAt: null,
+            errorCode: null,
+            retryAt: null,
+          },
+        });
+
+        await tx.tenant.update({
+          where: { id: tenantId },
+          data: { lifecycleState: "PROVISIONING" },
+        });
+
+        const organization = (await tx.organization.create({
+          data: {
+            id: organizationId,
+            tenantId,
+            name: organizationName,
+            industry,
+            timezone,
+            status: "ACTIVE",
+            createdAt: now,
+          },
+        })) as OrganizationRecordLike;
+
+        const activeTenant = (await tx.tenant.update({
+          where: { id: tenantId },
+          data: {
+            lifecycleState: "ACTIVE",
+            activatedAt: now,
+          },
+        })) as TenantRecordLike;
+
+        const completedAttempt = await tx.tenantProvisioningAttempt.update({
+          where: { id: attempt.id },
+          data: {
+            state: "COMPLETED",
+            completedAt: now,
+          },
+        });
+
+        await this.recordAuditEvent(tx, {
+          actorDomain: "PLATFORM",
+          actorPlatformOperatorId: actor.actorId,
+          tenantId,
+          organizationId,
+          action: "TENANT_CREATED",
+          resourceType: "Tenant",
+          resourceId: tenantId,
+          outcome: "SUCCESS",
+          correlationId,
+          metadata: { tenantCode, organizationId },
+        });
+
+        await this.recordAuditEvent(tx, {
+          actorDomain: "PLATFORM",
+          actorPlatformOperatorId: actor.actorId,
+          tenantId,
+          organizationId,
+          action: "TENANT_PROVISIONED",
+          resourceType: "TenantProvisioningAttempt",
+          resourceId: completedAttempt.id,
+          outcome: "SUCCESS",
+          correlationId,
+          metadata: {
+            tenantCode,
+            organizationId,
+            attemptNo: completedAttempt.attemptNo,
+          },
+        });
+
+        return {
+          tenant: activeTenant,
+          organization,
+          attempt: completedAttempt,
+        };
+      });
+    } catch (error: unknown) {
+      if (this.isUniqueConstraintViolation(error)) {
+        const raced = await loadExistingByCode();
+        if (raced) {
+          return handleExistingReplay(raced);
+        }
+        throw new ConflictException(
+          `Tenant with code "${tenantCode}" already exists.`,
         );
-      initialSuperAdminInvitation = inviteResult.response;
+      }
+      throw error;
     }
+
+    const inviteDispatch = await this.ensureInitialSuperAdminInvitation({
+      actor,
+      organizationId: provisioned.organization.id,
+      tenantId: provisioned.tenant.id,
+      initialSuperAdminEmail,
+      correlationId,
+      now,
+    });
 
     return {
       tenant: this.toTenantSummaryDto(
         provisioned.tenant,
         provisioned.organization,
+        now,
       ),
       organization: this.toOrganizationContextDto(
         provisioned.organization,
@@ -372,7 +431,10 @@ export class TenancyService {
           ? provisioned.attempt.completedAt.toISOString()
           : null,
       },
-      ...(initialSuperAdminInvitation ? { initialSuperAdminInvitation } : {}),
+      ...(inviteDispatch.invitation
+        ? { initialSuperAdminInvitation: inviteDispatch.invitation }
+        : {}),
+      invitationDeliveryStatus: inviteDispatch.deliveryStatus,
     };
   }
 
@@ -396,9 +458,31 @@ export class TenancyService {
       orderBy: { createdAt: "desc" },
     })) as TenantRecordLike[];
 
-    return tenants.map((t) =>
-      this.toTenantSummaryDto(t, t.organizationByTenantId ?? null),
+    await this.recordAuditEvent(this.prisma, {
+      actorDomain: "PLATFORM",
+      actorPlatformOperatorId: actor.actorId,
+      tenantId: null,
+      organizationId: null,
+      action: "TENANT_LIST_VIEWED",
+      resourceType: "Tenant",
+      resourceId: null,
+      outcome: "SUCCESS",
+      metadata: {
+        scopeType: actor.scopeType,
+        count: tenants.length,
+      },
+    });
+
+    const summaries = await Promise.all(
+      tenants.map(async (t) =>
+        this.toTenantSummaryDto(
+          t,
+          t.organizationByTenantId ?? null,
+          await this.resolveLatestLifecycleUpdatedAt(t),
+        ),
+      ),
     );
+    return summaries;
   }
 
   public async getTenantDetail(
@@ -426,7 +510,28 @@ export class TenancyService {
       throw new NotFoundException(`Tenant "${normalizedTenantId}" not found.`);
     }
 
-    return this.toTenantSummaryDto(tenant, tenant.organizationByTenantId ?? null);
+    const orgId = tenant.organizationByTenantId?.id ?? null;
+    await this.recordAuditEvent(this.prisma, {
+      actorDomain: "PLATFORM",
+      actorPlatformOperatorId: actor.actorId,
+      tenantId: orgId ? tenant.id : null,
+      organizationId: orgId,
+      action: "TENANT_DETAIL_VIEWED",
+      resourceType: "Tenant",
+      resourceId: tenant.id,
+      outcome: "SUCCESS",
+      metadata: {
+        scopeType: actor.scopeType,
+        targetTenantId: tenant.id,
+      },
+    });
+
+    const latestUpdatedAt = await this.resolveLatestLifecycleUpdatedAt(tenant);
+    return this.toTenantSummaryDto(
+      tenant,
+      tenant.organizationByTenantId ?? null,
+      latestUpdatedAt,
+    );
   }
 
   public async transitionTenantLifecycle(
@@ -434,8 +539,8 @@ export class TenancyService {
     tenantId: string,
     dto: TransitionTenantLifecycleDto,
   ): Promise<TenantSummaryDto> {
-    this.assertPlatformSuperAdmin(actor);
     const normalizedTenantId = this.requireNonEmptyString(tenantId, "tenantId");
+    this.assertPlatformSuperAdmin(actor, normalizedTenantId);
     const reason = this.requireNonEmptyString(dto?.reason, "reason");
     const correlationId = resolveCorrelationUuid(dto?.correlationId);
 
@@ -475,13 +580,27 @@ export class TenancyService {
         : ((existing.suspensionReason as TenantSuspensionReason | null) ??
           undefined);
 
+    const isPaymentSuspension =
+      effectiveSuspensionReason === "PAYMENT_FAILURE" ||
+      effectiveSuspensionReason === "SUBSCRIPTION_CANCELLED_PERIOD_END";
+
+    // Finding #6: Payment-related restoration requires server-side verified payment &
+    // eligible subscription evidence rather than caller flags or role bypass.
+    const serverPaymentVerifiedAndEligible =
+      existing.lifecycleState === "SUSPENDED" &&
+      dto.targetState === "ACTIVE" &&
+      isPaymentSuspension
+        ? await this.hasServerVerifiedPaymentAndEligibility(normalizedTenantId)
+        : false;
+
     const allowed = canTransitionTenantLifecycle(
       existing.lifecycleState,
       dto.targetState,
       {
         suspensionReason: effectiveSuspensionReason,
-        paymentVerifiedAndEligible: dto.paymentVerifiedAndEligible,
-        restoredByPlatformSuperAdmin: actor.role === "PLATFORM_SUPER_ADMIN",
+        paymentVerifiedAndEligible: serverPaymentVerifiedAndEligible,
+        restoredByPlatformSuperAdmin:
+          actor.role === "PLATFORM_SUPER_ADMIN" && !isPaymentSuspension,
       },
     );
 
@@ -500,8 +619,14 @@ export class TenancyService {
             ? null
             : existing.suspensionReason;
 
-      const tenantRow = (await tx.tenant.update({
-        where: { id: normalizedTenantId },
+      // Finding #7: Conditional write on expected lifecycleState & suspensionReason
+      // prevents concurrent overwrite of terminal DEACTIVATED or stale transitions.
+      const conditionalUpdate = await tx.tenant.updateMany({
+        where: {
+          id: normalizedTenantId,
+          lifecycleState: existing.lifecycleState,
+          suspensionReason: existing.suspensionReason,
+        },
         data: {
           lifecycleState: dto.targetState,
           suspensionReason: nextSuspensionReason,
@@ -510,8 +635,22 @@ export class TenancyService {
             : {}),
           ...(dto.targetState === "DEACTIVATED" ? { deactivatedAt: now } : {}),
         },
+      });
+
+      if (!conditionalUpdate || conditionalUpdate.count !== 1) {
+        throw new ConflictException(
+          `Tenant lifecycle state changed concurrently; reload and retry transition for "${normalizedTenantId}".`,
+        );
+      }
+
+      const tenantRow = (await tx.tenant.findUnique({
+        where: { id: normalizedTenantId },
         include: { organizationByTenantId: true },
-      })) as TenantRecordLike;
+      })) as TenantRecordLike | null;
+
+      if (!tenantRow) {
+        throw new NotFoundException(`Tenant "${normalizedTenantId}" not found.`);
+      }
 
       const orgId = tenantRow.organizationByTenantId?.id ?? null;
       await this.recordAuditEvent(tx, {
@@ -530,6 +669,9 @@ export class TenancyService {
           previousState: existing.lifecycleState,
           targetState: dto.targetState,
           suspensionReason: nextSuspensionReason,
+          ...(serverPaymentVerifiedAndEligible
+            ? { paymentVerifiedAndEligible: true }
+            : {}),
           ...(dto.targetState === "SUSPENDED"
             ? { suspendedAt: now.toISOString() }
             : {}),
@@ -542,6 +684,7 @@ export class TenancyService {
     return this.toTenantSummaryDto(
       updated,
       updated.organizationByTenantId ?? null,
+      now,
     );
   }
 
@@ -550,8 +693,8 @@ export class TenancyService {
     tenantId: string,
     dto: RequestTenantDeletionDto,
   ): Promise<TenantDeletionRequestDto> {
-    this.assertPlatformSuperAdmin(actor);
     const normalizedTenantId = this.requireNonEmptyString(tenantId, "tenantId");
+    this.assertPlatformSuperAdmin(actor, normalizedTenantId);
     const reason = this.requireNonEmptyString(dto?.reason, "reason");
     const correlationId = resolveCorrelationUuid(dto?.correlationId);
 
@@ -618,7 +761,8 @@ export class TenancyService {
     deletionRequestId?: string,
     correlationId?: string,
   ): Promise<never> {
-    this.assertPlatformSuperAdmin(actor);
+    const normalizedTenantId = this.requireNonEmptyString(tenantId, "tenantId");
+    this.assertPlatformSuperAdmin(actor, normalizedTenantId);
     const traceId = resolveCorrelationUuid(correlationId);
 
     if (!isPermanentTenantDeletionExecutionEnabled()) {
@@ -714,10 +858,18 @@ export class TenancyService {
       typeof dto?.unitType === "string" && dto.unitType.trim().length > 0
         ? dto.unitType.trim().slice(0, 80)
         : "UNIT";
-    const parentUnitId =
-      typeof dto?.parentUnitId === "string" && dto.parentUnitId.trim().length > 0
-        ? dto.parentUnitId.trim()
-        : null;
+    let parentUnitId: string | null = null;
+    if (dto?.parentUnitId !== undefined && dto?.parentUnitId !== null) {
+      if (
+        typeof dto.parentUnitId !== "string" ||
+        dto.parentUnitId.trim().length === 0
+      ) {
+        throw new BadRequestException(
+          "parentUnitId must be a non-empty string when provided.",
+        );
+      }
+      parentUnitId = dto.parentUnitId.trim();
+    }
     const correlationId = resolveCorrelationUuid(dto?.correlationId);
 
     const newUnitId = randomUUID();
@@ -875,19 +1027,45 @@ export class TenancyService {
     readonly organizationUnits: OrganizationUnitNodeDto[];
     readonly teams: TeamScopeDto[];
   }> {
-    const [allUnitsRaw, allTeamsRaw] = await Promise.all([
-      this.prisma.organizationUnit.findMany({
+    const now = new Date();
+    const readHierarchy = async (client: any) => {
+      const allUnitsRaw = (await client.organizationUnit.findMany({
         where: { organizationId: actor.organizationId },
         orderBy: { createdAt: "asc" },
-      }) as Promise<OrganizationUnitRecordLike[]>,
-      this.prisma.team.findMany({
+      })) as OrganizationUnitRecordLike[];
+      const allTeamsRaw = (await client.team.findMany({
         where: { organizationId: actor.organizationId },
+        include: {
+          teamLeaderAssignmentByTeamId: {
+            where: { status: "ACTIVE" },
+          },
+        },
         orderBy: { createdAt: "asc" },
-      }) as Promise<TeamRecordLike[]>,
-    ]);
+      })) as TeamRecordLike[];
+      return { allUnitsRaw, allTeamsRaw };
+    };
+
+    // Finding #9: Read both collections from a single RepeatableRead snapshot so a
+    // concurrently created Team never references an OrganizationUnit absent from the response.
+    const { allUnitsRaw, allTeamsRaw } =
+      typeof this.prisma.$transaction === "function"
+        ? await (this.prisma.$transaction as (
+            fn: (tx: any) => Promise<{
+              allUnitsRaw: OrganizationUnitRecordLike[];
+              allTeamsRaw: TeamRecordLike[];
+            }>,
+            opts?: { isolationLevel?: string },
+          ) => Promise<{
+            allUnitsRaw: OrganizationUnitRecordLike[];
+            allTeamsRaw: TeamRecordLike[];
+          }>)(
+            (tx) => readHierarchy(tx),
+            { isolationLevel: "RepeatableRead" },
+          )
+        : await readHierarchy(this.prisma);
 
     const allUnits = allUnitsRaw.map((u) => this.toOrganizationUnitNodeDto(u));
-    const allTeams = allTeamsRaw.map((t) => this.toTeamScopeDto(t));
+    const allTeams = allTeamsRaw.map((t) => this.toTeamScopeDto(t, now));
 
     if (actor.role === "SUPER_ADMIN") {
       return { organizationUnits: allUnits, teams: allTeams };
@@ -920,12 +1098,192 @@ export class TenancyService {
     };
   }
 
-  private assertPlatformSuperAdmin(actor: ResolvedPlatformActorContext): void {
+  private assertPlatformSuperAdmin(
+    actor: ResolvedPlatformActorContext,
+    targetTenantId?: string,
+  ): void {
     if (actor.domain !== "PLATFORM" || actor.role !== "PLATFORM_SUPER_ADMIN") {
       throw new ForbiddenException(
         "Only PLATFORM_SUPER_ADMIN may perform this tenant operation.",
       );
     }
+    if (!targetTenantId) {
+      if (actor.scopeType !== "PLATFORM") {
+        throw new ForbiddenException(
+          "Platform-wide scope is required to create or provision new tenants.",
+        );
+      }
+      return;
+    }
+    if (
+      actor.scopeType !== "PLATFORM" &&
+      !actor.tenantScopeIds.includes(targetTenantId)
+    ) {
+      throw new ForbiddenException(
+        "Platform operator is not scoped to mutate this tenant.",
+      );
+    }
+  }
+
+  private async ensureInitialSuperAdminInvitation(params: {
+    readonly actor: ResolvedPlatformActorContext;
+    readonly organizationId: string;
+    readonly tenantId: string;
+    readonly initialSuperAdminEmail: string | null;
+    readonly correlationId: string;
+    readonly now: Date;
+  }): Promise<{
+    readonly invitation?: InvitationCreatedResponseDto;
+    readonly deliveryStatus: InvitationDeliveryStatus;
+  }> {
+    if (!params.initialSuperAdminEmail) {
+      return { deliveryStatus: "NOT_REQUESTED" };
+    }
+
+    const existingInvite = (await this.prisma.customerInvitation?.findFirst?.({
+      where: {
+        organizationId: params.organizationId,
+        intendedRole: "SUPER_ADMIN",
+        status: { in: ["PENDING", "ACCEPTED", "CONSUMED"] },
+      },
+      orderBy: { expiresAt: "desc" },
+    })) as
+      | {
+          readonly id: string;
+          readonly inviteeEmail: string;
+          readonly intendedRole: "SUPER_ADMIN";
+          readonly expiresAt: Date;
+        }
+      | null
+      | undefined;
+
+    if (existingInvite) {
+      if (
+        existingInvite.inviteeEmail.toLowerCase() !==
+        params.initialSuperAdminEmail.toLowerCase()
+      ) {
+        throw new ConflictException(
+          "An initial SUPER_ADMIN invitation already exists for a different email.",
+        );
+      }
+      return {
+        invitation: {
+          invitationId: existingInvite.id,
+          actorDomain: "CUSTOMER",
+          email: existingInvite.inviteeEmail,
+          targetRole: existingInvite.intendedRole,
+          expiresAt: existingInvite.expiresAt.toISOString(),
+        },
+        deliveryStatus:
+          process.env.NODE_ENV === "production"
+            ? "DELIVERY_UNAVAILABLE_PENDING_OUTBOX_ADAPTER"
+            : "DISPATCHED_DEV_OUTBOX",
+      };
+    }
+
+    const inviteResult =
+      await this.customerAuth.createInitialSuperAdminInvitationByPlatformOperator(
+        params.actor,
+        {
+          organizationId: params.organizationId,
+          email: params.initialSuperAdminEmail,
+          correlationId: params.correlationId,
+          now: params.now,
+        },
+      );
+
+    if (process.env.NODE_ENV === "production") {
+      await this.recordAuditEvent(this.prisma, {
+        actorDomain: "PLATFORM",
+        actorPlatformOperatorId: params.actor.actorId,
+        tenantId: params.tenantId,
+        organizationId: params.organizationId,
+        action: "TENANT_ONBOARDING_INVITATION_DELIVERY_UNAVAILABLE",
+        resourceType: "CustomerInvitation",
+        resourceId: inviteResult.response.invitationId,
+        outcome: "FAILED",
+        reason: "Durable production email delivery adapter is not configured.",
+        correlationId: params.correlationId,
+        metadata: {
+          invitationId: inviteResult.response.invitationId,
+          targetRole: inviteResult.response.targetRole,
+        },
+      });
+      return {
+        invitation: inviteResult.response,
+        deliveryStatus: "DELIVERY_UNAVAILABLE_PENDING_OUTBOX_ADAPTER",
+      };
+    }
+
+    return {
+      invitation: inviteResult.response,
+      deliveryStatus: "DISPATCHED_DEV_OUTBOX",
+    };
+  }
+
+  private async hasServerVerifiedPaymentAndEligibility(
+    tenantId: string,
+  ): Promise<boolean> {
+    const activeSubscription = (await this.prisma.subscription?.findFirst?.({
+      where: {
+        tenantId,
+        status: { in: ["ACTIVE", "TRIALING"] },
+      },
+      orderBy: { startedAt: "desc" },
+    })) as { readonly id: string } | null | undefined;
+
+    if (!activeSubscription) {
+      return false;
+    }
+
+    const verifiedPayment = (await this.prisma.paymentAttempt?.findFirst?.({
+      where: {
+        subscriptionId: activeSubscription.id,
+        status: { in: ["SUCCEEDED", "PAID", "COMPLETED"] },
+      },
+      orderBy: { attemptNo: "desc" },
+    })) as { readonly id: string } | null | undefined;
+
+    return Boolean(verifiedPayment);
+  }
+
+  private async resolveLatestLifecycleUpdatedAt(
+    tenant: TenantRecordLike,
+  ): Promise<Date> {
+    const latestEvent = (await this.prisma.auditEvent?.findFirst?.({
+      where: {
+        resourceType: "Tenant",
+        resourceId: tenant.id,
+        outcome: "SUCCESS",
+        action: { startsWith: "TENANT_LIFECYCLE_" },
+      },
+      orderBy: { occurredAt: "desc" },
+    })) as { readonly occurredAt?: Date } | null | undefined;
+
+    const candidates = [
+      tenant.createdAt.getTime(),
+      tenant.activatedAt ? tenant.activatedAt.getTime() : 0,
+      tenant.deactivatedAt ? tenant.deactivatedAt.getTime() : 0,
+      latestEvent?.occurredAt ? new Date(latestEvent.occurredAt).getTime() : 0,
+    ];
+    return new Date(Math.max(...candidates));
+  }
+
+  private requireValidEmail(value: unknown, field: string): string {
+    const normalized = this.requireNonEmptyString(value, field, 255).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+      throw new BadRequestException(`${field} must be a valid email address.`);
+    }
+    return normalized;
+  }
+
+  private isUniqueConstraintViolation(error: unknown): boolean {
+    return (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      (error as { readonly code?: unknown }).code === "P2002"
+    );
   }
 
   private assertPlatformReader(actor: ResolvedPlatformActorContext): void {
@@ -980,6 +1338,11 @@ export class TenancyService {
     const resourceId = resolveResourceUuid(input.resourceId);
     const occurredAt = input.occurredAt ?? new Date().toISOString();
 
+    const sanitizedReason =
+      typeof input.reason === "string"
+        ? redactSensitiveString(input.reason)
+        : null;
+
     const envelope: AuditEventWriteInput = {
       actorDomain: input.actorDomain,
       actorUserId: input.actorUserId ?? null,
@@ -991,7 +1354,7 @@ export class TenancyService {
       resourceType: input.resourceType,
       resourceId,
       outcome: input.outcome,
-      reason: input.reason ?? null,
+      reason: sanitizedReason,
       correlationId,
       occurredAt,
       metadata: input.metadata ?? {},
@@ -1016,7 +1379,7 @@ export class TenancyService {
         resourceType: envelope.resourceType,
         resourceId,
         outcome: envelope.outcome,
-        reason: envelope.reason ?? null,
+        reason: sanitizedReason,
         correlationId,
         metadata: validation.sanitizedMetadata ?? {},
         occurredAt: new Date(occurredAt),
@@ -1027,9 +1390,14 @@ export class TenancyService {
   private toTenantSummaryDto(
     tenant: TenantRecordLike,
     organization: OrganizationRecordLike | null,
+    latestLifecycleTimestamp?: Date,
   ): TenantSummaryDto {
-    const updatedAtDate =
-      tenant.deactivatedAt ?? tenant.activatedAt ?? tenant.createdAt;
+    const updatedAtMillis = Math.max(
+      tenant.createdAt.getTime(),
+      tenant.activatedAt ? tenant.activatedAt.getTime() : 0,
+      tenant.deactivatedAt ? tenant.deactivatedAt.getTime() : 0,
+      latestLifecycleTimestamp ? latestLifecycleTimestamp.getTime() : 0,
+    );
     return {
       id: tenant.id,
       code: tenant.tenantCode,
@@ -1039,7 +1407,7 @@ export class TenancyService {
       suspensionReason:
         (tenant.suspensionReason as TenantSuspensionReason | null) ?? null,
       createdAt: tenant.createdAt.toISOString(),
-      updatedAt: updatedAtDate.toISOString(),
+      updatedAt: new Date(updatedAtMillis).toISOString(),
     };
   }
 
@@ -1070,9 +1438,12 @@ export class TenancyService {
     };
   }
 
-  private toTeamScopeDto(team: TeamRecordLike): TeamScopeDto {
+  private toTeamScopeDto(team: TeamRecordLike, now = new Date()): TeamScopeDto {
     const activeLeader = team.teamLeaderAssignmentByTeamId?.find(
-      (a) => a.status === "ACTIVE",
+      (a) =>
+        a.status === "ACTIVE" &&
+        (!a.startAt || a.startAt <= now) &&
+        (!a.endAt || a.endAt > now),
     );
     return {
       id: team.id,

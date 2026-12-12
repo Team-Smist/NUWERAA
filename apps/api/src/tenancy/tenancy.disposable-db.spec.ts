@@ -1,5 +1,9 @@
 import "reflect-metadata";
-import { ForbiddenException, ConflictException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from "@nestjs/common";
 import type {
   ResolvedCustomerActorContext,
   ResolvedPlatformActorContext,
@@ -112,7 +116,7 @@ describeDisposable("TenancyService — Disposable PostgreSQL Integration (Member
     expect(provisioned.tenant.lifecycleState).toBe("ACTIVE");
     expect(provisioned.organization.tenantId).toBe(provisioned.tenant.id);
     expect(provisioned.organization.id).not.toBe(provisioned.tenant.id);
-    expect(provisioned.provisioningAttempt.state).toBe("COMPLETED");
+    expect(provisioned.provisioningAttempt?.state).toBe("COMPLETED");
     expect(provisioned.initialSuperAdminInvitation?.targetRole).toBe("SUPER_ADMIN");
 
     const persistedInvitation = await prisma.customerInvitation.findUnique({
@@ -262,5 +266,174 @@ describeDisposable("TenancyService — Disposable PostgreSQL Integration (Member
 
     const orgBUnits = await tenancy.listOrganizationUnits(actorB);
     expect(orgBUnits.length).toBe(0);
+  });
+
+  it("enforces server-verified payment restoration, scope isolation, malformed parentUnitId, audit redaction, and TeamLeaderAssignment in PostgreSQL", async () => {
+    const suffix = randomUUID().replaceAll("-", "").slice(0, 8);
+    const provisioned = await tenancy.createAndProvisionTenant(platformSuperAdmin, {
+      tenantCode: `PR80-${suffix}`,
+      contactEmail: `pr80-${suffix}@retail.example`,
+      organizationName: `PR80 Org ${suffix}`,
+      timezone: "Asia/Colombo",
+    });
+    createdTenantIds.push(provisioned.tenant.id);
+
+    // 1. TENANT-scoped PLATFORM_SUPER_ADMIN cannot mutate out-of-scope tenant
+    const scopedPsa: ResolvedPlatformActorContext = {
+      ...platformSuperAdmin,
+      scopeType: "TENANT",
+      tenantScopeIds: [randomUUID()],
+    };
+    await expect(
+      tenancy.transitionTenantLifecycle(scopedPsa, provisioned.tenant.id, {
+        targetState: "SUSPENDED",
+        suspensionReason: "PLATFORM_POLICY",
+        reason: "Out of scope attempt",
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 2. Suspend for PAYMENT_FAILURE with sensitive token in reason -> redacted in AuditEvent
+    const suspended = await tenancy.transitionTenantLifecycle(
+      platformSuperAdmin,
+      provisioned.tenant.id,
+      {
+        targetState: "SUSPENDED",
+        suspensionReason: "PAYMENT_FAILURE",
+        reason: "Authorization: Bearer tok_live_987654",
+      },
+    );
+    expect(suspended.lifecycleState).toBe("SUSPENDED");
+    expect(suspended.updatedAt).toBeTruthy();
+
+    const auditRow = await prisma.auditEvent.findFirst({
+      where: {
+        tenantId: provisioned.tenant.id,
+        action: "TENANT_LIFECYCLE_SUSPENDED",
+      },
+      orderBy: { occurredAt: "desc" },
+    });
+    expect(String(auditRow?.reason ?? "")).not.toContain("tok_live_987654");
+    expect(String(auditRow?.reason ?? "")).toContain("[REDACTED]");
+
+    // 3. Restoration without Subscription + PaymentAttempt is rejected (409)
+    await expect(
+      tenancy.transitionTenantLifecycle(platformSuperAdmin, provisioned.tenant.id, {
+        targetState: "ACTIVE",
+        restoredByPlatformSuperAdmin: true,
+        reason: "Attempt without server payment evidence",
+      } as never),
+    ).rejects.toThrow(ConflictException);
+
+    // 4. Create Plan, PlanVersion, ACTIVE Subscription, SUCCEEDED PaymentAttempt -> restoration succeeds
+    const plan = await prisma.plan.create({
+      data: {
+        id: randomUUID(),
+        code: `PLAN-${suffix}`,
+        displayName: "Standard Plan",
+        status: "ACTIVE",
+        createdAt: new Date(),
+      },
+    });
+    const planVersion = await prisma.planVersion.create({
+      data: {
+        id: randomUUID(),
+        planId: plan.id,
+        versionNo: 1,
+        billingFrequency: "MONTHLY",
+        currency: "USD",
+        priceAmount: 49,
+        trialDays: 7,
+        featureLimits: {},
+        usageLimits: {},
+        effectiveFrom: new Date(Date.now() - 86_400_000),
+        status: "ACTIVE",
+      },
+    });
+    const subscription = await prisma.subscription.create({
+      data: {
+        id: randomUUID(),
+        tenantId: provisioned.tenant.id,
+        planVersionId: planVersion.id,
+        status: "ACTIVE",
+        startedAt: new Date(Date.now() - 86_400_000),
+        cancelAtPeriodEnd: false,
+      },
+    });
+    await prisma.paymentAttempt.create({
+      data: {
+        id: randomUUID(),
+        subscriptionId: subscription.id,
+        attemptNo: 1,
+        amount: 49,
+        currency: "USD",
+        status: "SUCCEEDED",
+        attemptedAt: new Date(),
+      },
+    });
+
+    const restored = await tenancy.transitionTenantLifecycle(
+      platformSuperAdmin,
+      provisioned.tenant.id,
+      {
+        targetState: "ACTIVE",
+        reason: "Verified PayHere payment cleared",
+      },
+    );
+    expect(restored.lifecycleState).toBe("ACTIVE");
+
+    // 5. Malformed parentUnitId (400) & TeamLeaderAssignment population
+    const userId = randomUUID();
+    await prisma.user.create({
+      data: {
+        id: userId,
+        organizationId: provisioned.organization.id,
+        displayName: "SA PR80",
+        email: `sa-pr80-${suffix}@retail.example`,
+        passwordHash: "scrypt$16384$8$1$00$00",
+        accountStatus: "ACTIVE",
+        mfaStatus: "ENABLED",
+        createdAt: new Date(),
+      },
+    });
+    const saActor: ResolvedCustomerActorContext = {
+      domain: "CUSTOMER",
+      actorId: userId,
+      tenantId: provisioned.tenant.id,
+      organizationId: provisioned.organization.id,
+      role: "SUPER_ADMIN",
+      organizationUnitScopeIds: [],
+      teamScopeIds: [],
+      permissionCodes: ["VIEW", "CREATE", "UPDATE", "DELETE", "ADMINISTER"],
+    };
+
+    await expect(
+      tenancy.createOrganizationUnit(saActor, {
+        name: "Bad Parent",
+        parentUnitId: "   ",
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    const rootUnit = await tenancy.createOrganizationUnit(saActor, {
+      name: "Root Store",
+    });
+    const team = await tenancy.createTeam(saActor, {
+      name: "Store Ops",
+      organizationUnitId: rootUnit.id,
+    });
+    await prisma.teamLeaderAssignment.create({
+      data: {
+        id: randomUUID(),
+        teamId: team.id,
+        teamLeaderUserId: userId,
+        assignedByUserId: userId,
+        startAt: new Date(Date.now() - 60_000),
+        endAt: null,
+        status: "ACTIVE",
+      },
+    });
+
+    const teams = await tenancy.listTeams(saActor);
+    expect(teams).toHaveLength(1);
+    expect(teams[0]?.activeTeamLeaderUserId).toBe(userId);
   });
 });
