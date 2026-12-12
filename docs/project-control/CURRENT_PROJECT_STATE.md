@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 12762f1018133d44ce043f83a0a341553c9acb52c97d9683677c6aa3b017e8ac -->
-<!-- generated-at: 2026-12-12T18:33:10.334Z -->
+<!-- data-fingerprint: 362a2cb464edea43c0bbfb4e7b7c565c92134521c5264b496b0fb01c314a32c0 -->
+<!-- generated-at: 2026-12-12T19:38:28.940Z -->
 <!-- source-main-commit: db1aca8087312a90df707fe45361a27c8eba3f72 -->
 
-- **Generated at:** 2026-12-12T18:33:10.334Z
+- **Generated at:** 2026-12-12T19:38:28.940Z
 - **Source main commit:** [db1aca8087312a90df707fe45361a27c8eba3f72](https://github.com/Team-Smist/NUWERAA/commit/db1aca8087312a90df707fe45361a27c8eba3f72)
 - **Source commit date:** 2026-12-12 16:25:22 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-12 19:38:26 UTC | [10074f031c9c](https://github.com/Team-Smist/NUWERAA/commit/10074f031c9c06b6b60c10aa855b64b60cb4af0d) |
 | [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | No | 2026-12-12 18:33:03 UTC | [d6b96268cf9b](https://github.com/Team-Smist/NUWERAA/commit/d6b96268cf9ba0f24fc127a05de9aa9480fedefa) |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | No | 2026-12-12 14:38:02 UTC | [08026af32117](https://github.com/Team-Smist/NUWERAA/commit/08026af3211773fd1da20e46c08b2f7ad6dd1330) |
 | [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | OPEN | No | 2026-12-12 14:04:06 UTC | [8d1f8c2a51d8](https://github.com/Team-Smist/NUWERAA/commit/8d1f8c2a51d8f41b62be96f4968494bebb3141cc) |
@@ -56,7 +57,6 @@
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | No | 2026-12-06 11:48:20 UTC | — |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 13:39:39 UTC | — |
 | [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | CLOSED (draft) | No | 2026-12-03 13:25:30 UTC | [ea352492c71e](https://github.com/Team-Smist/NUWERAA/commit/ea352492c71e689551b5504d4678115e98183506) |
-| [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | CLOSED | No | 2026-12-03 11:47:13 UTC | [e10e11e065da](https://github.com/Team-Smist/NUWERAA/commit/e10e11e065da9445f5887e1981d0c3bb998e445e) |
 
 ## Interpretation rules
 
