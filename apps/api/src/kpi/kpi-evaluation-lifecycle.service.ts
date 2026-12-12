@@ -1,9 +1,17 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { ResolvedCustomerActorContext } from '@nuweraa/shared';
+import {
+  ResolvedCustomerActorContext,
+  SemanticVariableValueBatch,
+} from '@nuweraa/shared';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { KpiEngineService } from './kpi-engine.service';
 import { KpiBreachService } from './kpi-breach.service';
+import {
+  buildKpiBreachDetectedFact,
+  resolveM02SemanticBatchesToKpiInputs,
+  SemanticInputProvenance,
+} from './kpi-contracts.adapter';
 import {
   KpiPeriodType,
   KpiCalculationOutcome,
@@ -15,6 +23,7 @@ import {
   KPITarget,
   KPIDefinitionVersion,
   KPIFormulaVariable,
+  KPIEvaluationResponse,
   KPIEvaluationRun,
   KPIEvaluationRunResult,
   TenantAssignmentEvaluationOutcome,
@@ -46,6 +55,9 @@ export interface EvaluateAssignmentParams {
   periodEnd: Date;
   periodType?: KpiPeriodType;
   observations?: KPIObservationInput[];
+  /** Optional M02 D-05 semantic variable batches; validated before formula evaluation. */
+  semanticBatches?: readonly SemanticVariableValueBatch[];
+  referenceNowIso?: string;
   configVersion?: string;
   staleWindowDays?: number;
   context: EvaluationExecutionContext;
@@ -239,6 +251,36 @@ export class KpiEvaluationLifecycleService {
     const pStart = periodStart.getTime();
     const pEnd = periodEnd.getTime();
 
+    if (Number.isNaN(pStart) || Number.isNaN(pEnd) || pEnd < pStart) {
+      throw new ProcessingError(
+        `Invalid evaluation period [${String(periodStart)} - ${String(periodEnd)}]: periodEnd must be >= periodStart`
+      );
+    }
+
+    /**
+     * Half-open [effectiveFrom, effectiveTo) interval helpers:
+     * - Two successive windows [Jan 1, Mar 1) and [Mar 1, Jun 1) share boundary instant Mar 1
+     *   without overlapping.
+     * - For non-empty periods (pStart < pEnd), [effFrom, effTo) overlaps [pStart, pEnd] iff
+     *   effFrom < pEnd && (effTo === null || effTo > pStart), and covers the entire period iff
+     *   effFrom <= pStart && (effTo === null || effTo >= pEnd).
+     * - For single-instant / single-date periods (pStart === pEnd), membership in [effFrom, effTo)
+     *   is effFrom <= pStart && (effTo === null || effTo > pStart).
+     */
+    const doesEffectiveRangeOverlapPeriod = (effFrom: number, effTo: number | null): boolean => {
+      if (pStart === pEnd) {
+        return effFrom <= pStart && (effTo === null || effTo > pStart);
+      }
+      return effFrom < pEnd && (effTo === null || effTo > pStart);
+    };
+
+    const doesEffectiveRangeCoverPeriod = (effFrom: number, effTo: number | null): boolean => {
+      if (pStart === pEnd) {
+        return effFrom <= pStart && (effTo === null || effTo > pStart);
+      }
+      return effFrom <= pStart && (effTo === null || effTo >= pEnd);
+    };
+
     // F-05: Resolve active and effective KPIDefinitionVersion and Formula Variables
     const definitionVersions = this.prisma.kPIDefinitionVersion.findMany
       ? await this.prisma.kPIDefinitionVersion.findMany({
@@ -262,17 +304,17 @@ export class KpiEvaluationLifecycleService {
           }),
         ].filter(Boolean);
 
-    // F-05: Strict Effective Date Coverage for KPIDefinitionVersion
+    // F-05 & Issue #46: Strict Half-Open [effectiveFrom, effectiveTo) Coverage for KPIDefinitionVersion
     const overlappingVersions = (definitionVersions || []).filter((v: any) => {
       const effFrom = new Date(v.effectiveFrom).getTime();
       const effTo = v.effectiveTo ? new Date(v.effectiveTo).getTime() : null;
-      return effFrom <= pEnd && (effTo === null || effTo >= pStart);
+      return doesEffectiveRangeOverlapPeriod(effFrom, effTo);
     });
 
     const fullCoverageVersions = overlappingVersions.filter((v: any) => {
       const effFrom = new Date(v.effectiveFrom).getTime();
       const effTo = v.effectiveTo ? new Date(v.effectiveTo).getTime() : null;
-      return effFrom <= pStart && (effTo === null || effTo >= pEnd);
+      return doesEffectiveRangeCoverPeriod(effFrom, effTo);
     });
 
     if (overlappingVersions.length > 1) {
@@ -295,18 +337,18 @@ export class KpiEvaluationLifecycleService {
 
     const definitionVersionRecord = fullCoverageVersions[0];
 
-    // F-05: Strict Effective Date Coverage for KPITarget (reject partial coverage & overlapping targets)
+    // F-05 & Issue #46: Strict Half-Open [effectiveFrom, effectiveTo) Coverage for KPITarget
     const targets = assignmentRecord.kpiTargetByAssignmentId ?? [];
     const overlappingTargets = targets.filter((t: any) => {
       const effFrom = new Date(t.effectiveFrom).getTime();
       const effTo = t.effectiveTo ? new Date(t.effectiveTo).getTime() : null;
-      return effFrom <= pEnd && (effTo === null || effTo >= pStart);
+      return doesEffectiveRangeOverlapPeriod(effFrom, effTo);
     });
 
     const fullCoverageTargets = overlappingTargets.filter((t: any) => {
       const effFrom = new Date(t.effectiveFrom).getTime();
       const effTo = t.effectiveTo ? new Date(t.effectiveTo).getTime() : null;
-      return effFrom <= pStart && (effTo === null || effTo >= pEnd);
+      return doesEffectiveRangeCoverPeriod(effFrom, effTo);
     });
 
     if (overlappingTargets.length > 1) {
@@ -378,26 +420,288 @@ export class KpiEvaluationLifecycleService {
       isRequired: fv.isRequired,
     }));
 
-    // Observations input: provided or empty
-    const observations = params.observations ?? [];
+    // Map optional scope attributes on assignment for downstream D-06 breach fact emission
+    assignment.targetOrganizationUnitId = assignmentRecord.targetOrganizationUnitId ?? null;
+    assignment.targetTeamId = assignmentRecord.targetTeamId ?? null;
+    assignment.targetMemberUserId = assignmentRecord.targetMemberUserId ?? null;
+    assignment.targetTeamLeaderUserId = assignmentRecord.targetTeamLeaderUserId ?? null;
 
-    // 5. Execute Deterministic Evaluation Engine
-    const evalResponse = this.engine.evaluate({
-      assignment,
-      target,
-      definitionVersion,
-      formulaVariables,
-      observations,
-      periodStart,
-      periodEnd,
-      periodType,
-      configVersion,
-      staleWindowDays,
-    });
+    // 5. Resolve Observations (direct KPIObservationInput[] or M02 D-05 SemanticVariableValueBatch[])
+    let semanticProvenance: SemanticInputProvenance | undefined;
+    let evalResponse: KPIEvaluationResponse;
+
+    if (params.semanticBatches !== undefined) {
+      const semanticResolution = resolveM02SemanticBatchesToKpiInputs({
+        tenantId,
+        organizationId: organization.id,
+        formulaVariables,
+        batches: params.semanticBatches,
+        referenceNowIso: params.referenceNowIso,
+      });
+      semanticProvenance = semanticResolution.provenance;
+
+      if (!semanticResolution.eligibleForEvaluation) {
+        const fallbackOutcome =
+          semanticResolution.fallbackOutcome ?? KpiCalculationOutcome.NO_DATA;
+        const fallbackStatus =
+          semanticResolution.fallbackStatusCode ?? KpiStatusCode.NO_DATA;
+        const fallbackObsId = randomUUID();
+        const fallbackStatusId = randomUUID();
+        const now = new Date();
+        evalResponse = {
+          observation: {
+            id: fallbackObsId,
+            assignmentId: assignment.id,
+            definitionVersionId: definitionVersion.id,
+            targetId: target.id,
+            periodType,
+            periodStart,
+            periodEnd,
+            value: null,
+            calculationOutcome: fallbackOutcome,
+            dataFreshness:
+              fallbackOutcome === KpiCalculationOutcome.STALE
+                ? 'STALE'
+                : fallbackOutcome === KpiCalculationOutcome.NO_DATA
+                  ? 'NO_DATA'
+                  : 'ERROR',
+            calculatedAt: null,
+            configVersion,
+          },
+          status: {
+            id: fallbackStatusId,
+            assignmentId: assignment.id,
+            observationId: fallbackObsId,
+            targetId: target.id,
+            periodType,
+            periodStart,
+            periodEnd,
+            status: fallbackStatus,
+            configVersion,
+            evaluatedAt: now,
+          },
+          breach: null,
+          calculatedValue: null,
+          outcome: fallbackOutcome,
+          statusCode: fallbackStatus,
+          reason: semanticResolution.reason,
+        };
+      } else {
+        evalResponse = this.engine.evaluate({
+          assignment,
+          target,
+          definitionVersion,
+          formulaVariables,
+          observations: semanticResolution.observations,
+          periodStart,
+          periodEnd,
+          periodType,
+          configVersion,
+          staleWindowDays,
+        });
+      }
+    } else {
+      const observations = params.observations ?? [];
+      evalResponse = this.engine.evaluate({
+        assignment,
+        target,
+        definitionVersion,
+        formulaVariables,
+        observations,
+        periodStart,
+        periodEnd,
+        periodType,
+        configVersion,
+        staleWindowDays,
+      });
+    }
 
     const durationMs = Date.now() - startTime;
     const observationId = evalResponse.observation.id;
     const runId = randomUUID();
+
+    // F-06 & Issue #46: Atomic Transaction with Retry Idempotency
+    // Wrap KPIObservation reuse/creation, KPIStatus upsert, immutable KPIBreach deduplication/creation,
+    // and AuditEvent creation inside a single Prisma $transaction block.
+    const {
+      persistedObservation,
+      persistedStatus,
+      breachResult,
+      isIdempotentReplay,
+    } = await this.prisma.$transaction(async (tx: any) => {
+      // A. Check for an existing identical KPIObservation for this exact evaluation identity (retry idempotency)
+      const existingObservationRecord = tx.kPIObservation?.findFirst
+        ? await tx.kPIObservation.findFirst({
+            where: {
+              assignmentId: assignment.id,
+              definitionVersionId: definitionVersion.id,
+              targetId: target.id,
+              periodType,
+              periodStart,
+              periodEnd,
+              configVersion,
+            },
+            orderBy: {
+              calculatedAt: 'desc',
+            },
+          })
+        : null;
+
+      const existingNumericValue =
+        existingObservationRecord &&
+        existingObservationRecord.value !== null &&
+        existingObservationRecord.value !== undefined
+          ? Number(existingObservationRecord.value)
+          : null;
+
+      const valuesMatch =
+        (existingNumericValue === null && evalResponse.calculatedValue === null) ||
+        (existingNumericValue !== null &&
+          evalResponse.calculatedValue !== null &&
+          Math.abs(existingNumericValue - evalResponse.calculatedValue) <= 1e-9);
+
+      const replayDetected =
+        Boolean(existingObservationRecord) &&
+        existingObservationRecord.calculationOutcome === evalResponse.outcome &&
+        existingObservationRecord.dataFreshness ===
+          evalResponse.observation.dataFreshness &&
+        valuesMatch;
+
+      const observationRecord = replayDetected
+        ? existingObservationRecord
+        : await tx.kPIObservation.create({
+            data: {
+              id: observationId,
+              assignmentId: assignment.id,
+              definitionVersionId: definitionVersion.id,
+              targetId: target.id,
+              periodType,
+              periodStart,
+              periodEnd,
+              value:
+                evalResponse.calculatedValue !== null
+                  ? evalResponse.calculatedValue
+                  : null,
+              calculationOutcome: evalResponse.outcome,
+              dataFreshness: evalResponse.observation.dataFreshness,
+              calculatedAt: new Date(),
+              configVersion,
+            },
+          });
+
+      const observationData: KPIObservation = {
+        id: observationRecord.id,
+        assignmentId: observationRecord.assignmentId,
+        definitionVersionId: observationRecord.definitionVersionId,
+        targetId: observationRecord.targetId,
+        periodType: observationRecord.periodType as KpiPeriodType,
+        periodStart: observationRecord.periodStart,
+        periodEnd: observationRecord.periodEnd,
+        value:
+          observationRecord.value !== null
+            ? Number(observationRecord.value)
+            : null,
+        calculationOutcome:
+          observationRecord.calculationOutcome as KpiCalculationOutcome,
+        dataFreshness: observationRecord.dataFreshness,
+        calculatedAt: observationRecord.calculatedAt,
+        configVersion: observationRecord.configVersion,
+      };
+
+      // B. Persist KPIStatus (Upsert per assignment & period unique constraint)
+      const statusRecord = await tx.kPIStatus.upsert({
+        where: {
+          assignmentId_periodType_periodStart_periodEnd: {
+            assignmentId: assignment.id,
+            periodType,
+            periodStart,
+            periodEnd,
+          },
+        },
+        create: {
+          id: evalResponse.status.id,
+          assignmentId: assignment.id,
+          observationId: observationRecord.id,
+          targetId: target.id,
+          periodType,
+          periodStart,
+          periodEnd,
+          status: evalResponse.statusCode,
+          configVersion,
+          evaluatedAt: new Date(),
+        },
+        update: {
+          observationId: observationRecord.id,
+          targetId: target.id,
+          status: evalResponse.statusCode,
+          configVersion,
+          evaluatedAt: new Date(),
+        },
+      });
+
+      const statusData: KPIStatus = {
+        id: statusRecord.id,
+        assignmentId: statusRecord.assignmentId,
+        observationId: statusRecord.observationId,
+        targetId: statusRecord.targetId,
+        periodType: statusRecord.periodType as KpiPeriodType,
+        periodStart: statusRecord.periodStart,
+        periodEnd: statusRecord.periodEnd,
+        status: statusRecord.status as KpiStatusCode,
+        configVersion: statusRecord.configVersion,
+        evaluatedAt: statusRecord.evaluatedAt,
+      };
+
+      // C. Handle Target Breach Lifecycle (immutable creation; deduplicated on idempotent replay)
+      const breachRes = await this.breachService.handleBreachLifecycle({
+        tenantId,
+        assignmentId: assignment.id,
+        target,
+        observation: observationData,
+        status: evalResponse.statusCode,
+        calculatedValue: evalResponse.calculatedValue,
+        configVersion,
+        tx,
+      });
+
+      // D. Audit Logging into AuditEvent table (inside transaction, never swallowed)
+      await tx.auditEvent.create({
+        data: {
+          id: randomUUID(),
+          actorDomain,
+          systemActorKey,
+          tenantId,
+          organizationId: organization.id,
+          actorUserId: resolvedActorUserId,
+          action: 'KPI_EVALUATION_RUN',
+          resourceType: 'KPIAssignment',
+          resourceId: assignment.id,
+          outcome: evalResponse.outcome,
+          reason: evalResponse.reason ?? null,
+          correlationId: runId,
+          metadata: {
+            formulaUsed: definitionVersion.formulaDsl,
+            evaluatedValue: evalResponse.calculatedValue,
+            durationMs,
+            targetId: target.id,
+            definitionVersionId: definitionVersion.id,
+            statusCode: evalResponse.statusCode,
+            breachAction: breachRes.action,
+            isIdempotentReplay: replayDetected,
+            actorDomain,
+            ...(semanticProvenance ? { semanticProvenance } : {}),
+          },
+          occurredAt: new Date(),
+        },
+      });
+
+      return {
+        persistedObservation: observationData,
+        persistedStatus: statusData,
+        breachResult: breachRes,
+        isIdempotentReplay: replayDetected,
+      };
+    });
 
     const evaluationRun: KPIEvaluationRun = {
       id: runId,
@@ -416,158 +720,38 @@ export class KpiEvaluationLifecycleService {
         periodType,
         periodStart: periodStart.toISOString(),
         periodEnd: periodEnd.toISOString(),
-        breachAction: evalResponse.breach ? 'CREATED' : 'NONE',
+        breachAction: breachResult.action,
+        isIdempotentReplay,
         reason: evalResponse.reason,
+        ...(semanticProvenance ? { semanticProvenance } : {}),
       },
     };
 
-    // F-06: Atomic Transaction: Wrap KPIObservation creation, KPIStatus upsert,
-    // KPIBreach creation, and AuditEvent creation inside a single Prisma $transaction block.
-    // Do NOT swallow breach or audit persistence errors—if any database operation in the workflow fails,
-    // the entire transaction must roll back and bubble up as an observable failure.
-    const { persistedObservation, persistedStatus, breachResult } =
-      await this.prisma.$transaction(async (tx: any) => {
-        // A. Persist KPIObservation
-        const observationRecord = await tx.kPIObservation.create({
-          data: {
-            id: observationId,
-            assignmentId: assignment.id,
-            definitionVersionId: definitionVersion.id,
-            targetId: target.id,
-            periodType,
-            periodStart,
-            periodEnd,
-            value:
-              evalResponse.calculatedValue !== null
-                ? evalResponse.calculatedValue
-                : null,
-            calculationOutcome: evalResponse.outcome,
-            dataFreshness: evalResponse.observation.dataFreshness,
-            calculatedAt: new Date(),
-            configVersion,
-          },
-        });
-
-        const observationData: KPIObservation = {
-          id: observationRecord.id,
-          assignmentId: observationRecord.assignmentId,
-          definitionVersionId: observationRecord.definitionVersionId,
-          targetId: observationRecord.targetId,
-          periodType: observationRecord.periodType as KpiPeriodType,
-          periodStart: observationRecord.periodStart,
-          periodEnd: observationRecord.periodEnd,
-          value:
-            observationRecord.value !== null
-              ? Number(observationRecord.value)
-              : null,
-          calculationOutcome:
-            observationRecord.calculationOutcome as KpiCalculationOutcome,
-          dataFreshness: observationRecord.dataFreshness,
-          calculatedAt: observationRecord.calculatedAt,
-          configVersion: observationRecord.configVersion,
-        };
-
-        // B. Persist KPIStatus (Upsert per assignment & period unique constraint)
-        const statusRecord = await tx.kPIStatus.upsert({
-          where: {
-            assignmentId_periodType_periodStart_periodEnd: {
-              assignmentId: assignment.id,
-              periodType,
-              periodStart,
-              periodEnd,
-            },
-          },
-          create: {
-            id: evalResponse.status.id,
-            assignmentId: assignment.id,
-            observationId: observationRecord.id,
-            targetId: target.id,
-            periodType,
-            periodStart,
-            periodEnd,
-            status: evalResponse.statusCode,
-            configVersion,
-            evaluatedAt: new Date(),
-          },
-          update: {
-            observationId: observationRecord.id,
-            targetId: target.id,
-            status: evalResponse.statusCode,
-            configVersion,
-            evaluatedAt: new Date(),
-          },
-        });
-
-        const statusData: KPIStatus = {
-          id: statusRecord.id,
-          assignmentId: statusRecord.assignmentId,
-          observationId: statusRecord.observationId,
-          targetId: statusRecord.targetId,
-          periodType: statusRecord.periodType as KpiPeriodType,
-          periodStart: statusRecord.periodStart,
-          periodEnd: statusRecord.periodEnd,
-          status: statusRecord.status as KpiStatusCode,
-          configVersion: statusRecord.configVersion,
-          evaluatedAt: statusRecord.evaluatedAt,
-        };
-
-        // C. Handle Target Breach Lifecycle (F-02: immutable breach creation, F-06: inside transaction, not swallowed)
-        const breachRes = await this.breachService.handleBreachLifecycle({
-          tenantId,
-          assignmentId: assignment.id,
-          target,
-          observation: observationData,
-          status: evalResponse.statusCode,
-          calculatedValue: evalResponse.calculatedValue,
-          configVersion,
-          tx,
-        });
-
-        // D. Audit Logging into AuditEvent table (F-06 & F-07: inside transaction, not swallowed)
-        await tx.auditEvent.create({
-          data: {
-            id: randomUUID(),
-            actorDomain,
-            systemActorKey,
-            tenantId,
-            organizationId: organization.id,
-            actorUserId: resolvedActorUserId,
-            action: 'KPI_EVALUATION_RUN',
-            resourceType: 'KPIAssignment',
-            resourceId: assignment.id,
-            outcome: evalResponse.outcome,
-            reason: evalResponse.reason ?? null,
-            correlationId: runId,
-            metadata: {
-              formulaUsed: definitionVersion.formulaDsl,
-              evaluatedValue: evalResponse.calculatedValue,
-              durationMs,
-              targetId: target.id,
-              definitionVersionId: definitionVersion.id,
-              statusCode: evalResponse.statusCode,
-              breachAction: breachRes.action,
-              actorDomain,
-            },
-            occurredAt: new Date(),
-          },
-        });
-
-        return {
-          persistedObservation: observationData,
-          persistedStatus: statusData,
-          breachResult: breachRes,
-        };
-      });
-
-    return {
+    const rawResult: KPIEvaluationRunResult = {
       evaluationRun,
       observation: persistedObservation,
       status: persistedStatus,
       breachResult,
+      isIdempotentReplay,
       calculatedValue: evalResponse.calculatedValue,
       outcome: evalResponse.outcome,
       statusCode: evalResponse.statusCode,
     };
+
+    const kpiCode =
+      assignmentRecord.kpiDefinitionByKpiDefinitionId?.code ?? 'KPI_UNKNOWN';
+    rawResult.breachDetectedFact = buildKpiBreachDetectedFact({
+      tenantId,
+      organizationId: organization.id,
+      organizationUnitId:
+        assignmentRecord.targetOrganizationUnitId ?? organization.id,
+      assignment,
+      kpiCode,
+      target,
+      evaluationResult: rawResult,
+    });
+
+    return rawResult;
   }
 
   /**

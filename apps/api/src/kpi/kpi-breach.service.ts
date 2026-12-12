@@ -110,9 +110,36 @@ export class KpiBreachService {
 
     const breachType = breachDetection.breachType;
 
-    // F-02: Every detected breach creates an immutable, distinct new KPIBreach record.
-    // Use transactional context (tx) if provided; never update or upsert existing breaches.
+    // F-02 & Issue #46: Every distinct breach creates an immutable KPIBreach record.
+    // On idempotent replay of the exact same (observationId, targetId, breachType), preserve
+    // the existing immutable KPIBreach without creating a duplicate or calling .update()/.upsert().
     const db = tx ?? this.prisma;
+    const existingBreach = db.kPIBreach?.findFirst
+      ? await db.kPIBreach.findFirst({
+          where: {
+            observationId: observation.id,
+            targetId: target.id,
+            breachType,
+          },
+        })
+      : null;
+
+    if (existingBreach) {
+      return {
+        breach: {
+          id: existingBreach.id,
+          observationId: existingBreach.observationId,
+          targetId: existingBreach.targetId,
+          breachType: existingBreach.breachType,
+          detectedAt: existingBreach.detectedAt,
+          configVersion: existingBreach.configVersion,
+        },
+        action: 'NONE',
+        isDuplicatePrevented: true,
+        reason: `Idempotent replay: existing immutable ${breachType} breach preserved without duplication`,
+      };
+    }
+
     const newBreachId = randomUUID();
     const createdBreach = await db.kPIBreach.create({
       data: {
