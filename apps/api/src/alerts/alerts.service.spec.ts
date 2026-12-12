@@ -124,7 +124,9 @@ describe("AlertsService", () => {
   });
 
   it("rejects resolution until the persisted mandatory follow-up is COMPLETED", async () => {
-    const h = createHarness();
+    const row: any = alertFixture();
+    row.lifecycleState = "ACKNOWLEDGED";
+    const h = createHarness({ row });
     await expect(
       h.service.resolve(alertFixture().id, "Investigated", actor),
     ).rejects.toBeInstanceOf(AuthHttpException);
