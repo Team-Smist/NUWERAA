@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: d957901b6dcc6de4a0f89d6d758ac7403b2a2f79e889d9430012b9b09d20899a -->
-<!-- generated-at: 2026-12-12T16:26:55.819Z -->
+<!-- data-fingerprint: 0c708d1360d05e50e4efb1b14ee1b8ac5adcd89266d64e5ec7a9e69715c17f3b -->
+<!-- generated-at: 2026-12-12T16:56:22.351Z -->
 <!-- source-main-commit: db1aca8087312a90df707fe45361a27c8eba3f72 -->
 
-- **Generated at:** 2026-12-12T16:26:55.819Z
+- **Generated at:** 2026-12-12T16:56:22.351Z
 - **Source main commit:** [db1aca8087312a90df707fe45361a27c8eba3f72](https://github.com/Team-Smist/NUWERAA/commit/db1aca8087312a90df707fe45361a27c8eba3f72)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | fix/m01-db-concurrency-and-tenancy | 2026-12-12 16:56:08 UTC |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | feat/m03-issue-46-ownership-validators | 2026-12-12 14:38:02 UTC |
 | [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | OPEN | feat/m03-issue-46-step1-2-contracts-tests | 2026-12-12 14:04:06 UTC |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-12 10:57:06 UTC |
@@ -41,7 +42,6 @@
 | [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | MERGED | feat/database-audit-event-integrity | 2026-12-02 20:34:55 UTC |
 | [#66 docs(database): record 2026-12-03 local verification evidence](https://github.com/Team-Smist/NUWERAA/pull/66) | MERGED | docs/database-local-verification-evidence-2026-12-03 | 2026-12-02 20:29:26 UTC |
 | [#64 feat(database): add row-local invariant SQL and disposable PostgreSQL check](https://github.com/Team-Smist/NUWERAA/pull/64) | MERGED | feature/database-invariant-checks-tests | 2026-12-02 20:02:56 UTC |
-| [#65 docs(database): approve first-migration blocker dispositions](https://github.com/Team-Smist/NUWERAA/pull/65) | MERGED | docs/database-first-migration-dispositions | 2026-12-02 20:02:29 UTC |
 
 ## Owner update protocol
 
