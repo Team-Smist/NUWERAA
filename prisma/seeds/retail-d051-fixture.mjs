@@ -1,3 +1,5 @@
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import pg from "pg";
 
 const ALLOWED_DB_NAME_RX = /^(nuweraa_migration_test|nuweraa_[a-z0-9_]+_test)$/i;
@@ -235,7 +237,7 @@ export async function seedRetailD051Fixture(pool) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]?.replace(/\\/g, "/")}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const connectionString = process.env.NUWERAA_TEST_DATABASE_URL;
   const dbName = assertDisposableDatabaseUrl(connectionString);
   const pool = new pg.Pool({ connectionString });

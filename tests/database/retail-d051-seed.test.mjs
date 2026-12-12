@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 import pg from "pg";
 import {
@@ -9,12 +10,20 @@ import {
 
 const connectionString = process.env.NUWERAA_TEST_DATABASE_URL;
 
-test("assertDisposableDatabaseUrl refuses preserved nuweraa and remote hosts", () => {
+test("assertDisposableDatabaseUrl refuses preserved nuweraa, non-allowlisted DBs, and remote hosts", () => {
+  assert.throws(() => assertDisposableDatabaseUrl(""));
   assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa"));
+  assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/postgres"));
   assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@db.example.com:54330/nuweraa_migration_test"));
   assert.equal(
     assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa_migration_test"),
     "nuweraa_migration_test",
+  );
+  assert.throws(() =>
+    execFileSync(process.execPath, ["prisma/seeds/retail-d051-fixture.mjs"], {
+      env: { ...process.env, NUWERAA_TEST_DATABASE_URL: "" },
+      stdio: "pipe",
+    }),
   );
 });
 
@@ -31,6 +40,9 @@ test(
 
       const { rows: [counts] } = await pool.query(
         `SELECT
+           (SELECT COUNT(*)::int FROM "Plan" WHERE "id" = $8) AS plan_count,
+           (SELECT COUNT(*)::int FROM "PlanVersion" WHERE "id" = $9) AS plan_version_count,
+           (SELECT COUNT(*)::int FROM "Subscription" WHERE "id" = $10) AS subscription_count,
            (SELECT COUNT(*)::int FROM "Tenant" WHERE "id" = $1) AS tenant_count,
            (SELECT COUNT(*)::int FROM "Organization" WHERE "id" = $2) AS org_count,
            (SELECT COUNT(*)::int FROM "OrganizationUnit" WHERE "organizationId" = $2) AS ou_count,
@@ -54,10 +66,16 @@ test(
           RETAIL_D051_FIXTURE_IDS.teamLeaderAssignmentId,
           RETAIL_D051_FIXTURE_IDS.teamMembershipId,
           RETAIL_D051_FIXTURE_IDS.auditEventId,
+          RETAIL_D051_FIXTURE_IDS.planId,
+          RETAIL_D051_FIXTURE_IDS.planVersionId,
+          RETAIL_D051_FIXTURE_IDS.subscriptionId,
         ],
       );
 
       assert.deepEqual(counts, {
+        plan_count: 1,
+        plan_version_count: 1,
+        subscription_count: 1,
         tenant_count: 1,
         org_count: 1,
         ou_count: 3,
