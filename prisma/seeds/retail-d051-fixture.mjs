@@ -75,7 +75,7 @@ export async function seedRetailD051Fixture(pool) {
          "id", "planId", "versionNo", "billingFrequency", "currency", "priceAmount",
          "trialDays", "featureLimits", "usageLimits", "effectiveFrom", "status"
        )
-       VALUES ($1, $2, 1, 'MONTHLY', 'USD', 49.000000, 7, '{}'::jsonb, '{"maxUsers":50,"maxSources":5,"maxKpis":20}'::jsonb, $3, 'ACTIVE')
+       VALUES ($1, $2, 1, 'MONTHLY', 'USD', NULL, 7, '{}'::jsonb, '{"maxUsers":50,"maxSources":5,"maxKpis":20}'::jsonb, $3, 'ACTIVE')
        ON CONFLICT ("id") DO NOTHING`,
       [ids.planVersionId, ids.planId, now],
     );
@@ -135,10 +135,10 @@ export async function seedRetailD051Fixture(pool) {
          "accountStatus", "mfaStatus", "createdAt"
        )
        VALUES
-         ($1, $5, 'Nimal Perera (Super Admin)', 'superadmin@retail-demo.lk', $6, 'ACTIVE', 'ENABLED', $7),
-         ($2, $5, 'Kavindi Silva (Colombo Admin)', 'admin.colombo@retail-demo.lk', $6, 'ACTIVE', 'ENABLED', $7),
-         ($3, $5, 'Kasun Jayawardena (POS Lead)', 'lead.pos@retail-demo.lk', $6, 'ACTIVE', 'ENABLED', $7),
-         ($4, $5, 'Dinithi Fernando (POS Member)', 'member.pos@retail-demo.lk', $6, 'ACTIVE', 'ENABLED', $7)
+         ($1, $5, 'Nimal Perera (Super Admin)', 'superadmin@retail-demo.lk', $6, 'ACTIVE', 'VERIFIED', $7),
+         ($2, $5, 'Kavindi Silva (Colombo Admin)', 'admin.colombo@retail-demo.lk', $6, 'ACTIVE', 'VERIFIED', $7),
+         ($3, $5, 'Kasun Jayawardena (POS Lead)', 'lead.pos@retail-demo.lk', $6, 'ACTIVE', 'VERIFIED', $7),
+         ($4, $5, 'Dinithi Fernando (POS Member)', 'member.pos@retail-demo.lk', $6, 'ACTIVE', 'VERIFIED', $7)
        ON CONFLICT ("id") DO NOTHING`,
       [
         ids.userSuperAdminId,
@@ -237,7 +237,7 @@ export async function seedRetailD051Fixture(pool) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+async function runCli() {
   const connectionString = process.env.NUWERAA_TEST_DATABASE_URL;
   const dbName = assertDisposableDatabaseUrl(connectionString);
   const pool = new pg.Pool({ connectionString });
@@ -247,4 +247,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   } finally {
     await pool.end();
   }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  runCli().catch((err) => {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exitCode = 1;
+  });
 }
