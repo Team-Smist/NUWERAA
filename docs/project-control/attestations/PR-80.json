@@ -1,0 +1,41 @@
+{
+  "prNumber": 80,
+  "branch": "fix/m01-db-concurrency-and-tenancy",
+  "commitSha": "702dfadf106aa80dcae1b4de133dc77e907c95da",
+  "attestedSourceTreeSha": "8fdc0421ffde8e00aa22c0e612938bc77884fdf63d2ad6bbcb17c17445a482e5",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-06-backend-api-engineer",
+    "agent-07-database-prisma-architect"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "5371e128-c4ac-4c76-b231-bad81b277a4c",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-12T18:20:19Z",
+      "summary": "Verified canonical Prisma alignment, read-only M03/M04 boundaries, D-032/D-034/D-035/D-042/D-043 compliance, and Member 01 sole DB/tenancy ownership on 702dfad."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "591b80d9-138c-4d70-9093-a92362e60122",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-12T18:20:47Z",
+      "summary": "Verified @nuweraa/shared contract usage, D-01..D-11 Cross-Member Dependency Register compliance, and observed npm run typecheck + tenancy.spec.ts (6/6) PASS on 702dfad."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "cee6d0ca-abfe-43bc-994a-45857dfbe909",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-12T18:20:19Z",
+      "summary": "Verified default-deny auth decorators, PLATFORM/TENANT scope isolation, server-verified payment restoration, conditional updateMany race guard, AuditEvent reason redaction, and token non-disclosure on 702dfad."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "e7aaa093-60ed-412d-b508-b2ed0d8d8de5",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-12T18:21:16Z",
+      "summary": "Verified all 13 CodeRabbit findings and QA-1..QA-4 resolved with observed @nuweraa/api typecheck PASS and tenancy.spec.ts 6/6 PASS on 702dfad."
+    }
+  ]
+}
