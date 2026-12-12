@@ -34,6 +34,23 @@ jobs:
 
   validate:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: nuweraa_ci_disposable_password
+          POSTGRES_DB: nuweraa_migration_test
+        ports:
+          - 54330:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:nuweraa_ci_disposable_password@127.0.0.1:54330/nuweraa_migration_test
+      NUWERAA_TEST_DATABASE_URL: postgresql://postgres:nuweraa_ci_disposable_password@127.0.0.1:54330/nuweraa_migration_test
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
       - uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388
