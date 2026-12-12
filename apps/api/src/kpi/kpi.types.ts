@@ -219,10 +219,31 @@ export interface TenantAssignmentEvaluationOutcome {
   error?: string;
 }
 
+export type KpiOwnershipRuleId =
+  | 'NWR-OWN-017'
+  | 'OWN-030'
+  | 'NWR-OWN-018'
+  | 'OWN-032'
+  | 'OWN-033'
+  | 'NWR-OWN-019';
+
 export class TenantIsolationViolationError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'TenantIsolationViolationError';
+  }
+}
+
+export class KpiOwnershipIntegrityError extends TenantIsolationViolationError {
+  public readonly ruleId: KpiOwnershipRuleId;
+
+  constructor(ruleId: KpiOwnershipRuleId, message: string) {
+    const formatted = message.startsWith(`[${ruleId}]`)
+      ? message
+      : `[${ruleId}] ${message}`;
+    super(formatted);
+    this.name = 'KpiOwnershipIntegrityError';
+    this.ruleId = ruleId;
   }
 }
 
