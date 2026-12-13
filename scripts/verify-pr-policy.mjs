@@ -10,21 +10,34 @@ function git(gitArgs) {
   return execFileSync("git", gitArgs, { cwd: repoRoot, encoding: "utf8" }).trim();
 }
 
-export function computeAttestedSourceTreeSha() {
-  const output = git(["ls-files", "--stage"]);
-  const entries = output
-    .split(/\r?\n/)
-    .filter(Boolean)
-    .map((line) => {
-      const [meta, filePath] = line.split("\t");
-      const [, blobSha] = meta.trim().split(/\s+/);
-      return { filePath: filePath.replace(/\\/g, "/"), blobSha };
-    })
+const treeRef = args.find((a) => a.startsWith("--tree-ref="))?.split("=")[1];
+
+export function computeAttestedSourceTreeSha(ref = treeRef) {
+  const entries = ref
+    ? git(["ls-tree", "-r", "--full-tree", ref])
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((line) => {
+          const [meta, filePath] = line.split("\t");
+          const parts = meta.trim().split(/\s+/);
+          const blobSha = parts[2];
+          return { filePath: filePath.replace(/\\/g, "/"), blobSha };
+        })
+    : git(["ls-files", "--stage"])
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((line) => {
+          const [meta, filePath] = line.split("\t");
+          const [, blobSha] = meta.trim().split(/\s+/);
+          return { filePath: filePath.replace(/\\/g, "/"), blobSha };
+        });
+
+  const sorted = entries
     .filter((entry) => !entry.filePath.startsWith("docs/project-control/attestations/"))
     .sort((a, b) => a.filePath.localeCompare(b.filePath));
 
   const hash = crypto.createHash("sha256");
-  for (const entry of entries) {
+  for (const entry of sorted) {
     hash.update(`${entry.filePath}:${entry.blobSha}\n`);
   }
   return hash.digest("hex");
