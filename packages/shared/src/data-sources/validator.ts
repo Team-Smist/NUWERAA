@@ -109,16 +109,24 @@ export function evaluateFreshness(rows:TabularRow[],config:FreshnessRuleConfig,r
 export function evaluateRange(rows:TabularRow[],config:RangeRuleConfig,ruleId:string,ruleName:string):DataQualityDimensionResult {if(rows.length===0||!config.numericField||!fieldsExist(rows,[config.numericField])||((config.minValue!==undefined&&!Number.isFinite(config.minValue))||(config.maxValue!==undefined&&!Number.isFinite(config.maxValue))||(config.minValue!==undefined&&config.maxValue!==undefined&&config.minValue>config.maxValue)))return fail(ruleId,"RANGE",ruleName,"Invalid range configuration.");let bad=0;const samples:unknown[]=[];rows.forEach((r,rowIndex)=>{const raw=r[config.numericField],num=typeof raw==="string"&&raw.trim()===""?NaN:Number(raw),inclusive=config.inclusive??true;const violates=!Number.isFinite(num)||(config.minValue!==undefined&&(inclusive?num<config.minValue:num<=config.minValue))||(config.maxValue!==undefined&&(inclusive?num>config.maxValue:num>=config.maxValue));if(violates){bad++;if(samples.length<5)samples.push({rowIndex,field:config.numericField,value:raw,reason:Number.isFinite(num)?"Out of range":"Missing or invalid finite number"});}});const total=rows.length;return {ruleId,ruleType:"RANGE",ruleName,passed:bad===0,checkedCount:total,passedCount:total-bad,failedCount:bad,failureRate:total?bad/total*100:0,sampleFailures:samples}; }
 function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
   const errors: string[] = [];
-  if (!rule.ruleId?.trim() || !rule.ruleName?.trim()) {
-    errors.push("Rule must have non-empty ruleId and ruleName.");
+  if (!rule || typeof rule !== "object" || Array.isArray(rule)) {
+    return ["Rule must be an object."];
+  }
+  if (typeof rule.ruleId !== "string" || !rule.ruleId.trim() ||
+      typeof rule.ruleName !== "string" || !rule.ruleName.trim()) {
+    errors.push("Rule must have non-empty string ruleId and ruleName.");
   }
   if (rule.severity !== "ERROR" && rule.severity !== "WARNING") {
-    errors.push(`Rule ${rule.ruleId || "<unknown>"} has invalid severity.`);
+    errors.push(`Rule ${typeof rule.ruleId === "string" && rule.ruleId ? rule.ruleId : "<unknown>"} has invalid severity.`);
+  }
+  if (!rule.config || typeof rule.config !== "object" || Array.isArray(rule.config)) {
+    errors.push(`Rule ${typeof rule.ruleId === "string" && rule.ruleId ? rule.ruleId : "<unknown>"} config must be an object.`);
+    return errors;
   }
   switch (rule.ruleType) {
     case "COMPLETENESS": {
       const cfg = rule.config as CompletenessRuleConfig;
-      if (!Array.isArray(cfg.requiredFields) || cfg.requiredFields.length === 0 || cfg.requiredFields.some((f) => !f?.trim())) {
+      if (!Array.isArray(cfg.requiredFields) || cfg.requiredFields.length === 0 || cfg.requiredFields.some((f) => typeof f !== "string" || !f.trim())) {
         errors.push(`Completeness rule ${rule.ruleId} requires non-empty requiredFields.`);
       }
       if (!Number.isFinite(cfg.maxNullPercentage) || cfg.maxNullPercentage < 0 || cfg.maxNullPercentage > 100) {
@@ -128,22 +136,36 @@ function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
     }
     case "VALIDITY": {
       const cfg = rule.config as ValidityRuleConfig;
-      if (!cfg.fieldName?.trim()) {
+      if (typeof cfg.fieldName !== "string" || !cfg.fieldName.trim()) {
         errors.push(`Validity rule ${rule.ruleId} requires a non-empty fieldName.`);
       }
+      if (!(["STRING", "NUMBER", "BOOLEAN", "DATE", "TIMESTAMP", "JSON", "UNKNOWN"] as readonly unknown[]).includes(cfg.expectedType)) {
+        errors.push(`Validity rule ${rule.ruleId} has an unsupported expectedType.`);
+      }
       if (cfg.regexPattern !== undefined) {
-        try {
-          new RegExp(cfg.regexPattern);
-        } catch {
-          errors.push(`Validity rule ${rule.ruleId} has malformed regexPattern.`);
+        if (typeof cfg.regexPattern !== "string") {
+          errors.push(`Validity rule ${rule.ruleId} has a non-string regexPattern.`);
+        } else {
+          try {
+            new RegExp(cfg.regexPattern);
+          } catch {
+            errors.push(`Validity rule ${rule.ruleId} has malformed regexPattern.`);
+          }
         }
+      }
+      if (cfg.allowedValues !== undefined && (!Array.isArray(cfg.allowedValues) ||
+          cfg.allowedValues.some((value) => !["string", "number", "boolean"].includes(typeof value)))) {
+        errors.push(`Validity rule ${rule.ruleId} has invalid allowedValues.`);
       }
       break;
     }
     case "DUPLICATE": {
       const cfg = rule.config as DuplicateRuleConfig;
-      if (!Array.isArray(cfg.keyFields) || cfg.keyFields.length === 0 || cfg.keyFields.some((f) => !f?.trim())) {
+      if (!Array.isArray(cfg.keyFields) || cfg.keyFields.length === 0 || cfg.keyFields.some((f) => typeof f !== "string" || !f.trim())) {
         errors.push(`Duplicate rule ${rule.ruleId} requires non-empty keyFields.`);
+      }
+      if (typeof cfg.allowDuplicates !== "boolean") {
+        errors.push(`Duplicate rule ${rule.ruleId} requires boolean allowDuplicates.`);
       }
       if (cfg.maxDuplicatePercentage !== undefined && (!Number.isFinite(cfg.maxDuplicatePercentage) || cfg.maxDuplicatePercentage < 0 || cfg.maxDuplicatePercentage > 100)) {
         errors.push(`Duplicate rule ${rule.ruleId} has invalid maxDuplicatePercentage.`);
@@ -152,20 +174,20 @@ function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
     }
     case "FRESHNESS": {
       const cfg = rule.config as FreshnessRuleConfig;
-      if (!cfg.timestampField?.trim()) {
+      if (typeof cfg.timestampField !== "string" || !cfg.timestampField.trim()) {
         errors.push(`Freshness rule ${rule.ruleId} requires a non-empty timestampField.`);
       }
       if (!Number.isFinite(cfg.maxAgeHours) || cfg.maxAgeHours <= 0) {
         errors.push(`Freshness rule ${rule.ruleId} requires a finite positive maxAgeHours.`);
       }
-      if (cfg.referenceTimestamp !== undefined && !Number.isFinite(Date.parse(cfg.referenceTimestamp))) {
+      if (cfg.referenceTimestamp !== undefined && (typeof cfg.referenceTimestamp !== "string" || !Number.isFinite(Date.parse(cfg.referenceTimestamp)))) {
         errors.push(`Freshness rule ${rule.ruleId} has invalid referenceTimestamp.`);
       }
       break;
     }
     case "RANGE": {
       const cfg = rule.config as RangeRuleConfig;
-      if (!cfg.numericField?.trim()) {
+      if (typeof cfg.numericField !== "string" || !cfg.numericField.trim()) {
         errors.push(`Range rule ${rule.ruleId} requires a non-empty numericField.`);
       }
       if (cfg.minValue === undefined && cfg.maxValue === undefined) {
@@ -180,12 +202,16 @@ function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
       if (cfg.minValue !== undefined && cfg.maxValue !== undefined && cfg.minValue > cfg.maxValue) {
         errors.push(`Range rule ${rule.ruleId} has minValue > maxValue.`);
       }
+      if (cfg.inclusive !== undefined && typeof cfg.inclusive !== "boolean") {
+        errors.push(`Range rule ${rule.ruleId} has invalid inclusive flag.`);
+      }
       break;
     }
+    default:
+      errors.push(`Rule ${typeof rule.ruleId === "string" ? rule.ruleId : "<unknown>"} has an unsupported ruleType.`);
   }
   return errors;
 }
-
 function configurationErrors(rules: readonly DataQualityRuleDefinition[], policy: DataQualityPolicy) {
   const errors: string[] = [];
   if (
@@ -212,13 +238,67 @@ function configurationErrors(rules: readonly DataQualityRuleDefinition[], policy
   }
   const seenIds = new Set<string>();
   for (const r of rules) {
-    if (!r.ruleId?.trim()) errors.push("Rule ID must be non-empty.");
-    if (seenIds.has(r.ruleId)) {
-      errors.push(`Duplicate ruleId ${r.ruleId}.`);
+    if (!r || typeof r !== "object" || Array.isArray(r)) {
+      errors.push("Rule entry must be an object.");
+      continue;
     }
-    seenIds.add(r.ruleId);
+    if (typeof r.ruleId === "string" && r.ruleId.trim()) {
+      if (seenIds.has(r.ruleId)) errors.push(`Duplicate ruleId ${r.ruleId}.`);
+      seenIds.add(r.ruleId);
+    }
     errors.push(...validateRuleConfig(r));
   }
   return errors;
 }
-export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rules:readonly DataQualityRuleDefinition[],policy:DataQualityPolicy=DEFAULT_DATA_QUALITY_POLICY):SourceValidationRunSummary {const startedAt=new Date().toISOString(),errors=configurationErrors(rules,policy);if(rows.length===0)errors.push("Dataset contains no data rows.");const results:DataQualityDimensionResult[]=rules.map(r=>{let result:DataQualityDimensionResult;switch(r.ruleType){case"COMPLETENESS":result=evaluateCompleteness(rows,r.config as CompletenessRuleConfig,r.ruleId,r.ruleName);break;case"VALIDITY":result=evaluateValidity(rows,r.config as ValidityRuleConfig,r.ruleId,r.ruleName);break;case"DUPLICATE":result=evaluateDuplicates(rows,r.config as DuplicateRuleConfig,r.ruleId,r.ruleName);break;case"FRESHNESS":result=evaluateFreshness(rows,r.config as FreshnessRuleConfig,r.ruleId,r.ruleName);break;case"RANGE":result=evaluateRange(rows,r.config as RangeRuleConfig,r.ruleId,r.ruleName);break;}const minimum=r.ruleType==="COMPLETENESS"?policy.minimumCompletenessPercentage:r.ruleType==="VALIDITY"?policy.minimumValidityPercentage:undefined;const withSeverity={...result,severity:r.severity};return minimum!==undefined&&result.checkedCount>0&&result.passedCount/result.checkedCount*100<minimum?{...withSeverity,passed:false,details:{...result.details,policyMinimumPercentage:minimum}}:withSeverity;});for(const r of results)if(r.details?.configurationError)errors.push(String(r.details.configurationError));const failed=results.filter(r=>!r.passed),errorFailed=failed.filter((_,i)=>rules.find(x=>x.ruleId===failed[i].ruleId)?.severity==="ERROR");const overall=errors.length?"CONFIGURATION_ERROR":errorFailed.length?"FAILED":failed.length?"WARNING":"PASSED";return {dataSourceId,startedAt,completedAt:new Date().toISOString(),overallStatus:overall,totalRulesChecked:rules.length,passedRulesCount:results.length-failed.length,failedRulesCount:failed.length,results,configurationErrors:errors,policy};}
+export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rules:readonly DataQualityRuleDefinition[],policy:DataQualityPolicy=DEFAULT_DATA_QUALITY_POLICY):SourceValidationRunSummary {
+  const startedAt = new Date().toISOString();
+  const errors = configurationErrors(rules, policy);
+  if (!Array.isArray(rows) || rows.length === 0) errors.push("Dataset contains no data rows.");
+  if (errors.length > 0) {
+    return {
+      dataSourceId,
+      startedAt,
+      completedAt: new Date().toISOString(),
+      overallStatus: "CONFIGURATION_ERROR",
+      totalRulesChecked: Array.isArray(rules) ? rules.length : 0,
+      passedRulesCount: 0,
+      failedRulesCount: 0,
+      results: [],
+      configurationErrors: errors,
+      policy,
+    };
+  }
+  const results: DataQualityDimensionResult[] = rules.map((r) => {
+    let result: DataQualityDimensionResult;
+    switch (r.ruleType) {
+      case "COMPLETENESS": result = evaluateCompleteness(rows, r.config as CompletenessRuleConfig, r.ruleId, r.ruleName); break;
+      case "VALIDITY": result = evaluateValidity(rows, r.config as ValidityRuleConfig, r.ruleId, r.ruleName); break;
+      case "DUPLICATE": result = evaluateDuplicates(rows, r.config as DuplicateRuleConfig, r.ruleId, r.ruleName); break;
+      case "FRESHNESS": result = evaluateFreshness(rows, r.config as FreshnessRuleConfig, r.ruleId, r.ruleName); break;
+      case "RANGE": result = evaluateRange(rows, r.config as RangeRuleConfig, r.ruleId, r.ruleName); break;
+      default: throw new Error("Validated data-quality rule type became unsupported.");
+    }
+    const minimum = r.ruleType === "COMPLETENESS" ? policy.minimumCompletenessPercentage
+      : r.ruleType === "VALIDITY" ? policy.minimumValidityPercentage : undefined;
+    const withSeverity = { ...result, severity: r.severity };
+    return minimum !== undefined && result.checkedCount > 0 &&
+      result.passedCount / result.checkedCount * 100 < minimum
+      ? { ...withSeverity, passed: false, details: { ...result.details, policyMinimumPercentage: minimum } }
+      : withSeverity;
+  });
+  const failed = results.filter((r) => !r.passed);
+  const errorFailed = failed.filter((r) => rules.find((rule) => rule.ruleId === r.ruleId)?.severity === "ERROR");
+  const overall = errorFailed.length ? "FAILED" : failed.length ? "WARNING" : "PASSED";
+  return {
+    dataSourceId,
+    startedAt,
+    completedAt: new Date().toISOString(),
+    overallStatus: overall,
+    totalRulesChecked: rules.length,
+    passedRulesCount: results.length - failed.length,
+    failedRulesCount: failed.length,
+    results,
+    configurationErrors: [],
+    policy,
+  };
+}
