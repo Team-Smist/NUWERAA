@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 1b1720da8913455309f555d09b1598dccc4de1fe7ea09c69f81cc82bbcd8c2f5 -->
-<!-- generated-at: 2026-12-13T14:45:25.859Z -->
+<!-- data-fingerprint: e1cbc487b73e1eb9b2cdba3c626e0d8d037a7c9d2276e49efc196bc32d3aecf2 -->
+<!-- generated-at: 2026-12-13T14:47:49.411Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-13T14:45:25.859Z
+- **Generated at:** 2026-12-13T14:47:49.411Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | fix/prisma-service-unit-test-hermetic | 2026-12-13 14:45:12 UTC |
+| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | fix/prisma-service-unit-test-hermetic | 2026-12-13 14:47:34 UTC |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | feat/m01-customer-super-admin-org-ui | 2026-12-13 14:10:52 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-13 10:26:05 UTC |
 | [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | fix/member-02-auth-disposable-db-ci-gate | 2026-12-13 10:20:46 UTC |

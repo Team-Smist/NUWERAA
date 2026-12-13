@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 1b1720da8913455309f555d09b1598dccc4de1fe7ea09c69f81cc82bbcd8c2f5 -->
-<!-- generated-at: 2026-12-13T14:45:25.859Z -->
+<!-- data-fingerprint: e1cbc487b73e1eb9b2cdba3c626e0d8d037a7c9d2276e49efc196bc32d3aecf2 -->
+<!-- generated-at: 2026-12-13T14:47:49.411Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-13T14:45:25.859Z
+- **Generated at:** 2026-12-13T14:47:49.411Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-13 14:45:12 UTC | [b5f63b230f18](https://github.com/Team-Smist/NUWERAA/commit/b5f63b230f180ae2c8641405b6f421ae065c7467) |
+| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-13 14:47:34 UTC | [b5f63b230f18](https://github.com/Team-Smist/NUWERAA/commit/b5f63b230f180ae2c8641405b6f421ae065c7467) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 14:10:52 UTC | [ee0ae6d3774a](https://github.com/Team-Smist/NUWERAA/commit/ee0ae6d3774ac26f2a849a9490b40fbd44514bc5) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-13 10:26:05 UTC | — |
 | [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-13 10:20:46 UTC | [034d9ea6e3d5](https://github.com/Team-Smist/NUWERAA/commit/034d9ea6e3d58a8ffa6ae8cd00f7589eb1ef6a6f) |
