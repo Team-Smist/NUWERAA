@@ -1,6 +1,14 @@
-import { Injectable } from '@nestjs/common';
 import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Optional,
+  UnprocessableEntityException,
+} from '@nestjs/common';
+import {
+  AiInsightResponseDto,
   CustomerKpiDashboardResponseDto,
+  KPI_PERIOD_TYPES,
   KpiAssignmentHistoryResponseDto,
   KpiBreachSeverity,
   KpiBreachSummaryDto,
@@ -17,17 +25,24 @@ import {
   maskPersonNameForSuspendedTenant,
   maskSuspendedTenantPayload,
   ResolvedCustomerActorContext,
+  SemanticVariableValueBatch,
   TenantLifecycleState,
+  TriggerKpiEvaluationRequestDto,
+  TriggerKpiEvaluationResponseDto,
 } from '@nuweraa/shared';
-import { AuthHttpException } from '../auth/auth.exception';
+import { AiAdvisoryService } from '../ai/ai-advisory.service';
+import { AuthHttpException, resolveCorrelationUuid } from '../auth/auth.exception';
 import { PrismaService } from '../prisma/prisma.service';
 import { formatKpiDecimal20_6 } from './kpi-contracts.adapter';
+import { KpiEvaluationLifecycleService } from './kpi-evaluation-lifecycle.service';
 import { KpiScopeService } from './kpi-scope.service';
 import {
   KpiCalculationOutcome,
   KpiPeriodType,
   KpiStatusCode,
   KpiTargetType,
+  ProcessingError,
+  TenantIsolationViolationError,
 } from './kpi.types';
 
 function toIsoOrNull(value: Date | string | null | undefined): string | null {
@@ -120,7 +135,10 @@ function isEffectiveAt(
 export class KpiDashboardService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly scopeService: KpiScopeService
+    private readonly scopeService: KpiScopeService,
+    @Optional() private readonly aiAdvisoryService?: AiAdvisoryService,
+    @Optional()
+    private readonly lifecycleService?: KpiEvaluationLifecycleService
   ) {}
 
   private async verifyTenantOrganizationBinding(
@@ -1005,5 +1023,406 @@ export class KpiDashboardService {
     }
 
     return response;
+  }
+
+  /**
+   * Generates a strictly advisory AI explanation (`advisoryOnly: true`, `D-049` / `D-11`)
+   * for an authorized `KPIObservation`. Blocked while tenant is `SUSPENDED` (`D-033`) or `DEACTIVATED` (`D-042`).
+   * Never creates or mutates any KPI, target, status, breach, or alert record.
+   */
+  public async explainObservation(
+    actor: ResolvedCustomerActorContext,
+    observationId: string,
+    correlationId?: string
+  ): Promise<AiInsightResponseDto> {
+    if (!actor || actor.domain !== 'CUSTOMER') {
+      throw new ForbiddenException(
+        'Only authenticated customer actors may request KPI explanations.'
+      );
+    }
+    if (actor.tenantLifecycleState === 'SUSPENDED') {
+      throw new ForbiddenException(
+        'Advisory AI explanations are blocked while tenant is SUSPENDED (D-033).'
+      );
+    }
+    if (actor.tenantLifecycleState === 'DEACTIVATED') {
+      throw new ForbiddenException(
+        'Advisory AI explanations are permanently disabled for DEACTIVATED tenants (D-042).'
+      );
+    }
+
+    this.scopeService.assertCanViewKpis(actor);
+    await this.verifyTenantOrganizationBinding(actor);
+
+    if (!observationId || typeof observationId !== 'string' || observationId.trim().length === 0) {
+      throw new BadRequestException('A valid observationId is required.');
+    }
+
+    const prismaAny = this.prisma as any;
+    const observation =
+      typeof prismaAny.kPIObservation?.findFirst === 'function'
+        ? await prismaAny.kPIObservation.findFirst({
+            where: { id: observationId.trim() },
+            include: {
+              kpiAssignmentByAssignmentId: {
+                include: {
+                  kpiDefinitionByKpiDefinitionId: true,
+                },
+              },
+              kpiDefinitionVersionByDefinitionVersionId: true,
+              kpiTargetByTargetId: true,
+              kpiStatusByObservationId: true,
+              kpiBreachByObservationId: true,
+            },
+          })
+        : null;
+
+    if (!observation) {
+      throw new AuthHttpException(
+        'SCOPE_DENIED',
+        `KPI observation "${observationId}" is outside actor's authorized scope.`
+      );
+    }
+
+    let assignment = observation.kpiAssignmentByAssignmentId;
+    if (!assignment && typeof prismaAny.kPIAssignment?.findFirst === 'function') {
+      assignment = await prismaAny.kPIAssignment.findFirst({
+        where: {
+          id: observation.assignmentId,
+          organizationId: actor.organizationId,
+        },
+        include: {
+          kpiDefinitionByKpiDefinitionId: true,
+        },
+      });
+    }
+
+    const scope = await this.scopeService.resolveActorScope(actor);
+    if (
+      !assignment ||
+      assignment.organizationId !== actor.organizationId ||
+      !this.scopeService.canViewAssignment(actor, assignment, scope)
+    ) {
+      throw new AuthHttpException(
+        'SCOPE_DENIED',
+        `KPI observation "${observationId}" is outside actor's authorized scope.`
+      );
+    }
+
+    const def = assignment.kpiDefinitionByKpiDefinitionId;
+    const dv = observation.kpiDefinitionVersionByDefinitionVersionId;
+    const target = observation.kpiTargetByTargetId;
+    const linkedStatus = observation.kpiStatusByObservationId;
+    const calculationOutcome = normalizeCalculationOutcome(
+      observation.calculationOutcome
+    );
+    const statusOutcome = normalizeStatusCode(
+      linkedStatus?.status ??
+        (calculationOutcome === 'STALE' ? 'STALE' : 'NO_DATA')
+    );
+
+    const breaches: any[] =
+      calculationOutcome === 'SUCCESS'
+        ? observation.kpiBreachByObservationId ?? []
+        : [];
+    const latestBreach = breaches[0] ?? null;
+
+    const sanitizedContext: Record<string, unknown> = {
+      assignmentId: assignment.id,
+      kpiCode: def?.code ?? 'KPI_UNKNOWN',
+      kpiName: def?.name ?? 'Untitled KPI',
+      unit: def?.unit ?? '',
+      formulaDsl: dv?.formulaDsl ?? '',
+      definitionVersionId: observation.definitionVersionId,
+      periodType: normalizePeriodType(observation.periodType),
+      periodStart: toIsoRequired(observation.periodStart),
+      periodEnd: toIsoRequired(observation.periodEnd),
+      calculationOutcome,
+      evaluatedValue:
+        calculationOutcome === 'SUCCESS'
+          ? formatNumericOrNull(observation.value)
+          : null,
+      statusOutcome,
+      dataFreshness: String(observation.dataFreshness ?? 'NO_DATA'),
+      targetValue: formatNumericOrNull(target?.targetValue),
+      warningThreshold: formatNumericOrNull(target?.warningThreshold),
+      criticalThreshold: formatNumericOrNull(target?.criticalThreshold),
+      latestBreachType: latestBreach?.breachType ?? null,
+    };
+
+    const aiService = this.aiAdvisoryService ?? new AiAdvisoryService();
+    return aiService.generateAuthorizedInsight(actor, {
+      capability: 'KPI_EXPLANATION',
+      correlationId: resolveCorrelationUuid(correlationId),
+      scopedResourceIds: [observation.id, assignment.id],
+      sanitizedContext,
+    });
+  }
+
+  /**
+   * Executes a server-authorized deterministic KPI evaluation (`Demo 09`).
+   * - Strictly restricted to `SUPER_ADMIN` / `ADMIN` with `ADMINISTER` permission.
+   * - Rejects caller-supplied identity/scope/formula override fields.
+   * - Loads persisted M02 semantic batches from DB (`IngestionRun` / `SourceValidationRun` / `SourceValidationResult`)
+   *   when present; missing inputs evaluate deterministically to `NO_DATA` without fabricating `0`.
+   */
+  public async triggerEvaluation(
+    actor: ResolvedCustomerActorContext,
+    rawBody: TriggerKpiEvaluationRequestDto & Record<string, unknown>
+  ): Promise<TriggerKpiEvaluationResponseDto> {
+    this.scopeService.assertCanTriggerEvaluation(actor);
+    await this.verifyTenantOrganizationBinding(actor);
+
+    if (!this.lifecycleService) {
+      throw new UnprocessableEntityException(
+        'KPI evaluation lifecycle service is unavailable.'
+      );
+    }
+
+    if (!rawBody || typeof rawBody !== 'object') {
+      throw new BadRequestException('Evaluation trigger request body is required.');
+    }
+
+    const forbiddenOverrideKeys = [
+      'tenantId',
+      'organizationId',
+      'actorId',
+      'actorUserId',
+      'role',
+      'scope',
+      'formulaDsl',
+      'formula',
+      'observations',
+      'semanticBatches',
+    ];
+    for (const key of forbiddenOverrideKeys) {
+      if (key in rawBody && rawBody[key] !== undefined) {
+        throw new BadRequestException(
+          `Caller-supplied override field "${key}" is prohibited; actor scope, approved formula DSL, and persisted inputs are resolved server-side.`
+        );
+      }
+    }
+
+    const assignmentId =
+      typeof rawBody.assignmentId === 'string' ? rawBody.assignmentId.trim() : '';
+    if (!assignmentId) {
+      throw new BadRequestException('assignmentId is required.');
+    }
+
+    if (!(KPI_PERIOD_TYPES as readonly string[]).includes(rawBody.periodType)) {
+      throw new BadRequestException(
+        `Invalid periodType "${String(rawBody.periodType)}".`
+      );
+    }
+
+    const periodStart = new Date(rawBody.periodStart);
+    const periodEnd = new Date(rawBody.periodEnd);
+    if (
+      Number.isNaN(periodStart.getTime()) ||
+      Number.isNaN(periodEnd.getTime()) ||
+      periodEnd.getTime() < periodStart.getTime()
+    ) {
+      throw new BadRequestException(
+        'Valid ISO periodStart and periodEnd with periodEnd >= periodStart are required.'
+      );
+    }
+
+    const semanticBatches = await this.loadPersistedSemanticBatchesForOrg(
+      actor.organizationId,
+      periodStart,
+      periodEnd
+    );
+
+    let runResult;
+    try {
+      runResult = await this.lifecycleService.evaluateAssignment({
+        assignmentId,
+        periodStart,
+        periodEnd,
+        periodType: rawBody.periodType as KpiPeriodType,
+        configVersion:
+          typeof rawBody.configVersion === 'string' && rawBody.configVersion.trim()
+            ? rawBody.configVersion.trim()
+            : undefined,
+        staleWindowDays:
+          typeof rawBody.staleWindowDays === 'number'
+            ? rawBody.staleWindowDays
+            : undefined,
+        ...(semanticBatches !== undefined
+          ? { semanticBatches }
+          : { observations: [] }),
+        referenceNowIso: new Date().toISOString(),
+        context: actor,
+      });
+    } catch (err: unknown) {
+      if (err instanceof TenantIsolationViolationError) {
+        throw new AuthHttpException('SCOPE_DENIED', err.message);
+      }
+      if (err instanceof ProcessingError) {
+        throw new UnprocessableEntityException(err.message);
+      }
+      throw err;
+    }
+
+    const assignment = await this.prisma.kPIAssignment.findFirst({
+      where: { id: assignmentId, organizationId: actor.organizationId },
+      include: {
+        kpiDefinitionByKpiDefinitionId: {
+          include: { kpiDefinitionVersionByKpiDefinitionId: true },
+        },
+        kpiTargetByAssignmentId: true,
+      },
+    });
+    const def = assignment?.kpiDefinitionByKpiDefinitionId;
+    const dv = (def?.kpiDefinitionVersionByKpiDefinitionId ?? []).find(
+      (v: any) => v.id === runResult.observation.definitionVersionId
+    );
+    const target = (assignment?.kpiTargetByAssignmentId ?? []).find(
+      (t: any) => t.id === runResult.observation.targetId
+    );
+
+    const evaluatedValue =
+      runResult.outcome === KpiCalculationOutcome.SUCCESS &&
+      runResult.calculatedValue !== null
+        ? formatKpiDecimal20_6(runResult.calculatedValue)
+        : null;
+    const semanticProvenance =
+      (runResult.evaluationRun.metadata?.semanticProvenance as
+        | KpiSemanticInputProvenanceDto
+        | undefined) ?? null;
+    const failureReason = runResult.evaluationRun.metadata?.reason
+      ? String(runResult.evaluationRun.metadata.reason)
+      : null;
+
+    const breach = runResult.breachResult.breach;
+    const breaches: KpiBreachSummaryDto[] = breach
+      ? [
+          {
+            id: breach.id,
+            breachType: normalizeBreachSeverity(breach.breachType),
+            detectedAt: toIsoRequired(breach.detectedAt),
+            configVersion: breach.configVersion,
+          },
+        ]
+      : [];
+
+    const runSummary: KpiEvaluationRunSummaryDto = {
+      runId: runResult.evaluationRun.id,
+      assignmentId: runResult.evaluationRun.assignmentId,
+      definitionVersionId: runResult.evaluationRun.definitionVersionId,
+      versionNo: typeof dv?.versionNo === 'number' ? dv.versionNo : null,
+      formulaDsl: runResult.evaluationRun.formulaUsed,
+      targetId: runResult.evaluationRun.targetId,
+      targetVersionNo:
+        typeof target?.versionNo === 'number' ? target.versionNo : null,
+      effectiveFrom: toIsoOrNull(target?.effectiveFrom),
+      effectiveTo: toIsoOrNull(target?.effectiveTo),
+      periodType: normalizePeriodType(runResult.observation.periodType),
+      periodStart: runResult.observation.periodStart.toISOString(),
+      periodEnd: runResult.observation.periodEnd.toISOString(),
+      evaluatedValue,
+      statusOutcome: normalizeStatusCode(runResult.statusCode),
+      calculationOutcome: normalizeCalculationOutcome(runResult.outcome),
+      durationMs: runResult.evaluationRun.durationMs,
+      timestamp: runResult.evaluationRun.timestamp.toISOString(),
+      isIdempotentReplay: Boolean(runResult.isIdempotentReplay),
+      semanticProvenance,
+      failureReason,
+    };
+
+    const observationDetail: KpiObservationDetailDto = {
+      observationId: runResult.observation.id,
+      assignmentId: runResult.observation.assignmentId,
+      definitionId: assignment?.kpiDefinitionId ?? '',
+      kpiCode: def?.code ?? 'KPI_UNKNOWN',
+      kpiName: def?.name ?? 'Untitled KPI',
+      unit: def?.unit ?? '',
+      definitionVersionId: runResult.observation.definitionVersionId,
+      versionNo: typeof dv?.versionNo === 'number' ? dv.versionNo : null,
+      formulaDsl: runResult.evaluationRun.formulaUsed,
+      targetId: runResult.observation.targetId,
+      targetVersionNo:
+        typeof target?.versionNo === 'number' ? target.versionNo : null,
+      effectiveFrom: toIsoRequired(target?.effectiveFrom),
+      effectiveTo: toIsoOrNull(target?.effectiveTo),
+      periodType: normalizePeriodType(runResult.observation.periodType),
+      periodStart: runResult.observation.periodStart.toISOString(),
+      periodEnd: runResult.observation.periodEnd.toISOString(),
+      evaluatedValue,
+      targetValue: formatNumericOrNull(target?.targetValue),
+      warningThreshold: formatNumericOrNull(target?.warningThreshold),
+      criticalThreshold: formatNumericOrNull(target?.criticalThreshold),
+      thresholdMode:
+        (target?.thresholdMode as KpiThresholdMode | undefined) ?? 'ABSOLUTE',
+      inclusive: typeof target?.inclusive === 'boolean' ? target.inclusive : true,
+      statusOutcome: normalizeStatusCode(runResult.statusCode),
+      calculationOutcome: normalizeCalculationOutcome(runResult.outcome),
+      dataFreshness: runResult.observation.dataFreshness,
+      calculatedAt: toIsoOrNull(runResult.observation.calculatedAt),
+      evaluatedAt: toIsoOrNull(runResult.status.evaluatedAt),
+      configVersion: runResult.observation.configVersion,
+      isIdempotentReplay: Boolean(runResult.isIdempotentReplay),
+      semanticProvenance,
+      failureReason,
+      breaches,
+    };
+
+    return {
+      run: runSummary,
+      observation: observationDetail,
+      breachCreated: runResult.breachResult.action === 'CREATED',
+      breachId: breach?.id ?? null,
+    };
+  }
+
+  /**
+   * Resolves persisted M02 D-05 semantic variable batches scoped strictly to `organizationId`
+   * from `IngestionRun -> SourceValidationRun -> SourceValidationResult`.
+   */
+  private async loadPersistedSemanticBatchesForOrg(
+    organizationId: string,
+    _periodStart: Date,
+    _periodEnd: Date
+  ): Promise<SemanticVariableValueBatch[] | undefined> {
+    const prismaAny = this.prisma as any;
+    if (typeof prismaAny.ingestionRun?.findMany !== 'function') {
+      return undefined;
+    }
+
+    const runs =
+      (await prismaAny.ingestionRun.findMany({
+        where: {
+          status: 'COMPLETED',
+          dataSourceByDataSourceId: {
+            organizationId,
+          },
+        },
+        include: {
+          dataSourceByDataSourceId: true,
+          sourceValidationRunByIngestionRunId: {
+            include: {
+              sourceValidationResultByValidationRunId: true,
+            },
+          },
+        },
+      })) ?? [];
+
+    const batches: SemanticVariableValueBatch[] = [];
+    for (const run of runs) {
+      for (const valRun of run.sourceValidationRunByIngestionRunId ?? []) {
+        for (const result of valRun.sourceValidationResultByValidationRunId ?? []) {
+          const maybeBatches = result?.details?.semanticBatches;
+          if (Array.isArray(maybeBatches)) {
+            for (const b of maybeBatches) {
+              if (b && b.organizationId === organizationId) {
+                batches.push(b as SemanticVariableValueBatch);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return batches.length > 0 ? batches : undefined;
   }
 }
