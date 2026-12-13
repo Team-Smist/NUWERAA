@@ -16,7 +16,7 @@ export interface CustomerNavItem {
   readonly title: string;
   readonly description: string;
   readonly requiredCapabilityHint: string;
-  readonly phaseStatus: "LIVE_IN_DEMO_01" | "PHASE_B_GATED";
+  readonly phaseStatus: "LIVE_IN_DEMO_01" | "LIVE_DEMO_09_10" | "PHASE_B_GATED";
 }
 
 const ALL_CUSTOMER_NAV_ITEMS: readonly CustomerNavItem[] = [
@@ -60,9 +60,9 @@ const ALL_CUSTOMER_NAV_ITEMS: readonly CustomerNavItem[] = [
     eyebrow: "ANALYTICS / KPI MONITORING",
     title: "KPI monitoring & team performance",
     description:
-      "Deterministic KPI evaluations, effective-dated targets, breach history, and scoped team dashboards.",
+      "Deterministic KPI evaluations, effective-dated targets, breach history, and role/scope-enforced dashboards (Demo 09 & Demo 10).",
     requiredCapabilityHint: "VIEW permission",
-    phaseStatus: "PHASE_B_GATED",
+    phaseStatus: "LIVE_DEMO_09_10",
   },
   {
     id: "alerts",

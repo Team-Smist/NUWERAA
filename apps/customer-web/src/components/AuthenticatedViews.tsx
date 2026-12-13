@@ -8,6 +8,7 @@ import {
   type CustomerSectionId,
 } from "../navigation";
 import { Icon } from "./Icons";
+import { KpiDashboardPanel } from "./KpiDashboardPanel";
 import { RuntimeHealthPanel } from "./RuntimeHealthPanel";
 
 function formatExpiry(iso: string): string {
@@ -200,14 +201,16 @@ export function AuthenticatedViews({
                   </span>
                   <span
                     className={`phase-pill ${
-                      item.phaseStatus === "LIVE_IN_DEMO_01"
-                        ? "tone-ready"
-                        : "tone-neutral"
+                      item.phaseStatus === "PHASE_B_GATED"
+                        ? "tone-neutral"
+                        : "tone-ready"
                     }`}
                   >
                     {item.phaseStatus === "LIVE_IN_DEMO_01"
                       ? "Live · Demo 01"
-                      : "Phase B Gated"}
+                      : item.phaseStatus === "LIVE_DEMO_09_10"
+                        ? "Live · Demo 09/10"
+                        : "Phase B Gated"}
                   </span>
                 </div>
                 <strong>{item.label}</strong>
@@ -220,6 +223,15 @@ export function AuthenticatedViews({
             ))}
           </div>
         </section>
+      </div>
+    );
+  }
+
+  if (activeSection === "kpis") {
+    return (
+      <div className="content-stack" data-testid="section-kpis">
+        {suspended && <SuspendedTenantBanner />}
+        <KpiDashboardPanel actor={actor} />
       </div>
     );
   }
@@ -259,14 +271,6 @@ export function AuthenticatedViews({
             </p>
           </div>
         </div>
-
-        {activeSection === "kpis" && suspended && (
-          <div className="d033-scope-callout" data-testid="kpi-d033-notice">
-            <strong>D-033 Suspended Tenant Policy Active:</strong> When KPI monitoring APIs
-            connect, only read-only KPI values, statuses, targets, trend history, and data
-            quality summaries will be accessible while suspended.
-          </div>
-        )}
 
         <div className="scope-preview-row">
           <div>
