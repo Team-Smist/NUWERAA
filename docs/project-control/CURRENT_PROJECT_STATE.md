@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 968dff85fa2a360ccd2b4eab88f4aadbc3bd5144e036df3faaf54953c0f9145c -->
-<!-- generated-at: 2026-12-13T09:22:39.642Z -->
+<!-- data-fingerprint: 6cf27041f1b4f386fa9f00b48718dca432bca1974699fa1620cce429cd4136fc -->
+<!-- generated-at: 2026-12-13T10:08:54.057Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-13T09:22:39.642Z
+- **Generated at:** 2026-12-13T10:08:54.057Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,9 +45,9 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-13 10:08:38 UTC | — |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 09:22:31 UTC | [36b44eacc08b](https://github.com/Team-Smist/NUWERAA/commit/36b44eacc08bd12a45b0a3637504f90f6133454b) |
 | [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-13 09:16:17 UTC | [034d9ea6e3d5](https://github.com/Team-Smist/NUWERAA/commit/034d9ea6e3d58a8ffa6ae8cd00f7589eb1ef6a6f) |
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-13 08:31:19 UTC | — |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-13 08:22:45 UTC | — |
 | [#85 test(member-02): verify production bootstrap secrets fail closed](https://github.com/Team-Smist/NUWERAA/pull/85) | CLOSED | No | 2026-12-13 08:19:31 UTC | [d9391cad90be](https://github.com/Team-Smist/NUWERAA/commit/d9391cad90bed78e72a8c99703fccc443ecf1729) |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-13 02:19:37 UTC | [a1d46e20d87b](https://github.com/Team-Smist/NUWERAA/commit/a1d46e20d87b69174c2b1ae310a765cdd40dfcd0) |
