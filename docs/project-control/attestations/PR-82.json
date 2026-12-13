@@ -1,0 +1,40 @@
+{
+  "prNumber": 82,
+  "branch": "feat/m01-customer-super-admin-org-ui",
+  "commitSha": "3e2fdc599ea9be195936297ae840ad83fd11436d",
+  "attestedSourceTreeSha": "9c089c3efa3a60f57f7c3f9af1090f23db3c8487443f6d8ed73f95987c3942eb",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-05-frontend-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "5371e128-c4ac-4c76-b231-bad81b277a4c",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-13T08:50:34Z",
+      "summary": "Verified CustomerOrganizationContextResponseDto, canCreateOu vs canCreateTeam R+S+P gates, D-033 suspended posture, loadSeqRef race guard, and Phase B non-acceptance labeling on 3e2fdc5."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "591b80d9-138c-4d70-9093-a92362e60122",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-13T08:51:10Z",
+      "summary": "Verified @nuweraa/shared DTO alignment, PR #80 /api/v1/customer/organization* route parity, loadSeqRef stale-response guard, and D-033 reactivation retry posture on 3e2fdc5."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "cee6d0ca-abfe-43bc-994a-45857dfbe909",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-13T08:50:36Z",
+      "summary": "Verified zero caller-supplied tenantId/organizationId in POST payloads, D-033 mutation disabling, loadSeqRef guard, and server-derived actor authority on 3e2fdc5."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "e7aaa093-60ed-412d-b508-b2ed0d8d8de5",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-13T08:51:21Z",
+      "summary": "Verified QA-82-1..3, loadSeqRef stale-response guard, reactivation retry ergonomics, and virtual TypeScript compile PASS (0 diagnostics) on 3e2fdc5."
+    }
+  ]
+}
