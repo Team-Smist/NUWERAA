@@ -9,18 +9,32 @@ const repoRoot = process.cwd();
 const verifierScript = path.resolve(repoRoot, "scripts/verify-pr-policy.mjs");
 
 test("compute-tree-sha matches between working index and --tree-ref=HEAD", () => {
-  const indexSha = execFileSync(process.execPath, [verifierScript, "--compute-tree-sha"], {
-    cwd: repoRoot,
-    encoding: "utf8",
-  }).trim();
-  const headSha = execFileSync(
-    process.execPath,
-    [verifierScript, "--compute-tree-sha", "--tree-ref=HEAD"],
-    { cwd: repoRoot, encoding: "utf8" },
-  ).trim();
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "nuweraa-ring0-parity-"));
+  try {
+    const run = (cmd, args) =>
+      execFileSync(cmd, args, { cwd: tmpDir, encoding: "utf8" }).trim();
+    run("git", ["init", "-b", "main"]);
+    run("git", ["config", "user.name", "Test"]);
+    run("git", ["config", "user.email", "test@example.com"]);
+    fs.writeFileSync(path.join(tmpDir, "README.md"), "parity\n");
+    run("git", ["add", "README.md"]);
+    run("git", ["commit", "-m", "init"]);
 
-  assert.match(indexSha, /^[a-f0-9]{64}$/);
-  assert.equal(headSha, indexSha);
+    const indexSha = execFileSync(process.execPath, [verifierScript, "--compute-tree-sha"], {
+      cwd: tmpDir,
+      encoding: "utf8",
+    }).trim();
+    const headSha = execFileSync(
+      process.execPath,
+      [verifierScript, "--compute-tree-sha", "--tree-ref=HEAD"],
+      { cwd: tmpDir, encoding: "utf8" },
+    ).trim();
+
+    assert.match(indexSha, /^[a-f0-9]{64}$/);
+    assert.equal(headSha, indexSha);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
 test("PR-head attestation stays valid even when main advances and changes merge tree", () => {
