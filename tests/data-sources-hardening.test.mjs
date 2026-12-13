@@ -38,3 +38,27 @@ test("empty and invalid policy dimensions are configuration errors", () => {
   const result = executeValidationSuite("ds", [{ value: "x" }], [], { ...DEFAULT_DATA_QUALITY_POLICY, requiredDimensions: ["NOT_A_DIMENSION"] });
   assert.equal(result.overallStatus, "CONFIGURATION_ERROR");
 });
+
+
+test("malformed persisted quality-rule definitions fail closed without throwing", () => {
+  const base = {
+    ruleId: "validity-1",
+    ruleType: "VALIDITY",
+    ruleName: "Valid ID",
+    severity: "ERROR",
+    config: { fieldName: "id", expectedType: "STRING" },
+  };
+  const malformed = [
+    { ...base, config: null },
+    { ...base, config: [] },
+    { ...base, config: { fieldName: 42, expectedType: "STRING" } },
+    { ...base, ruleType: "UNRECOGNIZED" },
+    null,
+  ];
+  for (const rule of malformed) {
+    const result = executeValidationSuite("ds-malformed", [{ id: "1" }], [rule]);
+    assert.equal(result.overallStatus, "CONFIGURATION_ERROR");
+    assert.deepEqual(result.results, []);
+    assert.ok(result.configurationErrors.length > 0);
+  }
+});
