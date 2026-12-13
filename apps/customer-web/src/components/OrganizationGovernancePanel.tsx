@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type JSX } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type JSX } from "react";
 import type {
   OrganizationContextDto,
   OrganizationUnitNodeDto,
@@ -63,7 +63,10 @@ export function OrganizationGovernancePanel({
     readonly message: string;
   } | null>(null);
 
+  const loadSeqRef = useRef(0);
+
   const loadHierarchy = useCallback(async () => {
+    const seq = ++loadSeqRef.current;
     if (suspended) {
       setState({
         loading: false,
@@ -85,6 +88,7 @@ export function OrganizationGovernancePanel({
     }));
     try {
       const ctx = await getCustomerOrganizationContext();
+      if (seq !== loadSeqRef.current) return;
       const validUnitIds = new Set(ctx.organizationUnits.map((u) => u.id));
       setState({
         loading: false,
@@ -100,6 +104,7 @@ export function OrganizationGovernancePanel({
         prev && validUnitIds.has(prev) ? prev : (ctx.organizationUnits[0]?.id ?? ""),
       );
     } catch (err) {
+      if (seq !== loadSeqRef.current) return;
       const isNotFound = err instanceof ApiRequestError && err.status === 404;
       const isSuspendedError =
         err instanceof ApiRequestError && err.code === "TENANT_SUSPENDED_READ_ONLY";
@@ -213,7 +218,7 @@ export function OrganizationGovernancePanel({
             type="button"
             className="btn-secondary"
             onClick={() => void loadHierarchy()}
-            disabled={state.loading || state.suspendedRestricted}
+            disabled={state.loading || ouSubmitting || teamSubmitting || suspended}
           >
             {state.loading ? "Refreshing..." : "Refresh"}
           </button>
