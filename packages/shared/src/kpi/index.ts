@@ -1,7 +1,9 @@
 /**
  * Shared KPI Deterministic Evaluation Enums, `KpiBreachDetectedFact` (`D-06`),
+ * Demo 09 / Demo 10 Dashboard & Evaluation API DTOs,
  * and `SubscriptionEligibilityFactDto` (`D-10`, `D-038`–`D-041`).
  */
+import type { TenantLifecycleState } from "../tenancy";
 
 export const KPI_AGGREGATION_FUNCTIONS = ["SUM", "AVG", "MIN", "MAX", "COUNT"] as const;
 export type KpiAggregationFunction = (typeof KPI_AGGREGATION_FUNCTIONS)[number];
@@ -158,4 +160,162 @@ export function evaluateSubscriptionAccessMode(
     return "FULL_ACCESS";
   }
   return "SUSPENSION_RECOMMENDED";
+}
+
+/* -------------------------------------------------------------------------- */
+/* Demo 09 & Demo 10 Shared KPI Dashboard & Evaluation API Contracts          */
+/* -------------------------------------------------------------------------- */
+
+export const KPI_DASHBOARD_ROLE_SCOPES = ["ORG", "ORG_UNIT", "TEAM", "SELF"] as const;
+export type KpiDashboardRoleScope = (typeof KPI_DASHBOARD_ROLE_SCOPES)[number];
+
+export interface KpiRejectedBatchProvenanceDto {
+  readonly batchId: string;
+  readonly dataSourceId: string;
+  readonly mappingVersionId: string;
+  readonly reason: "SOURCE_NOT_ACTIVE" | "QUALITY_FAILED" | "STALE" | "NO_DATA";
+}
+
+export interface KpiSemanticInputProvenanceDto {
+  readonly acceptedBatchIds: readonly string[];
+  readonly mappingVersionIds: readonly string[];
+  readonly dataSourceIds: readonly string[];
+  readonly rejectedBatches: readonly KpiRejectedBatchProvenanceDto[];
+}
+
+export interface KpiBreachSummaryDto {
+  readonly id: string;
+  readonly breachType: KpiBreachSeverity;
+  readonly detectedAt: string;
+  readonly configVersion: string;
+}
+
+export interface KpiSummaryItemDto {
+  readonly assignmentId: string;
+  readonly definitionId: string;
+  readonly kpiCode: string;
+  readonly kpiName: string;
+  readonly unit: string;
+  readonly targetType: KpiTargetScopeType;
+  readonly targetScopeLabel: string;
+  /** Canonical NUMERIC(20,6) decimal string when calculationOutcome === 'SUCCESS'; null for NO_DATA/STALE/PROCESSING_ERROR. */
+  readonly currentValue: string | null;
+  readonly targetValue: string | null;
+  readonly warningThreshold: string | null;
+  readonly criticalThreshold: string | null;
+  readonly thresholdMode: KpiThresholdMode | null;
+  readonly inclusive: boolean | null;
+  readonly statusCode: KpiStatusCodeValue;
+  readonly calculationOutcome: KpiCalculationOutcomeCode;
+  readonly dataFreshness: string;
+  readonly lastEvaluatedAt: string | null;
+  readonly activeBreachCount: number;
+  readonly latestBreachId: string | null;
+}
+
+export interface KpiStatusBreakdownDto {
+  readonly ON_TRACK: number;
+  readonly WARNING: number;
+  readonly CRITICAL: number;
+  readonly NO_DATA: number;
+  readonly STALE: number;
+  readonly total: number;
+}
+
+export interface CustomerKpiDashboardResponseDto {
+  readonly roleScope: KpiDashboardRoleScope;
+  readonly teamSummaryItems: readonly KpiSummaryItemDto[];
+  readonly myPerformanceItems: readonly KpiSummaryItemDto[];
+  readonly statusBreakdown: KpiStatusBreakdownDto;
+  readonly tenantLifecycleState: TenantLifecycleState;
+  readonly generatedAt: string;
+}
+
+export interface KpiObservationDetailDto {
+  readonly observationId: string | null;
+  readonly assignmentId: string;
+  readonly definitionId: string;
+  readonly kpiCode: string;
+  readonly kpiName: string;
+  readonly unit: string;
+  readonly definitionVersionId: string;
+  readonly versionNo: number | null;
+  readonly formulaDsl: string;
+  readonly targetId: string;
+  readonly targetVersionNo: number | null;
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+  readonly periodType: KpiPeriodTypeCode;
+  readonly periodStart: string;
+  readonly periodEnd: string;
+  /** Canonical NUMERIC(20,6) decimal string when available; never fabricated as "0.000000" for NO_DATA/STALE/PROCESSING_ERROR. */
+  readonly evaluatedValue: string | null;
+  readonly targetValue: string | null;
+  readonly warningThreshold: string | null;
+  readonly criticalThreshold: string | null;
+  readonly thresholdMode: KpiThresholdMode;
+  readonly inclusive: boolean;
+  readonly statusOutcome: KpiStatusCodeValue;
+  readonly calculationOutcome: KpiCalculationOutcomeCode;
+  readonly dataFreshness: string;
+  readonly calculatedAt: string | null;
+  readonly evaluatedAt: string | null;
+  readonly configVersion: string;
+  readonly isIdempotentReplay: boolean;
+  readonly semanticProvenance: KpiSemanticInputProvenanceDto | null;
+  readonly failureReason: string | null;
+  readonly breaches: readonly KpiBreachSummaryDto[];
+}
+
+export interface KpiEvaluationRunSummaryDto {
+  readonly runId: string;
+  readonly assignmentId: string;
+  readonly definitionVersionId: string;
+  readonly versionNo: number | null;
+  readonly formulaDsl: string;
+  readonly targetId: string;
+  readonly targetVersionNo: number | null;
+  readonly effectiveFrom: string | null;
+  readonly effectiveTo: string | null;
+  readonly periodType: KpiPeriodTypeCode | null;
+  readonly periodStart: string | null;
+  readonly periodEnd: string | null;
+  readonly evaluatedValue: string | null;
+  readonly statusOutcome: KpiStatusCodeValue;
+  readonly calculationOutcome: KpiCalculationOutcomeCode;
+  readonly durationMs: number;
+  readonly timestamp: string;
+  readonly isIdempotentReplay: boolean;
+  readonly semanticProvenance: KpiSemanticInputProvenanceDto | null;
+  readonly failureReason: string | null;
+}
+
+export interface KpiAssignmentHistoryResponseDto {
+  readonly summary: KpiSummaryItemDto;
+  readonly observations: readonly KpiObservationDetailDto[];
+  readonly evaluationRuns: readonly KpiEvaluationRunSummaryDto[];
+  readonly tenantLifecycleState: TenantLifecycleState;
+  readonly generatedAt: string;
+}
+
+/**
+ * Trigger contract for deterministic KPI evaluation (`DEMO_09`).
+ * Identity/scope (`tenantId`, `organizationId`, `actorId`, `role`) are ALWAYS derived server-side
+ * from the authenticated session, and `formulaDsl` is ALWAYS loaded from the approved
+ * `KPIDefinitionVersion` — never accepted from client payloads.
+ */
+export interface TriggerKpiEvaluationRequestDto {
+  readonly assignmentId: string;
+  readonly periodType: KpiPeriodTypeCode;
+  readonly periodStart: string;
+  readonly periodEnd: string;
+  readonly configVersion?: string;
+  readonly staleWindowDays?: number;
+}
+
+export interface TriggerKpiEvaluationResponseDto {
+  readonly run: KpiEvaluationRunSummaryDto;
+  readonly observation: KpiObservationDetailDto;
+  readonly breachCreated: boolean;
+  readonly breachId: string | null;
 }
