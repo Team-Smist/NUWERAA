@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 58d36ccdb3aee1e8c75518280ca0e3efae60b6cf721409ab526266279331344b -->
-<!-- generated-at: 2026-12-13T02:19:43.062Z -->
+<!-- data-fingerprint: 345db6de08e4ace8ea9ac59fc6230f5bf12ad404981c3d6ba08ce45b27cad584 -->
+<!-- generated-at: 2026-12-13T07:46:46.982Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-13T02:19:43.062Z
+- **Generated at:** 2026-12-13T07:46:46.982Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,9 +45,9 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-13 07:46:41 UTC | [e9fc9cbf6612](https://github.com/Team-Smist/NUWERAA/commit/e9fc9cbf661231ccc579cb536bd050f55be904c9) |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-13 02:19:37 UTC | [a1d46e20d87b](https://github.com/Team-Smist/NUWERAA/commit/a1d46e20d87b69174c2b1ae310a765cdd40dfcd0) |
 | [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | No | 2026-12-13 02:14:43 UTC | [eedbb9b1c2d5](https://github.com/Team-Smist/NUWERAA/commit/eedbb9b1c2d5b532f2d901d59e9b7795758202e5) |
-| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-13 02:14:15 UTC | [56cc4244d82d](https://github.com/Team-Smist/NUWERAA/commit/56cc4244d82de99f66d3006ace5ff51f555a8c65) |
 | [#83 [RING0-BOOTSTRAP] fix(ring0): verify multi-agent attestations against PR head tree](https://github.com/Team-Smist/NUWERAA/pull/83) | CLOSED | Yes — 2026-12-13 02:06:35 UTC | 2026-12-13 02:08:42 UTC | [dd3ba698cb17](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 01:50:18 UTC | [01973fa6b2d8](https://github.com/Team-Smist/NUWERAA/commit/01973fa6b2d843a0e7762e1513b5c9937af37a7e) |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | No | 2026-12-12 14:38:02 UTC | [08026af32117](https://github.com/Team-Smist/NUWERAA/commit/08026af3211773fd1da20e46c08b2f7ad6dd1330) |
