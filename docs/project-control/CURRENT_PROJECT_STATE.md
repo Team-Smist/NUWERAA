@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 48a798148934b6f927889d147066bb5addb8c320d79c40b0d5024752a3e5bf0c -->
-<!-- generated-at: 2026-12-13T14:07:20.016Z -->
+<!-- data-fingerprint: cefa6e5fde8f1ffc9f474e486af7a8c1d0b98775901cc24594fe59159948c0c0 -->
+<!-- generated-at: 2026-12-13T14:10:59.277Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-13T14:07:20.016Z
+- **Generated at:** 2026-12-13T14:10:59.277Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 14:07:06 UTC | [ee0ae6d3774a](https://github.com/Team-Smist/NUWERAA/commit/ee0ae6d3774ac26f2a849a9490b40fbd44514bc5) |
+| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 14:10:52 UTC | [ee0ae6d3774a](https://github.com/Team-Smist/NUWERAA/commit/ee0ae6d3774ac26f2a849a9490b40fbd44514bc5) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-13 10:26:05 UTC | — |
 | [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-13 10:20:46 UTC | [034d9ea6e3d5](https://github.com/Team-Smist/NUWERAA/commit/034d9ea6e3d58a8ffa6ae8cd00f7589eb1ef6a6f) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-13 10:20:06 UTC | — |
