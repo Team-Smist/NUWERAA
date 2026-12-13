@@ -69,7 +69,7 @@ const RING0_CONTROL_PLANE = [
 
 let changedFiles = [];
 try {
-  const diffOut = git(["diff", "--name-only", `${baseRef}...HEAD`]);
+  const diffOut = git(["diff", "--name-only", `${baseRef}...${treeRef || "HEAD"}`]);
   changedFiles = diffOut ? diffOut.split(/\r?\n/).filter(Boolean).map((p) => p.replace(/\\/g, "/")) : [];
 } catch {
   changedFiles = [];

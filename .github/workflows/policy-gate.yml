@@ -33,19 +33,18 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          BOOTSTRAP_FLAG=""
-          if [[ "$PR_TITLE" == *"[RING0-BOOTSTRAP]"* ]]; then
-            BOOTSTRAP_FLAG="--bootstrap"
-          fi
-          TREE_REF_FLAG=""
-          if [[ -n "$PR_HEAD_SHA" ]]; then
-            TREE_REF_FLAG="--tree-ref=$PR_HEAD_SHA"
-          fi
           ATTESTATION_FILE="docs/project-control/attestations/PR-${PR_NUMBER}.json"
-          if [[ -f "$ATTESTATION_FILE" ]]; then
-            node /tmp/trusted-verifiers/verify-pr-policy.mjs --base=origin/main $BOOTSTRAP_FLAG $TREE_REF_FLAG --attestation="$ATTESTATION_FILE"
-          elif [[ -n "$BOOTSTRAP_FLAG" ]]; then
-            node /tmp/trusted-verifiers/verify-pr-policy.mjs --base=origin/main --bootstrap
+          EXTRA_ARGS=()
+          if [[ -n "$PR_HEAD_SHA" ]]; then
+            EXTRA_ARGS+=(--tree-ref="$PR_HEAD_SHA")
+          fi
+          if [[ "$PR_TITLE" == *"[RING0-BOOTSTRAP]"* ]]; then
+            node /tmp/trusted-verifiers/verify-pr-policy.mjs --base=origin/main --bootstrap "${EXTRA_ARGS[@]}"
+            if [[ -f "$ATTESTATION_FILE" ]]; then
+              node scripts/verify-pr-policy.mjs --base=origin/main --bootstrap "${EXTRA_ARGS[@]}" --attestation="$ATTESTATION_FILE"
+            fi
+          elif [[ -f "$ATTESTATION_FILE" ]]; then
+            node /tmp/trusted-verifiers/verify-pr-policy.mjs --base=origin/main "${EXTRA_ARGS[@]}" --attestation="$ATTESTATION_FILE"
           else
             echo "Missing required multi-agent attestation: $ATTESTATION_FILE"
             exit 1
