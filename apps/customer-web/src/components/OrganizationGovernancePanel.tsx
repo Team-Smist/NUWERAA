@@ -21,6 +21,7 @@ interface LoadState {
   readonly teams: readonly TeamScopeDto[];
   readonly error: string | null;
   readonly apiPendingMerge: boolean;
+  readonly suspendedRestricted: boolean;
 }
 
 export function OrganizationGovernancePanel({
@@ -39,12 +40,13 @@ export function OrganizationGovernancePanel({
     !suspended;
 
   const [state, setState] = useState<LoadState>({
-    loading: true,
+    loading: !suspended,
     organization: null,
     units: [],
     teams: [],
     error: null,
     apiPendingMerge: false,
+    suspendedRestricted: suspended,
   });
 
   const [ouName, setOuName] = useState("");
@@ -62,9 +64,28 @@ export function OrganizationGovernancePanel({
   } | null>(null);
 
   const loadHierarchy = useCallback(async () => {
-    setState((prev) => ({ ...prev, loading: true, error: null, apiPendingMerge: false }));
+    if (suspended) {
+      setState({
+        loading: false,
+        organization: null,
+        units: [],
+        teams: [],
+        error: null,
+        apiPendingMerge: false,
+        suspendedRestricted: true,
+      });
+      return;
+    }
+    setState((prev) => ({
+      ...prev,
+      loading: true,
+      error: null,
+      apiPendingMerge: false,
+      suspendedRestricted: false,
+    }));
     try {
       const ctx = await getCustomerOrganizationContext();
+      const validUnitIds = new Set(ctx.organizationUnits.map((u) => u.id));
       setState({
         loading: false,
         organization: ctx.organization,
@@ -72,20 +93,31 @@ export function OrganizationGovernancePanel({
         teams: ctx.teams,
         error: null,
         apiPendingMerge: false,
+        suspendedRestricted: false,
       });
-      setTeamUnitId((prev) => prev || (ctx.organizationUnits[0]?.id ?? ""));
+      setParentUnitId((prev) => (prev && validUnitIds.has(prev) ? prev : ""));
+      setTeamUnitId((prev) =>
+        prev && validUnitIds.has(prev) ? prev : (ctx.organizationUnits[0]?.id ?? ""),
+      );
     } catch (err) {
       const isNotFound = err instanceof ApiRequestError && err.status === 404;
+      const isSuspendedError =
+        err instanceof ApiRequestError && err.code === "TENANT_SUSPENDED_READ_ONLY";
       setState({
         loading: false,
         organization: null,
         units: [],
         teams: [],
-        error: err instanceof Error ? err.message : "Failed to load organization hierarchy.",
+        error: isSuspendedError
+          ? null
+          : err instanceof Error
+            ? err.message
+            : "Failed to load organization hierarchy.",
         apiPendingMerge: isNotFound,
+        suspendedRestricted: isSuspendedError,
       });
     }
-  }, []);
+  }, [suspended]);
 
   useEffect(() => {
     void loadHierarchy();
@@ -181,11 +213,25 @@ export function OrganizationGovernancePanel({
             type="button"
             className="btn-secondary"
             onClick={() => void loadHierarchy()}
-            disabled={state.loading}
+            disabled={state.loading || state.suspendedRestricted}
           >
             {state.loading ? "Refreshing..." : "Refresh"}
           </button>
         </div>
+
+        {state.suspendedRestricted && (
+          <div className="gated-notice-box" role="status" data-testid="org-d033-restricted-state">
+            <Icon name="lock" />
+            <div>
+              <strong>D-033 Suspended Tenant · Governance Access Restricted</strong>
+              <p>
+                Organization hierarchy reads and mutations are disabled while the tenant lifecycle
+                state is <code>SUSPENDED</code>. Read-only KPI and data quality views remain
+                accessible.
+              </p>
+            </div>
+          </div>
+        )}
 
         {state.loading && (
           <div className="gated-notice-box" role="status" data-testid="org-loading-state">
@@ -211,7 +257,7 @@ export function OrganizationGovernancePanel({
           </div>
         )}
 
-        {!state.loading && state.error && !state.apiPendingMerge && (
+        {!state.loading && state.error && !state.apiPendingMerge && !state.suspendedRestricted && (
           <div className="suspended-banner" role="alert" data-testid="org-error-state">
             <Icon name="warning" />
             <div>
@@ -265,7 +311,7 @@ export function OrganizationGovernancePanel({
         </div>
       )}
 
-      {!state.loading && !state.error && (
+      {!state.loading && !state.error && !state.apiPendingMerge && !state.suspendedRestricted && (
         <>
           <section className="surface" aria-labelledby="ou-list-heading">
             <div className="surface-toolbar">
