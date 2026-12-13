@@ -231,7 +231,7 @@ function configurationErrors(rules: readonly DataQualityRuleDefinition[], policy
     if (new Set(policy.requiredDimensions).size !== policy.requiredDimensions.length) errors.push("Policy contains duplicate required dimensions.");
     for (const d of policy.requiredDimensions) {
       if (!(DATA_QUALITY_RULE_TYPES as readonly string[]).includes(d)) errors.push(`Unknown required quality dimension ${d}.`);
-      if (!rules.some((r) => r.ruleType === d)) {
+      if (!rules.some((r) => r && typeof r === "object" && r.ruleType === d)) {
         errors.push(`Required quality dimension ${d} is not configured.`);
       }
     }
