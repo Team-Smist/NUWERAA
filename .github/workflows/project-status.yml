@@ -16,11 +16,6 @@ on:
     types: [opened, edited, closed, reopened, assigned, unassigned, labeled, unlabeled]
   issue_comment:
     types: [created, edited, deleted]
-  # pull_request_target runs the trusted base-branch workflow. This job only
-  # checks out main and reads PR metadata; it never checks out or executes PR code.
-  pull_request_target:
-    branches: [main]
-    types: [opened, edited, synchronize, reopened, ready_for_review, converted_to_draft, closed]
   workflow_run:
     workflows: [CI]
     types: [completed]
