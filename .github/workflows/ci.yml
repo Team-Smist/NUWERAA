@@ -86,5 +86,7 @@ jobs:
         run: npm run db:generate
       - name: Replay forward-only migrations on disposable PostgreSQL 18
         run: npx prisma migrate deploy --config prisma7.config.ts
+      - name: Run authentication integration suite on disposable PostgreSQL 18
+        run: npm run test --workspace @nuweraa/api -- --runInBand --runTestsByPath src/auth/auth.disposable-db.spec.ts
       - name: Run disposable database invariant, 2-tenant & concurrency tests
         run: node --test tests/database/*.test.mjs
