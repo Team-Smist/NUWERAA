@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: b9923be14ede82c75809bb6c00d5c8ddc455f3970fba2856dce46b10b0c54880 -->
-<!-- generated-at: 2026-12-13T08:05:14.716Z -->
+<!-- data-fingerprint: 97e5f0de85c0c87be3b048a275bad9487451f95dfb079968dcd523a2d7555dab -->
+<!-- generated-at: 2026-12-13T08:09:11.339Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-13T08:05:14.716Z
+- **Generated at:** 2026-12-13T08:09:11.339Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | fix/member-02-auth-disposable-db-ci-gate | 2026-12-13 08:04:53 UTC |
+| [#85 test(member-02): verify production bootstrap secrets fail closed](https://github.com/Team-Smist/NUWERAA/pull/85) | OPEN | test/member-02-production-bootstrap-fail-closed | 2026-12-13 08:09:00 UTC |
+| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | fix/member-02-auth-disposable-db-ci-gate | 2026-12-13 08:08:56 UTC |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | feat/m01-d051-shared-db-fixtures | 2026-12-13 02:19:37 UTC |
 | [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | fix/m01-db-concurrency-and-tenancy | 2026-12-13 02:14:43 UTC |
 | [#83 [RING0-BOOTSTRAP] fix(ring0): verify multi-agent attestations against PR head tree](https://github.com/Team-Smist/NUWERAA/pull/83) | MERGED | ring0/attestation-pr-head-tree | 2026-12-13 02:08:42 UTC |
@@ -41,7 +42,6 @@
 | [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN | fix/member-05-pr42-main-integration | 2026-12-03 11:43:56 UTC |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-03 11:07:31 UTC |
 | [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED | fix/member-02-pr40-main-sync | 2026-12-03 11:06:32 UTC |
-| [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | MERGED | docs/member-02-ownership-approval-v1.0 | 2026-12-03 05:51:20 UTC |
 
 ## Owner update protocol
 
