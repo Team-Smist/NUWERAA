@@ -113,6 +113,21 @@ test("PR-head attestation stays valid even when main advances and changes merge 
       { cwd: tmpDir, encoding: "utf8" },
     );
     assert.match(out, /PR Policy Verification PASSED/);
+
+    // Non-commit tree SHA in --tree-ref must be rejected (never silently treated as empty diff)
+    const rawTreeSha = run("git", ["rev-parse", `${prHeadSha}^{tree}`]);
+    assert.throws(() =>
+      execFileSync(
+        process.execPath,
+        [
+          verifierScript,
+          "--base=main",
+          `--tree-ref=${rawTreeSha}`,
+          `--attestation=${attPath}`,
+        ],
+        { cwd: tmpDir, stdio: "pipe" },
+      ),
+    );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

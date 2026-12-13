@@ -67,15 +67,31 @@ const RING0_CONTROL_PLANE = [
   /^scripts\/generate-project-status\.mjs$/,
 ];
 
-let changedFiles = [];
-try {
-  const diffOut = git(["diff", "--name-only", `${baseRef}...${treeRef || "HEAD"}`]);
-  changedFiles = diffOut ? diffOut.split(/\r?\n/).filter(Boolean).map((p) => p.replace(/\\/g, "/")) : [];
-} catch {
-  changedFiles = [];
+const violations = [];
+
+if (treeRef) {
+  let objType = "";
+  try {
+    objType = git(["cat-file", "-t", treeRef]);
+  } catch {
+    objType = "";
+  }
+  if (objType !== "commit") {
+    violations.push(`--tree-ref must resolve to a commit object (got '${objType || "invalid"}')`);
+  }
 }
 
-const violations = [];
+let changedFiles = [];
+if (violations.length === 0) {
+  try {
+    const diffOut = git(["diff", "--name-only", `${baseRef}...${treeRef || "HEAD"}`]);
+    changedFiles = diffOut ? diffOut.split(/\r?\n/).filter(Boolean).map((p) => p.replace(/\\/g, "/")) : [];
+  } catch (err) {
+    violations.push(
+      `Failed to compute diff against ${baseRef}: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+}
 
 for (const file of changedFiles) {
   if (RING0_IMMUTABLE_ARCHIVES.some((rx) => rx.test(file))) {

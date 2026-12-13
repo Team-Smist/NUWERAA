@@ -40,9 +40,6 @@ jobs:
           fi
           if [[ "$PR_TITLE" == *"[RING0-BOOTSTRAP]"* ]]; then
             node /tmp/trusted-verifiers/verify-pr-policy.mjs --base=origin/main --bootstrap "${EXTRA_ARGS[@]}"
-            if [[ -f "$ATTESTATION_FILE" ]]; then
-              node scripts/verify-pr-policy.mjs --base=origin/main --bootstrap "${EXTRA_ARGS[@]}" --attestation="$ATTESTATION_FILE"
-            fi
           elif [[ -f "$ATTESTATION_FILE" ]]; then
             node /tmp/trusted-verifiers/verify-pr-policy.mjs --base=origin/main "${EXTRA_ARGS[@]}" --attestation="$ATTESTATION_FILE"
           else
