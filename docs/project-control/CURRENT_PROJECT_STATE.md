@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 9ab192bee87c551c1a455644c6dcfe6577c0d76a636fa76275a87da4899d2738 -->
-<!-- generated-at: 2026-12-13T01:51:04.716Z -->
+<!-- data-fingerprint: 160195d35476c2daa5b7ba57c11257c44aed2a13774c02b5834c3226aa706a17 -->
+<!-- generated-at: 2026-12-13T01:54:04.533Z -->
 <!-- source-main-commit: db1aca8087312a90df707fe45361a27c8eba3f72 -->
 
-- **Generated at:** 2026-12-13T01:51:04.716Z
+- **Generated at:** 2026-12-13T01:54:04.533Z
 - **Source main commit:** [db1aca8087312a90df707fe45361a27c8eba3f72](https://github.com/Team-Smist/NUWERAA/commit/db1aca8087312a90df707fe45361a27c8eba3f72)
 - **Source commit date:** 2026-12-12 16:25:22 UTC
 - **Member tracking issues open:** 4 of 6
@@ -42,7 +42,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#83 [RING0-BOOTSTRAP] fix(ring0): verify multi-agent attestations against PR head tree](https://github.com/Team-Smist/NUWERAA/pull/83) | OPEN | No | 2026-12-13 01:50:49 UTC | [a7f8b25d29f9](https://github.com/Team-Smist/NUWERAA/commit/a7f8b25d29f9afe6a76d5cf97d362de097dc7110) |
+| [#83 [RING0-BOOTSTRAP] fix(ring0): verify multi-agent attestations against PR head tree](https://github.com/Team-Smist/NUWERAA/pull/83) | OPEN | No | 2026-12-13 01:53:51 UTC | [a7f8b25d29f9](https://github.com/Team-Smist/NUWERAA/commit/a7f8b25d29f9afe6a76d5cf97d362de097dc7110) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 01:50:18 UTC | [01973fa6b2d8](https://github.com/Team-Smist/NUWERAA/commit/01973fa6b2d843a0e7762e1513b5c9937af37a7e) |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-12 19:59:17 UTC | [96a496cac16c](https://github.com/Team-Smist/NUWERAA/commit/96a496cac16c550efa8d5c442808ff51e15c00a7) |
 | [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | No | 2026-12-12 18:33:03 UTC | [d6b96268cf9b](https://github.com/Team-Smist/NUWERAA/commit/d6b96268cf9ba0f24fc127a05de9aa9480fedefa) |
