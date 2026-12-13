@@ -54,7 +54,7 @@ jobs:
       - name: Run unit & contract tests
         run: npm test
 
-  disposable-postgres-isolation:
+  disposable-postgres-auth-integration:
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -90,5 +90,38 @@ jobs:
         run: npm run build:shared
       - name: Run authentication integration suite on disposable PostgreSQL 18
         run: npm run test --workspace @nuweraa/api -- --runInBand --runTestsByPath src/auth/auth.disposable-db.spec.ts
+
+  disposable-postgres-isolation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: nuweraa_ci_disposable_password
+          POSTGRES_DB: nuweraa_migration_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:nuweraa_ci_disposable_password@127.0.0.1:5432/nuweraa_migration_test
+      NUWERAA_TEST_DATABASE_URL: postgresql://postgres:nuweraa_ci_disposable_password@127.0.0.1:5432/nuweraa_migration_test
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388
+        with:
+          node-version: 24
+          cache: npm
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Generate Prisma client
+        run: npm run db:generate
+      - name: Replay forward-only migrations on disposable PostgreSQL 18
+        run: npx prisma migrate deploy --config prisma7.config.ts
       - name: Run disposable database invariant, 2-tenant & concurrency tests
         run: node --test tests/database/*.test.mjs
