@@ -360,7 +360,7 @@ test("severity and D-046 policy thresholds produce warning, failure and configur
     : rule);
   const invalid = executeValidationSuite("ds", rows.map((row) => ({ ...row, x: "present" })), invalidRules);
   assert.equal(invalid.overallStatus, "CONFIGURATION_ERROR");
-  assert.ok(invalid.configurationErrors?.some((message) => message.includes("Invalid regular expression")));
+  assert.ok(invalid.configurationErrors?.some((message) => message.includes("malformed regexPattern")));
 });
 
 test("isSourceEligibleForKpiProcessing strictly permits only ACTIVE sources", () => {
