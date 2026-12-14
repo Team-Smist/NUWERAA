@@ -363,6 +363,18 @@ test("severity and D-046 policy thresholds produce warning, failure and configur
   assert.ok(invalid.configurationErrors?.some((message) => message.includes("malformed regexPattern")));
 });
 
+test("range validation treats null and undefined as missing but accepts zero", () => {
+  const result = evaluateRange(
+    [{ value: null }, { value: undefined }, { value: 0 }, { value: "0" }],
+    { numericField: "value", minValue: 0, maxValue: 10 },
+    "range-missing",
+    "Range missing values",
+  );
+  assert.equal(result.checkedCount, 4);
+  assert.equal(result.failedCount, 2);
+  assert.equal(result.passedCount, 2);
+});
+ 
 test("D-046 thresholds allow tolerated observations while activation preserves policy minima", () => {
   const rows = Array.from({ length: 100 }, (_, index) => ({
     required: index < 4 ? null : "present",
