@@ -54,7 +54,7 @@ export function evaluateDataSourceActivationGate(input: DataSourceActivationGate
       !Number.isInteger(result.checkedCount) || result.checkedCount < 0 ||
       !Number.isInteger(result.passedCount) || result.passedCount < 0 ||
       !Number.isInteger(result.failedCount) || result.failedCount < 0 ||
-      result.passedCount + result.failedCount !== result.checkedCount ||
+      result.passedCount + result.failedCount !== result.checkedCount
     );
     const ruleIds = summary.results.map((result) => result.ruleId);
     if (summary.totalRulesChecked <= 0 || summary.results.length !== summary.totalRulesChecked ||
