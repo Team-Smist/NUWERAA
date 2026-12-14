@@ -57,6 +57,10 @@ export function validateFieldMappings(
     const transform = mapping.transformation;
     if (transform) {
       if (transform.multiplier !== undefined && !Number.isFinite(transform.multiplier)) errors.push(`Invalid multiplier for ${variableCode}.`);
+      if (transform.multiplier !== undefined && variable &&
+          variable.dataType !== "INTEGER" && variable.dataType !== "DECIMAL") {
+        errors.push(`Multiplier transformation requires a numeric semantic target for ${variableCode}.`);
+      }
       if (transform.uppercase && transform.lowercase) errors.push(`Conflicting case transformations for ${variableCode}.`);
       if (transform.dateFormat !== undefined) errors.push(`dateFormat transformation is not supported by the shared mapping executor for ${variableCode}.`);
     }
