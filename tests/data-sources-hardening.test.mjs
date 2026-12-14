@@ -53,19 +53,20 @@ test("malformed persisted quality-rule definitions fail closed without throwing"
   assert.notEqual(control.overallStatus, "CONFIGURATION_ERROR");
   assert.deepEqual(control.configurationErrors, []);
 
-  const malformed = [
-    { ...validRules[1], config: null },
-    { ...validRules[1], config: [] },
-    { ...validRules[1], config: { fieldName: 42, expectedType: "STRING" } },
-    { ...validRules[1], ruleType: "UNRECOGNIZED" },
-    null,
+  const cases = [
+    { rule: { ...validRules[1], config: null }, diagnostic: "config must be an object" },
+    { rule: { ...validRules[1], config: [] }, diagnostic: "config must be an object" },
+    { rule: { ...validRules[1], config: { fieldName: 42, expectedType: "STRING" } }, diagnostic: "requires a non-empty fieldName" },
+    { rule: { ...validRules[1], ruleType: "UNRECOGNIZED" }, diagnostic: "unsupported ruleType" },
+    { rule: null, diagnostic: "Rule entry must be an object" },
   ];
-  for (const rule of malformed) {
-    const candidate = rule === null ? [...validRules.slice(0, 1), null, ...validRules.slice(2)]
+  for (const { rule, diagnostic } of cases) {
+    const candidate = rule === null
+      ? [...validRules, null]
       : validRules.map((item) => item.ruleId === "v" ? rule : item);
     const result = executeValidationSuite("ds-malformed", rows, candidate);
     assert.equal(result.overallStatus, "CONFIGURATION_ERROR");
     assert.deepEqual(result.results, []);
-    assert.ok(result.configurationErrors.some((error) => /Validity rule|Rule|rule/i.test(error)));
+    assert.ok(result.configurationErrors.some((error) => error.includes(diagnostic)), diagnostic);
   }
 });
