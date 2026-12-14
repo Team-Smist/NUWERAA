@@ -55,7 +55,6 @@ export function evaluateDataSourceActivationGate(input: DataSourceActivationGate
       !Number.isInteger(result.passedCount) || result.passedCount < 0 ||
       !Number.isInteger(result.failedCount) || result.failedCount < 0 ||
       result.passedCount + result.failedCount !== result.checkedCount ||
-      result.passed !== (result.failedCount === 0)
     );
     const ruleIds = summary.results.map((result) => result.ruleId);
     if (summary.totalRulesChecked <= 0 || summary.results.length !== summary.totalRulesChecked ||
@@ -65,6 +64,9 @@ export function evaluateDataSourceActivationGate(input: DataSourceActivationGate
       blockingReasons.push("Validation run is empty or internally inconsistent.");
     }
     if (missing.length > 0) blockingReasons.push(`Validation run is missing required quality dimensions: ${missing.join(", ")}.`);
+    if (summary.results.some((result) => result.details?.policyMinimumPassed === false)) {
+      blockingReasons.push("Validation run violates a non-waivable D-046 minimum quality threshold.");
+    }
     if (summary.overallStatus === "FAILED" || summary.overallStatus === "CONFIGURATION_ERROR") {
       blockingReasons.push("Data quality validation run failed quality thresholds or configuration checks.");
     }
@@ -72,6 +74,8 @@ export function evaluateDataSourceActivationGate(input: DataSourceActivationGate
       blockingReasons.push("Warning-level quality failures block activation under the configured policy.");
     }
     if (summary.overallStatus === "PASSED" && failed > 0) blockingReasons.push("Validation status conflicts with failed rule results.");
+    if (summary.overallStatus !== "PASSED" && summary.results.every((result) => result.passed) &&
+        summary.failedRulesCount === 0) blockingReasons.push("Validation summary status conflicts with passing rule results.");
   }
   if (!input.requestedByAuthorizedAdmin) blockingReasons.push("Activation requires an authorized Admin request.");
   if (!input.finalApproval.resolvedByTrustedBackend || input.finalApproval.actorRole !== "SUPER_ADMIN" ||
