@@ -21,3 +21,23 @@ test("redacts credential references and connection strings", () => {
     credentialRef: REDACTED_VALUE, connection_string: REDACTED_VALUE,
   });
 });
+
+test("redaction converts bigint values to JSON-safe decimal strings", () => {
+  const result = redactSensitiveValue({ count: 1n, nested: { total: 9007199254740993n } });
+  assert.deepEqual(result, { count: "1", nested: { total: "9007199254740993" } });
+  assert.doesNotThrow(() => JSON.stringify(result));
+  assert.equal(redactSensitiveValue(12n), "12");
+});
+
+test("redaction preserves parsed __proto__ as an own JSON data property", () => {
+  const input = JSON.parse('{"__proto__":{"region":"lk"},"password":"secret","ok":1}');
+  const result = redactSensitiveValue(input);
+  assert.equal(Object.hasOwn(result, "__proto__"), true);
+  assert.deepEqual(result.__proto__, { region: "lk" });
+  assert.equal(result.password, REDACTED_VALUE);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    "__proto__": { region: "lk" },
+    password: REDACTED_VALUE,
+    ok: 1,
+  });
+});
