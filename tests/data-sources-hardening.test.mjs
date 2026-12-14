@@ -41,24 +41,31 @@ test("empty and invalid policy dimensions are configuration errors", () => {
 
 
 test("malformed persisted quality-rule definitions fail closed without throwing", () => {
-  const base = {
-    ruleId: "validity-1",
-    ruleType: "VALIDITY",
-    ruleName: "Valid ID",
-    severity: "ERROR",
-    config: { fieldName: "id", expectedType: "STRING" },
-  };
+  const validRules = [
+    { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "c", severity: "ERROR", config: { requiredFields: ["id"], maxNullPercentage: 0 } },
+    { ruleId: "v", ruleType: "VALIDITY", ruleName: "v", severity: "ERROR", config: { fieldName: "id", expectedType: "STRING" } },
+    { ruleId: "d", ruleType: "DUPLICATE", ruleName: "d", severity: "ERROR", config: { keyFields: ["id"], allowDuplicates: false } },
+    { ruleId: "f", ruleType: "FRESHNESS", ruleName: "f", severity: "ERROR", config: { timestampField: "ts", maxAgeHours: 24 } },
+    { ruleId: "r", ruleType: "RANGE", ruleName: "r", severity: "ERROR", config: { numericField: "amount", minValue: 0 } },
+  ];
+  const rows = [{ id: "1", ts: new Date().toISOString(), amount: 1 }];
+  const control = executeValidationSuite("ds-valid-control", rows, validRules);
+  assert.notEqual(control.overallStatus, "CONFIGURATION_ERROR");
+  assert.deepEqual(control.configurationErrors, []);
+
   const malformed = [
-    { ...base, config: null },
-    { ...base, config: [] },
-    { ...base, config: { fieldName: 42, expectedType: "STRING" } },
-    { ...base, ruleType: "UNRECOGNIZED" },
+    { ...validRules[1], config: null },
+    { ...validRules[1], config: [] },
+    { ...validRules[1], config: { fieldName: 42, expectedType: "STRING" } },
+    { ...validRules[1], ruleType: "UNRECOGNIZED" },
     null,
   ];
   for (const rule of malformed) {
-    const result = executeValidationSuite("ds-malformed", [{ id: "1" }], [rule]);
+    const candidate = rule === null ? [...validRules.slice(0, 1), null, ...validRules.slice(2)]
+      : validRules.map((item) => item.ruleId === "v" ? rule : item);
+    const result = executeValidationSuite("ds-malformed", rows, candidate);
     assert.equal(result.overallStatus, "CONFIGURATION_ERROR");
     assert.deepEqual(result.results, []);
-    assert.ok(result.configurationErrors.length > 0);
+    assert.ok(result.configurationErrors.some((error) => /Validity rule|Rule|rule/i.test(error)));
   }
 });
