@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 9b8452b14d8021f0742bbdf79d46b5bd53d24eee536eab214d43e6bf45313cdb -->
-<!-- generated-at: 2026-12-14T05:50:05.798Z -->
+<!-- data-fingerprint: 7f5d51b787d787ebfc4a087d60c9c12c101aef49d73950d69a4280b7e76d4c55 -->
+<!-- generated-at: 2026-12-14T05:56:32.536Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-14T05:50:05.798Z
+- **Generated at:** 2026-12-14T05:56:32.536Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -15,10 +15,7 @@
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / failure
-- **Run:** [#217 (49054607014)](https://github.com/Team-Smist/NUWERAA/actions/runs/49054607014)
-- **Commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
-- **Updated:** 2026-12-13 02:07:49 UTC
+- No main-branch CI run was returned by the GitHub API. Treat CI status as **STALE / UNKNOWN**.
 
 ## Release gates
 
@@ -45,7 +42,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-14 05:49:49 UTC | — |
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-14 05:56:26 UTC | — |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | No | 2026-12-13 17:00:21 UTC | [bccbc008dd82](https://github.com/Team-Smist/NUWERAA/commit/bccbc008dd823d2f6c8ea2e01ea9a55601a66ee4) |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-13 14:47:34 UTC | [b5f63b230f18](https://github.com/Team-Smist/NUWERAA/commit/b5f63b230f180ae2c8641405b6f421ae065c7467) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 14:10:52 UTC | [ee0ae6d3774a](https://github.com/Team-Smist/NUWERAA/commit/ee0ae6d3774ac26f2a849a9490b40fbd44514bc5) |
