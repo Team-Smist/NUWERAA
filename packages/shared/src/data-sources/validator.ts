@@ -281,12 +281,18 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
     const minimum = r.ruleType === "COMPLETENESS" ? policy.minimumCompletenessPercentage
       : r.ruleType === "VALIDITY" ? policy.minimumValidityPercentage : undefined;
     const withSeverity = { ...result, severity: r.severity };
-    return minimum !== undefined && result.checkedCount > 0 &&
-      result.passedCount / result.checkedCount * 100 < minimum
-      ? { ...withSeverity, passed: false, details: { ...result.details, policyMinimumPercentage: minimum, policyMinimumPassed: false } }
-      : minimum !== undefined
-        ? { ...withSeverity, details: { ...result.details, policyMinimumPercentage: minimum, policyMinimumPassed: true } }
-        : withSeverity;
+    if (minimum === undefined) return withSeverity;
+    const meetsMinimum = result.checkedCount > 0 &&
+      result.passedCount / result.checkedCount * 100 >= minimum;
+    return {
+      ...withSeverity,
+      passed: meetsMinimum,
+      details: {
+        ...result.details,
+        policyMinimumPercentage: minimum,
+        policyMinimumPassed: meetsMinimum,
+      },
+    };
   });
   const failed = results.filter((r) => !r.passed);
   const errorFailed = failed.filter((r) => rules.find((rule) => rule.ruleId === r.ruleId)?.severity === "ERROR");
