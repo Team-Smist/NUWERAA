@@ -139,7 +139,7 @@ function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
       if (typeof cfg.fieldName !== "string" || !cfg.fieldName.trim()) {
         errors.push(`Validity rule ${rule.ruleId} requires a non-empty fieldName.`);
       }
-      if (!(["STRING", "NUMBER", "BOOLEAN", "DATE", "TIMESTAMP", "JSON", "UNKNOWN"] as readonly unknown[]).includes(cfg.expectedType)) {
+      if (!(["STRING", "NUMBER", "BOOLEAN", "DATE", "TIMESTAMP", "JSON"] as readonly unknown[]).includes(cfg.expectedType)) {
         errors.push(`Validity rule ${rule.ruleId} has an unsupported expectedType.`);
       }
       if (cfg.regexPattern !== undefined) {
@@ -265,7 +265,7 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
       failedRulesCount: 0,
       results: [],
       configurationErrors: errors,
-      policy,
+      policy: { ...policy, requiredDimensions: [...policy.requiredDimensions] },
     };
   }
   const results: DataQualityDimensionResult[] = rules.map((r) => {
@@ -283,8 +283,10 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
     const withSeverity = { ...result, severity: r.severity };
     return minimum !== undefined && result.checkedCount > 0 &&
       result.passedCount / result.checkedCount * 100 < minimum
-      ? { ...withSeverity, passed: false, details: { ...result.details, policyMinimumPercentage: minimum } }
-      : withSeverity;
+      ? { ...withSeverity, passed: false, details: { ...result.details, policyMinimumPercentage: minimum, policyMinimumPassed: false } }
+      : minimum !== undefined
+        ? { ...withSeverity, details: { ...result.details, policyMinimumPercentage: minimum, policyMinimumPassed: true } }
+        : withSeverity;
   });
   const failed = results.filter((r) => !r.passed);
   const errorFailed = failed.filter((r) => rules.find((rule) => rule.ruleId === r.ruleId)?.severity === "ERROR");
