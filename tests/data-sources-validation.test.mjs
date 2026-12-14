@@ -363,6 +363,42 @@ test("severity and D-046 policy thresholds produce warning, failure and configur
   assert.ok(invalid.configurationErrors?.some((message) => message.includes("malformed regexPattern")));
 });
 
+test("D-046 thresholds allow tolerated observations while activation preserves policy minima", () => {
+  const rows = Array.from({ length: 100 }, (_, index) => ({
+    required: index < 4 ? null : "present",
+    valid: index === 0 ? "invalid" : "valid",
+    id: String(index),
+    ts: new Date().toISOString(),
+    amount: "5",
+  }));
+  const rules = [
+    { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "Completeness", severity: "ERROR", config: { requiredFields: ["required"], maxNullPercentage: 5 } },
+    { ruleId: "v", ruleType: "VALIDITY", ruleName: "Validity", severity: "ERROR", config: { fieldName: "valid", expectedType: "STRING" } },
+    { ruleId: "d", ruleType: "DUPLICATE", ruleName: "Unique IDs", severity: "ERROR", config: { keyFields: ["id"], allowDuplicates: false } },
+    { ruleId: "f", ruleType: "FRESHNESS", ruleName: "Freshness", severity: "ERROR", config: { timestampField: "ts", maxAgeHours: 24 } },
+    { ruleId: "r", ruleType: "RANGE", ruleName: "Range", severity: "ERROR", config: { numericField: "amount", minValue: 0, maxValue: 10 } },
+  ];
+  const summary = executeValidationSuite("ds-threshold", rows, rules, {
+    ...DEFAULT_DATA_QUALITY_POLICY,
+    minimumCompletenessPercentage: 95,
+    minimumValidityPercentage: 98,
+  });
+  assert.equal(summary.results.find((result) => result.ruleType === "COMPLETENESS").passed, true);
+  assert.equal(summary.results.find((result) => result.ruleType === "COMPLETENESS").failedCount, 4);
+  assert.equal(summary.results.find((result) => result.ruleType === "VALIDITY").passed, true);
+  assert.equal(summary.results.find((result) => result.ruleType === "VALIDITY").failedCount, 1);
+  assert.equal(summary.overallStatus, "PASSED");
+  const allowed = evaluateDataSourceActivationGate({
+    dataSourceId: "ds-threshold", currentState: "TESTING", connectionSuccessful: true,
+    hasDiscoveredSchema: true, mappedRequiredVariablesCount: 5, missingRequiredVariablesCount: 0,
+    validationConfigurationValid: true, requestedByAuthorizedAdmin: true,
+    finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa-1" },
+    validationSummary: summary,
+  });
+  assert.equal(allowed.canActivate, true);
+  assert.equal(allowed.targetState, "ACTIVE");
+});
+ 
 test("isSourceEligibleForKpiProcessing strictly permits only ACTIVE sources", () => {
   assert.equal(isSourceEligibleForKpiProcessing("ACTIVE"), true);
   assert.equal(isSourceEligibleForKpiProcessing("DRAFT"), false);
