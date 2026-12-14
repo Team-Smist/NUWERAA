@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 034ab45996c7cd7643c8bc3cf00426af28a49daa7c1202d9833c91fa78abb505 -->
-<!-- generated-at: 2026-12-13T17:00:34.942Z -->
+<!-- data-fingerprint: fff20139c3bad4843d8b07e2a826f79320930c1199aa8ecba6aae03aecc47881 -->
+<!-- generated-at: 2026-12-14T05:49:05.600Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-13T17:00:34.942Z
+- **Generated at:** 2026-12-14T05:49:05.600Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,12 +45,12 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-14 05:48:50 UTC | — |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | No | 2026-12-13 17:00:21 UTC | [bccbc008dd82](https://github.com/Team-Smist/NUWERAA/commit/bccbc008dd823d2f6c8ea2e01ea9a55601a66ee4) |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-13 14:47:34 UTC | [b5f63b230f18](https://github.com/Team-Smist/NUWERAA/commit/b5f63b230f180ae2c8641405b6f421ae065c7467) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 14:10:52 UTC | [ee0ae6d3774a](https://github.com/Team-Smist/NUWERAA/commit/ee0ae6d3774ac26f2a849a9490b40fbd44514bc5) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-13 10:26:05 UTC | — |
 | [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-13 10:20:46 UTC | [034d9ea6e3d5](https://github.com/Team-Smist/NUWERAA/commit/034d9ea6e3d58a8ffa6ae8cd00f7589eb1ef6a6f) |
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-13 10:20:06 UTC | — |
 | [#85 test(member-02): verify production bootstrap secrets fail closed](https://github.com/Team-Smist/NUWERAA/pull/85) | CLOSED | No | 2026-12-13 08:19:31 UTC | [d9391cad90be](https://github.com/Team-Smist/NUWERAA/commit/d9391cad90bed78e72a8c99703fccc443ecf1729) |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-13 02:19:37 UTC | [8852562cbd89](https://github.com/Team-Smist/NUWERAA/commit/8852562cbd89771ce61d9d82b3547628cb21a149) |
 | [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | No | 2026-12-13 02:14:43 UTC | [294313834f4c](https://github.com/Team-Smist/NUWERAA/commit/294313834f4c65f323b2591e3583a8f93e5ee6ef) |
