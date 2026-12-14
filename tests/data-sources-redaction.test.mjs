@@ -35,9 +35,8 @@ test("redaction preserves parsed __proto__ as an own JSON data property", () => 
   assert.equal(Object.hasOwn(result, "__proto__"), true);
   assert.deepEqual(result.__proto__, { region: "lk" });
   assert.equal(result.password, REDACTED_VALUE);
-  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
-    "__proto__": { region: "lk" },
-    password: REDACTED_VALUE,
-    ok: 1,
-  });
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(result)),
+    JSON.parse('{"__proto__":{"region":"lk"},"password":"[REDACTED]","ok":1}'),
+  );
 });
