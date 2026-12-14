@@ -6,6 +6,7 @@ export function redactSensitiveValue(value: unknown): unknown {
   const completed = new WeakMap<object, unknown>();
   const active = new WeakSet<object>();
   const visit = (input: unknown): unknown => {
+    if (typeof input === "bigint") return input.toString(10);
     if (input === null || typeof input !== "object") return input;
     if (input instanceof Date) return Number.isNaN(input.getTime()) ? "[INVALID_DATE]" : input.toISOString();
     if (active.has(input)) return CIRCULAR_REFERENCE;
@@ -33,7 +34,12 @@ export function redactSensitiveValue(value: unknown): unknown {
       const record: Record<string, unknown> = {};
       output = record;
       for (const [key, nested] of Object.entries(input as Record<string, unknown>)) {
-        record[key] = SENSITIVE_KEY.test(key) ? REDACTED_VALUE : visit(nested);
+        Object.defineProperty(record, key, {
+          configurable: true,
+          enumerable: true,
+          writable: true,
+          value: SENSITIVE_KEY.test(key) ? REDACTED_VALUE : visit(nested),
+        });
       }
     }
     active.delete(input);
