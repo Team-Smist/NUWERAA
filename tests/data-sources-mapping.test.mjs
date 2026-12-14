@@ -23,3 +23,17 @@ test("mapping transformations are deterministic and reject non-finite arithmetic
   assert.throws(() => applyFieldMapping("12", { multiplier: Number.POSITIVE_INFINITY }));
   assert.throws(() => applyFieldMapping("not-a-number", { multiplier: 2 }));
 });
+
+test("mapping rejects numeric multipliers for non-numeric semantic targets", () => {
+  const stringField = [{ fieldName: "label", physicalDataType: "STRING", nullable: false }];
+  const stringVariable = [{ code: "LABEL", name: "Label", dataType: "STRING" }];
+  assert.equal(validateFieldMappings(stringField, stringVariable, [
+    { physicalFieldName: "label", semanticVariableCode: "LABEL" },
+  ]).valid, true);
+  const invalid = validateFieldMappings(stringField, stringVariable, [
+    { physicalFieldName: "label", semanticVariableCode: "LABEL", transformation: { multiplier: 2 } },
+  ]);
+  assert.equal(invalid.valid, false);
+  assert.ok(invalid.errors.some((message) => message.includes("numeric semantic target")));
+  assert.equal(applyFieldMapping("12", { multiplier: 2 }), 24);
+});
