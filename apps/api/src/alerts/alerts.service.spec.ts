@@ -384,5 +384,11 @@ describe("AlertsService", () => {
     expect(auditRecord).toHaveBeenCalledWith(
       expect.objectContaining({ action: "ALERT_EXPORT_GENERATED" }),
     );
+
+    const exportedPdf = await service.exportAlertsCsv(exportActor, undefined, "PDF");
+    expect(exportedPdf.format).toBe("PDF");
+    expect(exportedPdf.mode).toBe("SYNC");
+    expect(exportedPdf.pdfBase64).toBeDefined();
+    expect(Buffer.from(exportedPdf.pdfBase64!, "base64").toString("utf8")).toContain("%PDF-1.4");
   });
 });

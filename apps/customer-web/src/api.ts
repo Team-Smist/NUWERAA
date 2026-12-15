@@ -591,6 +591,7 @@ export interface CustomerNotificationView {
 
 export interface AlertExportResult {
   readonly jobId: string;
+  readonly format?: "CSV" | "PDF";
   readonly mode: "SYNC" | "ASYNC";
   readonly status: string;
   readonly rowCount: number;
@@ -598,6 +599,7 @@ export interface AlertExportResult {
   readonly filename?: string;
   readonly contentType?: string;
   readonly csvContent?: string;
+  readonly pdfBase64?: string;
 }
 
 export interface AlertListPageView {
@@ -711,10 +713,14 @@ export function markCustomerNotificationRead(
   );
 }
 
-export function exportCustomerAlertsCsv(): Promise<AlertExportResult> {
+export function exportCustomerAlerts(
+  format: "CSV" | "PDF" = "CSV",
+): Promise<AlertExportResult> {
   return requestJson<AlertExportResult>(
     `/api/${API_VERSION}/customer/alerts/exports`,
-    { method: "POST", body: JSON.stringify({}) },
-    "Unable to export alerts.",
+    { method: "POST", body: JSON.stringify({ format }) },
+    `Unable to export alerts (${format}).`,
   );
 }
+
+export const exportCustomerAlertsCsv = () => exportCustomerAlerts("CSV");

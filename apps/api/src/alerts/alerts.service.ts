@@ -631,6 +631,7 @@ export class AlertsService {
   public async exportAlertsCsv(
     actor: ResolvedCustomerActorContext,
     correlationId?: string,
+    format: "CSV" | "PDF" = "CSV",
   ) {
     if (
       actor.domain !== "CUSTOMER" ||
@@ -657,6 +658,7 @@ export class AlertsService {
       );
     }
 
+    const exportFormat = format === "PDF" ? "PDF" : "CSV";
     const where = this.scopedAlertWhere(undefined, actor);
     const totalCount = where ? await this.prisma.alert.count({ where }) : 0;
     const now = new Date();
@@ -673,7 +675,7 @@ export class AlertsService {
           id: jobId,
           organizationId: actor.organizationId,
           requestedByUserId: actor.actorId,
-          format: "CSV",
+          format: exportFormat,
           status: "QUEUED",
           requestedRowLimit: SYNC_LIMIT,
           actualRowCount: BigInt(totalCount),
@@ -697,10 +699,11 @@ export class AlertsService {
         resourceId: jobId,
         outcome: "SUCCESS",
         correlationId,
-        metadata: { rowCount: totalCount, mode: "ASYNC" },
+        metadata: { rowCount: totalCount, mode: "ASYNC", format: exportFormat },
       });
       return {
         jobId,
+        format: exportFormat,
         mode: "ASYNC" as const,
         status: "QUEUED",
         rowCount: totalCount,
@@ -716,6 +719,63 @@ export class AlertsService {
           take: SYNC_LIMIT,
         })
       : [];
+
+    await this.prisma.exportJob.create({
+      data: {
+        id: jobId,
+        organizationId: actor.organizationId,
+        requestedByUserId: actor.actorId,
+        format: exportFormat,
+        status: "COMPLETED",
+        requestedRowLimit: SYNC_LIMIT,
+        actualRowCount: BigInt(rows.length),
+        scopeSnapshot: {
+          role: actor.role,
+          organizationUnitScopeIds: actor.organizationUnitScopeIds,
+          teamScopeIds: actor.teamScopeIds,
+        },
+        downloadTokenHash,
+        createdAt: now,
+        completedAt: now,
+        expiresAt,
+      },
+    });
+
+    await this.audit.record({
+      actorDomain: "CUSTOMER",
+      actorUserId: actor.actorId,
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+      action: "ALERT_EXPORT_GENERATED",
+      resourceType: "ExportJob",
+      resourceId: jobId,
+      outcome: "SUCCESS",
+      correlationId,
+      metadata: { rowCount: rows.length, mode: "SYNC", format: exportFormat },
+    });
+
+    if (exportFormat === "PDF") {
+      const pdfLines = [
+        `NUWERAA Scoped Alert Report (${now.toISOString()})`,
+        `Role: ${actor.role} | Rows: ${rows.length} | Expires: ${expiresAt.toISOString()}`,
+        "------------------------------------------------------------------------",
+        ...rows.map((row: any, idx: number) =>
+          `${idx + 1}. ${row.id.slice(0, 8)} | ${row.lifecycleState} | ${row.kpiBreachByKpiBreachId?.breachType ?? "BREACH"} | L${row.escalationLevel ?? 0} | FollowUp: ${row.followUpRecordByAlertId?.status ?? "NOT_STARTED"}`,
+        ),
+      ];
+      const pdfBase64 = this.buildSimplePdfBase64(pdfLines);
+      return {
+        jobId,
+        format: "PDF" as const,
+        mode: "SYNC" as const,
+        status: "COMPLETED",
+        rowCount: rows.length,
+        expiresAt: expiresAt.toISOString(),
+        filename: `nuweraa-alerts-${now.toISOString().slice(0, 10)}.pdf`,
+        contentType: "application/pdf",
+        pdfBase64,
+      };
+    }
 
     const header = [
       "Alert ID",
@@ -749,42 +809,9 @@ export class AlertsService {
 
     const csvContent = [header, ...lines].join("\r\n");
 
-    await this.prisma.exportJob.create({
-      data: {
-        id: jobId,
-        organizationId: actor.organizationId,
-        requestedByUserId: actor.actorId,
-        format: "CSV",
-        status: "COMPLETED",
-        requestedRowLimit: SYNC_LIMIT,
-        actualRowCount: BigInt(rows.length),
-        scopeSnapshot: {
-          role: actor.role,
-          organizationUnitScopeIds: actor.organizationUnitScopeIds,
-          teamScopeIds: actor.teamScopeIds,
-        },
-        downloadTokenHash,
-        createdAt: now,
-        completedAt: now,
-        expiresAt,
-      },
-    });
-
-    await this.audit.record({
-      actorDomain: "CUSTOMER",
-      actorUserId: actor.actorId,
-      tenantId: actor.tenantId,
-      organizationId: actor.organizationId,
-      action: "ALERT_EXPORT_GENERATED",
-      resourceType: "ExportJob",
-      resourceId: jobId,
-      outcome: "SUCCESS",
-      correlationId,
-      metadata: { rowCount: rows.length, mode: "SYNC" },
-    });
-
     return {
       jobId,
+      format: "CSV" as const,
       mode: "SYNC" as const,
       status: "COMPLETED",
       rowCount: rows.length,
@@ -793,6 +820,41 @@ export class AlertsService {
       contentType: "text/csv",
       csvContent,
     };
+  }
+
+  private buildSimplePdfBase64(lines: readonly string[]): string {
+    const escaped = lines.slice(0, 45).map((line) =>
+      line.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"),
+    );
+    const streamCommands = [
+      "BT",
+      "/F1 10 Tf",
+      "40 760 Td",
+      ...escaped.flatMap((line, i) => (i === 0 ? [`(${line}) Tj`] : ["0 -15 Td", `(${line}) Tj`])),
+      "ET",
+    ].join("\n");
+
+    const objects = [
+      "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+      "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+      "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n",
+      `4 0 obj << /Length ${Buffer.byteLength(streamCommands, "utf8")} >> stream\n${streamCommands}\nendstream endobj\n`,
+      "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+    ];
+
+    let body = "%PDF-1.4\n";
+    const offsets: number[] = [0];
+    for (const obj of objects) {
+      offsets.push(Buffer.byteLength(body, "utf8"));
+      body += obj;
+    }
+    const xrefOffset = Buffer.byteLength(body, "utf8");
+    body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+      body += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+    }
+    body += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+    return Buffer.from(body, "utf8").toString("base64");
   }
 
   private assertActiveTenantForMutation(

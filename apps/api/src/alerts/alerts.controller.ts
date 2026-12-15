@@ -88,9 +88,14 @@ export class AlertsController {
   @HttpCode(HttpStatus.OK)
   public exportCsv(
     @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Body() body?: { readonly format?: "CSV" | "PDF" },
     @Headers("x-correlation-id") correlationId?: string,
   ) {
-    return this.alerts.exportAlertsCsv(actor, correlationId);
+    return this.alerts.exportAlertsCsv(
+      actor,
+      correlationId,
+      body?.format === "PDF" ? "PDF" : "CSV",
+    );
   }
 
   @RequireCustomerPermission("VIEW")

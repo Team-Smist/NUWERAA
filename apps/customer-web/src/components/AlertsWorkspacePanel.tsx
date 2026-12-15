@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, JSX } from "react";
 import {
   acknowledgeCustomerAlert,
-  exportCustomerAlertsCsv,
+  exportCustomerAlerts,
   fetchAlertAuditEvents,
   fetchCustomerAlerts,
   fetchCustomerNotifications,
@@ -230,13 +230,13 @@ export function AlertsWorkspacePanel({
     }
   }
 
-  async function handleExportCsv(): Promise<void> {
-    setBusyAction("export");
+  async function handleExport(format: "CSV" | "PDF"): Promise<void> {
+    setBusyAction(`export-${format}`);
     setErrorMsg(null);
     setStatusMsg(null);
     try {
-      const res = await exportCustomerAlertsCsv();
-      if (res.mode === "SYNC" && res.csvContent) {
+      const res = await exportCustomerAlerts(format);
+      if (res.mode === "SYNC" && format === "CSV" && res.csvContent) {
         const blob = new Blob([res.csvContent], { type: "text/csv;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -245,8 +245,20 @@ export function AlertsWorkspacePanel({
         link.click();
         URL.revokeObjectURL(url);
         setStatusMsg(`Exported ${res.rowCount} scoped alert(s) to CSV (15m link expiry).`);
+      } else if (res.mode === "SYNC" && format === "PDF" && res.pdfBase64) {
+        const bin = atob(res.pdfBase64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const blob = new Blob([bytes], { type: "application/pdf" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = res.filename ?? "nuweraa-alerts.pdf";
+        link.click();
+        URL.revokeObjectURL(url);
+        setStatusMsg(`Exported ${res.rowCount} scoped alert(s) to PDF (15m link expiry).`);
       } else {
-        setStatusMsg(`Large export queued (${res.rowCount} rows, job ${res.jobId}).`);
+        setStatusMsg(`Large ${format} export queued (${res.rowCount} rows, job ${res.jobId}).`);
       }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Export failed.");
@@ -299,11 +311,20 @@ export function AlertsWorkspacePanel({
             <button
               type="button"
               className="primary-button"
-              onClick={() => void handleExportCsv()}
+              onClick={() => void handleExport("CSV")}
               disabled={!canExport || busyAction !== null}
               data-testid="export-alerts-csv-btn"
             >
-              {busyAction === "export" ? "Exporting…" : "Export CSV"}
+              {busyAction === "export-CSV" ? "Exporting…" : "Export CSV"}
+            </button>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => void handleExport("PDF")}
+              disabled={!canExport || busyAction !== null}
+              data-testid="export-alerts-pdf-btn"
+            >
+              {busyAction === "export-PDF" ? "Exporting…" : "Export PDF"}
             </button>
           </div>
         </div>
