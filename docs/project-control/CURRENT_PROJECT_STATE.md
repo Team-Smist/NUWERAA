@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: feeea098b50c5b96eb02dab282ed50d7e6ed3be20433c09bc432778d709dc3ee -->
-<!-- generated-at: 2026-12-15T17:00:48.677Z -->
+<!-- data-fingerprint: 81b63437623b0c5debb1bd28e8e808517d3a36220141890c3376b40399b9907c -->
+<!-- generated-at: 2026-12-15T17:04:18.702Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-15T17:00:48.677Z
+- **Generated at:** 2026-12-15T17:04:18.702Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -42,16 +42,16 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-15 17:04:12 UTC | [aab1d14277ba](https://github.com/Team-Smist/NUWERAA/commit/aab1d14277bace55338b22e861a5c42ab60782de) |
+| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-15 17:04:04 UTC | [d347d5ce833e](https://github.com/Team-Smist/NUWERAA/commit/d347d5ce833e35be0aaea56a8e8789f4c5685228) |
 | [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-15 17:00:32 UTC | [1c5c0110d7f9](https://github.com/Team-Smist/NUWERAA/commit/1c5c0110d7f962834e5a3c83a6298b442cb98f0b) |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | CLOSED (draft) | No | 2026-12-15 16:58:51 UTC | [5018f5e3b275](https://github.com/Team-Smist/NUWERAA/commit/5018f5e3b27599264b72e24f75065d9e77ac987d) |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | CLOSED | No | 2026-12-15 16:58:24 UTC | — |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | CLOSED | No | 2026-12-15 16:57:59 UTC | — |
-| [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-15 16:57:25 UTC | [aab1d14277ba](https://github.com/Team-Smist/NUWERAA/commit/aab1d14277bace55338b22e861a5c42ab60782de) |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN (draft) | No | 2026-12-15 14:00:12 UTC | [c6974c33f790](https://github.com/Team-Smist/NUWERAA/commit/c6974c33f7904367bf37c8f2a75e9ca086b3f767) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-14 05:56:26 UTC | — |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | No | 2026-12-13 17:00:21 UTC | [bccbc008dd82](https://github.com/Team-Smist/NUWERAA/commit/bccbc008dd823d2f6c8ea2e01ea9a55601a66ee4) |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-13 14:47:34 UTC | [14149514101f](https://github.com/Team-Smist/NUWERAA/commit/14149514101f8347c5c8beaf47b4894ac343c7f3) |
-| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-13 14:10:52 UTC | [4f37977f3db1](https://github.com/Team-Smist/NUWERAA/commit/4f37977f3db1e5e9c5ec85c54aebdde6afdaed65) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-13 10:26:05 UTC | — |
 | [#85 test(member-02): verify production bootstrap secrets fail closed](https://github.com/Team-Smist/NUWERAA/pull/85) | CLOSED | No | 2026-12-13 08:19:31 UTC | [d9391cad90be](https://github.com/Team-Smist/NUWERAA/commit/d9391cad90bed78e72a8c99703fccc443ecf1729) |
 
