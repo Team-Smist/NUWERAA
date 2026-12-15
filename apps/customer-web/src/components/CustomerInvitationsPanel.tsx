@@ -17,11 +17,11 @@ function formatExpiry(iso: string): string {
   });
 }
 
-function allowedTargetRolesFor(actor: CustomerActorView): readonly CustomerRole[] {
-  if (actor.role === "SUPER_ADMIN") {
+function allowedTargetRolesFor(role: CustomerRole): readonly CustomerRole[] {
+  if (role === "SUPER_ADMIN") {
     return ["ADMIN", "TEAM_LEADER", "MEMBER"];
   }
-  if (actor.role === "ADMIN") {
+  if (role === "ADMIN") {
     return ["TEAM_LEADER", "MEMBER"];
   }
   return [];
@@ -37,7 +37,10 @@ export function CustomerInvitationsPanel({
     hasPermission(actor.permissionCodes, "ADMINISTER") &&
     (actor.role === "SUPER_ADMIN" || actor.role === "ADMIN") &&
     !suspended;
-  const allowedRoles = useMemo(() => allowedTargetRolesFor(actor), [actor]);
+  const allowedRoles = useMemo(
+    () => allowedTargetRolesFor(actor.role),
+    [actor.role],
+  );
 
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -49,9 +52,12 @@ export function CustomerInvitationsPanel({
   const [lastCreated, setLastCreated] = useState<InvitationCreatedResponseDto | null>(null);
 
   const boundOrgIdRef = useRef<string>(actor.organizationId);
+  const submitSeqRef = useRef(0);
 
   useEffect(() => {
     boundOrgIdRef.current = actor.organizationId;
+    submitSeqRef.current += 1;
+    setSubmitting(false);
     setEmail("");
     setFullName("");
     setTargetRole(allowedRoles[0] ?? "MEMBER");
@@ -80,6 +86,8 @@ export function CustomerInvitationsPanel({
       return;
     }
 
+    const expectedOrgId = actor.organizationId;
+    const seq = ++submitSeqRef.current;
     setSubmitting(true);
     setErrorMessage(null);
     setLastCreated(null);
@@ -89,17 +97,25 @@ export function CustomerInvitationsPanel({
         fullName: trimmedName || undefined,
         targetRole,
       });
+      if (seq !== submitSeqRef.current || boundOrgIdRef.current !== expectedOrgId) {
+        return;
+      }
       setLastCreated(created);
       setEmail("");
       setFullName("");
     } catch (err) {
+      if (seq !== submitSeqRef.current || boundOrgIdRef.current !== expectedOrgId) {
+        return;
+      }
       setErrorMessage(
         err instanceof ApiRequestError
           ? err.message
           : "Invitation request could not be confirmed. Check audit records before retrying.",
       );
     } finally {
-      setSubmitting(false);
+      if (seq === submitSeqRef.current) {
+        setSubmitting(false);
+      }
     }
   }
 
