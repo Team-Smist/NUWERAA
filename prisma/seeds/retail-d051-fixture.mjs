@@ -46,6 +46,12 @@ export function assertDisposableDatabaseUrl(connectionString) {
   if (!dbName || dbName.toLowerCase() === "nuweraa" || !ALLOWED_DB_NAME_RX.test(dbName)) {
     throw new Error(`Refusing non-disposable database target: "${dbName}"`);
   }
+  const forbiddenParams = new Set(["host", "hostaddr", "dbname", "port", "service"]);
+  for (const key of parsed.searchParams.keys()) {
+    if (forbiddenParams.has(key.toLowerCase())) {
+      throw new Error(`Refusing connection-string override parameter "${key}" in disposable DB URL.`);
+    }
+  }
   return dbName;
 }
 
@@ -62,6 +68,18 @@ export async function seedRetailD051Fixture(pool) {
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    const identityRes = await client.query(`SELECT current_database() AS db_name`);
+    const activeDbName = identityRes?.rows?.[0]?.db_name;
+    if (
+      typeof activeDbName !== "string" ||
+      !activeDbName ||
+      activeDbName.toLowerCase() === "nuweraa" ||
+      !ALLOWED_DB_NAME_RX.test(activeDbName)
+    ) {
+      throw new Error(
+        `Refusing to seed non-disposable active session database: "${String(activeDbName)}"`,
+      );
+    }
 
     await client.query(
       `INSERT INTO "Plan" ("id", "code", "displayName", "status", "createdAt")

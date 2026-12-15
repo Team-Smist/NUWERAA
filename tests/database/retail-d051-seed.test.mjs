@@ -15,6 +15,11 @@ test("assertDisposableDatabaseUrl refuses preserved nuweraa, non-allowlisted DBs
   assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa"));
   assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/postgres"));
   assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@db.example.com:54330/nuweraa_migration_test"));
+  assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa_migration_test?host=db.example.com"));
+  assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa_migration_test?hostaddr=10.0.0.1"));
+  assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa_migration_test?dbname=nuweraa"));
+  assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa_migration_test?service=prod"));
+  assert.throws(() => assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa_migration_test?PORT=5432"));
   assert.equal(
     assertDisposableDatabaseUrl("postgresql://postgres@127.0.0.1:54330/nuweraa_migration_test"),
     "nuweraa_migration_test",
@@ -25,6 +30,30 @@ test("assertDisposableDatabaseUrl refuses preserved nuweraa, non-allowlisted DBs
       stdio: "pipe",
     }),
   );
+});
+
+test("seedRetailD051Fixture verifies active session current_database() before issuing writes", async () => {
+  const executed = [];
+  const mockPool = {
+    async connect() {
+      return {
+        async query(sql) {
+          executed.push(String(sql).trim());
+          if (String(sql).includes("current_database()")) {
+            return { rows: [{ db_name: "nuweraa" }] };
+          }
+          return { rows: [] };
+        },
+        release() {},
+      };
+    },
+  };
+  await assert.rejects(
+    () => seedRetailD051Fixture(mockPool),
+    /Refusing to seed non-disposable active session database: "nuweraa"/,
+  );
+  assert.equal(executed.some((sql) => sql.startsWith("INSERT")), false);
+  assert.equal(executed.includes("ROLLBACK"), true);
 });
 
 test(
