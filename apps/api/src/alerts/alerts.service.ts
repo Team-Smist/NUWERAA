@@ -865,6 +865,122 @@ export class AlertsService {
     };
   }
 
+  /**
+   * Enforces tenant lifecycle (D-033/D-042), organization/actor authorization, and
+   * 15-minute link expiry at download time (`Demo 13`).
+   */
+  public async downloadExport(
+    jobId: string,
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+    now: Date = new Date(),
+  ) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+    if (actor.tenantLifecycleState === "SUSPENDED") {
+      throw new AuthHttpException(
+        "TENANT_SUSPENDED",
+        "Export downloads are blocked while the tenant is SUSPENDED (D-033).",
+        { status: 403 },
+      );
+    }
+    if (actor.tenantLifecycleState === "DEACTIVATED") {
+      throw new AuthHttpException(
+        "TENANT_DEACTIVATED",
+        "Export downloads are blocked because the tenant is DEACTIVATED (D-042).",
+        { status: 403 },
+      );
+    }
+    if (!isValidUuid(jobId)) {
+      throw new AuthHttpException("EXPORT_NOT_FOUND", "Export job was not found.", {
+        status: 404,
+      });
+    }
+
+    const job = await this.prisma.exportJob.findFirst({
+      where: {
+        id: jobId,
+        organizationId: actor.organizationId,
+      },
+    });
+    if (!job) {
+      throw new AuthHttpException("EXPORT_NOT_FOUND", "Export job was not found.", {
+        status: 404,
+      });
+    }
+
+    if (job.requestedByUserId !== actor.actorId && actor.role !== "SUPER_ADMIN") {
+      await this.audit.record({
+        actorDomain: "CUSTOMER",
+        actorUserId: actor.actorId,
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+        action: "ALERT_EXPORT_DOWNLOAD_DENIED",
+        resourceType: "ExportJob",
+        resourceId: job.id,
+        outcome: "DENIED",
+        reason: "SCOPE_DENIED",
+        correlationId,
+        metadata: { requestedByUserId: job.requestedByUserId },
+      });
+      throw new AuthHttpException(
+        "SCOPE_DENIED",
+        "You are not authorized to download another user's export job.",
+        { status: 403 },
+      );
+    }
+
+    if (!job.expiresAt || new Date(job.expiresAt).getTime() <= now.getTime()) {
+      await this.audit.record({
+        actorDomain: "CUSTOMER",
+        actorUserId: actor.actorId,
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+        action: "ALERT_EXPORT_DOWNLOAD_DENIED",
+        resourceType: "ExportJob",
+        resourceId: job.id,
+        outcome: "DENIED",
+        reason: "EXPORT_LINK_EXPIRED",
+        correlationId,
+        metadata: { expiresAt: job.expiresAt },
+      });
+      throw new AuthHttpException(
+        "EXPORT_LINK_EXPIRED",
+        "This export download link has expired (15-minute limit).",
+        { status: 410 },
+      );
+    }
+
+    await this.audit.record({
+      actorDomain: "CUSTOMER",
+      actorUserId: actor.actorId,
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+      action: "ALERT_EXPORT_DOWNLOADED",
+      resourceType: "ExportJob",
+      resourceId: job.id,
+      outcome: "SUCCESS",
+      correlationId,
+      metadata: { format: job.format },
+    });
+
+    return {
+      jobId: job.id,
+      format: job.format,
+      status: job.status,
+      rowCount: Number(job.actualRowCount ?? 0),
+      expiresAt: new Date(job.expiresAt).toISOString(),
+    };
+  }
+
   private buildSimplePdfBase64(lines: readonly string[]): string {
     const escaped = lines.slice(0, 45).map((line) =>
       line.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"),

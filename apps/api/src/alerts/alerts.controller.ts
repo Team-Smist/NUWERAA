@@ -107,6 +107,17 @@ export class AlertsController {
     );
   }
 
+  @RequireCustomerPermission("EXPORT")
+  @Get("exports/:jobId/download")
+  @HttpCode(HttpStatus.OK)
+  public downloadExport(
+    @Param("jobId") jobId: string,
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ) {
+    return this.alerts.downloadExport(jobId, actor, correlationId);
+  }
+
   @RequireCustomerPermission("VIEW")
   @Get(":alertId")
   @HttpCode(HttpStatus.OK)

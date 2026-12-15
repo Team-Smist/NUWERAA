@@ -439,11 +439,49 @@ describeDisposable(
       expect(actions).toContain("ALERT_ROOT_CAUSE_UPDATED");
       expect(actions).toContain("ALERT_RESOLVED");
 
-      // 8. Export CSV & D-033 Suspended Tenant denial
+      // 8. Export CSV, Download Expiry (410) & D-033 Suspended Tenant denial
       const exported = await alertsService.exportAlertsCsv(actorTeamLeaderA);
       expect(exported.mode).toBe("SYNC");
       expect(exported.rowCount).toBeGreaterThanOrEqual(1);
       expect(exported.csvContent).toContain(alertId);
+
+      const dlOk = await alertsService.downloadExport(
+        exported.jobId,
+        actorTeamLeaderA,
+      );
+      expect(dlOk.jobId).toBe(exported.jobId);
+
+      await expect(
+        alertsService.downloadExport(
+          exported.jobId,
+          actorTeamLeaderA,
+          undefined,
+          new Date(Date.now() + 16 * 60_000),
+        ),
+      ).rejects.toMatchObject({ errorCode: "EXPORT_LINK_EXPIRED" });
+
+      // 8b. Admin inherited OU scope vs unrelated OU Admin denial
+      const adminInheritedActor: ResolvedCustomerActorContext = {
+        domain: "CUSTOMER",
+        actorId: adminAId,
+        tenantId: tenantAId,
+        organizationId: orgAId,
+        role: "ADMIN",
+        permissionCodes: ["VIEW", "UPDATE"],
+        organizationUnitScopeIds: [randomUUID(), ouAId],
+        teamScopeIds: [teamAId],
+        tenantLifecycleState: "ACTIVE",
+      };
+      const adminUnrelatedActor: ResolvedCustomerActorContext = {
+        ...adminInheritedActor,
+        organizationUnitScopeIds: [randomUUID()],
+        teamScopeIds: [],
+      };
+      const adminVisible = await alertsService.getForActor(alertId, adminInheritedActor);
+      expect(adminVisible.id).toBe(alertId);
+      await expect(
+        alertsService.getForActor(alertId, adminUnrelatedActor),
+      ).rejects.toMatchObject({ errorCode: "ALERT_NOT_FOUND" });
 
       await expect(
         alertsService.exportAlertsCsv({

@@ -418,4 +418,59 @@ describe("AlertsService", () => {
       unreadNotifications: 3,
     });
   });
+
+  it("enforces 15-minute export expiry, cross-user denial, and ASYNC >10,000-row boundary", async () => {
+    const jobId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+    const now = new Date("2026-12-15T12:00:00.000Z");
+    const validExpires = new Date("2026-12-15T12:15:00.000Z");
+    const expiredAt = new Date("2026-12-15T12:16:00.000Z");
+
+    const auditRecord = jest.fn(async () => undefined);
+    const prisma: any = {
+      alert: { count: jest.fn(async () => 10_001) },
+      exportJob: {
+        create: jest.fn(async ({ data }: any) => data),
+        findFirst: jest.fn(async () => ({
+          id: jobId,
+          organizationId: actor.organizationId,
+          requestedByUserId: actor.actorId,
+          format: "CSV",
+          status: "COMPLETED",
+          actualRowCount: BigInt(1),
+          expiresAt: validExpires,
+        })),
+      },
+    };
+
+    const service = new AlertsService(prisma, { record: auditRecord } as any);
+    const exportActor = {
+      ...actor,
+      permissionCodes: ["VIEW", "EXPORT"] as const,
+      tenantLifecycleState: "ACTIVE" as const,
+    };
+
+    // ASYNC >10,000 rows
+    const queued = await service.exportAlertsCsv(exportActor);
+    expect(queued.mode).toBe("ASYNC");
+    expect(queued.status).toBe("QUEUED");
+
+    // Valid download within 15m
+    const dl = await service.downloadExport(jobId, exportActor, undefined, now);
+    expect(dl.jobId).toBe(jobId);
+
+    // Expired download after 15m -> 410 EXPORT_LINK_EXPIRED
+    await expect(
+      service.downloadExport(jobId, exportActor, undefined, expiredAt),
+    ).rejects.toMatchObject({ errorCode: "EXPORT_LINK_EXPIRED" });
+
+    // Other non-SUPER_ADMIN user -> 403 SCOPE_DENIED
+    await expect(
+      service.downloadExport(
+        jobId,
+        { ...exportActor, actorId: "dddddddd-dddd-4ddd-8ddd-dddddddddddd" },
+        undefined,
+        now,
+      ),
+    ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
+  });
 });
