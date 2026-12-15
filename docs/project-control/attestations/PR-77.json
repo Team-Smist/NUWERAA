@@ -3,7 +3,7 @@
   "issueNumber": 28,
   "member": "Member 04",
   "branch": "feat/member-04-alert-api-foundation",
-  "attestedSourceTreeSha": "36c63ea1aed14ea279f7207dafc68fde4c64c206f8ffa74c5b298b045f6d54fa",
+  "attestedSourceTreeSha": "d3c14a829297010442ebdea29ab278ac42758ef09ee16f556bde95b7009e789b",
   "generatedAt": "2026-12-15T10:35:00Z",
   "authorAgents": [
     "agent-13-audit-alerts-workflows",

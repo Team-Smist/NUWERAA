@@ -92,11 +92,24 @@ ORDER BY "createdAt" DESC;
 ### Demo 13 — Reports & Audit Evidence
 1. `GET /api/v1/customer/alerts?state=&breachType=&page=&pageSize=` provides tenant- and scope-filtered pagination.
 2. `GET /api/v1/customer/alerts/:alertId/audit` returns tenant/organization-scoped append-only `AuditEvent` history for in-scope alerts.
-3. `POST /api/v1/customer/alerts/exports` enforces `D-033` `SUSPENDED` tenant denial (`403 TENANT_SUSPENDED`), CSV formula-injection escaping, the 10,000-row `SYNC`/`ASYNC` boundary, and 15-minute `ExportJob` expiry.
+3. `POST /api/v1/customer/alerts/exports` supports `format: "CSV" | "PDF"`, enforces `D-033` `SUSPENDED` tenant denial (`403 TENANT_SUSPENDED`), CSV formula-injection escaping, the 10,000-row `SYNC`/`ASYNC` boundary, and 15-minute `ExportJob` expiry.
+4. Generated PDF exports are valid `%PDF-1.4` (`%%EOF`) documents containing scoped alert rows, role, and expiry timestamp.
 
 ---
 
-## 3. Verification Commands
+## 3. Genuine Chrome Browser Evidence (`docs/project-control/evidence/member-04/`)
+
+1. `01-login-and-health.png` — Public Customer Sign-In & live `/health/ready` (`All dependencies ready`)
+2. `02-authenticated-overview.png` — Authenticated `Customer Super Admin` workspace after TOTP MFA
+3. `03-demo11-alerts-inbox-open.png` — Demo 11: Scoped `OPEN` `CRITICAL` alert & unread notification
+4. `04-demo11-acknowledged-persisted.png` — Demo 11: `ACKNOWLEDGED` persisted across browser reload (`Resolve` disabled)
+5. `05-demo12-followup-rootcause.png` — Demo 12: Mandatory Follow-Up `COMPLETED` & Root Cause `Process delay` saved
+6. `06-demo12-resolved-audit.png` — Demo 12: `RESOLVED` + 5-entry Append-Only Audit Trail
+7. `07-demo13-exports.png` — Demo 13: Live CSV & PDF export confirmation (`CHROME_CONSOLE_ERRORS: []`)
+
+---
+
+## 4. Verification Commands & Limitations
 
 ```powershell
 npm run typecheck
@@ -108,4 +121,6 @@ $env:NUWERAA_TEST_DATABASE_URL="postgresql://postgres@127.0.0.1:54330/nuweraa_mi
 npm run test --workspace @nuweraa/api -- alerts.disposable-db.spec.ts
 ```
 
-> **Media Note:** MP4 recordings (`ffmpeg`) and interactive Chrome DevTools screenshots (`DevToolsActivePort`) were not captured on this host because those tools were unavailable locally. All backend, security, disposable PostgreSQL, and live Vite-proxy HTTP E2E workflows were executed and verified.
+> **Media & CI Limitations:**
+> - **MP4 Recordings:** `ffmpeg` is not installed on this host, so MP4 video files could not be generated; the 7 genuine Chrome PNG screenshots above and reproducible browser verification scripts are retained instead.
+> - **PR `#77` CI `validate`:** All Member 04 checks (`alerts.service.spec.ts`, `alert-escalation.service.spec.ts`, `multi-agent-attestation-gate`, `policy-and-static-checks`, `disposable-postgres-isolation`) pass on PR `#77`. The `validate` job fails only on Member 02's `auth.disposable-db.spec.ts` when `NUWERAA_TEST_DATABASE_URL` is unset, which is fixed by Member 02's open PR `#84` (awaiting `PR-84.json` attestation).
