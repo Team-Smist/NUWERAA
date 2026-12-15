@@ -119,7 +119,12 @@ export function CustomerInvitationsPanel({
       if (seq !== submitSeqRef.current || boundOrgIdRef.current !== expectedOrgId) {
         return;
       }
-      if (err instanceof ApiRequestError) {
+      const isUnconfirmedOutcome =
+        !(err instanceof ApiRequestError) ||
+        err.status === 0 ||
+        err.code === "API_UNREACHABLE" ||
+        err.code === "INVALID_RESPONSE";
+      if (!isUnconfirmedOutcome) {
         setErrorState({
           title: "Invitation not created",
           message: err.message,
@@ -128,7 +133,7 @@ export function CustomerInvitationsPanel({
         setErrorState({
           title: "Invitation status unconfirmed",
           message:
-            "The connection failed before the server response was received. Check audit records before retrying to avoid duplicate invitations.",
+            "The server outcome could not be confirmed due to a network or response error. Check audit records before retrying to avoid duplicate invitations.",
         });
       }
     } finally {
