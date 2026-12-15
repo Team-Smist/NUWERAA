@@ -48,7 +48,10 @@ export function CustomerInvitationsPanel({
     allowedRoles[0] ?? "MEMBER",
   );
   const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorState, setErrorState] = useState<{
+    readonly title: string;
+    readonly message: string;
+  } | null>(null);
   const [lastCreated, setLastCreated] = useState<InvitationCreatedResponseDto | null>(null);
 
   const boundOrgIdRef = useRef<string>(actor.organizationId);
@@ -61,7 +64,7 @@ export function CustomerInvitationsPanel({
     setEmail("");
     setFullName("");
     setTargetRole(allowedRoles[0] ?? "MEMBER");
-    setErrorMessage(null);
+    setErrorState(null);
     setLastCreated(null);
   }, [actor.organizationId, allowedRoles]);
 
@@ -71,25 +74,34 @@ export function CustomerInvitationsPanel({
     const trimmedName = fullName.trim();
 
     if (!trimmedEmail || !trimmedEmail.includes("@") || trimmedEmail.length > 255) {
-      setErrorMessage("Enter a valid recipient email address (max 255 characters).");
+      setErrorState({
+        title: "Invitation not created",
+        message: "Enter a valid recipient email address (max 255 characters).",
+      });
       return;
     }
     if (!allowedRoles.includes(targetRole)) {
-      setErrorMessage("Selected role is outside your invitation ceiling.");
+      setErrorState({
+        title: "Invitation not created",
+        message: "Selected role is outside your invitation ceiling.",
+      });
       return;
     }
     if (boundOrgIdRef.current !== actor.organizationId) {
       setEmail("");
       setFullName("");
       setLastCreated(null);
-      setErrorMessage("Organization session changed. Please review and try again.");
+      setErrorState({
+        title: "Invitation not created",
+        message: "Organization session changed. Please review and try again.",
+      });
       return;
     }
 
     const expectedOrgId = actor.organizationId;
     const seq = ++submitSeqRef.current;
     setSubmitting(true);
-    setErrorMessage(null);
+    setErrorState(null);
     setLastCreated(null);
     try {
       const created = await createCustomerInvitation({
@@ -107,11 +119,18 @@ export function CustomerInvitationsPanel({
       if (seq !== submitSeqRef.current || boundOrgIdRef.current !== expectedOrgId) {
         return;
       }
-      setErrorMessage(
-        err instanceof ApiRequestError
-          ? err.message
-          : "Invitation request could not be confirmed. Check audit records before retrying.",
-      );
+      if (err instanceof ApiRequestError) {
+        setErrorState({
+          title: "Invitation not created",
+          message: err.message,
+        });
+      } else {
+        setErrorState({
+          title: "Invitation status unconfirmed",
+          message:
+            "The connection failed before the server response was received. Check audit records before retrying to avoid duplicate invitations.",
+        });
+      }
     } finally {
       if (seq === submitSeqRef.current) {
         setSubmitting(false);
@@ -139,7 +158,21 @@ export function CustomerInvitationsPanel({
             </p>
           </div>
         </div>
-        <span className="status-pill tone-ready">Live API · Member 02 Auth</span>
+        <span className="status-pill tone-neutral" data-testid="invitations-status-pill">
+          Preview · Outbox Delivery Pending
+        </span>
+      </div>
+
+      <div className="gated-notice-box" role="status" data-testid="invitations-outbox-notice">
+        <Icon name="clock" />
+        <div>
+          <strong>Outbound email delivery pending Member 02 AuthOutbox adapter</strong>
+          <p>
+            Invitations persist via <code>POST /api/v1/auth/customer/invitations</code> and
+            enqueue in <code>AuthOutboxService</code>, but recipients cannot receive invitation
+            links until the outbound delivery transport is connected.
+          </p>
+        </div>
       </div>
 
       {suspended && (
@@ -172,7 +205,7 @@ export function CustomerInvitationsPanel({
         </div>
       )}
 
-      {errorMessage && (
+      {errorState && (
         <div
           className="suspended-banner"
           role="alert"
@@ -180,8 +213,8 @@ export function CustomerInvitationsPanel({
         >
           <Icon name="warning" />
           <div>
-            <strong>Invitation not created</strong>
-            <p>{errorMessage}</p>
+            <strong>{errorState.title}</strong>
+            <p>{errorState.message}</p>
           </div>
         </div>
       )}
