@@ -1,8 +1,8 @@
 {
   "prNumber": 88,
   "branch": "feat/m01-customer-invitations-ui",
-  "commitSha": "f73892d00d3a6a34ad3ef408880c0060dadfd795",
-  "attestedSourceTreeSha": "4c167b0426876dab2d5d8a7e9cd0d189e5012d9687dbda7c16a49625d9650faf",
+  "commitSha": "2349f7c221992e3dc24779b3aea357e19f781a2f",
+  "attestedSourceTreeSha": "d4fd981245eda7aa789c08864a237403e6c09212ab4d45f1ca1a5a88f86189d6",
   "accountableMember": "Member 01",
   "authorAgents": [
     "agent-05-frontend-engineer"
@@ -12,29 +12,29 @@
       "agentId": "agent-02-solution-architect",
       "conversationId": "5fa2cf11-d83e-4d68-9470-a9fe8a12e804",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T17:15:08Z",
-      "summary": "f73892d (policy tree SHA 4c167b04) cleanly fixes the memoization and stale-async org-switch state guards in CustomerInvitationsPanel.tsx while preserving strict customer/platform identity separation, Member 02's live POST /api/v1/auth/customer/invitations boundary with zero duplicate AuthN/AuthZ logic, Member 01's apps/customer-web ownership, and PR #82 composability."
+      "attestedAt": "2026-12-15T17:33:46Z",
+      "summary": "2349f7c (policy tree SHA d4fd9812) accurately classifies unreachable/invalid/status-0 ApiRequestError responses as 'Invitation status unconfirmed' in CustomerInvitationsPanel.tsx with zero regression to customer/platform identity separation, Member 02 AuthN/AuthZ ownership, Member 01 apps/customer-web scope, or PR #82 composability."
     },
     {
       "agentId": "agent-03-technical-integration-lead",
       "conversationId": "b945354c-476d-4f2b-9d9d-cc15ef453d82",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T17:15:10Z",
-      "summary": "Commit f73892d (policy tree 4c167b04) cleanly resolves all three QA findings in CustomerInvitationsPanel.tsx (allowedRoles memoized on [actor.role], submitSeqRef + post-await boundOrgIdRef.current === expectedOrgId guards in try/catch/finally, and setSubmitting(false) on org reset) while preserving exact @nuweraa/shared DTO parity, Member 02 route parity, and zero unintended tsbuildinfo edits."
+      "attestedAt": "2026-12-15T17:33:50Z",
+      "summary": "Commit 2349f7c (policy tree d4fd9812) accurately aligns CustomerInvitationsPanel.tsx with api.ts's exact ApiRequestError transport/parsing contract (status === 0, API_UNREACHABLE, INVALID_RESPONSE) to classify unconfirmed outcomes separately from confirmed server rejections while preserving DTO parity, Member 02 route parity, and clean tsbuildinfo."
     },
     {
       "agentId": "agent-09-application-security",
       "conversationId": "625cbf71-2b08-4d3b-98b7-80f9cd9d8768",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T17:15:10Z",
-      "summary": "At commit f73892d (policy tree 4c167b04), CustomerInvitationsPanel.tsx cleanly hardens session-switch safety by memoizing allowedRoles on [actor.role], adding submitSeqRef plus post-await boundOrgIdRef.current === expectedOrgId checks in both success and error paths, and resetting submitting only for the active request sequence while preserving tenant-isolation, D-033, role-ceiling, secret-free UI, and server-side auth guarantees."
+      "attestedAt": "2026-12-15T17:33:53Z",
+      "summary": "At commit 2349f7c (policy tree d4fd9812), CustomerInvitationsPanel.tsx accurately classifies non-ApiRequestError, status === 0, API_UNREACHABLE, and INVALID_RESPONSE failures as 'Invitation status unconfirmed' to prevent blind duplicate retries while preserving all tenant-isolation, D-033, role-ceiling, session-switch guard, secret-free UI, and server-side auth guarantees."
     },
     {
       "agentId": "agent-15-qa-test-automation",
       "conversationId": "d37ae32a-77af-4496-8530-c386f3dcd5bc",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T17:15:10Z",
-      "summary": "On f73892d (verified policy tree SHA 4c167b04), all previous findings are cleanly resolved in CustomerInvitationsPanel.tsx (allowedRoles memoized on actor.role, submitSeqRef + expectedOrgId post-await guards, and org-switch setSubmitting reset), with loading/validation/error/success/D-033/read-only/transport-error states intact and parent typecheck/build/security-policy checks noted."
+      "attestedAt": "2026-12-15T17:33:50Z",
+      "summary": "On 2349f7c (verified policy tree SHA d4fd9812), CustomerInvitationsPanel.tsx cleanly distinguishes confirmed API rejections ('Invitation not created') from unconfirmed transport/malformed-response failures while preserving the outbox-pending preview notice, memoization/org-switch guards, and parent typecheck/build/security-policy checks."
     }
   ]
 }
