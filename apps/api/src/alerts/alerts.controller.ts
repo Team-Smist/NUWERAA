@@ -56,6 +56,15 @@ export class AlertsController {
   }
 
   @RequireCustomerPermission("VIEW")
+  @Get("summary")
+  @HttpCode(HttpStatus.OK)
+  public summary(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ) {
+    return this.alerts.getSummaryForActor(actor);
+  }
+
+  @RequireCustomerPermission("VIEW")
   @Get("root-cause-categories")
   @HttpCode(HttpStatus.OK)
   public listRootCauseCategories(

@@ -101,6 +101,49 @@ export class AlertsService {
     return ALERT_INCLUDE;
   }
 
+  public async getSummaryForActor(actor: ResolvedCustomerActorContext) {
+    const baseWhere = this.scopedAlertWhere(undefined, actor);
+    if (!baseWhere) {
+      return {
+        total: 0,
+        open: 0,
+        acknowledged: 0,
+        resolved: 0,
+        escalated: 0,
+        unreadNotifications: 0,
+      };
+    }
+
+    const [total, open, acknowledged, resolved, escalated, unreadNotifications] =
+      await Promise.all([
+        this.prisma.alert.count({ where: baseWhere }),
+        this.prisma.alert.count({ where: { ...baseWhere, lifecycleState: "OPEN" } }),
+        this.prisma.alert.count({
+          where: { ...baseWhere, lifecycleState: "ACKNOWLEDGED" },
+        }),
+        this.prisma.alert.count({
+          where: { ...baseWhere, lifecycleState: "RESOLVED" },
+        }),
+        this.prisma.alert.count({
+          where: { ...baseWhere, escalationLevel: { gt: 0 } },
+        }),
+        actor.actorId
+          ? this.prisma.notification.count({
+              where: { recipientUserId: actor.actorId, readAt: null },
+            })
+          : Promise.resolve(0),
+      ]);
+
+    return {
+      total,
+      open,
+      acknowledged,
+      resolved,
+      escalated,
+      unreadNotifications,
+    };
+  }
+
   public async listForActor(actor: ResolvedCustomerActorContext) {
     const where = this.scopedAlertWhere(undefined, actor);
     if (!where) return [];

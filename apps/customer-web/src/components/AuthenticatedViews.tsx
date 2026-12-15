@@ -201,14 +201,16 @@ export function AuthenticatedViews({
                   </span>
                   <span
                     className={`phase-pill ${
-                      item.phaseStatus === "LIVE_IN_DEMO_01"
-                        ? "tone-ready"
-                        : "tone-neutral"
+                      item.phaseStatus === "PHASE_B_GATED"
+                        ? "tone-neutral"
+                        : "tone-ready"
                     }`}
                   >
                     {item.phaseStatus === "LIVE_IN_DEMO_01"
                       ? "Live · Demo 01"
-                      : "Phase B Gated"}
+                      : item.phaseStatus === "LIVE_DEMOS_11_13"
+                        ? "Live · Demos 11–13"
+                        : "Phase B Gated"}
                   </span>
                 </div>
                 <strong>{item.label}</strong>

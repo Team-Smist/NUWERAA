@@ -5,6 +5,7 @@ import {
   exportCustomerAlerts,
   fetchAlertAuditEvents,
   fetchCustomerAlerts,
+  fetchCustomerAlertSummary,
   fetchCustomerNotifications,
   fetchRootCauseCategories,
   markCustomerNotificationRead,
@@ -13,6 +14,7 @@ import {
   upsertCustomerAlertRootCause,
   type AlertAuditEventView,
   type AlertItemView,
+  type AlertSummaryView,
   type CustomerNotificationView,
   type CustomerSessionView,
   type FollowUpStatus,
@@ -56,6 +58,7 @@ export function AlertsWorkspacePanel({
   const canExport = hasPermission(actor.permissionCodes, "EXPORT") && !suspended;
 
   const [alerts, setAlerts] = useState<AlertItemView[]>([]);
+  const [summary, setSummary] = useState<AlertSummaryView | null>(null);
   const [totalAlerts, setTotalAlerts] = useState<number>(0);
   const [page, setPage] = useState<number>(1);
   const pageSize = 10;
@@ -86,18 +89,20 @@ export function AlertsWorkspacePanel({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const [alertPage, categoryRows, notifRows] = await Promise.all([
+      const [alertPage, summaryData, categoryRows, notifRows] = await Promise.all([
         fetchCustomerAlerts({
           state: stateFilter || undefined,
           breachType: breachFilter || undefined,
           page,
           pageSize,
         }),
+        fetchCustomerAlertSummary(),
         fetchRootCauseCategories(),
         fetchCustomerNotifications(),
       ]);
       const alertRows = alertPage.items;
       setAlerts(alertRows);
+      setSummary(summaryData);
       setTotalAlerts(alertPage.total);
       setCategories(categoryRows);
       setNotifications(notifRows);
@@ -150,6 +155,7 @@ export function AlertsWorkspacePanel({
   function replaceAlert(updated: AlertItemView): void {
     setAlerts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
     setSelectedId(updated.id);
+    void fetchCustomerAlertSummary().then(setSummary).catch(() => undefined);
     void fetchAlertAuditEvents(updated.id)
       .then(setAuditEvents)
       .catch(() => undefined);
@@ -338,6 +344,35 @@ export function AlertsWorkspacePanel({
           <div className="ergonomics-notice" role="status" data-testid="alerts-status-banner">
             <Icon name="check" />
             <span>{statusMsg}</span>
+          </div>
+        )}
+
+        {summary && (
+          <div className="actor-detail-grid" data-testid="alert-summary-stats">
+            <article className="detail-tile">
+              <span className="detail-label">Total Scoped Alerts</span>
+              <strong>{summary.total}</strong>
+            </article>
+            <article className="detail-tile">
+              <span className="detail-label">Open</span>
+              <strong>{summary.open}</strong>
+            </article>
+            <article className="detail-tile">
+              <span className="detail-label">Acknowledged</span>
+              <strong>{summary.acknowledged}</strong>
+            </article>
+            <article className="detail-tile">
+              <span className="detail-label">Resolved</span>
+              <strong>{summary.resolved}</strong>
+            </article>
+            <article className="detail-tile">
+              <span className="detail-label">Escalated (L1+)</span>
+              <strong>{summary.escalated}</strong>
+            </article>
+            <article className="detail-tile">
+              <span className="detail-label">Unread Notifications</span>
+              <strong>{summary.unreadNotifications}</strong>
+            </article>
           </div>
         )}
 

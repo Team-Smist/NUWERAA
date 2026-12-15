@@ -609,6 +609,23 @@ export interface AlertListPageView {
   readonly pageSize: number;
 }
 
+export interface AlertSummaryView {
+  readonly total: number;
+  readonly open: number;
+  readonly acknowledged: number;
+  readonly resolved: number;
+  readonly escalated: number;
+  readonly unreadNotifications: number;
+}
+
+export function fetchCustomerAlertSummary(): Promise<AlertSummaryView> {
+  return requestJson<AlertSummaryView>(
+    `/api/${API_VERSION}/customer/alerts/summary`,
+    { method: "GET" },
+    "Unable to load alert summary statistics.",
+  );
+}
+
 export function fetchCustomerAlerts(params?: {
   readonly state?: string;
   readonly breachType?: string;

@@ -391,4 +391,31 @@ describe("AlertsService", () => {
     expect(exportedPdf.pdfBase64).toBeDefined();
     expect(Buffer.from(exportedPdf.pdfBase64!, "base64").toString("utf8")).toContain("%PDF-1.4");
   });
+
+  it("returns real scoped alert statistics from getSummaryForActor", async () => {
+    const prisma: any = {
+      alert: {
+        count: jest
+          .fn()
+          .mockResolvedValueOnce(5)
+          .mockResolvedValueOnce(2)
+          .mockResolvedValueOnce(1)
+          .mockResolvedValueOnce(2)
+          .mockResolvedValueOnce(1),
+      },
+      notification: {
+        count: jest.fn(async () => 3),
+      },
+    };
+    const service = new AlertsService(prisma, { record: jest.fn() } as any);
+    const summary = await service.getSummaryForActor(actor);
+    expect(summary).toEqual({
+      total: 5,
+      open: 2,
+      acknowledged: 1,
+      resolved: 2,
+      escalated: 1,
+      unreadNotifications: 3,
+    });
+  });
 });
