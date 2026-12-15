@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: ee9aa2e38fac2d78a4016ae8a851d0d4b748b68bc8caa8a312c71ed0e7d1072f -->
-<!-- generated-at: 2026-12-15T18:34:45.415Z -->
+<!-- data-fingerprint: 16d85bca61e3c939e59c4a6fac86202b8f7ad58546734c6eca837e3f3f2bb123 -->
+<!-- generated-at: 2026-12-15T18:35:41.194Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-15T18:34:45.415Z
+- **Generated at:** 2026-12-15T18:35:41.194Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -42,7 +42,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-15 18:34:29 UTC | [adddd2e0fb73](https://github.com/Team-Smist/NUWERAA/commit/adddd2e0fb73421dd8282527fa20afb897253fbd) |
+| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-15 18:35:26 UTC | [b55f252a59d6](https://github.com/Team-Smist/NUWERAA/commit/b55f252a59d6d2831a10c0d4ab49195548d84846) |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-15 17:46:54 UTC | [da41eef67b05](https://github.com/Team-Smist/NUWERAA/commit/da41eef67b0514dd6cc29c464ea7f26dc34a0d49) |
 | [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | No | 2026-12-15 17:33:11 UTC | [5868654dc769](https://github.com/Team-Smist/NUWERAA/commit/5868654dc76972548bccdaa5bf864ab7d5614aec) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-15 17:12:28 UTC | [f9e969227720](https://github.com/Team-Smist/NUWERAA/commit/f9e969227720a2703eb626ad23ff4fed6783af6c) |
