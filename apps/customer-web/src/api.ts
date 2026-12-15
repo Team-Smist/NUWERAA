@@ -3,11 +3,13 @@ import {
   evaluateReadinessStatus,
   type ApiErrorBody,
   type AuthLoginResponseDto,
+  type CreateCustomerInvitationRequestDto,
   type CustomerLoginRequestDto,
   type CustomerSessionResponseDto,
   type DependencyHealthState,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
+  type InvitationCreatedResponseDto,
   type LogoutResponseDto,
   type MfaChallengeRequestDto,
   type MfaChallengeResponseDto,
@@ -508,5 +510,18 @@ export function logoutCustomer(): Promise<LogoutResponseDto> {
       body: JSON.stringify({}),
     },
     "Sign-out failed.",
+  );
+}
+
+export function createCustomerInvitation(
+  dto: CreateCustomerInvitationRequestDto,
+): Promise<InvitationCreatedResponseDto> {
+  return requestJson<InvitationCreatedResponseDto>(
+    `/api/${API_VERSION}/auth/customer/invitations`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create customer invitation.",
   );
 }
