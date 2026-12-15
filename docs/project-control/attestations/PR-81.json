@@ -1,8 +1,8 @@
 {
   "prNumber": 81,
   "branch": "feat/m01-d051-shared-db-fixtures",
-  "commitSha": "a53c6256386ec6acab7462195149323c62383f3f",
-  "attestedSourceTreeSha": "f4af1ad3760449d5d6659a889fda464cb3c8064c09dbea99cb5034a85aa2df0c",
+  "commitSha": "29e2b9cf3c202e8e0ceada727dac720aab12b4be",
+  "attestedSourceTreeSha": "375acc45f3669d057aa6248f8ca8e5a500020683c8714d1f8a00efd7264d86d1",
   "accountableMember": "Member 01",
   "authorAgents": [
     "agent-07-database-prisma-architect"
@@ -10,31 +10,31 @@
   "reviewers": [
     {
       "agentId": "agent-02-solution-architect",
-      "conversationId": "5371e128-c4ac-4c76-b231-bad81b277a4c",
+      "conversationId": "5293702b-5a54-49e6-9bc6-d7462804c300",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-12T19:46:17Z",
-      "summary": "Verified canonical Prisma alignment, D-040 NULL priceAmount, M02 VERIFIED mfaStatus, @nuweraa/shared RETAIL_D051_FIXTURE_IDS export, and Member 01 sole DB fixture ownership on a53c625."
+      "attestedAt": "2026-12-15T16:54:40Z",
+      "summary": "Confirmed on 29e2b9c (tree 375acc45) that apps/api/tsconfig*.tsbuildinfo are absent, canonical Prisma models and RETAIL_D051_FIXTURE_IDS parity align under Member 01 sole DB fixture ownership, PlanVersion.priceAmount is NULL (D-040), all seeded users have mfaStatus='VERIFIED', and both pg URL override parameters and active-session current_database() checks block non-disposable targets before writes."
     },
     {
       "agentId": "agent-03-technical-integration-lead",
-      "conversationId": "591b80d9-138c-4d70-9093-a92362e60122",
+      "conversationId": "4c2ae27c-d70f-4a06-bdbc-7216f5f31437",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-12T19:47:16Z",
-      "summary": "Verified M02 VERIFIED mfaStatus, @nuweraa/shared RETAIL_D051_FIXTURE_IDS parity, zero top-level await, D-040/D-051/D-057/D-058 compliance, and npm run typecheck PASS on a53c625."
+      "attestedAt": "2026-12-15T16:54:31Z",
+      "summary": "Approved PR #81 (29e2b9c, tree 375acc45) after verifying exact 23-key @nuweraa/shared RETAIL_D051_FIXTURE_IDS parity with prisma/seeds/retail-d051-fixture.mjs, zero top-level await, D-040/D-051/D-057/D-058 compliance, zero tsbuildinfo changes, and clean pg URL override rejection plus pre-write current_database() hardening."
     },
     {
       "agentId": "agent-09-application-security",
-      "conversationId": "cee6d0ca-abfe-43bc-994a-45857dfbe909",
+      "conversationId": "bd9763b6-6e18-482f-9da0-c4e9176a58a0",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-12T19:46:14Z",
-      "summary": "Verified assertDisposableDatabaseUrl refusal of nuweraa/remote hosts, non-login placeholder hashes, v1.6.1 AuditEvent SYSTEM scope, D-040 NULL pricing, and mfaStatus=VERIFIED on a53c625."
+      "attestedAt": "2026-12-15T16:54:05Z",
+      "summary": "Commit 29e2b9c (tree 375acc45) enforces disposable-only DB targeting (blocking nuweraa, non-allowlisted DBs, remote hosts, and case-insensitive host/hostaddr/dbname/port/service override params), checks active session current_database() before any INSERT with rollback on mismatch, uses non-login placeholder scrypt hash, records v1.6.1 SYSTEM-scoped AuditEvent, and introduces no secret leakage."
     },
     {
       "agentId": "agent-15-qa-test-automation",
-      "conversationId": "e7aaa093-60ed-412d-b508-b2ed0d8d8de5",
+      "conversationId": "80cb7841-6dd8-4086-8d53-848b0ac42c28",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-12T19:47:38Z",
-      "summary": "Verified @nuweraa/shared build/typecheck, RETAIL_D051_FIXTURE_IDS parity, retail-d051-seed.test.mjs, Windows CLI guard, and verify-migration-policy.mjs PASS on a53c625."
+      "attestedAt": "2026-12-15T16:54:19Z",
+      "summary": "At commit 29e2b9c (tree 375acc45), retail-d051-fixture.mjs and retail-d051-seed.test.mjs cover case-insensitive override rejections, active-session current_database()='nuweraa' rollback before any INSERT, full 13-table idempotent counts plus mfa_verified_user_count=4, zero tsbuildinfo diffs, matching 6 files / 8/8 passing disposable PG 18.7 tests and @nuweraa/shared typecheck+build."
     }
   ]
 }
