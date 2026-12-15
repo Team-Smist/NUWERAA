@@ -7,8 +7,10 @@ import {
   HttpStatus,
   Param,
   Post,
+  Put,
+  Query,
 } from "@nestjs/common";
-import type { ResolvedCustomerActorContext } from "@nuweraa/shared";
+import type { FollowUpStatus, ResolvedCustomerActorContext } from "@nuweraa/shared";
 import {
   CurrentCustomerActor,
   RequireCustomerPermission,
@@ -17,6 +19,18 @@ import { AlertsService } from "./alerts.service";
 
 interface ResolveAlertRequestDto {
   readonly resolutionReason: string;
+}
+
+interface UpsertFollowUpRequestDto {
+  readonly status: FollowUpStatus;
+  readonly summary?: string;
+  readonly requiredForResolution?: boolean;
+}
+
+interface UpsertRootCauseRequestDto {
+  readonly categoryId?: string | null;
+  readonly categoryName?: string | null;
+  readonly note: string;
 }
 
 @Controller("customer/alerts")
@@ -28,8 +42,55 @@ export class AlertsController {
   @HttpCode(HttpStatus.OK)
   public list(
     @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Query("state") state?: string,
+    @Query("breachType") breachType?: string,
+    @Query("page") page?: string,
+    @Query("pageSize") pageSize?: string,
   ) {
-    return this.alerts.listForActor(actor);
+    return this.alerts.listPaginatedForActor(actor, {
+      state,
+      breachType,
+      page,
+      pageSize,
+    });
+  }
+
+  @RequireCustomerPermission("VIEW")
+  @Get("root-cause-categories")
+  @HttpCode(HttpStatus.OK)
+  public listRootCauseCategories(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ) {
+    return this.alerts.listRootCauseCategories(actor);
+  }
+
+  @RequireCustomerPermission("VIEW")
+  @Get("notifications")
+  @HttpCode(HttpStatus.OK)
+  public listNotifications(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ) {
+    return this.alerts.listNotificationsForActor(actor);
+  }
+
+  @RequireCustomerPermission("VIEW")
+  @Post("notifications/:notificationId/read")
+  @HttpCode(HttpStatus.OK)
+  public markNotificationRead(
+    @Param("notificationId") notificationId: string,
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ) {
+    return this.alerts.markNotificationRead(notificationId, actor);
+  }
+
+  @RequireCustomerPermission("EXPORT")
+  @Post("exports")
+  @HttpCode(HttpStatus.OK)
+  public exportCsv(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ) {
+    return this.alerts.exportAlertsCsv(actor, correlationId);
   }
 
   @RequireCustomerPermission("VIEW")
@@ -42,6 +103,16 @@ export class AlertsController {
     return this.alerts.getForActor(alertId, actor);
   }
 
+  @RequireCustomerPermission("VIEW")
+  @Get(":alertId/audit")
+  @HttpCode(HttpStatus.OK)
+  public listAudit(
+    @Param("alertId") alertId: string,
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ) {
+    return this.alerts.listAuditEventsForAlert(alertId, actor);
+  }
+
   @RequireCustomerPermission("UPDATE")
   @Post(":alertId/acknowledge")
   @HttpCode(HttpStatus.OK)
@@ -51,6 +122,30 @@ export class AlertsController {
     @Headers("x-correlation-id") correlationId?: string,
   ) {
     return this.alerts.acknowledge(alertId, actor, correlationId);
+  }
+
+  @RequireCustomerPermission("UPDATE")
+  @Put(":alertId/follow-up")
+  @HttpCode(HttpStatus.OK)
+  public upsertFollowUp(
+    @Param("alertId") alertId: string,
+    @Body() body: UpsertFollowUpRequestDto,
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ) {
+    return this.alerts.upsertFollowUp(alertId, body, actor, correlationId);
+  }
+
+  @RequireCustomerPermission("UPDATE")
+  @Put(":alertId/root-cause")
+  @HttpCode(HttpStatus.OK)
+  public upsertRootCause(
+    @Param("alertId") alertId: string,
+    @Body() body: UpsertRootCauseRequestDto,
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ) {
+    return this.alerts.upsertRootCause(alertId, body, actor, correlationId);
   }
 
   @RequireCustomerPermission("UPDATE")

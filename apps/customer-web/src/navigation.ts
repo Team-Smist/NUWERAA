@@ -71,9 +71,9 @@ const ALL_CUSTOMER_NAV_ITEMS: readonly CustomerNavItem[] = [
     eyebrow: "OPERATIONS / ALERTS & REPORTS",
     title: "Alerts, follow-up & reports",
     description:
-      "Alert lifecycle management, mandatory follow-up workflows, notifications, and governed PDF/CSV exports.",
+      "Alert lifecycle management, mandatory follow-up workflows, notifications, and governed CSV exports.",
     requiredCapabilityHint: "VIEW or EXPORT permission",
-    phaseStatus: "PHASE_B_GATED",
+    phaseStatus: "LIVE_IN_DEMO_01",
   },
 ];
 

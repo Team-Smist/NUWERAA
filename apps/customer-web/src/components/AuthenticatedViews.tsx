@@ -7,6 +7,7 @@ import {
   type CustomerNavItem,
   type CustomerSectionId,
 } from "../navigation";
+import { AlertsWorkspacePanel } from "./AlertsWorkspacePanel";
 import { Icon } from "./Icons";
 import { RuntimeHealthPanel } from "./RuntimeHealthPanel";
 
@@ -220,6 +221,15 @@ export function AuthenticatedViews({
             ))}
           </div>
         </section>
+      </div>
+    );
+  }
+
+  if (activeSection === "alerts") {
+    return (
+      <div className="content-stack">
+        {suspended && <SuspendedTenantBanner />}
+        <AlertsWorkspacePanel session={session} />
       </div>
     );
   }

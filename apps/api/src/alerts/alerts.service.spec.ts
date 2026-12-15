@@ -232,4 +232,157 @@ describe("AlertsService", () => {
       h.service.acknowledge(alertFixture().id, incomplete),
     ).rejects.toMatchObject({ errorCode: "ALERT_NOT_FOUND" });
   });
+
+  it("idempotently creates an Alert from a KPIBreach and records SYSTEM AuditEvent", async () => {
+    const alerts: any[] = [];
+    const auditRecord = jest.fn(async () => undefined);
+    const db: any = {
+      alert: {
+        findUnique: jest.fn(async ({ where }: any) =>
+          alerts.find((a) => a.kpiBreachId === where.kpiBreachId) ?? null,
+        ),
+        create: jest.fn(async ({ data }: any) => {
+          alerts.push(data);
+          return data;
+        }),
+      },
+    };
+    const service = new AlertsService({} as any, { record: auditRecord } as any);
+
+    const breach = {
+      id: "88888888-8888-4888-8888-888888888888",
+      breachType: "CRITICAL",
+      detectedAt: new Date("2026-12-10T00:00:00.000Z"),
+      configVersion: "v1.0.0",
+    };
+
+    const first = await service.createAlertFromBreach({
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+      assignmentId: "77777777-7777-4777-8777-777777777777",
+      observationId: "99999999-9999-4999-8999-999999999999",
+      breach,
+      tx: db,
+    });
+    expect(first.created).toBe(true);
+    expect(alerts).toHaveLength(1);
+    expect(auditRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorDomain: "SYSTEM",
+        action: "ALERT_CREATED",
+        resourceType: "Alert",
+        resourceId: first.alertId,
+      }),
+      db,
+    );
+
+    const second = await service.createAlertFromBreach({
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+      assignmentId: "77777777-7777-4777-8777-777777777777",
+      observationId: "99999999-9999-4999-8999-999999999999",
+      breach,
+      tx: db,
+    });
+    expect(second).toEqual({ created: false, alertId: first.alertId });
+    expect(alerts).toHaveLength(1);
+  });
+
+  it("upserts follow-up and root cause transactionally and rejects blank root cause note", async () => {
+    const row: any = alertFixture();
+    row.lifecycleState = "ACKNOWLEDGED";
+    const auditRecord = jest.fn(async () => undefined);
+    const tx: any = {
+      alert: {
+        findFirst: jest.fn(async () => row),
+      },
+      followUpRecord: {
+        upsert: jest.fn(async ({ create }: any) => {
+          row.followUpRecordByAlertId = { ...create };
+          return row.followUpRecordByAlertId;
+        }),
+      },
+      rootCauseCategory: {
+        findFirst: jest.fn(async () => null),
+        create: jest.fn(async ({ data }: any) => {
+          return { id: data.id };
+        }),
+      },
+      rootCauseRecord: {
+        upsert: jest.fn(async ({ create }: any) => {
+          row.rootCauseRecordByAlertId = {
+            ...create,
+            rootCauseCategoryByCategoryId: { name: "Process delay" },
+          };
+          return row.rootCauseRecordByAlertId;
+        }),
+      },
+    };
+    const prisma: any = {
+      $transaction: jest.fn(async (fn: any) => fn(tx)),
+    };
+    const service = new AlertsService(prisma, { record: auditRecord } as any);
+
+    const withFollowUp = await service.upsertFollowUp(
+      row.id,
+      { status: "COMPLETED", summary: "Restocked shelves" },
+      actor,
+    );
+    expect(withFollowUp.followUp?.status).toBe("COMPLETED");
+    expect(auditRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "ALERT_FOLLOW_UP_UPDATED" }),
+      tx,
+    );
+
+    await expect(
+      service.upsertRootCause(row.id, { categoryName: "Process delay", note: "   " }, actor),
+    ).rejects.toMatchObject({ errorCode: "ROOT_CAUSE_NOTE_REQUIRED" });
+
+    const withRootCause = await service.upsertRootCause(
+      row.id,
+      { categoryName: "Process delay", note: "Morning delivery delayed by 90m" },
+      actor,
+    );
+    expect(withRootCause.rootCause?.category).toBe("Process delay");
+    expect(withRootCause.rootCause?.note).toBe("Morning delivery delayed by 90m");
+  });
+
+  it("blocks CSV export when tenant is SUSPENDED (D-033) and exports masked CSV within 10,000 rows", async () => {
+    const suspendedActor = {
+      ...actor,
+      permissionCodes: ["VIEW", "EXPORT"] as const,
+      tenantLifecycleState: "SUSPENDED" as const,
+    };
+    const serviceSuspended = new AlertsService({} as any, { record: jest.fn() } as any);
+    await expect(
+      serviceSuspended.exportAlertsCsv(suspendedActor),
+    ).rejects.toMatchObject({ errorCode: "TENANT_SUSPENDED" });
+
+    const exportActor = {
+      ...actor,
+      permissionCodes: ["VIEW", "EXPORT"] as const,
+      tenantLifecycleState: "ACTIVE" as const,
+    };
+    const row = alertFixture();
+    (row as any).resolutionReason = "=CMD|'/C calc'!A0";
+    const auditRecord = jest.fn(async () => undefined);
+    const prisma: any = {
+      alert: {
+        count: jest.fn(async () => 1),
+        findMany: jest.fn(async () => [row]),
+      },
+      exportJob: {
+        create: jest.fn(async ({ data }: any) => data),
+      },
+    };
+    const service = new AlertsService(prisma, { record: auditRecord } as any);
+    const exported = await service.exportAlertsCsv(exportActor);
+
+    expect(exported.mode).toBe("SYNC");
+    expect(exported.rowCount).toBe(1);
+    expect(exported.csvContent).toContain("'=CMD|'/C calc'!A0");
+    expect(auditRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ action: "ALERT_EXPORT_GENERATED" }),
+    );
+  });
 });

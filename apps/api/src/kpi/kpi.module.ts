@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { AlertsModule } from '../alerts/alerts.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { KpiDslParser } from './kpi-dsl.parser';
 import { KpiEngineService } from './kpi-engine.service';
@@ -7,7 +8,7 @@ import { KpiBreachService } from './kpi-breach.service';
 import { KpiEvaluationLifecycleService } from './kpi-evaluation-lifecycle.service';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, AlertsModule],
   providers: [
     KpiDslParser,
     KpiEngineService,

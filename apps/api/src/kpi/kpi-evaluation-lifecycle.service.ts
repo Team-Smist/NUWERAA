@@ -1,6 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { ResolvedCustomerActorContext } from '@nuweraa/shared';
 import { randomUUID } from 'crypto';
+import { AlertsService } from '../alerts/alerts.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { KpiEngineService } from './kpi-engine.service';
 import { KpiBreachService } from './kpi-breach.service';
@@ -67,7 +68,8 @@ export class KpiEvaluationLifecycleService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly engine: KpiEngineService,
-    private readonly breachService: KpiBreachService
+    private readonly breachService: KpiBreachService,
+    @Optional() private readonly alertsService?: AlertsService
   ) {}
 
   private isSystemExecutionContext(
@@ -522,6 +524,21 @@ export class KpiEvaluationLifecycleService {
           configVersion,
           tx,
         });
+
+        // C2. Member 04 KPIBreach-to-Alert integration: create canonical Alert inside the same transaction
+        if (breachRes.action === 'CREATED' && breachRes.breach && this.alertsService) {
+          await this.alertsService.createAlertFromBreach({
+            tenantId,
+            organizationId: organization.id,
+            assignmentId: assignment.id,
+            observationId: observationData.id,
+            breach: breachRes.breach,
+            targetTeamId: assignment.targetTeamId ?? null,
+            targetMemberUserId: assignment.targetMemberUserId ?? null,
+            correlationId: runId,
+            tx,
+          });
+        }
 
         // D. Audit Logging into AuditEvent table (F-06 & F-07: inside transaction, not swallowed)
         await tx.auditEvent.create({

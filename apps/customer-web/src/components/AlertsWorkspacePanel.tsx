@@ -1,0 +1,687 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent, JSX } from "react";
+import {
+  acknowledgeCustomerAlert,
+  exportCustomerAlertsCsv,
+  fetchAlertAuditEvents,
+  fetchCustomerAlerts,
+  fetchCustomerNotifications,
+  fetchRootCauseCategories,
+  markCustomerNotificationRead,
+  resolveCustomerAlert,
+  upsertCustomerAlertFollowUp,
+  upsertCustomerAlertRootCause,
+  type AlertAuditEventView,
+  type AlertItemView,
+  type CustomerNotificationView,
+  type CustomerSessionView,
+  type FollowUpStatus,
+  type RootCauseCategoryView,
+} from "../api";
+import { hasPermission, isTenantSuspended } from "../navigation";
+import { Icon } from "./Icons";
+
+function formatUtc(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return iso;
+  return new Date(ts).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function stateTone(state: AlertItemView["lifecycleState"]): string {
+  switch (state) {
+    case "OPEN":
+      return "tone-unavailable";
+    case "ACKNOWLEDGED":
+      return "tone-degraded";
+    case "RESOLVED":
+      return "tone-ready";
+    default:
+      return "tone-neutral";
+  }
+}
+
+export function AlertsWorkspacePanel({
+  session,
+}: {
+  readonly session: CustomerSessionView;
+}): JSX.Element {
+  const { actor } = session;
+  const suspended = isTenantSuspended(actor);
+  const canUpdate = hasPermission(actor.permissionCodes, "UPDATE") && !suspended;
+  const canResolve = canUpdate && actor.role !== "MEMBER";
+  const canExport = hasPermission(actor.permissionCodes, "EXPORT") && !suspended;
+
+  const [alerts, setAlerts] = useState<AlertItemView[]>([]);
+  const [totalAlerts, setTotalAlerts] = useState<number>(0);
+  const [page, setPage] = useState<number>(1);
+  const pageSize = 10;
+  const [stateFilter, setStateFilter] = useState<string>("");
+  const [breachFilter, setBreachFilter] = useState<string>("");
+  const [categories, setCategories] = useState<RootCauseCategoryView[]>([]);
+  const [notifications, setNotifications] = useState<CustomerNotificationView[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [auditEvents, setAuditEvents] = useState<AlertAuditEventView[]>([]);
+
+  const [loading, setLoading] = useState<boolean>(true);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [statusMsg, setStatusMsg] = useState<string | null>(null);
+
+  const [followUpStatus, setFollowUpStatus] = useState<FollowUpStatus>("IN_PROGRESS");
+  const [followUpSummary, setFollowUpSummary] = useState<string>("");
+  const [rootCauseCategory, setRootCauseCategory] = useState<string>("Process delay");
+  const [rootCauseNote, setRootCauseNote] = useState<string>("");
+  const [resolutionReason, setResolutionReason] = useState<string>("");
+
+  const selectedAlert = useMemo(
+    () => alerts.find((a) => a.id === selectedId) ?? alerts[0] ?? null,
+    [alerts, selectedId],
+  );
+
+  const loadWorkspace = useCallback(async (): Promise<void> => {
+    setLoading(true);
+    setErrorMsg(null);
+    try {
+      const [alertPage, categoryRows, notifRows] = await Promise.all([
+        fetchCustomerAlerts({
+          state: stateFilter || undefined,
+          breachType: breachFilter || undefined,
+          page,
+          pageSize,
+        }),
+        fetchRootCauseCategories(),
+        fetchCustomerNotifications(),
+      ]);
+      const alertRows = alertPage.items;
+      setAlerts(alertRows);
+      setTotalAlerts(alertPage.total);
+      setCategories(categoryRows);
+      setNotifications(notifRows);
+      if (alertRows.length > 0) {
+        setSelectedId((prev) =>
+          prev && alertRows.some((a) => a.id === prev) ? prev : alertRows[0].id,
+        );
+      } else {
+        setSelectedId(null);
+      }
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to load alerts.");
+    } finally {
+      setLoading(false);
+    }
+  }, [stateFilter, breachFilter, page]);
+
+  useEffect(() => {
+    void loadWorkspace();
+  }, [loadWorkspace]);
+
+  useEffect(() => {
+    if (!selectedAlert) {
+      setAuditEvents([]);
+      return;
+    }
+    setFollowUpStatus(selectedAlert.followUp?.status ?? "NOT_STARTED");
+    setFollowUpSummary(selectedAlert.followUp?.summary ?? "");
+    setRootCauseCategory(
+      selectedAlert.rootCause?.category ??
+        categories[0]?.name ??
+        "Process delay",
+    );
+    setRootCauseNote(selectedAlert.rootCause?.note ?? "");
+    setResolutionReason(selectedAlert.resolutionReason ?? "");
+
+    let cancelled = false;
+    void fetchAlertAuditEvents(selectedAlert.id)
+      .then((rows) => {
+        if (!cancelled) setAuditEvents(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setAuditEvents([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedAlert, categories]);
+
+  function replaceAlert(updated: AlertItemView): void {
+    setAlerts((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    setSelectedId(updated.id);
+    void fetchAlertAuditEvents(updated.id)
+      .then(setAuditEvents)
+      .catch(() => undefined);
+  }
+
+  async function handleAcknowledge(): Promise<void> {
+    if (!selectedAlert) return;
+    setBusyAction("acknowledge");
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const updated = await acknowledgeCustomerAlert(selectedAlert.id);
+      replaceAlert(updated);
+      setStatusMsg("Alert acknowledged and AuditEvent recorded.");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Acknowledgement failed.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleSaveFollowUp(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!selectedAlert) return;
+    setBusyAction("followUp");
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const updated = await upsertCustomerAlertFollowUp(selectedAlert.id, {
+        status: followUpStatus,
+        summary: followUpSummary,
+      });
+      replaceAlert(updated);
+      setStatusMsg(`Follow-up saved (${updated.followUp?.status ?? followUpStatus}).`);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Unable to save follow-up.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleSaveRootCause(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!selectedAlert) return;
+    setBusyAction("rootCause");
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const matchedCat = categories.find((c) => c.name === rootCauseCategory);
+      const updated = await upsertCustomerAlertRootCause(selectedAlert.id, {
+        categoryId: matchedCat?.id ?? null,
+        categoryName: rootCauseCategory,
+        note: rootCauseNote,
+      });
+      replaceAlert(updated);
+      setStatusMsg("Root cause record saved.");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Unable to save root cause.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleResolve(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!selectedAlert) return;
+    setBusyAction("resolve");
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const updated = await resolveCustomerAlert(selectedAlert.id, resolutionReason);
+      replaceAlert(updated);
+      setStatusMsg("Alert resolved and AuditEvent recorded.");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Resolution failed.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleExportCsv(): Promise<void> {
+    setBusyAction("export");
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const res = await exportCustomerAlertsCsv();
+      if (res.mode === "SYNC" && res.csvContent) {
+        const blob = new Blob([res.csvContent], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = res.filename ?? "nuweraa-alerts.csv";
+        link.click();
+        URL.revokeObjectURL(url);
+        setStatusMsg(`Exported ${res.rowCount} scoped alert(s) to CSV (15m link expiry).`);
+      } else {
+        setStatusMsg(`Large export queued (${res.rowCount} rows, job ${res.jobId}).`);
+      }
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Export failed.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleMarkRead(notificationId: string): Promise<void> {
+    try {
+      const res = await markCustomerNotificationRead(notificationId);
+      setNotifications((prev) =>
+        prev.map((n) => (n.id === res.id ? { ...n, readAt: res.readAt } : n)),
+      );
+    } catch {
+      // Ignore transient read mark failure
+    }
+  }
+
+  const followUpCompleted =
+    !selectedAlert?.followUpRequired ||
+    selectedAlert.followUp?.status === "COMPLETED";
+
+  return (
+    <div className="content-stack" data-testid="alerts-workspace">
+      <section className="surface">
+        <div className="surface-toolbar">
+          <div className="toolbar-title-group">
+            <span className="section-icon-box">
+              <Icon name="alerts" />
+            </span>
+            <div>
+              <h2>Alerts, Follow-Up &amp; Governed Exports</h2>
+              <p>
+                Database-backed alert lifecycle (<code>OPEN → ACKNOWLEDGED → RESOLVED</code>)
+                scoped to your server-resolved role (<code>{actor.role}</code>).
+              </p>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => void loadWorkspace()}
+              disabled={loading || busyAction !== null}
+              data-testid="refresh-alerts-btn"
+            >
+              Refresh
+            </button>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => void handleExportCsv()}
+              disabled={!canExport || busyAction !== null}
+              data-testid="export-alerts-csv-btn"
+            >
+              {busyAction === "export" ? "Exporting…" : "Export CSV"}
+            </button>
+          </div>
+        </div>
+
+        {errorMsg && (
+          <div className="error-banner" role="alert" data-testid="alerts-error-banner">
+            {errorMsg}
+          </div>
+        )}
+        {statusMsg && (
+          <div className="ergonomics-notice" role="status" data-testid="alerts-status-banner">
+            <Icon name="check" />
+            <span>{statusMsg}</span>
+          </div>
+        )}
+
+        {notifications.length > 0 && (
+          <div className="scope-preview-row" data-testid="alert-notifications-strip">
+            <div style={{ width: "100%" }}>
+              <span className="detail-label">
+                In-App Notifications ({notifications.filter((n) => !n.readAt).length} unread)
+              </span>
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem", marginTop: "0.4rem" }}>
+                {notifications.slice(0, 3).map((notif) => (
+                  <div
+                    key={notif.id}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      gap: "0.75rem",
+                    }}
+                  >
+                    <span>
+                      <strong>{notif.title}</strong> — {notif.bodySummary ?? notif.notificationType}{" "}
+                      <small>({formatUtc(notif.createdAt)})</small>
+                    </span>
+                    {!notif.readAt && (
+                      <button
+                        type="button"
+                        className="secondary-button"
+                        onClick={() => void handleMarkRead(notif.id)}
+                      >
+                        Mark read
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {loading ? (
+        <section className="surface">
+          <p>Loading scoped alerts…</p>
+        </section>
+      ) : alerts.length === 0 ? (
+        <section className="surface" data-testid="alerts-empty-state">
+          <p>
+            No alerts are currently in your authorized scope. Alerts are created automatically when a
+            KPI evaluation records a <code>KPIBreach</code>.
+          </p>
+        </section>
+      ) : (
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "minmax(260px, 1fr) minmax(360px, 2fr)",
+            gap: "1rem",
+            alignItems: "start",
+          }}
+        >
+          <section className="surface" aria-label="Alert inbox">
+            <div className="surface-toolbar">
+              <h3>Alert Inbox ({totalAlerts})</h3>
+            </div>
+            <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem", flexWrap: "wrap" }}>
+              <select
+                aria-label="Filter by state"
+                value={stateFilter}
+                onChange={(e) => {
+                  setStateFilter(e.target.value);
+                  setPage(1);
+                }}
+                data-testid="filter-alert-state"
+              >
+                <option value="">All States</option>
+                <option value="OPEN">OPEN</option>
+                <option value="ACKNOWLEDGED">ACKNOWLEDGED</option>
+                <option value="RESOLVED">RESOLVED</option>
+              </select>
+              <select
+                aria-label="Filter by breach type"
+                value={breachFilter}
+                onChange={(e) => {
+                  setBreachFilter(e.target.value);
+                  setPage(1);
+                }}
+                data-testid="filter-alert-breach"
+              >
+                <option value="">All Severities</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="WARNING">WARNING</option>
+              </select>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+              {alerts.map((item) => {
+                const isSelected = selectedAlert?.id === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSelectedId(item.id)}
+                    data-testid={`alert-row-${item.id}`}
+                    className="module-directory-card"
+                    style={{
+                      textAlign: "left",
+                      borderColor: isSelected ? "var(--accent, #2563eb)" : undefined,
+                    }}
+                  >
+                    <div className="module-card-head">
+                      <span className={`status-pill ${stateTone(item.lifecycleState)}`}>
+                        {item.lifecycleState}
+                      </span>
+                      <small>L{item.escalationLevel}</small>
+                    </div>
+                    <strong>
+                      {item.breach?.type ?? "BREACH"} · {item.assignment.targetType}
+                    </strong>
+                    <small>
+                      Follow-up: {item.followUp?.status ?? "NOT_STARTED"} ·{" "}
+                      {formatUtc(item.createdAt)}
+                    </small>
+                  </button>
+                );
+              })}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: "0.75rem",
+              }}
+              data-testid="alerts-pagination"
+            >
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Prev
+              </button>
+              <small>
+                Page {page} of {Math.max(1, Math.ceil(totalAlerts / pageSize))}
+              </small>
+              <button
+                type="button"
+                className="secondary-button"
+                disabled={page * pageSize >= totalAlerts || loading}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </button>
+            </div>
+          </section>
+
+          {selectedAlert && (
+            <section className="surface" data-testid="alert-detail-panel">
+              <div className="surface-toolbar">
+                <div>
+                  <h3>Alert Detail</h3>
+                  <small>
+                    ID: <code>{selectedAlert.id}</code>
+                  </small>
+                </div>
+                <span className={`status-pill ${stateTone(selectedAlert.lifecycleState)}`}>
+                  {selectedAlert.lifecycleState}
+                </span>
+              </div>
+
+              <div className="actor-detail-grid">
+                <article className="detail-tile">
+                  <span className="detail-label">Breach Detection</span>
+                  <strong>{selectedAlert.breach?.type ?? "KPI_BREACH"}</strong>
+                  <small>Detected: {formatUtc(selectedAlert.breach?.detectedAt)}</small>
+                </article>
+                <article className="detail-tile">
+                  <span className="detail-label">Escalation Level</span>
+                  <strong>Level {selectedAlert.escalationLevel}</strong>
+                  <small>Created: {formatUtc(selectedAlert.createdAt)}</small>
+                </article>
+                <article className="detail-tile">
+                  <span className="detail-label">Acknowledged</span>
+                  <strong>{selectedAlert.acknowledgedAt ? "Yes" : "Pending"}</strong>
+                  <small>{formatUtc(selectedAlert.acknowledgedAt)}</small>
+                </article>
+                <article className="detail-tile">
+                  <span className="detail-label">Resolved</span>
+                  <strong>{selectedAlert.resolvedAt ? "Yes" : "Pending"}</strong>
+                  <small>{formatUtc(selectedAlert.resolvedAt)}</small>
+                </article>
+              </div>
+
+              {selectedAlert.lifecycleState === "OPEN" && (
+                <div style={{ marginTop: "1rem" }}>
+                  <button
+                    type="button"
+                    className="primary-button"
+                    onClick={() => void handleAcknowledge()}
+                    disabled={!canUpdate || busyAction !== null}
+                    data-testid="acknowledge-alert-btn"
+                  >
+                    {busyAction === "acknowledge" ? "Acknowledging…" : "Acknowledge Alert"}
+                  </button>
+                </div>
+              )}
+
+              {selectedAlert.lifecycleState !== "RESOLVED" && (
+                <>
+                  <form
+                    onSubmit={(e) => void handleSaveFollowUp(e)}
+                    style={{ marginTop: "1.25rem", display: "grid", gap: "0.5rem" }}
+                    data-testid="follow-up-form"
+                  >
+                    <h4>Mandatory Follow-Up</h4>
+                    <label>
+                      Status
+                      <select
+                        value={followUpStatus}
+                        onChange={(e) => setFollowUpStatus(e.target.value as FollowUpStatus)}
+                        disabled={!canUpdate || busyAction !== null}
+                        data-testid="follow-up-status-select"
+                      >
+                        <option value="NOT_STARTED">NOT_STARTED</option>
+                        <option value="IN_PROGRESS">IN_PROGRESS</option>
+                        <option value="BLOCKED">BLOCKED</option>
+                        <option value="COMPLETED">COMPLETED</option>
+                      </select>
+                    </label>
+                    <label>
+                      Follow-up Summary
+                      <input
+                        type="text"
+                        value={followUpSummary}
+                        onChange={(e) => setFollowUpSummary(e.target.value)}
+                        placeholder="Action taken to address the KPI breach"
+                        disabled={!canUpdate || busyAction !== null}
+                        data-testid="follow-up-summary-input"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      className="secondary-button"
+                      disabled={!canUpdate || busyAction !== null}
+                      data-testid="save-follow-up-btn"
+                    >
+                      {busyAction === "followUp" ? "Saving…" : "Save Follow-Up"}
+                    </button>
+                  </form>
+
+                  <form
+                    onSubmit={(e) => void handleSaveRootCause(e)}
+                    style={{ marginTop: "1.25rem", display: "grid", gap: "0.5rem" }}
+                    data-testid="root-cause-form"
+                  >
+                    <h4>Root Cause</h4>
+                    <label>
+                      Category
+                      <select
+                        value={rootCauseCategory}
+                        onChange={(e) => setRootCauseCategory(e.target.value)}
+                        disabled={!canUpdate || busyAction !== null}
+                        data-testid="root-cause-category-select"
+                      >
+                        {categories.map((cat) => (
+                          <option key={cat.name} value={cat.name}>
+                            {cat.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Root Cause Note
+                      <input
+                        type="text"
+                        value={rootCauseNote}
+                        onChange={(e) => setRootCauseNote(e.target.value)}
+                        placeholder="Explain why the KPI breached target"
+                        disabled={!canUpdate || busyAction !== null}
+                        data-testid="root-cause-note-input"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      className="secondary-button"
+                      disabled={!canUpdate || busyAction !== null}
+                      data-testid="save-root-cause-btn"
+                    >
+                      {busyAction === "rootCause" ? "Saving…" : "Save Root Cause"}
+                    </button>
+                  </form>
+
+                  <form
+                    onSubmit={(e) => void handleResolve(e)}
+                    style={{ marginTop: "1.25rem", display: "grid", gap: "0.5rem" }}
+                    data-testid="resolve-alert-form"
+                  >
+                    <h4>Resolve Alert</h4>
+                    {!followUpCompleted && (
+                      <small data-testid="follow-up-required-hint">
+                        A <code>COMPLETED</code> follow-up record is required before resolution.
+                      </small>
+                    )}
+                    <label>
+                      Resolution Reason
+                      <input
+                        type="text"
+                        value={resolutionReason}
+                        onChange={(e) => setResolutionReason(e.target.value)}
+                        placeholder="Document final resolution reason"
+                        disabled={
+                          !canResolve ||
+                          selectedAlert.lifecycleState !== "ACKNOWLEDGED" ||
+                          !followUpCompleted ||
+                          busyAction !== null
+                        }
+                        data-testid="resolution-reason-input"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      className="primary-button"
+                      disabled={
+                        !canResolve ||
+                        selectedAlert.lifecycleState !== "ACKNOWLEDGED" ||
+                        !followUpCompleted ||
+                        busyAction !== null
+                      }
+                      data-testid="resolve-alert-btn"
+                    >
+                      {busyAction === "resolve" ? "Resolving…" : "Resolve Alert"}
+                    </button>
+                  </form>
+                </>
+              )}
+
+              {selectedAlert.lifecycleState === "RESOLVED" && (
+                <div className="ergonomics-notice" style={{ marginTop: "1rem" }}>
+                  <Icon name="check" />
+                  <span>
+                    Resolved: <strong>{selectedAlert.resolutionReason}</strong>
+                  </span>
+                </div>
+              )}
+
+              <div style={{ marginTop: "1.5rem" }} data-testid="alert-audit-trail">
+                <h4>Append-Only Audit Trail ({auditEvents.length})</h4>
+                {auditEvents.length === 0 ? (
+                  <small>No audit events recorded for this alert yet.</small>
+                ) : (
+                  <ul style={{ paddingLeft: "1.1rem", marginTop: "0.5rem" }}>
+                    {auditEvents.map((ev) => (
+                      <li key={ev.id} style={{ marginBottom: "0.35rem" }}>
+                        <code>{ev.action}</code> ({ev.outcome}) · {ev.actorDomain} ·{" "}
+                        <small>{formatUtc(ev.occurredAt)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            </section>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
