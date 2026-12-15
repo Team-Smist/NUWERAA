@@ -64,10 +64,13 @@ export function OrganizationGovernancePanel({
   } | null>(null);
 
   const loadSeqRef = useRef(0);
+  const loadedOrgIdRef = useRef<string | null>(null);
 
   const loadHierarchy = useCallback(async () => {
     const seq = ++loadSeqRef.current;
+    const expectedOrgId = actor.organizationId;
     if (suspended) {
+      loadedOrgIdRef.current = null;
       setState({
         loading: false,
         organization: null,
@@ -89,6 +92,25 @@ export function OrganizationGovernancePanel({
     try {
       const ctx = await getCustomerOrganizationContext();
       if (seq !== loadSeqRef.current) return;
+      if (ctx.organization.id !== expectedOrgId) {
+        loadedOrgIdRef.current = null;
+        setOuName("");
+        setTeamName("");
+        setParentUnitId("");
+        setTeamUnitId("");
+        setState({
+          loading: false,
+          organization: null,
+          units: [],
+          teams: [],
+          error:
+            "Active session organization changed while loading. Refresh your session before making governance changes.",
+          apiPendingMerge: false,
+          suspendedRestricted: false,
+        });
+        return;
+      }
+      loadedOrgIdRef.current = ctx.organization.id;
       const validUnitIds = new Set(ctx.organizationUnits.map((u) => u.id));
       setState({
         loading: false,
@@ -105,6 +127,7 @@ export function OrganizationGovernancePanel({
       );
     } catch (err) {
       if (seq !== loadSeqRef.current) return;
+      loadedOrgIdRef.current = null;
       const isNotFound = err instanceof ApiRequestError && err.status === 404;
       const isSuspendedError =
         err instanceof ApiRequestError && err.code === "TENANT_SUSPENDED_READ_ONLY";
@@ -122,9 +145,15 @@ export function OrganizationGovernancePanel({
         suspendedRestricted: isSuspendedError,
       });
     }
-  }, [suspended]);
+  }, [actor.organizationId, suspended]);
 
   useEffect(() => {
+    setOuName("");
+    setTeamName("");
+    setParentUnitId("");
+    setTeamUnitId("");
+    setMutationFeedback(null);
+    loadedOrgIdRef.current = null;
     void loadHierarchy();
   }, [loadHierarchy]);
 
@@ -133,6 +162,20 @@ export function OrganizationGovernancePanel({
     const trimmed = ouName.trim();
     if (!trimmed) {
       setMutationFeedback({ kind: "error", message: "Organization unit name is required." });
+      return;
+    }
+    if (
+      !state.organization ||
+      state.organization.id !== actor.organizationId ||
+      loadedOrgIdRef.current !== actor.organizationId
+    ) {
+      setOuName("");
+      setParentUnitId("");
+      setMutationFeedback({
+        kind: "error",
+        message: "Organization context changed. Reloaded hierarchy; please review and retry.",
+      });
+      void loadHierarchy();
       return;
     }
     setOuSubmitting(true);
@@ -150,9 +193,12 @@ export function OrganizationGovernancePanel({
       });
       await loadHierarchy();
     } catch (err) {
+      const isApiRejection = err instanceof ApiRequestError;
       setMutationFeedback({
         kind: "error",
-        message: err instanceof Error ? err.message : "Failed to create organization unit.",
+        message: isApiRejection
+          ? err.message
+          : "Request could not be confirmed — refresh the hierarchy to verify before retrying.",
       });
     } finally {
       setOuSubmitting(false);
@@ -173,6 +219,20 @@ export function OrganizationGovernancePanel({
       });
       return;
     }
+    if (
+      !state.organization ||
+      state.organization.id !== actor.organizationId ||
+      loadedOrgIdRef.current !== actor.organizationId
+    ) {
+      setTeamName("");
+      setTeamUnitId("");
+      setMutationFeedback({
+        kind: "error",
+        message: "Organization context changed. Reloaded hierarchy; please review and retry.",
+      });
+      void loadHierarchy();
+      return;
+    }
     setTeamSubmitting(true);
     setMutationFeedback(null);
     try {
@@ -187,9 +247,12 @@ export function OrganizationGovernancePanel({
       });
       await loadHierarchy();
     } catch (err) {
+      const isApiRejection = err instanceof ApiRequestError;
       setMutationFeedback({
         kind: "error",
-        message: err instanceof Error ? err.message : "Failed to create team.",
+        message: isApiRejection
+          ? err.message
+          : "Request could not be confirmed — refresh the hierarchy to verify before retrying.",
       });
     } finally {
       setTeamSubmitting(false);
@@ -214,14 +277,19 @@ export function OrganizationGovernancePanel({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => void loadHierarchy()}
-            disabled={state.loading || ouSubmitting || teamSubmitting || suspended}
-          >
-            {state.loading ? "Refreshing..." : "Refresh"}
-          </button>
+          <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+            <span className="status-pill tone-neutral" data-testid="org-preview-status-pill">
+              Preview · Pending Gate Acceptance
+            </span>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => void loadHierarchy()}
+              disabled={state.loading || ouSubmitting || teamSubmitting || suspended}
+            >
+              {state.loading ? "Refreshing..." : "Refresh"}
+            </button>
+          </div>
         </div>
 
         {state.suspendedRestricted && (
