@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: ed0138fa63d070b5f24c31f6c055362bf681507f394ecbcdcd29d551d0caf172 -->
-<!-- generated-at: 2026-12-15T17:27:05.618Z -->
+<!-- data-fingerprint: 55b7afbfacea4861e82f392419bd3d40690a343b3454a6cb533d21e66e58b49d -->
+<!-- generated-at: 2026-12-15T17:27:35.738Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-15T17:27:05.618Z
+- **Generated at:** 2026-12-15T17:27:35.738Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -42,8 +42,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | No | 2026-12-15 17:27:24 UTC | [5868654dc769](https://github.com/Team-Smist/NUWERAA/commit/5868654dc76972548bccdaa5bf864ab7d5614aec) |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-15 17:26:48 UTC | [61eccc88a378](https://github.com/Team-Smist/NUWERAA/commit/61eccc88a378de73a51682e01b8b4bf55a3ef503) |
-| [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | No | 2026-12-15 17:26:22 UTC | [5868654dc769](https://github.com/Team-Smist/NUWERAA/commit/5868654dc76972548bccdaa5bf864ab7d5614aec) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-15 17:12:28 UTC | [f9e969227720](https://github.com/Team-Smist/NUWERAA/commit/f9e969227720a2703eb626ad23ff4fed6783af6c) |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-15 17:04:12 UTC | [aab1d14277ba](https://github.com/Team-Smist/NUWERAA/commit/aab1d14277bace55338b22e861a5c42ab60782de) |
 | [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-15 17:00:32 UTC | [1c5c0110d7f9](https://github.com/Team-Smist/NUWERAA/commit/1c5c0110d7f962834e5a3c83a6298b442cb98f0b) |
