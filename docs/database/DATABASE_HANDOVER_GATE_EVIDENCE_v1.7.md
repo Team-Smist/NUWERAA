@@ -151,3 +151,21 @@ No difference detected.
 waiting for server to shut down.... done
 server stopped
 ```
+
+---
+
+## 6. Post-Phase A1 Updates & Live Handover Status (`2026-12-15`)
+
+- **Base `main` SHA:** `c3ebb282f35f5448ce25aa6d1a95627311715c56` (`81` models, `29` enums, `181` `onDelete: Restrict`, `0` `Cascade`, `0` `SetNull`, `2` ordered forward-only migrations).
+- **Merged Ring-0 Remediation:** **PR #83** (`d84e206`, merged `2026-12-13`) — multi-agent attestation verification bound to immutable PR head (`--tree-ref`).
+- **Open Member 01 PRs (all `CODE COMPLETE`, attested 4/4 `APPROVE`, awaiting PR #84 to clear CI `validate`):**
+  - **PR #80** (`ae2ccb5`): `TenancyModule` foundation + DB concurrency test stabilization (`disposable-postgres-isolation`, `policy-and-static-checks`, `multi-agent-attestation-gate`, `CodeRabbit` all **SUCCESS**).
+  - **PR #81** (`697c6bb`): Shared `D-051` Retail & Supermarket disposable DB fixture hardened against `pg` URL override query params and checking active-session `current_database()` before writes; `node scripts/disposable-db-runner.mjs` passed **6 files / 8/8 tests (0 fail, 0 skip)** with zero Prisma schema drift on ephemeral PostgreSQL 18.7; `CodeRabbit` **SUCCESS**.
+  - **PR #82** (`961596c`): Customer Super Admin `OrganizationGovernancePanel` hardened with cross-tab/org-switch binding guards and preview status pill.
+  - **PR #88** (`9520b72`): Customer Super Admin `CustomerInvitationsPanel` wired directly to Member 02's live `POST /api/v1/auth/customer/invitations` endpoint (`disposable-postgres-isolation`, `policy-and-static-checks`, `multi-agent-attestation-gate` **SUCCESS**).
+- **Superseded PRs Closed:** `#69`, `#74`, `#51` (closed with documented rationale; zero duplicate diffs retained).
+- **Remaining Gate Closure Steps:**
+  1. Unblock and merge **PR #84** (Member 02 + Sponsor Ring-0 authorization for `.github/workflows/ci.yml` + `PR-84.json`).
+  2. Re-run CI and merge **PR #80 → PR #81 → PR #82 → PR #88**.
+  3. Obtain authorized reviewer sign-off to promote Phase 2 (`database-foundation`) in `docs/project-control/RELEASE_GATE_EVIDENCE.json`.
+  4. Preserved `nuweraa` database remains completely untouched.
