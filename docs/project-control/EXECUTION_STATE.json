@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-13T07:07:00+05:30",
+  "active_branch": "ring0/attestation-pr-head-tree",
+  "base_origin_main_sha": "4a366a1d7f29a6bdcf6b2691ee0df4b3903e978d",
+  "source_code_main_sha": "128e764b44e3ccfa142475949cddd285bafd8fd8",
+  "target_mvp_date": "2027-01-02",
+  "current_phase": "PHASE_A_FOUNDATIONS",
+  "sponsor_approvals_recorded": [
+    {
+      "approved_at": "2026-12-08T01:52:13+05:30",
+      "artifact": "NUWERAA_Autonomous_Activation_Audit_and_Execution_Plan.md",
+      "decisions": [
+        "DB-CR-01..03 schema uniqueness and CustomerInvitation nullable invitedByUserId for DEMO_04 initial Super Admin onboarding",
+        "SEC-MAIN-03 ck_audit_event_actor_domain fix for tenant-scoped non-user SYSTEM events per v1.6.1 matrix",
+        "Disposable PostgreSQL replay and test execution strictly against nuweraa_migration_test (preserving nuweraa intact)",
+        "Member 02 post-Auth-Gate scope protection prioritizing golden CSV + D-051 Retail & Supermarket pipeline first"
+      ]
+    },
+    {
+      "approved_at": "2026-12-13T01:36:16+05:30",
+      "artifact": "Team Leader Standing Authorization (Member 01 Autonomous Execution & Ring-0 Remediation)",
+      "decisions": [
+        "Authorized Member 01 autonomous implementation, testing, disposable-DB verification, and PR execution within Member 01 ownership",
+        "Authorized minimal [RING0-BOOTSTRAP] remediation in .github/workflows/policy-gate.yml, .github/workflows/project-status.yml, and scripts/verify-pr-policy.mjs to verify attestations against immutable PR head (--tree-ref) and stop pull_request_target main refresh races"
+      ]
+    }
+  ],
+  "handover_gates": {
+    "database_handover_gate": {
+      "owner": "Member 01 (agent-07-database-prisma-architect)",
+      "status": "IN_PROGRESS",
+      "target_date": "2026-12-13"
+    },
+    "authentication_handover_gate": {
+      "owner": "Member 02 (agent-08-identity-access-security)",
+      "status": "PENDING_CONTRACTS_AND_DB_DELEGATES",
+      "target_date": "2026-12-13"
+    }
+  },
+  "active_workstreams": [
+    {
+      "id": "PA-CONTRACTS",
+      "owner": "Team Lead / Member 01-05 (agent-03-technical-integration-lead)",
+      "status": "IN_PROGRESS",
+      "owned_paths": [
+        "packages/shared/src/**",
+        "tests/shared-contracts.test.mjs",
+        "docs/api/SHARED_AUTH_CONTRACTS_v1.7.md",
+        "docs/architecture/ENGINEERING_OPERATING_MODEL_DATABASE_FIRST_FIVE_INTERFACES.md",
+        "docs/architecture/README.md"
+      ],
+      "reconciles_prs_issues": ["#74", "#45", "#40 (shared pure logic)", "#37 (shared pure logic)"]
+    },
+    {
+      "id": "PA1-DATABASE-GATE",
+      "owner": "Member 01 (agent-07-database-prisma-architect)",
+      "status": "IN_PROGRESS",
+      "owned_paths": [
+        "prisma/**",
+        "apps/api/src/prisma/**",
+        "tests/database/**",
+        "scripts/run-disposable-db-tests.mjs",
+        "docs/database/DATABASE_HANDOVER_GATE_EVIDENCE_v1.7.md"
+      ],
+      "reconciles_prs_issues": ["#25", "#69", "#48", "#71 (PrismaService portion)"]
+    }
+  ],
+  "open_blockers": [
+    {
+      "id": "BLK-GH-CLI-AUTH",
+      "owner": "Sponsor / Host Environment",
+      "impact": "gh CLI cannot create GitHub PRs or post comments on Issue #45 until authenticated; git SSH fetch/branching works locally.",
+      "next_action": "Run `gh auth login` once on host terminal when ready to push/open PRs.",
+      "status": "OPEN_NON_BLOCKING_FOR_LOCAL_IMPLEMENTATION"
+    }
+  ],
+  "demos": {
+    "DEMO_01": "IN_PROGRESS",
+    "DEMO_02": "IN_PROGRESS",
+    "DEMO_03": "IN_PROGRESS",
+    "DEMO_04": "NOT_STARTED",
+    "DEMO_05": "NOT_STARTED",
+    "DEMO_06": "BLOCKED_ON_PHASE_A_GATES",
+    "DEMO_07": "IN_PROGRESS",
+    "DEMO_08": "IN_PROGRESS",
+    "DEMO_09": "IN_PROGRESS",
+    "DEMO_10": "NOT_STARTED",
+    "DEMO_11": "IN_PROGRESS",
+    "DEMO_12": "NOT_STARTED",
+    "DEMO_13": "NOT_STARTED",
+    "DEMO_14": "IN_PROGRESS",
+    "DEMO_15": "BLOCKED_ON_UPSTREAM_DEMOS"
+  }
+}

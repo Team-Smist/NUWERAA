@@ -4,54 +4,36 @@ on:
   pull_request:
   push:
     branches: [main]
-    # Generated status commits must not create a CI → status → CI loop.
+    # Ignore only the 4 generated status markdown files so gate/attestation changes are always verified.
     paths-ignore:
-      - 'docs/project-control/**'
+      - 'docs/project-control/CURRENT_PROJECT_STATE.md'
+      - 'docs/project-control/MEMBER_PROGRESS.md'
+      - 'docs/project-control/MILESTONE_STATUS.md'
+      - 'docs/project-control/STATUS_UPDATE_RULES.md'
 
 permissions:
   contents: read
 
 jobs:
-  validate:
+  policy-and-static-checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # actions/checkout main snapshot reviewed 2026-11-19
-      - uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388 # actions/setup-node main snapshot reviewed 2026-11-19
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388
         with:
           node-version: 24
-          cache: npm
           package-manager-cache: false
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Validate Prisma schema
-        run: npm run db:validate
-      - name: Typecheck workspaces
-        run: npm run typecheck
-      - name: Build workspaces
-        run: npm run build
-      - name: Run tests
-        run: npm test
+      - name: Verify migration & schema policy (D-053 / D-054)
+        run: node scripts/verify-migration-policy.mjs
+      - name: Verify monotonic security policy (D-055)
+        run: node scripts/verify-security-policy.mjs
+      - name: Verify release-gate ledger schema (D-056)
+        run: node scripts/verify-handover-gate.mjs
 
-  postgres-smoke:
-    name: PostgreSQL connection and transaction smoke test
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_DB: nuweraa_ci_test
-          POSTGRES_USER: postgres
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U postgres -d nuweraa_ci_test"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    env:
-      NUWERAA_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/nuweraa_ci_test
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
       - uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388
@@ -61,5 +43,48 @@ jobs:
           package-manager-cache: false
       - name: Install locked dependencies
         run: npm ci
-      - name: Verify disposable PostgreSQL connectivity and transaction rollback
-        run: node --test tests/database/postgres-connectivity.test.mjs
+      - name: Validate Prisma schema
+        run: npm run db:validate
+      - name: Generate Prisma client
+        run: npm run db:generate
+      - name: Typecheck workspaces
+        run: npm run typecheck
+      - name: Build workspaces
+        run: npm run build
+      - name: Run unit & contract tests
+        run: npm test
+
+  disposable-postgres-isolation:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: nuweraa_ci_disposable_password
+          POSTGRES_DB: nuweraa_migration_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:nuweraa_ci_disposable_password@127.0.0.1:5432/nuweraa_migration_test
+      NUWERAA_TEST_DATABASE_URL: postgresql://postgres:nuweraa_ci_disposable_password@127.0.0.1:5432/nuweraa_migration_test
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+      - uses: actions/setup-node@66f83c8206e0997178c8fd7bf1da9efccf5dd388
+        with:
+          node-version: 24
+          cache: npm
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Generate Prisma client
+        run: npm run db:generate
+      - name: Replay forward-only migrations on disposable PostgreSQL 18
+        run: npx prisma migrate deploy --config prisma7.config.ts
+      - name: Run disposable database invariant, 2-tenant & concurrency tests
+        run: node --test tests/database/*.test.mjs

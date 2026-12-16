@@ -1,62 +1,29 @@
-# Database invariant review package
+# Database Invariant Fragments (`001`–`003`)
 
-## Scope
+## Canonical Migration Integration (`D-053` & `D-054`)
 
-This package contains row-local PostgreSQL CHECK constraints selected from the approved
-NUWERAA ownership/integrity decisions. It is a review fragment, not a migration and not
-approved for execution until the generated canonical schema DDL has been replayed on a
-disposable PostgreSQL database and the cross-table trigger set is reviewed.
+These three reviewed SQL invariant fragments are appended into the single ordered initial Prisma migration (`prisma/migrations/202612080001_init/migration.sql`) and replayed/verified exclusively against a disposable PostgreSQL database (`nuweraa_migration_test` via `node scripts/disposable-db-runner.mjs`).
 
-## Included row-local rules
+1. **`001_row_local_checks.sql`** — 16 row-local `CHECK` constraints:
+   - Single-scope / parent / recipient / author / route XOR checks (`DataSourceAccessGrant`, `Comment`, `Evidence`, `Notification`, `SupportTicketMessage`, `AlertEscalation`);
+   - `CustomerInvitation` inviter XOR (`ck_customer_invitation_inviter_xor`: `invitedByUserId` XOR `invitedByPlatformOperatorId`, restricting `invitedByPlatformOperatorId` to `intendedRole = 'SUPER_ADMIN'` for `DEMO_04`);
+   - `RecoveryCase` target identity XOR (`ck_recovery_case_target_xor`: `targetUserId` XOR `targetPlatformOperatorId`);
+   - `KPIAssignment` discriminator target shape (`ck_kpi_assignment_target_shape`);
+   - `PlatformRoleAssignmentScope` scope-to-tenant shape (`ck_platform_role_scope_tenant_shape`);
+   - Distinct role assignments and valid temporal intervals (`AdminCoverageAssignment`, `PaymentGracePeriod`, `KPIObservation`, `KPIStatus`);
+   - `AuditEvent` actor-domain shape (`ck_audit_event_actor_domain`, including `SEC-MAIN-03` allowing global `SYSTEM`, tenant-scoped non-user `SYSTEM`, and tenant-scoped user-initiated `SYSTEM`).
 
-- exactly-one scope / parent / recipient / author / route shapes;
-- KPI target discriminator shape;
-- platform scope type/tenant shape;
-- Admin coverage distinct assignments and valid time interval;
-- payment grace period and KPI observation/status period ordering;
-- AuditEvent actor-domain shape, preserving SYSTEM's optional initiating customer User.
+2. **`002_audit_event_integrity.sql`** — `AuditEvent` cross-row scope & immutability triggers (`v1.6.1` + PR `#69`):
+   - `trg_audit_event_validate_scope` (`FOR UPDATE` serialized lock ordering: `Organization` then optional `User`; permits global `NULL`/`NULL` `PLATFORM` and `SYSTEM` events);
+   - `trg_audit_event_protect_organization_tenant` and `trg_audit_event_protect_user_organization` (blocks parent ownership reassignment that would invalidate historical `AuditEvent` rows);
+   - `trg_audit_event_append_only_row` and `trg_audit_event_append_only_truncate` (blocks `UPDATE`, `DELETE`, and `TRUNCATE` with SQLSTATE `55000`).
 
-## Explicit exclusions
-
-- No generic trigger framework, RLS, new tenant columns or Prisma schema changes.
-- No unproven temporal partial unique indexes.
-- No simplistic AuditEvent rule that forces SYSTEM.actorUserId to NULL.
-- Cross-table ownership consistency is not encoded as CHECK. It requires named table-specific
-  constraint triggers where approved, plus server-derived transactional service validation.
-- The fragment must be integrated into the single ordered Prisma migration stream only after
-  generated DDL inspection. Do not execute this file directly against an existing database.
-
-## Integration test
-
-Run the database test only against a disposable database whose name ends in `_test` or
-contains `disposable` / `migration_test`:
-
-```powershell
-$env:NUWERAA_TEST_DATABASE_URL = "postgresql://.../nuweraa_migration_test"
-node --test tests/database/row-invariant-checks.test.mjs
-```
-
-The test suite validates the URL and database-name allow-list before connecting, then verifies
-that all named constraints are installed. Behavioral positive/negative row fixtures and
-cross-table ownership/concurrency tests are separate required gates; this test alone does
-not establish complete database integrity.
-
-
-## AuditEvent-specific SQL implementation fragment
-
-`002_audit_event_integrity.sql` adds named AuditEvent-only triggers for:
-- Organization-to-Tenant consistency and optional initiating User-to-Organization consistency on AuditEvent insert/update;
-- preventing Organization.tenantId and User.organizationId reassignment when it would invalidate an existing AuditEvent;
-- rejecting AuditEvent UPDATE, DELETE and TRUNCATE.
-
-The actor-domain row CHECK remains in `001_row_local_checks.sql` and preserves the v1.6.1 SYSTEM initiating-user exception. Existing foreign keys remain responsible for actor/tenant/organization existence and delete restriction.
-
-**Important limitations:** This is an implementation fragment, not yet part of an ordered Prisma migration. It has not yet been replayed or behavior-tested in PostgreSQL. Trigger enforcement does not protect against the table owner/superuser disabling triggers. Before application use, establish a distinct least-privilege runtime role that does not own the schema/table and has no DDL/trigger privileges; the current local `nuweraa_app` role was previously observed to have elevated privileges and must not be assumed to be the runtime role. Backend actor/scope authorization remains mandatory.
-
-The catalog smoke test is:
-
-```powershell
-node --test tests/database/audit-event-integrity.test.mjs
-```
-
-Run only after applying this fragment to a disposable database. This checks trigger installation only; positive/negative actor fixtures, parent-reassignment, append-only mutation attempts, concurrent races, rollback and API authorization remain required.
+3. **`003_ownership_chain_integrity.sql`** — Narrow table-specific cross-parent ownership triggers (`NWR-OWN-DEC-002`):
+   - `trg_support_ticket_validate_creator_tenant` (`User.organizationId -> Organization.tenantId == SupportTicket.tenantId`);
+   - `trg_recovery_case_validate_tenant_bridge` (`targetUserId` and `approvedByCustomerSuperAdminUserId` tenant match with `SupportTicket.tenantId`);
+   - `trg_role_assignment_scope_validate_org` (`RoleAssignment.userId -> User.organizationId == OrganizationUnit.organizationId`);
+   - `trg_customer_invitation_scope_validate_org` (`CustomerInvitation.organizationId == OrganizationUnit.organizationId`);
+   - `trg_admin_coverage_assignment_validate_org` (absent & covering `RoleAssignment` user organizations match `organizationId`);
+   - `trg_team_leader_assignment_validate_org` (`Team.organizationId` matches `teamLeaderUserId` and optional `assignedByUserId`);
+   - `trg_team_membership_validate_org` (`Team.organizationId` matches `memberUserId` and optional `createdByUserId`);
+   - `trg_transfer_request_validate_org` (`destinationTeamId` organization matches `memberUserId`, `requesterUserId`, and optional `sourceTeamId` / `decidedByUserId`).

@@ -1,0 +1,170 @@
+{
+  "project": "NUWERAA",
+  "version": "v1.4",
+  "exportedAt": "2026-11-18T08:06:06.594Z",
+  "answers": {
+    "1": {
+      "question": "Master ERD – 37 entities",
+      "choice": "",
+      "details": "අපිට control layer එකටත් එක්කම master ER diagram එකක් අලුතින් හදන්න වෙනව."
+    },
+    "2": {
+      "question": "Existing schema.prisma (46 models)",
+      "choice": "Old draft – do not use as baseline",
+      "details": "අලුත් එකක් හදන්න ඕනෙ.ඒක system එක develop කරන් යද්දි හදන එකද හොඳ, නැත්තම් දැන්ම හදන් යන එකද කියලත් දැනගන්න ඕඔනෙ"
+    },
+    "3": {
+      "question": "UML source of truth",
+      "choice": "Yes – v1.4 Blueprint Pack is authoritative",
+      "details": "update කරන්න ඕනෙ දේවල් තියෙනවද කියල බලන්න"
+    },
+    "4": {
+      "question": "Audited five-member work distribution",
+      "choice": "All five members approve as written",
+      "details": ""
+    },
+    "5": {
+      "question": "Supervisor / formal approval",
+      "choice": "Supervisor and team formally approved",
+      "details": ""
+    },
+    "6": {
+      "question": "Tenant ↔ Organization relationship",
+      "choice": "Approve: 1 Tenant : 1 Organization",
+      "details": ""
+    },
+    "7": {
+      "question": "Suspended tenant visibility",
+      "choice": "All previously authorized roles: read-only; mask sensitive fields; block mutations, exports, evidence, uploads and AI",
+      "details": ""
+    },
+    "8": {
+      "question": "Platform roles – scope and permissions",
+      "choice": "Need a detailed matrix recommendation",
+      "details": ""
+    },
+    "9": {
+      "question": "Tenant lifecycle transitions",
+      "choice": "Approve proposed lifecycle rules",
+      "details": "Suspended එකක් payment කරල active කරගන්න පුළුවන්.ඒත් deactivated එකක් ආයෙ active කරගන්න බැ.අලුතින්ම tanent එකක් හදාගෙන යන්න ඕනෙ"
+    },
+    "10": {
+      "question": "Retention schedule",
+      "choice": "Keep existing defaults; defer other durations pending policy/legal review",
+      "details": ""
+    },
+    "11": {
+      "question": "Permanent deletion approval",
+      "choice": "A – Platform Super Admin approval + retention checks + audit is sufficient",
+      "details": ""
+    },
+    "12": {
+      "question": "Account / MFA recovery",
+      "choice": "Approve proposed role-based verification; recovery action expires after 30 minutes",
+      "details": ""
+    },
+    "13": {
+      "question": "PayHere merchant readiness",
+      "choice": "Merchant + sandbox + USD recurring eligibility confirmed",
+      "details": ""
+    },
+    "14": {
+      "question": "Free trial policy",
+      "choice": "",
+      "details": "trail period එක දවස් 7 යි.එතනින් පස්සෙ auto payment එක වෙන්න ඕනෙ.ඒ කියන්නෙ trail version එක ගනිද්දිම bank detail ඔක්කොම අපි ගන්න ඕනෙ"
+    },
+    "15": {
+      "question": "Payment failure policy",
+      "choice": "Read-only access during grace; retry cadence configurable; refunds/chargebacks manual review",
+      "details": ""
+    },
+    "16": {
+      "question": "Plans, prices and usage limits",
+      "choice": "Need pricing/plan recommendation",
+      "details": ""
+    },
+    "17": {
+      "question": "MVP data-source connectors",
+      "selected": [
+        "CSV upload",
+        "Excel upload",
+        "PostgreSQL",
+        "MySQL",
+        "Microsoft SQL Server",
+        "REST API",
+        "Google Sheets"
+      ],
+      "details": ""
+    },
+    "18": {
+      "question": "Data ingestion frequency and volume",
+      "choice": "",
+      "details": "මට මේකට  options suggest කරන්න"
+    },
+    "19": {
+      "question": "Data-quality thresholds and ownership",
+      "choice": "Super Admin sets minimum policy; Admin configures within those bounds",
+      "details": ""
+    },
+    "20": {
+      "question": "Stale-data rule",
+      "choice": "Approve: source-specific configurable freshness threshold",
+      "details": ""
+    },
+    "21": {
+      "question": "KPI formula precision and periods",
+      "choice": "2 decimal places; daily/weekly/monthly periods; divide-by-zero is processing error",
+      "details": ""
+    },
+    "22": {
+      "question": "Canonical KPI target / threshold model",
+      "choice": "Use both absolute and percentage threshold modes",
+      "details": ""
+    },
+    "23": {
+      "question": "Basic anomaly detection method",
+      "choice": "Need method recommendation",
+      "details": ""
+    },
+    "24": {
+      "question": "AI provider and MVP capabilities",
+      "choice": "OpenAI; summaries, KPI explanations, possible causes and anomaly explanations",
+      "details": "AI-generated OrganizationUnit/Team hierarchy draft feature එක MVPට ඇතුළත් කරනවා."
+    },
+    "25": {
+      "question": "External services availability",
+      "choice": "Need integration/deployment recommendation",
+      "details": ""
+    },
+    "26": {
+      "question": "Frontend framework",
+      "choice": "Need framework recommendation",
+      "details": ""
+    },
+    "27": {
+      "question": "Developer environment readiness",
+      "choice": "All five developers have the required tools",
+      "details": ""
+    },
+    "28": {
+      "question": "Hosting and deployment",
+      "choice": "Local development first; choose hosting later",
+      "details": ""
+    },
+    "29": {
+      "question": "Expected MVP workload",
+      "choice": "Not estimated yet – use provisional small-pilot assumptions",
+      "details": ""
+    },
+    "30": {
+      "question": "Demo business domain and sample data",
+      "choice": "",
+      "details": "**NUWERAA – Demo Business Domains and Sample KPI Datasets**\n\n**1. Retail & Supermarket**\n- **Business Description:** A retail business that manages product sales, inventory, customer transactions, and store operations.\n- **Sample KPIs:** Total Sales Revenue, Daily Sales Growth, Inventory Turnover, Customer Conversion Rate, Average Transaction Value.\n- **Business Processes:** Sales Management, Inventory Management, Customer Management, Transaction Processing.\n- **Sample Data:** Sales transactions, product inventory, customer records, and daily sales reports.\n- **Data Sources:** POS Systems, Excel/CSV Files, Inventory Management Systems.\n\n**2. Manufacturing**\n- **Business Description:** A manufacturing organization that monitors production activities, machine performance, product quality, and operational efficiency.\n- **Sample KPIs:** Production Output, Defect Rate, Machine Utilization, Production Efficiency, Downtime Percentage.\n- **Business Processes:** Production Planning, Quality Control, Machine Maintenance, Resource Management.\n- **Sample Data:** Production records, machine logs, quality inspection reports, and maintenance records.\n- **Data Sources:** ERP Systems, Production Management Systems, Excel/CSV Files.\n\n**3. Healthcare**\n- **Business Description:** A healthcare organization that manages patient services, hospital resources, medical operations, and service quality.\n- **Sample KPIs:** Patient Satisfaction Rate, Bed Occupancy Rate, Average Waiting Time, Patient Recovery Rate, Staff Utilization.\n- **Business Processes:** Patient Management, Appointment Management, Hospital Resource Management, Healthcare Service Monitoring.\n- **Sample Data:** Patient appointment records, bed occupancy reports, waiting time records, and staff schedules.\n- **Data Sources:** Hospital Management Systems, Electronic Health Record Systems, Excel/CSV Files.\n\n**4. Banking & Finance**\n- **Business Description:** A financial institution that monitors banking transactions, loan operations, customer acquisition, and financial performance.\n- **Sample KPIs:** Loan Approval Rate, Non-Performing Loan Ratio, Transaction Volume, Revenue Growth, Customer Acquisition Rate.\n- **Business Processes:** Loan Management, Transaction Processing, Customer Management, Financial Performance Monitoring.\n- **Sample Data:** Loan application records, transaction histories, customer records, and financial reports.\n- **Data Sources:** Banking Systems, Financial Management Systems, Excel/CSV Files.\n\n**5. Logistics & Supply Chain**\n- **Business Description:** A logistics organization that manages transportation, warehouse operations, inventory movement, and order deliveries.\n- **Sample KPIs:** On-Time Delivery Rate, Order Fulfillment Rate, Delivery Cost, Inventory Accuracy, Average Delivery Time.\n- **Business Processes:** Order Management, Warehouse Management, Transportation Management, Delivery Tracking.\n- **Sample Data:** Delivery records, warehouse inventory, order details, and transportation logs.\n- **Data Sources:** Logistics Management Systems, Warehouse Management Systems, GPS/Tracking Data, Excel/CSV Files.\n\n**6. Hospitality & Tourism**\n- **Business Description:** A hospitality business that manages hotel reservations, room occupancy, guest services, and revenue performance.\n- **Sample KPIs:** Room Occupancy Rate, Average Daily Rate (ADR), Revenue per Available Room (RevPAR), Guest Satisfaction Rate, Booking Conversion Rate.\n- **Business Processes:** Reservation Management, Room Management, Guest Services, Revenue Management.\n- **Sample Data:** Hotel bookings, room availability records, guest feedback, and revenue reports.\n- **Data Sources:** Hotel Management Systems, Booking Systems, Customer Feedback Forms, Excel/CSV Files.\n\n**7. Education**\n- **Business Description:** An educational institution that monitors student performance, attendance, academic progress, and institutional operations.\n- **Sample KPIs:** Student Attendance Rate, Student Pass Rate, Student Retention Rate, Course Completion Rate, Lecturer Utilization.\n- **Business Processes:** Student Management, Attendance Management, Academic Performance Monitoring, Course Management.\n- **Sample Data:** Student attendance records, examination results, course enrolments, and lecturer schedules.\n- **Data Sources:** Student Information Systems, Learning Management Systems (LMS), Excel/CSV Files.\n\n**8. IT & Software Services**\n- **Business Description:** A software development organization that monitors project delivery, development productivity, software quality, and service reliability.\n- **Sample KPIs:** Project Completion Rate, Sprint Velocity, Bug Resolution Time, System Uptime, Customer Satisfaction Rate.\n- **Business Processes:** Project Management, Software Development, Bug Tracking, Service Monitoring, Customer Support.\n- **Sample Data:** Project progress records, sprint reports, bug tracking logs, system monitoring data, and customer feedback.\n- **Data Sources:** Project Management Tools, Issue Tracking Systems, Monitoring Platforms, Excel/CSV Files.\n\n**Common Demo Requirements for All Domains:**\n- Provide sample datasets in CSV or Excel format.\n- Include approximately 3–5 relevant KPIs per business domain.\n- Include sample records with dates, values, and relevant identifiers.\n- Include suitable KPI targets and thresholds for demonstration.\n- Include multiple data sources where possible to demonstrate data integration, raw data validation, semantic variable mapping, deterministic KPI calculation, data quality monitoring, alerts, and AI-generated KPI explanations."
+    },
+    "31": {
+      "question": "Tomorrow's development scope",
+      "choice": "Approve: freeze technical baseline today; start parallel feature development tomorrow; defer production-only external gates",
+      "details": "හෙට coding පටන්ගන්න පෙර අනිවාර්යයෙන් අවසන් විය යුතු සියල්ල අවසන් කරගන්න ඕනෙ"
+    }
+  }
+}

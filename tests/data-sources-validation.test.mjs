@@ -8,6 +8,7 @@ import {
   DATA_SOURCE_CONNECTOR_TYPES,
   DATA_SOURCE_LIFECYCLE_STATES,
   DATA_QUALITY_RULE_TYPES,
+  DEFAULT_DATA_QUALITY_POLICY,
   DEFAULT_CSV_CONFIG,
   DEFAULT_EXCEL_CONFIG,
   parseSimpleCsv,
@@ -385,7 +386,7 @@ test("D-046 thresholds allow tolerated observations while activation preserves p
   }));
   const rules = [
     { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "Completeness", severity: "ERROR", config: { requiredFields: ["required"], maxNullPercentage: 5 } },
-    { ruleId: "v", ruleType: "VALIDITY", ruleName: "Validity", severity: "ERROR", config: { fieldName: "valid", expectedType: "STRING" } },
+    { ruleId: "v", ruleType: "VALIDITY", ruleName: "Validity", severity: "ERROR", config: { fieldName: "valid", expectedType: "STRING", allowedValues: ["valid"] } },
     { ruleId: "d", ruleType: "DUPLICATE", ruleName: "Unique IDs", severity: "ERROR", config: { keyFields: ["id"], allowDuplicates: false } },
     { ruleId: "f", ruleType: "FRESHNESS", ruleName: "Freshness", severity: "ERROR", config: { timestampField: "ts", maxAgeHours: 24 } },
     { ruleId: "r", ruleType: "RANGE", ruleName: "Range", severity: "ERROR", config: { numericField: "amount", minValue: 0, maxValue: 10 } },

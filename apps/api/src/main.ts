@@ -1,7 +1,52 @@
-import "dotenv/config";
 import "reflect-metadata";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
 import { NestFactory } from "@nestjs/core";
+import { config } from "dotenv";
 import { AppModule } from "./app.module";
+
+function isMonorepoRoot(dir: string): boolean {
+  const packageJsonPath = resolve(dir, "package.json");
+  if (!existsSync(packageJsonPath)) {
+    return false;
+  }
+  try {
+    const pkg = JSON.parse(readFileSync(packageJsonPath, "utf8")) as {
+      name?: unknown;
+      workspaces?: unknown;
+    };
+    return pkg.name === "nuweraa" && Array.isArray(pkg.workspaces);
+  } catch {
+    return false;
+  }
+}
+
+function findMonorepoRoot(startDir: string): string | null {
+  let current = resolve(startDir);
+  while (true) {
+    if (isMonorepoRoot(current)) {
+      return current;
+    }
+    const parent = dirname(current);
+    if (parent === current) {
+      return null;
+    }
+    current = parent;
+  }
+}
+
+function loadMonorepoEnv(): void {
+  const root = findMonorepoRoot(process.cwd()) ?? findMonorepoRoot(__dirname);
+  if (!root) {
+    return;
+  }
+  const envPath = resolve(root, ".env");
+  if (existsSync(envPath)) {
+    config({ path: envPath });
+  }
+}
+
+loadMonorepoEnv();
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
