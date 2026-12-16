@@ -14,7 +14,7 @@ See the complete source-derived detail in [Audited Individual Full-Stack Work Di
 | 04 | Alerts, Root Cause, Follow-up, Reports & Audit |
 | 05 | Shared AI Adapter, Control Console & Operations |
 
-The Team Lead is also Member 01 and has implemented the initial Shared Development Foundation (PR #32) plus its Vite development fix (PR #33). Member 05 consumes that shared scaffold and owns AI adapter and Control Console/platform operational features; Member 05 must not create a competing API/frontend/shared workspace.
+**Role alignment (`2026-12-16`):** **Member 01**, the **Team Leader** (`Team Lead`), and the **Project Owner** are three distinct responsibilities held by the **same person** (see [Official Role Mapping](../governance/ROLE_MAPPING_MEMBER_01_TEAM_LEADER_PROJECT_OWNER.md)). That individual implemented the initial Shared Development Foundation (PR #32) plus its Vite development fix (PR #33), retains Member 01 engineering/database ownership, coordinates Members 01–05 as Team Leader, and holds project-level scope and delivery oversight as Project Owner. Members 02–05 retain their bounded full-stack technical ownership, and Sponsor, Ring-0, and independent reviewer authorities remain separate. Member 05 consumes the shared scaffold and owns AI adapter and Control Console/platform operational features without creating a competing API/frontend/shared workspace.
 
 Every member owns frontend, backend/API, domain database changes, integration, tests, documentation and demonstration evidence for their bounded feature area. Shared contracts have named accountability; shared responsibility must not mean unowned responsibility.
 
