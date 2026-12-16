@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 32d594426b8471fc496dbf2fa4b25b644ca84b18c1be1a640493e2ceb7005add -->
-<!-- generated-at: 2026-12-16T18:45:08.113Z -->
+<!-- data-fingerprint: 9d4039ca286925fd225faed241ace52b02578aa8d9ca824dbf8529a73ff52e23 -->
+<!-- generated-at: 2026-12-16T18:47:50.309Z -->
 <!-- source-main-commit: 7f9c5ef5915fcfcb468d04fafaed0498d22ab031 -->
 
-- **Generated at:** 2026-12-16T18:45:08.113Z
+- **Generated at:** 2026-12-16T18:47:50.309Z
 - **Source main commit:** [7f9c5ef5915fcfcb468d04fafaed0498d22ab031](https://github.com/Team-Smist/NUWERAA/commit/7f9c5ef5915fcfcb468d04fafaed0498d22ab031)
 - **Source commit date:** 2026-12-16 18:41:03 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#84 [RING0-BOOTSTRAP] fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-16 18:44:57 UTC | [697406e289dd](https://github.com/Team-Smist/NUWERAA/commit/697406e289dde7c9c423d84750a388380a25976f) |
+| [#84 [RING0-BOOTSTRAP] fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-16 18:47:38 UTC | [09af6a024b44](https://github.com/Team-Smist/NUWERAA/commit/09af6a024b4429337ade6dbc896a03afe9702654) |
 | [#95 docs(governance): record D-059 Ring-0 Human-Owner authority](https://github.com/Team-Smist/NUWERAA/pull/95) | CLOSED | Yes — 2026-12-16 18:41:03 UTC | 2026-12-16 18:41:03 UTC | [7f9c5ef5915f](https://github.com/Team-Smist/NUWERAA/commit/7f9c5ef5915fcfcb468d04fafaed0498d22ab031) |
 | [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | OPEN | No | 2026-12-16 18:23:19 UTC | [726e06eb7f08](https://github.com/Team-Smist/NUWERAA/commit/726e06eb7f080b3fd0e74ae1c2675761222b83e6) |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | OPEN (draft) | No | 2026-12-16 17:37:51 UTC | [93445d9ab15c](https://github.com/Team-Smist/NUWERAA/commit/93445d9ab15c23a260500ab402e04f845de782fd) |
