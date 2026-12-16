@@ -1,4 +1,5 @@
 import type { JSX } from "react";
+import "./TenantLifecycleGuide.css";
 
 const LIFECYCLE_STAGES = [
   {
