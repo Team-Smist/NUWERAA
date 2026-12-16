@@ -4,5 +4,6 @@ export * from "./connectors";
 export * from "./quality";
 export * from "./lifecycle";
 export * from "./validator";
+export * from "./secret-redaction";
 export * from "./contracts";
 export * from "./redaction";

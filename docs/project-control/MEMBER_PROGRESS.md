@@ -2,46 +2,46 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 4b2fe476ac745d9e02df5a8265e4f44d5ff4feb90e68f1ba23cf634168d3839e -->
-<!-- generated-at: 2026-11-19T15:53:40.011Z -->
-<!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
+<!-- data-fingerprint: 3f515053f68feb0140999aa34ed73b713bdb969c1fa6cff4be22ea06c883c942 -->
+<!-- generated-at: 2026-12-15T18:37:16.843Z -->
+<!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-11-19T15:53:40.011Z
-- **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
+- **Generated at:** 2026-12-15T18:37:16.843Z
+- **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
 | Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | OPEN — progress is not inferred | Ishara2004 | [comment by Ishara2004 — 2026-11-19 15:53:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/25#issuecomment-7014294487) |
 | Member 02 | [#26](https://github.com/Team-Smist/NUWERAA/issues/26) | OPEN | OPEN — progress is not inferred | sithiraRandula | None recorded |
-| Member 03 | [#27](https://github.com/Team-Smist/NUWERAA/issues/27) | OPEN | OPEN — progress is not inferred | Madhuravishan | None recorded |
-| Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | OPEN — progress is not inferred | Thiseni-Nuda | None recorded |
+| Member 03 | [#27](https://github.com/Team-Smist/NUWERAA/issues/27) | CLOSED | CLOSED — acceptance evidence must be checked | Madhuravishan | [comment by Madhuravishan — 2026-11-20 06:32:59 UTC](https://github.com/Team-Smist/NUWERAA/issues/27#issuecomment-7032360727) |
+| Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | OPEN — progress is not inferred | Thiseni-Nuda | [comment by Thiseni-Nuda — 2026-11-20 10:08:12 UTC](https://github.com/Team-Smist/NUWERAA/issues/28#issuecomment-7036807014) |
 | Member 05 | [#24](https://github.com/Team-Smist/NUWERAA/issues/24) | OPEN | OPEN — progress is not inferred | Sahanmi2022 | None recorded |
-| Team Lead — Shared Foundation | [#30](https://github.com/Team-Smist/NUWERAA/issues/30) | CLOSED | CLOSED — acceptance evidence must be checked | Unassigned | [comment by Ishara2004 — 2026-11-19 05:35:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/30#issuecomment-7000753913) |
+| Team Lead — Shared Foundation | [#30](https://github.com/Team-Smist/NUWERAA/issues/30) | CLOSED | CLOSED — acceptance evidence must be checked | Ishara2004 | [comment by Ishara2004 — 2026-11-19 05:35:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/30#issuecomment-7000753913) |
 
 ## Related recent pull requests
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#35 chore: add GitHub-backed live project status automation](https://github.com/Team-Smist/NUWERAA/pull/35) | MERGED | chore/github-live-project-status-automation-2026-11-19 | 2026-11-19 15:10:36 UTC |
-| [#34 docs: update engineering status after shared foundation verification](https://github.com/Team-Smist/NUWERAA/pull/34) | MERGED | docs/post-shared-foundation-verification-2026-11-19 | 2026-11-19 07:17:28 UTC |
-| [#33 fix: prebundle shared workspace for Vite development](https://github.com/Team-Smist/NUWERAA/pull/33) | MERGED | fix/vite-dev-shared-package-optimization-2026-11-19 | 2026-11-19 06:44:49 UTC |
-| [#32 feat: add shared development foundation scaffold](https://github.com/Team-Smist/NUWERAA/pull/32) | MERGED | feat/shared-development-foundation-2026-11-19 | 2026-11-19 06:07:53 UTC |
-| [#31 docs: align shared foundation with team lead ownership](https://github.com/Team-Smist/NUWERAA/pull/31) | MERGED | docs/team-lead-shared-foundation-ownership-2026-11-19 | 2026-11-19 05:13:29 UTC |
-| [#29 docs: prepare accelerated five-member development start](https://github.com/Team-Smist/NUWERAA/pull/29) | MERGED | chore/accelerated-development-start-pack-2026-11-19 | 2026-11-19 05:02:11 UTC |
-| [#23 docs: update implementation readiness and repository status](https://github.com/Team-Smist/NUWERAA/pull/23) | MERGED | fix/database-integrity-enforcement | 2026-11-19 04:27:28 UTC |
-| [#22 fix(database): add organization-scoped composite foreign keys](https://github.com/Team-Smist/NUWERAA/pull/22) | MERGED | fix/tenant-isolation-composite-fks | 2026-11-18 19:45:04 UTC |
-| [#21 docs(database): review tenant isolation integrity](https://github.com/Team-Smist/NUWERAA/pull/21) | MERGED | docs/tenant-isolation-integrity-review | 2026-11-18 19:07:09 UTC |
-| [#20 chore(database): approve Prisma install scripts](https://github.com/Team-Smist/NUWERAA/pull/20) | MERGED | chore/approve-prisma-install-scripts | 2026-11-18 15:22:09 UTC |
-| [#19 chore(database): add lockfile and format Prisma schema](https://github.com/Team-Smist/NUWERAA/pull/19) | MERGED | chore/prisma-lockfile-format | 2026-11-18 15:05:40 UTC |
-| [#18 fix(database): correct Prisma OrganizationUnit self-relation](https://github.com/Team-Smist/NUWERAA/pull/18) | MERGED | fix/prisma-organizationunit-self-relation | 2026-11-18 14:19:45 UTC |
-| [#17 feat(database): add approved v1.5 Master ERD and Prisma schema baseline](https://github.com/Team-Smist/NUWERAA/pull/17) | MERGED | feat/canonical-erd-prisma-baseline-v1.5 | 2026-11-18 13:44:17 UTC |
-| [#16 docs: record NUWERAA v1.4 finalization decisions](https://github.com/Team-Smist/NUWERAA/pull/16) | MERGED | docs/v1.4-final-decision-freeze-2026-11-18 | 2026-11-18 09:10:47 UTC |
-| [#15 docs: add audited five-member implementation allocation](https://github.com/Team-Smist/NUWERAA/pull/15) | MERGED | docs/audited-work-distribution-integration | 2026-11-18 05:04:54 UTC |
-| [#14 docs: integrate NUWERAA v1.4 source and clean-rebuild architecture](https://github.com/Team-Smist/NUWERAA/pull/14) | MERGED | docs/blueprint-v1.4-integration-baseline | 2026-11-17 20:53:12 UTC |
-| [#13 chore: initialize clean NUWERAA project baseline](https://github.com/Team-Smist/NUWERAA/pull/13) | MERGED | chore/clean-rebuild-baseline | 2026-11-17 20:01:02 UTC |
-| [#12 docs(member-01): add initial architecture](https://github.com/Team-Smist/NUWERAA/pull/12) | MERGED | feature/ishara-kariyawasam-member-01 | 2026-11-17 18:47:07 UTC |
-| [#11 Revert "Update README.md"](https://github.com/Team-Smist/NUWERAA/pull/11) | MERGED | copilot/revert-last-commit | 2026-10-30 12:08:20 UTC |
-| [#10 Feat/fullstack foundation 2026 10](https://github.com/Team-Smist/NUWERAA/pull/10) | MERGED | feat/fullstack-foundation-2026-10 | 2026-10-29 18:13:23 UTC |
+| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | test/m01-customer-super-admin-component-tests | 2026-12-15 18:37:03 UTC |
+| [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | feat/m01-customer-invitations-ui | 2026-12-15 17:46:54 UTC |
+| [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | chore/m01-refresh-handover-and-execution-state | 2026-12-15 17:33:11 UTC |
+| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | feat/m01-customer-super-admin-org-ui | 2026-12-15 17:12:28 UTC |
+| [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | feat/m01-d051-shared-db-fixtures | 2026-12-15 17:04:12 UTC |
+| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | fix/member-02-auth-disposable-db-ci-gate | 2026-12-15 17:00:32 UTC |
+| [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | CLOSED | feature/member-01-security-foundation | 2026-12-15 16:58:51 UTC |
+| [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | CLOSED | docs/database-first-five-interface-operating-model | 2026-12-15 16:58:24 UTC |
+| [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | CLOSED | fix/auditevent-global-scope-behavior-tests | 2026-12-15 16:57:59 UTC |
+| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-15 14:00:12 UTC |
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-14 05:56:26 UTC |
+| [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-13 17:00:21 UTC |
+| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | fix/prisma-service-unit-test-hermetic | 2026-12-13 14:47:34 UTC |
+| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-13 10:26:05 UTC |
+| [#85 test(member-02): verify production bootstrap secrets fail closed](https://github.com/Team-Smist/NUWERAA/pull/85) | CLOSED | test/member-02-production-bootstrap-fail-closed | 2026-12-13 08:19:31 UTC |
+| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | fix/m01-db-concurrency-and-tenancy | 2026-12-13 02:14:43 UTC |
+| [#83 [RING0-BOOTSTRAP] fix(ring0): verify multi-agent attestations against PR head tree](https://github.com/Team-Smist/NUWERAA/pull/83) | MERGED | ring0/attestation-pr-head-tree | 2026-12-13 02:08:42 UTC |
+| [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | feat/m03-issue-46-ownership-validators | 2026-12-12 14:38:02 UTC |
+| [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | OPEN | feat/m03-issue-46-step1-2-contracts-tests | 2026-12-12 14:04:06 UTC |
+| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | feat/member-05-incident-operations | 2026-12-11 19:01:54 UTC |
 
 ## Owner update protocol
 

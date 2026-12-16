@@ -2,6 +2,9 @@
 
 This directory contains the approved logical data model and the initial physical Prisma schema draft derived from it. The initial schema has passed local Prisma CLI checks, but it is not yet a migration-approved or production-ready database baseline.
 
+- [Member 01 — Admin Coverage Delegation Decision NWR-OWN-002](ADMIN_COVERAGE_DELEGATION_DECISION_v1.0.md) — approved design for absent/covering Admin identity, tenant consistency, effective time, delegated scopes and permissions.
+- [Local PostgreSQL Environment Readiness Handover — 2 December 2026](LOCAL_POSTGRESQL_ENVIRONMENT_HANDOVER_2026-12-02.md) — current workstation evidence, verification status and safe next steps.
+
 ## Canonical logical model
 
 - [Editable Canonical Master ERD (draw.io, 10 pages)](NUWERAA_v1.5_Canonical_Master_ERD.drawio)
@@ -41,3 +44,7 @@ There is one canonical prisma/schema.prisma and one ordered migration history fo
 ## Obsolete sources
 
 The historical 46-model Prisma draft is obsolete and is not part of this repository baseline. Do not restore or use it as canonical. The approved v1.5 ERD, decision log and source precedence remain controlling where requirements or historic role diagrams differ.
+
+## AuditEvent actor/scope decision addendum
+
+See [AuditEvent Actor, Scope and Integrity Decision Addendum](AUDITEVENT_ACTOR_SCOPE_DECISIONS_v1.6.1.md) for the user-confirmed CUSTOMER / PLATFORM / SYSTEM identity and scope rules, hybrid enforcement decision, actor deletion policy, and remaining verification gates.

@@ -2,12 +2,12 @@
 
 > Gate states are controlled by the reviewed `RELEASE_GATE_EVIDENCE.json` ledger. GitHub metadata is checked independently. Issue closure alone never closes a release gate.
 
-<!-- data-fingerprint: 4b2fe476ac745d9e02df5a8265e4f44d5ff4feb90e68f1ba23cf634168d3839e -->
-<!-- generated-at: 2026-11-19T15:53:40.011Z -->
-<!-- source-main-commit: dd3c010654a9c2afa24235525aed30a1c62da8ce -->
+<!-- data-fingerprint: 3f515053f68feb0140999aa34ed73b713bdb969c1fa6cff4be22ea06c883c942 -->
+<!-- generated-at: 2026-12-15T18:37:16.843Z -->
+<!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-11-19T15:53:40.011Z
-- **Source main commit:** [dd3c010654a9c2afa24235525aed30a1c62da8ce](https://github.com/Team-Smist/NUWERAA/commit/dd3c010654a9c2afa24235525aed30a1c62da8ce)
+- **Generated at:** 2026-12-15T18:37:16.843Z
+- **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 
 | Gate | Maintainer state | Owner | Last reviewed | Summary |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ Members 02–05 may continue bounded contract, fixture and pure-logic work. Data
 Evidence:
 - [Issue #24 — open](https://github.com/Team-Smist/NUWERAA/issues/24)
 - [Issue #26 — open](https://github.com/Team-Smist/NUWERAA/issues/26)
-- [Issue #27 — open](https://github.com/Team-Smist/NUWERAA/issues/27)
+- [Issue #27 — closed](https://github.com/Team-Smist/NUWERAA/issues/27)
 - [Issue #28 — open](https://github.com/Team-Smist/NUWERAA/issues/28)
 
 ## Phase 5 — Release Assurance

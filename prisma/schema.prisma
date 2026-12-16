@@ -1,10 +1,14 @@
-// NUWERAA v1.5 Canonical Prisma Schema — initial physical-schema draft
-// Derived from the approved NUWERAA v1.5 Canonical Master ERD.
-// Historical 46-model schema is obsolete and is not used.
-// Initial draft only: do not generate/apply migrations until review blockers are resolved.
+// NUWERAA canonical working Prisma schema baseline.
+// This is the single shared schema for all five feature owners, derived from the approved
+// v1.5 Canonical Master ERD and governed by NWR-DB-001 in the approved engineering decision register.
+// Keep this model baseline stable; do not regenerate it from an older ERD or create a parallel schema.
+// Prisma relations express model structure and foreign keys. Cross-row CHECK/trigger invariants,
+// ownership-chain consistency and trusted-actor authorization require separately reviewed
+// PostgreSQL enforcement and transactional service validation; they are not implied by this file.
+// This baseline is NOT, by itself, migration-approved or production-ready.
 
 generator client {
-  provider = "prisma-client"
+  provider = "prisma-client-js"
   output   = "../generated/prisma"
 }
 
@@ -501,6 +505,7 @@ model User {
   recoveryCaseByApprovedByCustomerSuperAdminUserId RecoveryCase[]                @relation("RecoveryCase_approvedByCustomerSuperAdminUserId")
 
   @@unique([id, organizationId])
+  @@unique([organizationId, email])
   @@index([organizationId])
 }
 
@@ -540,23 +545,26 @@ model RoleAssignmentScope {
 model CustomerInvitation {
   id                                    String                    @id @default(uuid()) @db.Uuid
   organizationId                        String                    @db.Uuid
-  invitedByUserId                       String                    @db.Uuid
+  invitedByUserId                       String?                   @db.Uuid
+  invitedByPlatformOperatorId           String?                   @db.Uuid
   acceptedUserId                        String?                   @db.Uuid
   initialTeamId                         String?                   @db.Uuid
   inviteeEmail                          String                    @db.VarChar(255)
   intendedRole                          CustomerRole
-  tokenHash                             String                    @db.VarChar(255) // one-time token hash only
+  tokenHash                             String                    @unique @db.VarChar(255) // one-time token hash only
   expiresAt                             DateTime                  @db.Timestamptz(6)
   consumedAt                            DateTime?                 @db.Timestamptz(6)
   status                                String                    @db.VarChar(24)
   organizationByOrganizationId          Organization              @relation("CustomerInvitation_organizationId", fields: [organizationId], references: [id], onDelete: Restrict)
-  userByInvitedByUserId                 User                      @relation("CustomerInvitation_invitedByUserId", fields: [invitedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  userByInvitedByUserId                 User?                     @relation("CustomerInvitation_invitedByUserId", fields: [invitedByUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
+  platformOperatorByInvitedByOperatorId PlatformOperator?         @relation("CustomerInvitation_invitedByOperatorId", fields: [invitedByPlatformOperatorId], references: [id], onDelete: Restrict)
   userByAcceptedUserId                  User?                     @relation("CustomerInvitation_acceptedUserId", fields: [acceptedUserId, organizationId], references: [id, organizationId], onDelete: Restrict)
   teamByInitialTeamId                   Team?                     @relation("CustomerInvitation_initialTeamId", fields: [initialTeamId, organizationId], references: [id, organizationId], onDelete: Restrict)
   customerInvitationScopeByInvitationId CustomerInvitationScope[] @relation("CustomerInvitationScope_invitationId")
 
   @@index([organizationId])
   @@index([invitedByUserId])
+  @@index([invitedByPlatformOperatorId])
   @@index([acceptedUserId])
   @@index([initialTeamId])
 }
@@ -601,7 +609,7 @@ model CustomerMFARecoveryCode {
 model CustomerAuthSession {
   id               String    @id @default(uuid()) @db.Uuid
   userId           String    @db.Uuid
-  sessionTokenHash String    @db.VarChar(255)
+  sessionTokenHash String    @unique @db.VarChar(255)
   createdAt        DateTime  @db.Timestamptz(6)
   expiresAt        DateTime  @db.Timestamptz(6)
   mfaVerifiedAt    DateTime  @db.Timestamptz(6)
@@ -1456,6 +1464,7 @@ model PlatformOperator {
   notificationByRecipientPlatformOperatorId         Notification[]                 @relation("Notification_recipientPlatformOperatorId")
   platformRoleAssignmentByPlatformOperatorId        PlatformRoleAssignment[]       @relation("PlatformRoleAssignment_platformOperatorId")
   platformRoleAssignmentByAssignedByOperatorId      PlatformRoleAssignment[]       @relation("PlatformRoleAssignment_assignedByOperatorId")
+  customerInvitationByInvitedByOperatorId           CustomerInvitation[]           @relation("CustomerInvitation_invitedByOperatorId")
   platformInvitationByInvitedByOperatorId           PlatformInvitation[]           @relation("PlatformInvitation_invitedByOperatorId")
   platformInvitationByActivatedOperatorId           PlatformInvitation[]           @relation("PlatformInvitation_activatedOperatorId")
   platformMfaFactorByPlatformOperatorId             PlatformMFAFactor[]            @relation("PlatformMFAFactor_platformOperatorId")
@@ -1509,7 +1518,7 @@ model PlatformInvitation {
   activatedOperatorId                   String?           @db.Uuid
   inviteeEmail                          String            @db.VarChar(255)
   intendedRole                          PlatformRole
-  tokenHash                             String            @db.VarChar(255) // one-time token hash only
+  tokenHash                             String            @unique @db.VarChar(255) // one-time token hash only
   expiresAt                             DateTime          @db.Timestamptz(6)
   consumedAt                            DateTime?         @db.Timestamptz(6)
   status                                String            @db.VarChar(24)
@@ -1547,7 +1556,7 @@ model PlatformMFARecoveryCode {
 model PlatformAuthSession {
   id                                   String           @id @default(uuid()) @db.Uuid
   platformOperatorId                   String           @db.Uuid
-  sessionTokenHash                     String           @db.VarChar(255)
+  sessionTokenHash                     String           @unique @db.VarChar(255)
   createdAt                            DateTime         @db.Timestamptz(6)
   expiresAt                            DateTime         @db.Timestamptz(6)
   mfaVerifiedAt                        DateTime         @db.Timestamptz(6)
@@ -1629,7 +1638,7 @@ model RecoveryCase {
 model RecoveryAction {
   id                           String       @id @default(uuid()) @db.Uuid
   recoveryCaseId               String       @db.Uuid
-  actionTokenHash              String       @db.VarChar(255) // one-time action token hash only
+  actionTokenHash              String       @unique @db.VarChar(255) // one-time action token hash only
   issuedAt                     DateTime     @db.Timestamptz(6)
   expiresAt                    DateTime     @db.Timestamptz(6)
   usedAt                       DateTime?    @db.Timestamptz(6)

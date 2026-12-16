@@ -49,3 +49,81 @@ export interface DataSourceAccessGrant {
   readonly scopeId: string;
   readonly permissionCodes: readonly ("VIEW" | "CREATE" | "UPDATE" | "DELETE" | "EXPORT")[];
 }
+
+/* -------------------------------------------------------------------------- */
+/* D-05 Data-Source -> KPI Engine Semantic Variable Value Batch Contract      */
+/* -------------------------------------------------------------------------- */
+
+export type SemanticBatchQualityState =
+  | "PASSED"
+  | "WARNING"
+  | "FAILED"
+  | "STALE"
+  | "NO_DATA";
+
+export interface SemanticVariableValuePoint {
+  readonly semanticVariableId: string;
+  readonly semanticVariableCode: string;
+  readonly recordedAt: string;
+  readonly numericValue?: string | number | null;
+  readonly stringValue?: string | null;
+  readonly booleanValue?: boolean | null;
+  readonly unit?: string;
+}
+
+/**
+ * `D-05` Cross-Member Contract (Producer: Member 02 -> Consumer: Member 03 KPI Engine):
+ * Physical Field -> Semantic Variable -> KPI Formula.
+ * Only ACTIVE sources with validated batches feed deterministic KPI calculation.
+ */
+export interface SemanticVariableValueBatch {
+  readonly batchId: string;
+  readonly tenantId: string;
+  readonly organizationId: string;
+  readonly dataSourceId: string;
+  readonly sourceLifecycleState: DataSourceLifecycleState;
+  readonly mappingVersionId: string;
+  readonly qualityStatus: SemanticBatchQualityState;
+  readonly ingestedAt: string;
+  readonly freshnessMaxAgeHours?: number;
+  readonly values: readonly SemanticVariableValuePoint[];
+}
+
+export interface SemanticBatchKpiEligibilityResult {
+  readonly eligible: boolean;
+  readonly outcomeIfIneligible?: "SOURCE_NOT_ACTIVE" | "QUALITY_FAILED" | "STALE" | "NO_DATA";
+}
+
+export function evaluateSemanticBatchKpiEligibility(
+  batch: SemanticVariableValueBatch,
+  referenceNowIso?: string,
+): SemanticBatchKpiEligibilityResult {
+  if (batch.sourceLifecycleState !== "ACTIVE") {
+    return { eligible: false, outcomeIfIneligible: "SOURCE_NOT_ACTIVE" };
+  }
+  if (batch.qualityStatus === "FAILED") {
+    return { eligible: false, outcomeIfIneligible: "QUALITY_FAILED" };
+  }
+  if (batch.qualityStatus === "STALE") {
+    return { eligible: false, outcomeIfIneligible: "STALE" };
+  }
+  if (batch.qualityStatus === "NO_DATA" || batch.values.length === 0) {
+    return { eligible: false, outcomeIfIneligible: "NO_DATA" };
+  }
+  if (
+    batch.freshnessMaxAgeHours !== undefined &&
+    Number.isFinite(batch.freshnessMaxAgeHours) &&
+    batch.freshnessMaxAgeHours > 0
+  ) {
+    const nowMs = referenceNowIso ? Date.parse(referenceNowIso) : Date.now();
+    const ingestedMs = Date.parse(batch.ingestedAt);
+    if (
+      !Number.isFinite(nowMs) ||
+      !Number.isFinite(ingestedMs) ||
+      nowMs - ingestedMs > batch.freshnessMaxAgeHours * 3_600_000
+    ) {
+      return { eligible: false, outcomeIfIneligible: "STALE" };
+    }
+  }
+  return { eligible: true };
+}

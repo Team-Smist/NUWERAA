@@ -8,6 +8,7 @@ import {
   DATA_SOURCE_CONNECTOR_TYPES,
   DATA_SOURCE_LIFECYCLE_STATES,
   DATA_QUALITY_RULE_TYPES,
+  DEFAULT_DATA_QUALITY_POLICY,
   DEFAULT_CSV_CONFIG,
   DEFAULT_EXCEL_CONFIG,
   parseSimpleCsv,
@@ -237,8 +238,24 @@ test("out-of-range fixture fails RANGE check on negative and out-of-bound values
 });
 
 test("activation gate blocks non-compliant data sources and allows compliant ones", () => {
-  const summary = (status = "PASSED") => ({ dataSourceId: "ds", startedAt: "", completedAt: "", overallStatus: status, totalRulesChecked: 1, passedRulesCount: status === "PASSED" ? 1 : 0, failedRulesCount: status === "PASSED" ? 0 : 1, results: [{ ruleId: "x", ruleType: "VALIDITY", ruleName: "x", passed: status === "PASSED", checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }], policy: { requiredDimensions: ["VALIDITY"], warningBlocksActivation: true } });
-  const workflow = { validationConfigurationValid: true, requestedByAuthorizedAdmin: true, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "super-admin" } };
+  const summary = (status = "PASSED") => ({
+    dataSourceId: "ds",
+    startedAt: new Date().toISOString(),
+    completedAt: new Date().toISOString(),
+    overallStatus: status,
+    totalRulesChecked: 5,
+    passedRulesCount: status === "PASSED" ? 5 : 4,
+    failedRulesCount: status === "PASSED" ? 0 : 1,
+    results: [
+      { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "c", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+      { ruleId: "v", ruleType: "VALIDITY", ruleName: "v", passed: status === "PASSED", checkedCount: 1, passedCount: status === "PASSED" ? 1 : 0, failedCount: status === "PASSED" ? 0 : 1, failureRate: status === "PASSED" ? 0 : 1 },
+      { ruleId: "d", ruleType: "DUPLICATE", ruleName: "d", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+      { ruleId: "f", ruleType: "FRESHNESS", ruleName: "f", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+      { ruleId: "r", ruleType: "RANGE", ruleName: "r", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+    ],
+    policy: { warningBlocksActivation: true },
+  });
+  const workflow = { dataSourceId: "ds", validationConfigurationValid: true, requestedByAuthorizedAdmin: true, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "super-admin" } };
   // Case 1: Connection failed
   const blockedConnection = evaluateDataSourceActivationGate({
     currentState: "TESTING",
@@ -287,6 +304,15 @@ test("activation gate blocks non-compliant data sources and allows compliant one
   assert.equal(allowed.canActivate, true);
   assert.equal(allowed.targetState, "ACTIVE");
   assert.equal(allowed.blockingReasons.length, 0);
+
+  const mismatched = evaluateDataSourceActivationGate({ currentState: "TESTING", connectionSuccessful: true, hasDiscoveredSchema: true, mappedRequiredVariablesCount: 5, missingRequiredVariablesCount: 0, ...workflow, validationSummary: { ...summary(), dataSourceId: "other-source" } });
+  assert.ok(mismatched.blockingReasons.some((reason) => reason.includes("different data source")));
+
+  const stale = evaluateDataSourceActivationGate({ currentState: "TESTING", connectionSuccessful: true, hasDiscoveredSchema: true, mappedRequiredVariablesCount: 5, missingRequiredVariablesCount: 0, ...workflow, validationSummary: { ...summary(), startedAt: "2026-11-01T10:00:00.000Z", completedAt: "2026-11-01T10:05:00.000Z" } });
+  assert.ok(stale.blockingReasons.some((reason) => reason.includes("stale")));
+
+  const inconsistent = evaluateDataSourceActivationGate({ currentState: "TESTING", connectionSuccessful: true, hasDiscoveredSchema: true, mappedRequiredVariablesCount: 5, missingRequiredVariablesCount: 0, ...workflow, validationSummary: { ...summary(), passedRulesCount: 0 } });
+  assert.ok(inconsistent.blockingReasons.some((reason) => reason.includes("counts") || reason.includes("inconsistent")));
 });
 
 test("CSV parser handles escaped quotes, delimiters, multiline fields and malformed rows", () => {
@@ -317,17 +343,158 @@ test("mapping validation rejects missing, incompatible mappings and invalid tran
 });
 
 test("severity and D-046 policy thresholds produce warning, failure and configuration error", () => {
-  const base = { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "c", config: { requiredFields: ["x"], maxNullPercentage: 100 } };
-  const warning = executeValidationSuite("ds", [{ x: "" }], [{ ...base, severity: "WARNING" }], { requiredDimensions: ["COMPLETENESS"], minimumCompletenessPercentage: 95, minimumValidityPercentage: 98, warningBlocksActivation: true });
+  const rows = [{ x: "", value: "ok", id: "one", ts: "2026-12-01T11:00:00.000Z", amount: "5" }];
+  const rules = [
+    { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "Required x", severity: "WARNING", config: { requiredFields: ["x"], maxNullPercentage: 0 } },
+    { ruleId: "v", ruleType: "VALIDITY", ruleName: "String value", severity: "ERROR", config: { fieldName: "value", expectedType: "STRING" } },
+    { ruleId: "d", ruleType: "DUPLICATE", ruleName: "Unique ID", severity: "ERROR", config: { keyFields: ["id"], allowDuplicates: false } },
+    { ruleId: "f", ruleType: "FRESHNESS", ruleName: "Recent timestamp", severity: "ERROR", config: { timestampField: "ts", maxAgeHours: 24, referenceTimestamp: "2026-12-01T12:00:00.000Z" } },
+    { ruleId: "r", ruleType: "RANGE", ruleName: "Amount range", severity: "ERROR", config: { numericField: "amount", minValue: 0, maxValue: 10 } },
+  ];
+  const warning = executeValidationSuite("ds", rows, rules);
   assert.equal(warning.overallStatus, "WARNING");
-  const invalid = executeValidationSuite("ds", [{ x: "a" }], [{ ruleId: "v", ruleType: "VALIDITY", ruleName: "v", severity: "ERROR", config: { fieldName: "x", expectedType: "STRING", regexPattern: "[" } }], { requiredDimensions: ["VALIDITY"], minimumCompletenessPercentage: 95, minimumValidityPercentage: 98, warningBlocksActivation: true });
+  assert.equal(warning.failedRulesCount, 1);
+  assert.equal(warning.results[0].severity, "WARNING");
+
+  const invalidRules = rules.map((rule) => rule.ruleId === "v"
+    ? { ...rule, config: { ...rule.config, regexPattern: "[" } }
+    : rule);
+  const invalid = executeValidationSuite("ds", rows.map((row) => ({ ...row, x: "present" })), invalidRules);
   assert.equal(invalid.overallStatus, "CONFIGURATION_ERROR");
+  assert.ok(invalid.configurationErrors?.some((message) => message.includes("malformed regexPattern")));
 });
 
+test("range validation treats null and undefined as missing but accepts zero", () => {
+  const result = evaluateRange(
+    [{ value: null }, { value: undefined }, { value: 0 }, { value: "0" }],
+    { numericField: "value", minValue: 0, maxValue: 10 },
+    "range-missing",
+    "Range missing values",
+  );
+  assert.equal(result.checkedCount, 4);
+  assert.equal(result.failedCount, 2);
+  assert.equal(result.passedCount, 2);
+});
+ 
+test("D-046 thresholds allow tolerated observations while activation preserves policy minima", () => {
+  const rows = Array.from({ length: 100 }, (_, index) => ({
+    required: index < 4 ? null : "present",
+    valid: index === 0 ? "invalid" : "valid",
+    id: String(index),
+    ts: new Date().toISOString(),
+    amount: "5",
+  }));
+  const rules = [
+    { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "Completeness", severity: "ERROR", config: { requiredFields: ["required"], maxNullPercentage: 5 } },
+    { ruleId: "v", ruleType: "VALIDITY", ruleName: "Validity", severity: "ERROR", config: { fieldName: "valid", expectedType: "STRING", allowedValues: ["valid"] } },
+    { ruleId: "d", ruleType: "DUPLICATE", ruleName: "Unique IDs", severity: "ERROR", config: { keyFields: ["id"], allowDuplicates: false } },
+    { ruleId: "f", ruleType: "FRESHNESS", ruleName: "Freshness", severity: "ERROR", config: { timestampField: "ts", maxAgeHours: 24 } },
+    { ruleId: "r", ruleType: "RANGE", ruleName: "Range", severity: "ERROR", config: { numericField: "amount", minValue: 0, maxValue: 10 } },
+  ];
+  const summary = executeValidationSuite("ds-threshold", rows, rules, {
+    ...DEFAULT_DATA_QUALITY_POLICY,
+    minimumCompletenessPercentage: 95,
+    minimumValidityPercentage: 98,
+  });
+  assert.equal(summary.results.find((result) => result.ruleType === "COMPLETENESS").passed, true);
+  assert.equal(summary.results.find((result) => result.ruleType === "COMPLETENESS").failedCount, 4);
+  assert.equal(summary.results.find((result) => result.ruleType === "VALIDITY").passed, true);
+  assert.equal(summary.results.find((result) => result.ruleType === "VALIDITY").failedCount, 1);
+  assert.equal(summary.overallStatus, "PASSED");
+  const allowed = evaluateDataSourceActivationGate({
+    dataSourceId: "ds-threshold", currentState: "TESTING", connectionSuccessful: true,
+    hasDiscoveredSchema: true, mappedRequiredVariablesCount: 5, missingRequiredVariablesCount: 0,
+    validationConfigurationValid: true, requestedByAuthorizedAdmin: true,
+    finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa-1" },
+    validationSummary: summary,
+  });
+  assert.equal(allowed.canActivate, true);
+  assert.equal(allowed.targetState, "ACTIVE");
+});
+ 
 test("isSourceEligibleForKpiProcessing strictly permits only ACTIVE sources", () => {
   assert.equal(isSourceEligibleForKpiProcessing("ACTIVE"), true);
   assert.equal(isSourceEligibleForKpiProcessing("DRAFT"), false);
   assert.equal(isSourceEligibleForKpiProcessing("TESTING"), false);
   assert.equal(isSourceEligibleForKpiProcessing("FAILED"), false);
   assert.equal(isSourceEligibleForKpiProcessing("DISABLED"), false);
+});
+
+test("activation gate rejects missing dimensions, mismatched sourceId, and inconsistent counts", () => {
+  const base = {
+    dataSourceId: "ds-1",
+    currentState: "TESTING",
+    connectionSuccessful: true,
+    hasDiscoveredSchema: true,
+    mappedRequiredVariablesCount: 5,
+    missingRequiredVariablesCount: 0,
+    validationConfigurationValid: true,
+    requestedByAuthorizedAdmin: true,
+    finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa-1" },
+  };
+  const missingDims = evaluateDataSourceActivationGate({
+    ...base,
+    validationSummary: {
+      dataSourceId: "ds-1",
+      startedAt: new Date().toISOString(),
+      completedAt: new Date().toISOString(),
+      overallStatus: "PASSED",
+      totalRulesChecked: 1,
+      passedRulesCount: 1,
+      failedRulesCount: 0,
+      results: [{ ruleId: "v", ruleType: "VALIDITY", ruleName: "v", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }],
+    },
+  });
+  assert.equal(missingDims.canActivate, false);
+  assert.ok(missingDims.blockingReasons.some((r) => r.includes("missing required quality dimensions")));
+
+  const wrongSource = evaluateDataSourceActivationGate({
+    ...base,
+    validationSummary: {
+      dataSourceId: "ds-other",
+      startedAt: new Date().toISOString(),
+      completedAt: new Date().toISOString(),
+      overallStatus: "PASSED",
+      totalRulesChecked: 1,
+      passedRulesCount: 1,
+      failedRulesCount: 0,
+      results: [{ ruleId: "v", ruleType: "VALIDITY", ruleName: "v", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }],
+    },
+  });
+  assert.equal(wrongSource.canActivate, false);
+  assert.ok(wrongSource.blockingReasons.some((r) => r.includes("different data source")));
+});
+
+test("D-046 configuration validation rejects NaN thresholds, malformed regex, and invalid range", () => {
+  const res = executeValidationSuite(
+    "ds-1",
+    [{ id: "1", val: "10", ts: new Date().toISOString() }],
+    [
+      { ruleId: "c1", ruleType: "COMPLETENESS", ruleName: "c", severity: "ERROR", config: { requiredFields: ["id"], maxNullPercentage: 0 } },
+      { ruleId: "v1", ruleType: "VALIDITY", ruleName: "v", severity: "ERROR", config: { fieldName: "id", expectedType: "STRING", regexPattern: "[unclosed" } },
+      { ruleId: "d1", ruleType: "DUPLICATE", ruleName: "d", severity: "ERROR", config: { keyFields: ["id"], allowDuplicates: false } },
+      { ruleId: "f1", ruleType: "FRESHNESS", ruleName: "f", severity: "ERROR", config: { timestampField: "ts", maxAgeHours: 24 } },
+      { ruleId: "r1", ruleType: "RANGE", ruleName: "r", severity: "ERROR", config: { numericField: "val", minValue: 100, maxValue: 10 } },
+    ],
+    { requiredDimensions: ["COMPLETENESS", "VALIDITY", "DUPLICATE", "FRESHNESS", "RANGE"], minimumCompletenessPercentage: Number.NaN, minimumValidityPercentage: 98, warningBlocksActivation: true }
+  );
+  assert.equal(res.overallStatus, "CONFIGURATION_ERROR");
+  assert.ok(res.configurationErrors.some((e) => e.includes("Invalid D-046 policy threshold")));
+  assert.ok(res.configurationErrors.some((e) => e.includes("malformed regexPattern")));
+  assert.ok(res.configurationErrors.some((e) => e.includes("minValue > maxValue")));
+});
+
+test("mapping validation rejects duplicate semantic variables and non-finite multiplier overflow", () => {
+  const fields = [
+    { fieldName: "a", physicalDataType: "NUMBER", nullable: false },
+    { fieldName: "b", physicalDataType: "NUMBER", nullable: false },
+  ];
+  const vars = [{ code: "REV", name: "Revenue", dataType: "DECIMAL" }];
+  const dup = validateFieldMappings(fields, vars, [
+    { physicalFieldName: "a", semanticVariableCode: "REV" },
+    { physicalFieldName: "b", semanticVariableCode: "REV" },
+  ]);
+  assert.equal(dup.valid, false);
+  assert.ok(dup.errors.some((e) => e.includes("Duplicate mapping")));
+  assert.throws(() => applyFieldMapping(1e308, { multiplier: 10 }), /non-finite/);
 });

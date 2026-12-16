@@ -1,8 +1,7 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from "@nestjs/common";
 import type { ResolvedCustomerActorContext } from "@nuweraa/shared";
-import { PrismaService } from "./prisma.service";
+import { PrismaService } from "../prisma/prisma.service";
 import { getActorScopeIds, requireSourceManagement } from "./customer-context";
-import type { Prisma } from "../../../../generated/prisma/client";
 import { toDataSourceResponse, type DataSourceResponse } from "./data-source-response";
 
 export interface CreateDataSourceInput { name: string; connectorType: "CSV" | "EXCEL" | "POSTGRESQL" | "MYSQL" | "MSSQL" | "REST" | "GOOGLE_SHEETS"; connectionConfig: Record<string, unknown>; }
@@ -14,13 +13,13 @@ export { toDataSourceResponse, type DataSourceResponse } from "./data-source-res
 @Injectable()
 export class DataSourcesService {
   constructor(private readonly prisma: PrismaService) {}
-  private json(value: Record<string, unknown>): Prisma.InputJsonValue { return JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue; }
+  private json(value: Record<string, unknown>): Record<string, unknown> { return JSON.parse(JSON.stringify(value)) as Record<string, unknown>; }
   private assertCreate(input: CreateDataSourceInput): void { if (!input.name?.trim() || input.name.length > 160) throw new BadRequestException("A source name of at most 160 characters is required."); if (!input.connectionConfig || Array.isArray(input.connectionConfig)) throw new BadRequestException("connectionConfig must be an object."); }
-  private buildScopeFilters(actor: ResolvedCustomerActorContext): Prisma.DataSourceAccessGrantWhereInput[] {
-    const { organizationUnitId, teamId } = getActorScopeIds(actor);
-    const scopeFilters: Prisma.DataSourceAccessGrantWhereInput[] = [];
-    if (organizationUnitId) scopeFilters.push({ organizationUnitId });
-    if (teamId) scopeFilters.push({ teamId });
+  private buildScopeFilters(actor: ResolvedCustomerActorContext): Record<string, unknown>[] {
+    const { organizationUnitIds, teamIds } = getActorScopeIds(actor);
+    const scopeFilters: Record<string, unknown>[] = [];
+    for (const organizationUnitId of organizationUnitIds) scopeFilters.push({ organizationUnitId });
+    for (const teamId of teamIds) scopeFilters.push({ teamId });
     if (scopeFilters.length === 0) {
       throw new ForbiddenException("A resolved OrganizationUnit or Team scope is required.");
     }
