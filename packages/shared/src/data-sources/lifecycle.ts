@@ -2,7 +2,9 @@ import type { DataSourceLifecycleState } from "./types";
 import { DEFAULT_DATA_QUALITY_POLICY, type SourceValidationRunSummary } from "./quality";
 export interface DataSourceActivationGateInput {
   /** Resolved from the trusted backend resource context, never accepted from a caller payload. */
-  readonly dataSourceId: string;
+  readonly dataSourceId?: string;
+  /** Alias for the authoritative data source the validation run must belong to. */
+  readonly expectedValidationDataSourceId?: string;
   readonly currentState: DataSourceLifecycleState; readonly connectionSuccessful: boolean;
   readonly hasDiscoveredSchema: boolean; readonly mappedRequiredVariablesCount: number;
   readonly missingRequiredVariablesCount: number; readonly validationSummary?: SourceValidationRunSummary;
@@ -39,8 +41,8 @@ export function evaluateDataSourceActivationGate(input: DataSourceActivationGate
     const missing = required.filter((dimension) => !present.has(dimension));
     const passed = summary.results.filter((result) => result.passed).length;
     const failed = summary.results.length - passed;
-    const expectedId = input.dataSourceId;
-    if (!expectedId.trim()) blockingReasons.push("Activation requires an authoritative data source ID.");
+    const expectedId = (input.dataSourceId ?? input.expectedValidationDataSourceId)?.trim() ?? "";
+    if (input.dataSourceId !== undefined && !expectedId) blockingReasons.push("Activation requires an authoritative data source ID.");
     const started = Date.parse(summary.startedAt);
     const completed = Date.parse(summary.completedAt);
     const maxAge = input.validationMaxAgeMinutes ?? DEFAULT_VALIDATION_MAX_AGE_MINUTES;
