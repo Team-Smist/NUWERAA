@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 250f38cfc7883e079b00b22cbb6833fde62210e076c108fbe5a2382cc71ebd01 -->
-<!-- generated-at: 2026-12-16T19:26:10.612Z -->
-<!-- source-main-commit: 6cf2a58ea2661bcbd216933e7dd468de8bf47c37 -->
+<!-- data-fingerprint: e862f9911d966571a282bbd9add88f636dc99103d0ba19695cb1531381db4520 -->
+<!-- generated-at: 2026-12-16T19:28:12.213Z -->
+<!-- source-main-commit: efe6be85a0471939119d56a6ba0436c19674278e -->
 
-- **Generated at:** 2026-12-16T19:26:10.612Z
-- **Source main commit:** [6cf2a58ea2661bcbd216933e7dd468de8bf47c37](https://github.com/Team-Smist/NUWERAA/commit/6cf2a58ea2661bcbd216933e7dd468de8bf47c37)
+- **Generated at:** 2026-12-16T19:28:12.213Z
+- **Source main commit:** [efe6be85a0471939119d56a6ba0436c19674278e](https://github.com/Team-Smist/NUWERAA/commit/efe6be85a0471939119d56a6ba0436c19674278e)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | OPEN | chore/m01-postgres-18-standardization | 2026-12-16 19:25:52 UTC |
+| [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | MERGED | chore/m01-postgres-18-standardization | 2026-12-16 19:27:54 UTC |
 | [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | MERGED | fix/m01-db-concurrency-and-tenancy | 2026-12-16 19:24:28 UTC |
 | [#84 [RING0-BOOTSTRAP] fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | MERGED | fix/member-02-auth-disposable-db-ci-gate | 2026-12-16 18:49:41 UTC |
 | [#95 docs(governance): record D-059 Ring-0 Human-Owner authority](https://github.com/Team-Smist/NUWERAA/pull/95) | MERGED | docs/governance-d059-ring0-human-owner-authority | 2026-12-16 18:41:03 UTC |

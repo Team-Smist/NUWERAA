@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 250f38cfc7883e079b00b22cbb6833fde62210e076c108fbe5a2382cc71ebd01 -->
-<!-- generated-at: 2026-12-16T19:26:10.612Z -->
-<!-- source-main-commit: 6cf2a58ea2661bcbd216933e7dd468de8bf47c37 -->
+<!-- data-fingerprint: e862f9911d966571a282bbd9add88f636dc99103d0ba19695cb1531381db4520 -->
+<!-- generated-at: 2026-12-16T19:28:12.213Z -->
+<!-- source-main-commit: efe6be85a0471939119d56a6ba0436c19674278e -->
 
-- **Generated at:** 2026-12-16T19:26:10.612Z
-- **Source main commit:** [6cf2a58ea2661bcbd216933e7dd468de8bf47c37](https://github.com/Team-Smist/NUWERAA/commit/6cf2a58ea2661bcbd216933e7dd468de8bf47c37)
-- **Source commit date:** 2026-12-16 19:24:25 UTC
+- **Generated at:** 2026-12-16T19:28:12.213Z
+- **Source main commit:** [efe6be85a0471939119d56a6ba0436c19674278e](https://github.com/Team-Smist/NUWERAA/commit/efe6be85a0471939119d56a6ba0436c19674278e)
+- **Source commit date:** 2026-12-16 19:27:51 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#266 (49883958898)](https://github.com/Team-Smist/NUWERAA/actions/runs/49883958898)
-- **Commit:** [6cf2a58ea2661bcbd216933e7dd468de8bf47c37](https://github.com/Team-Smist/NUWERAA/commit/6cf2a58ea2661bcbd216933e7dd468de8bf47c37)
-- **Updated:** 2026-12-16 19:25:56 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#268 (49884670833)](https://github.com/Team-Smist/NUWERAA/actions/runs/49884670833)
+- **Commit:** [efe6be85a0471939119d56a6ba0436c19674278e](https://github.com/Team-Smist/NUWERAA/commit/efe6be85a0471939119d56a6ba0436c19674278e)
+- **Updated:** 2026-12-16 19:28:07 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | OPEN | No | 2026-12-16 19:25:52 UTC | [d9af1fd9cc4a](https://github.com/Team-Smist/NUWERAA/commit/d9af1fd9cc4ae843db32fcbe1ee3eb7a21403697) |
+| [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | CLOSED | Yes — 2026-12-16 19:27:52 UTC | 2026-12-16 19:27:54 UTC | [efe6be85a047](https://github.com/Team-Smist/NUWERAA/commit/efe6be85a0471939119d56a6ba0436c19674278e) |
 | [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | CLOSED | Yes — 2026-12-16 19:24:25 UTC | 2026-12-16 19:24:28 UTC | [6cf2a58ea266](https://github.com/Team-Smist/NUWERAA/commit/6cf2a58ea2661bcbd216933e7dd468de8bf47c37) |
 | [#84 [RING0-BOOTSTRAP] fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | CLOSED | Yes — 2026-12-16 18:49:38 UTC | 2026-12-16 18:49:41 UTC | [07059915298e](https://github.com/Team-Smist/NUWERAA/commit/07059915298edd1f83399e93f09a6764d3832d39) |
 | [#95 docs(governance): record D-059 Ring-0 Human-Owner authority](https://github.com/Team-Smist/NUWERAA/pull/95) | CLOSED | Yes — 2026-12-16 18:41:03 UTC | 2026-12-16 18:41:03 UTC | [7f9c5ef5915f](https://github.com/Team-Smist/NUWERAA/commit/7f9c5ef5915fcfcb468d04fafaed0498d22ab031) |
