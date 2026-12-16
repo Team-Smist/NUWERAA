@@ -93,7 +93,7 @@ export async function seedRetailD051Fixture(pool) {
          "id", "planId", "versionNo", "billingFrequency", "currency", "priceAmount",
          "trialDays", "featureLimits", "usageLimits", "effectiveFrom", "status"
        )
-       VALUES ($1, $2, 1, 'MONTHLY', 'USD', NULL, 7, '{}'::jsonb, '{"maxUsers":50,"maxSources":5,"maxKpis":20}'::jsonb, $3, 'ACTIVE')
+       VALUES ($1, $2, 1, 'MONTHLY', 'USD', NULL, 7, '{}'::jsonb, '{}'::jsonb, $3, 'ACTIVE')
        ON CONFLICT ("id") DO NOTHING`,
       [ids.planVersionId, ids.planId, now],
     );

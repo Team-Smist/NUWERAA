@@ -118,6 +118,18 @@ test(
         membership_count: 1,
         audit_count: 1,
       });
+
+      const {
+        rows: [planVersion],
+      } = await pool.query(
+        `SELECT "priceAmount", "featureLimits", "usageLimits"
+         FROM "PlanVersion"
+         WHERE "id" = $1`,
+        [RETAIL_D051_FIXTURE_IDS.planVersionId],
+      );
+      assert.equal(planVersion.priceAmount, null);
+      assert.deepEqual(planVersion.featureLimits, {});
+      assert.deepEqual(planVersion.usageLimits, {});
     } finally {
       await pool.end();
     }
