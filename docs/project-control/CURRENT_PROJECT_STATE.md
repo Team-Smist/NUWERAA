@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 9f5aae2c2f68f260d09f9b0889befeae7a0ef3236fcbcea37c328e0bca149bc4 -->
-<!-- generated-at: 2026-12-16T16:39:32.200Z -->
+<!-- data-fingerprint: 6ec274809bd94a002ae7b408300b83b6ebae6d95aef43bf92610da2a3b7203a1 -->
+<!-- generated-at: 2026-12-16T16:45:49.595Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-16T16:39:32.200Z
+- **Generated at:** 2026-12-16T16:45:49.595Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -42,7 +42,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#92 docs(governance): formalize Member 01 = Team Leader = Project Owner role mapping](https://github.com/Team-Smist/NUWERAA/pull/92) | OPEN | No | 2026-12-16 16:39:16 UTC | [3767ba49783a](https://github.com/Team-Smist/NUWERAA/commit/3767ba49783a76ea1baba71af28383cc3d9afaf3) |
+| [#92 docs(governance): formalize Member 01 = Team Leader = Project Owner role mapping](https://github.com/Team-Smist/NUWERAA/pull/92) | OPEN | No | 2026-12-16 16:45:40 UTC | [9e005dd30fa0](https://github.com/Team-Smist/NUWERAA/commit/9e005dd30fa0a544de810928e9b6bbd3d3fead72) |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | OPEN (draft) | No | 2026-12-16 15:00:16 UTC | [1f6df0966c25](https://github.com/Team-Smist/NUWERAA/commit/1f6df0966c2523ff2d0c904df8edd1f8bf7f8cba) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-16 13:15:35 UTC | [b2aa93ae56a4](https://github.com/Team-Smist/NUWERAA/commit/b2aa93ae56a4be6430812796a9733547a8319049) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-16 13:11:51 UTC | [6f344f2bfb92](https://github.com/Team-Smist/NUWERAA/commit/6f344f2bfb922a1e5595f1d178d41bec4095e11a) |
