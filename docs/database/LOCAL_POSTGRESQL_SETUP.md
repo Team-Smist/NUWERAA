@@ -1,30 +1,64 @@
-# Local PostgreSQL development database
+# Local PostgreSQL Development Setup
 
-This repository uses one PostgreSQL database model, one Prisma schema and one ordered migration history.
+NUWERAA standardizes local Docker development, disposable integration testing, and GitHub Actions PostgreSQL services on **PostgreSQL 18**.
 
-## Safe local database
+## Local development database
 
-The root `docker-compose.yml` starts an isolated PostgreSQL 16 development instance named `nuweraa_dev`. It binds only to loopback on port `54329` by default and stores data in the named Docker volume `nuweraa_postgres_data`.
+The root `docker-compose.yml` starts an isolated PostgreSQL 18 development instance:
+
+- Container: `nuweraa-postgres-dev`
+- Database: `nuweraa_dev` by default
+- Loopback port: `54329` by default
+- Docker volume: `nuweraa_postgres18_data`
+- Container mount: `/var/lib/postgresql`
+- PostgreSQL 18 default `PGDATA`: `/var/lib/postgresql/18/docker`
+
+The volume mount path follows the PostgreSQL Official Image convention for PostgreSQL 18 and later. Do not change it to the pre-18 `/var/lib/postgresql/data` mount target.
+
+## Start the local database
 
 1. Copy `.env.example` to an untracked `.env`.
-2. Replace the placeholder password in `.env`. Use a long random local-only password.
-3. Start PostgreSQL with `docker compose up -d postgres`.
+2. Replace the placeholder password in `.env` with a long, random, local-only password.
+3. Start the service with `docker compose up -d postgres`.
 4. Confirm readiness with `docker compose ps`; the PostgreSQL health status must be `healthy`.
-5. Keep `DATABASE_URL` pointed at `nuweraa_dev` on port `54329`.
+5. Keep local `DATABASE_URL` pointed at `nuweraa_dev` on port `54329`.
 
-Do not change the database name to `nuweraa` for schema experiments. Do not run `prisma migrate reset`, `prisma db push`, or candidate SQL against any existing/shared database.
+Do not commit `.env` or place credentials in source files.
 
-## Schema and migration gate
+## Version and volume transition
 
-The current Prisma schema is an implementation draft. No initial migration is committed yet. The schema review blockers, ownership-chain decisions, SupportTicket tenant bridge, AuditEvent actor/scope enforcement and selected candidate invariants must be reviewed and approved before migration generation.
+PostgreSQL 18 is the approved project standard because the GitHub Actions disposable PostgreSQL service and the verified local disposable runner already use PostgreSQL 18 / 18.7.
 
-Until that gate closes, the PostgreSQL container is a real, persistent development database server but its application schema is intentionally not installed. Do not manually create application tables or run `prisma migrate dev` yet.
+The previous PostgreSQL 16 development volume, `nuweraa_postgres_data`, is intentionally not reused by PostgreSQL 18. The Compose configuration now uses the separate `nuweraa_postgres18_data` volume and the PostgreSQL 18 mount layout.
 
-After approval, the initial migration must be generated from the single canonical `prisma/schema.prisma`, reviewed as SQL, replayed against a separately disposable PostgreSQL database, and tested with valid same-tenant and rejected cross-tenant writes. Keep the local `nuweraa_dev` database separate from any existing `nuweraa` database.
+- Do not delete, rename, or mount the legacy PostgreSQL 16 volume into PostgreSQL 18.
+- Do not assume data in the legacy volume has been migrated.
+- If any local development data must be retained, request an explicit backup/restore or approved `pg_upgrade` procedure. Do not improvise a data-directory move.
+- This local development volume is separate from the preserved `nuweraa` database. Never use the preserved `nuweraa` database for experiments.
+
+## Canonical schema and migration status
+
+The repository contains one canonical `prisma/schema.prisma` and an ordered forward-only migration stream:
+
+1. `202612030001_init`
+2. `202612080001_phase_a1_handover_gate`
+
+The repository's Phase A1 database handover evidence records successful replay of both migrations, schema-drift verification, and database invariant/concurrency checks against a disposable PostgreSQL 18.7 database named `nuweraa_migration_test`. See `docs/database/DATABASE_HANDOVER_GATE_EVIDENCE_v1.7.md`.
+
+That evidence does not, by itself, close every database, security/tenancy, domain-integration, or release gate. Check the current reviewed release-gate ledger and relevant issues before treating a gate as complete.
+
+## Safe migration and integration testing
+
+- Use an explicitly disposable PostgreSQL 18 database for migration replay and integration tests.
+- Use the repository's approved disposable database runner and its safeguards; verify the target database name before execution.
+- Keep disposable test connection strings separate from local development and shared database credentials.
+- Do not run `prisma migrate reset`, `prisma db push`, candidate SQL, or experimental migrations against the existing/shared `nuweraa` database.
+- Do not generate or apply new schema migrations until schema blockers, ownership enforcement, and required approvals have been reviewed and approved.
+- Never use the persistent local `nuweraa_dev` database as a substitute for a disposable migration-replay database.
 
 ## Operational notes
 
-- `.env` is local-only and must never be committed.
 - The named volume persists database files across container restarts.
-- Do not remove the named volume as a troubleshooting shortcut; it contains local development data.
-- For destructive migration replay, provision a separate disposable database/instance with an explicit test-only connection string.
+- The PostgreSQL 18 data mount is `/var/lib/postgresql`; its default version-specific data directory is `/var/lib/postgresql/18/docker`.
+- Do not remove named volumes as a troubleshooting shortcut.
+- Keep local passwords and connection strings in untracked secret files only.
