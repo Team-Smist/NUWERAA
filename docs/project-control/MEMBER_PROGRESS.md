@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 2d8f4bad527f9426bd5e940e3df4459f34bd9a2fdf46a5d6f10ca9f64a56f7e4 -->
-<!-- generated-at: 2026-12-16T16:49:44.825Z -->
-<!-- source-main-commit: 86bebe0116baf4146861a35cbbc447a6ada24044 -->
+<!-- data-fingerprint: 29b93f1d475fbce02b37927ed259fc24b07767d9982ef48db070a3ef94f8d32d -->
+<!-- generated-at: 2026-12-16T18:41:18.736Z -->
+<!-- source-main-commit: 7f9c5ef5915fcfcb468d04fafaed0498d22ab031 -->
 
-- **Generated at:** 2026-12-16T16:49:44.825Z
-- **Source main commit:** [86bebe0116baf4146861a35cbbc447a6ada24044](https://github.com/Team-Smist/NUWERAA/commit/86bebe0116baf4146861a35cbbc447a6ada24044)
+- **Generated at:** 2026-12-16T18:41:18.736Z
+- **Source main commit:** [7f9c5ef5915fcfcb468d04fafaed0498d22ab031](https://github.com/Team-Smist/NUWERAA/commit/7f9c5ef5915fcfcb468d04fafaed0498d22ab031)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,6 +22,9 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#95 docs(governance): record D-059 Ring-0 Human-Owner authority](https://github.com/Team-Smist/NUWERAA/pull/95) | MERGED | docs/governance-d059-ring0-human-owner-authority | 2026-12-16 18:41:03 UTC |
+| [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | OPEN | chore/m01-postgres-18-standardization | 2026-12-16 18:23:19 UTC |
+| [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | OPEN | chore/postgresql-18-standardization | 2026-12-16 17:37:51 UTC |
 | [#92 docs(governance): formalize Member 01 = Team Leader = Project Owner role mapping](https://github.com/Team-Smist/NUWERAA/pull/92) | MERGED | docs/project-owner-team-leader-role-alignment | 2026-12-16 16:49:28 UTC |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | OPEN | feat/member-05-tenant-directory-readiness | 2026-12-16 15:00:16 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-16 13:15:35 UTC |
@@ -39,9 +42,6 @@
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-13 17:00:21 UTC |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | fix/prisma-service-unit-test-hermetic | 2026-12-13 14:47:34 UTC |
 | [#85 test(member-02): verify production bootstrap secrets fail closed](https://github.com/Team-Smist/NUWERAA/pull/85) | CLOSED | test/member-02-production-bootstrap-fail-closed | 2026-12-13 08:19:31 UTC |
-| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | fix/m01-db-concurrency-and-tenancy | 2026-12-13 02:14:43 UTC |
-| [#83 [RING0-BOOTSTRAP] fix(ring0): verify multi-agent attestations against PR head tree](https://github.com/Team-Smist/NUWERAA/pull/83) | MERGED | ring0/attestation-pr-head-tree | 2026-12-13 02:08:42 UTC |
-| [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | feat/m03-issue-46-ownership-validators | 2026-12-12 14:38:02 UTC |
 
 ## Owner update protocol
 
