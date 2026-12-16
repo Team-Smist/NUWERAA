@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 6ec274809bd94a002ae7b408300b83b6ebae6d95aef43bf92610da2a3b7203a1 -->
-<!-- generated-at: 2026-12-16T16:45:49.595Z -->
-<!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
+<!-- data-fingerprint: c83405002c6c6ca57481698be65e583dc5bce1b3b0795ede5d78c6c3b186e3dc -->
+<!-- generated-at: 2026-12-16T16:48:28.601Z -->
+<!-- source-main-commit: 86bebe0116baf4146861a35cbbc447a6ada24044 -->
 
-- **Generated at:** 2026-12-16T16:45:49.595Z
-- **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
+- **Generated at:** 2026-12-16T16:48:28.601Z
+- **Source main commit:** [86bebe0116baf4146861a35cbbc447a6ada24044](https://github.com/Team-Smist/NUWERAA/commit/86bebe0116baf4146861a35cbbc447a6ada24044)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#92 docs(governance): formalize Member 01 = Team Leader = Project Owner role mapping](https://github.com/Team-Smist/NUWERAA/pull/92) | OPEN | docs/project-owner-team-leader-role-alignment | 2026-12-16 16:45:40 UTC |
+| [#92 docs(governance): formalize Member 01 = Team Leader = Project Owner role mapping](https://github.com/Team-Smist/NUWERAA/pull/92) | MERGED | docs/project-owner-team-leader-role-alignment | 2026-12-16 16:48:14 UTC |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | OPEN | feat/member-05-tenant-directory-readiness | 2026-12-16 15:00:16 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-16 13:15:35 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-16 13:11:51 UTC |
