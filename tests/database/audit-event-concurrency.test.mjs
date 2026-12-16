@@ -127,6 +127,10 @@ test("AuditEvent ownership locks serialize concurrent reassignment across 4 Post
       ids.orgA,
     ]);
     await insertOrg.query("BEGIN");
+    // Attach a rejection handler immediately: PostgreSQL rejects this query as soon as
+    // the blocked trigger resumes, before the lock-owner transaction has finished awaiting
+    // COMMIT. Deferring assert.rejects() until after COMMIT creates an unhandled-rejection
+    // window under Node 24 even though the expected constraint error is asserted below.
     const orgInsert = insertOrg
       .query(
         `INSERT INTO public."AuditEvent"
@@ -138,8 +142,8 @@ test("AuditEvent ownership locks serialize concurrent reassignment across 4 Post
         [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
       )
       .then(
-        () => ({ ok: true }),
-        (error) => ({ ok: false, error }),
+        () => ({ status: "fulfilled" }),
+        (error) => ({ status: "rejected", error }),
       );
     await waitForLock(observer, appInsertOrg);
     await owner.query('UPDATE public."Organization" SET "tenantId" = $1 WHERE "id" = $2', [
@@ -148,8 +152,8 @@ test("AuditEvent ownership locks serialize concurrent reassignment across 4 Post
     ]);
     await owner.query("COMMIT");
     const orgInsertResult = await orgInsert;
-    assert.equal(orgInsertResult.ok, false);
-    assert.equal(orgInsertResult.error?.code, "23514");
+    assert.equal(orgInsertResult.status, "rejected");
+    assert.equal(orgInsertResult.error.code, "23514");
     await insertOrg.query("ROLLBACK");
 
     // Restore organization ownership before independent User race.
@@ -163,23 +167,20 @@ test("AuditEvent ownership locks serialize concurrent reassignment across 4 Post
     await owner.query("BEGIN");
     await owner.query('SELECT "id" FROM public."User" WHERE "id" = $1 FOR UPDATE', [ids.userA]);
     await insertUser.query("BEGIN");
-    const userInsert = userInsertPromise();
-    function userInsertPromise() {
-      return insertUser
-        .query(
-          `INSERT INTO public."AuditEvent"
-            ("id", "actorDomain", "actorUserId", "systemActorKey", "tenantId",
-             "organizationId", "action", "resourceType", "resourceId", "outcome",
-             "correlationId", "metadata", "occurredAt")
-           VALUES ($1, 'SYSTEM', $2, 'audit-concurrency-test', $3, $4,
-             'CONCURRENCY_TEST', 'User', $2, 'SUCCESS', $5, '{}'::jsonb, NOW())`,
-          [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
-        )
-        .then(
-          () => ({ ok: true }),
-          (error) => ({ ok: false, error }),
-        );
-    }
+    const userInsert = insertUser
+      .query(
+        `INSERT INTO public."AuditEvent"
+          ("id", "actorDomain", "actorUserId", "systemActorKey", "tenantId",
+           "organizationId", "action", "resourceType", "resourceId", "outcome",
+           "correlationId", "metadata", "occurredAt")
+         VALUES ($1, 'SYSTEM', $2, 'audit-concurrency-test', $3, $4,
+           'CONCURRENCY_TEST', 'User', $2, 'SUCCESS', $5, '{}'::jsonb, NOW())`,
+        [randomUUID(), ids.userA, ids.tenantA, ids.orgA, randomUUID()],
+      )
+      .then(
+        () => ({ status: "fulfilled" }),
+        (error) => ({ status: "rejected", error }),
+      );
     await waitForLock(observer, appInsertUser);
     await owner.query('UPDATE public."User" SET "organizationId" = $1 WHERE "id" = $2', [
       ids.orgB,
@@ -187,8 +188,8 @@ test("AuditEvent ownership locks serialize concurrent reassignment across 4 Post
     ]);
     await owner.query("COMMIT");
     const userInsertResult = await userInsert;
-    assert.equal(userInsertResult.ok, false);
-    assert.equal(userInsertResult.error?.code, "23514");
+    assert.equal(userInsertResult.status, "rejected");
+    assert.equal(userInsertResult.error.code, "23514");
     await insertUser.query("ROLLBACK");
 
     const auditRows = await owner.query(

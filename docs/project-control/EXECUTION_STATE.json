@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-08T01:55:00+05:30",
-  "active_branch": "feat/phase-a-foundation-2026-12-08",
+  "updated_at": "2026-12-13T07:07:00+05:30",
+  "active_branch": "ring0/attestation-pr-head-tree",
   "base_origin_main_sha": "4a366a1d7f29a6bdcf6b2691ee0df4b3903e978d",
   "source_code_main_sha": "128e764b44e3ccfa142475949cddd285bafd8fd8",
   "target_mvp_date": "2027-01-02",
@@ -15,6 +15,14 @@
         "SEC-MAIN-03 ck_audit_event_actor_domain fix for tenant-scoped non-user SYSTEM events per v1.6.1 matrix",
         "Disposable PostgreSQL replay and test execution strictly against nuweraa_migration_test (preserving nuweraa intact)",
         "Member 02 post-Auth-Gate scope protection prioritizing golden CSV + D-051 Retail & Supermarket pipeline first"
+      ]
+    },
+    {
+      "approved_at": "2026-12-13T01:36:16+05:30",
+      "artifact": "Team Leader Standing Authorization (Member 01 Autonomous Execution & Ring-0 Remediation)",
+      "decisions": [
+        "Authorized Member 01 autonomous implementation, testing, disposable-DB verification, and PR execution within Member 01 ownership",
+        "Authorized minimal [RING0-BOOTSTRAP] remediation in .github/workflows/policy-gate.yml, .github/workflows/project-status.yml, and scripts/verify-pr-policy.mjs to verify attestations against immutable PR head (--tree-ref) and stop pull_request_target main refresh races"
       ]
     }
   ],
