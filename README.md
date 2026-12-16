@@ -65,6 +65,6 @@ The project owner inspected the existing local `nuweraa` database read-only. Pre
 - [Five-Member Work Distribution](docs/work-distribution/README.md)
 - [Official Role Mapping (`Member 01 = Team Leader = Project Owner`)](docs/governance/ROLE_MAPPING_MEMBER_01_TEAM_LEADER_PROJECT_OWNER.md)
 
-**Governance role alignment (`2026-12-16`):** **Member 01**, **Team Leader**, and **Project Owner** are three responsibilities held by the same individual (preserving Members 02–05 technical ownership and keeping Sponsor, Ring-0, and independent reviewer authorities separate).
+**Governance role alignment (`2026-12-16`):** **Member 01**, **Team Leader**, and **Project Owner** are three responsibilities held by the same individual, and **NUWERAA has no separate Project Sponsor role** (preserving Members 02–05 technical ownership and keeping GitHub repository administration, Ring-0 controls, and independent reviewer/security authorities separate).
 
 All feature changes enter `main` through reviewed pull requests. Customer and platform identities remain separate. Derive tenant context on the backend and enforce Role + Scope + Permission at API/query level.

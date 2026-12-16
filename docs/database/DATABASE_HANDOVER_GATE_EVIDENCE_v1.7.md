@@ -3,7 +3,7 @@
 **Date:** `2026-12-08`  
 **Branch:** `feat/phase-a-foundation-2026-12-08`  
 **Sole Implementation Owner:** Member 01 (`agent-07-database-prisma-architect`)  
-**Policy Governance:** Sponsor-approved `D-053` (Schema Refinement Envelope) & `D-054` (Forward-Only Disposable Migrations)  
+**Policy Governance:** `D-053` (Schema Refinement Envelope) & `D-054` (Forward-Only Disposable Migrations) *(historically recorded `2026-12-08` under Sponsor wording; active governance clarified `2026-12-16`: Project Owner = Team Leader = Member 01, no separate Project Sponsor)*  
 **Gate Status:** **VERIFIED ON DISPOSABLE POSTGRESQL 18.7 (`nuweraa_migration_test` @ `127.0.0.1:54330`) — ZERO OPERATIONS ON PRESERVED `nuweraa`**
 
 ---
