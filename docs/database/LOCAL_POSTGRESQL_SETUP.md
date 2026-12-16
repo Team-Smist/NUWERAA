@@ -4,7 +4,7 @@ This repository uses one PostgreSQL database model, one Prisma schema and one or
 
 ## Safe local database
 
-The root `docker-compose.yml` starts an isolated PostgreSQL 16 development instance named `nuweraa_dev`. It binds only to loopback on port `54329` by default and stores data in the named Docker volume `nuweraa_postgres_data`.
+The root `docker-compose.yml` starts an isolated PostgreSQL 18 development instance named `nuweraa_dev`. It binds only to loopback on port `54329` by default and stores data in the separate PostgreSQL 18 named Docker volume `nuweraa_postgres18_data` (mounted at `/var/lib/postgresql`, leaving any prior PostgreSQL 16 `nuweraa_postgres_data` volume untouched).
 
 1. Copy `.env.example` to an untracked `.env`.
 2. Replace the placeholder password in `.env`. Use a long random local-only password.
