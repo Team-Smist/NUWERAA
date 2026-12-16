@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: f9d85dc848fda36c030e50db49311792c8100e4a837992be9c48b35c6edf12b4 -->
-<!-- generated-at: 2026-12-16T13:15:55.581Z -->
+<!-- data-fingerprint: 38dd90132a6bacd353a3052beda86aaee7d2c4394421b5ba460834d93ffcf3a0 -->
+<!-- generated-at: 2026-12-16T15:00:33.214Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-16T13:15:55.581Z
+- **Generated at:** 2026-12-16T15:00:33.214Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -42,18 +42,18 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | OPEN (draft) | No | 2026-12-16 15:00:16 UTC | [1f6df0966c25](https://github.com/Team-Smist/NUWERAA/commit/1f6df0966c2523ff2d0c904df8edd1f8bf7f8cba) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-16 13:15:35 UTC | [b2aa93ae56a4](https://github.com/Team-Smist/NUWERAA/commit/b2aa93ae56a4be6430812796a9733547a8319049) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-16 13:11:51 UTC | [6f344f2bfb92](https://github.com/Team-Smist/NUWERAA/commit/6f344f2bfb922a1e5595f1d178d41bec4095e11a) |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-15 18:37:03 UTC | [4a62fe09e287](https://github.com/Team-Smist/NUWERAA/commit/4a62fe09e287326026a4732c595e8bdd2ff6fdac) |
-| [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-15 17:46:54 UTC | [da41eef67b05](https://github.com/Team-Smist/NUWERAA/commit/da41eef67b0514dd6cc29c464ea7f26dc34a0d49) |
-| [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | No | 2026-12-15 17:33:11 UTC | [5868654dc769](https://github.com/Team-Smist/NUWERAA/commit/5868654dc76972548bccdaa5bf864ab7d5614aec) |
+| [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-15 17:46:54 UTC | [d581b7e48233](https://github.com/Team-Smist/NUWERAA/commit/d581b7e4823317d4d9dfe8f17c32dd665018f089) |
+| [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | No | 2026-12-15 17:33:11 UTC | [cfb10bed112d](https://github.com/Team-Smist/NUWERAA/commit/cfb10bed112d22e5d8714ecdae682b8bf6784fc4) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-15 17:12:28 UTC | [f9e969227720](https://github.com/Team-Smist/NUWERAA/commit/f9e969227720a2703eb626ad23ff4fed6783af6c) |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | No | 2026-12-15 17:04:12 UTC | [aab1d14277ba](https://github.com/Team-Smist/NUWERAA/commit/aab1d14277bace55338b22e861a5c42ab60782de) |
-| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-15 17:00:32 UTC | [1c5c0110d7f9](https://github.com/Team-Smist/NUWERAA/commit/1c5c0110d7f962834e5a3c83a6298b442cb98f0b) |
+| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | No | 2026-12-15 17:00:32 UTC | [03b2b8865fbf](https://github.com/Team-Smist/NUWERAA/commit/03b2b8865fbf6259c15170757f98e71df2e53755) |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | CLOSED (draft) | No | 2026-12-15 16:58:51 UTC | [5018f5e3b275](https://github.com/Team-Smist/NUWERAA/commit/5018f5e3b27599264b72e24f75065d9e77ac987d) |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | CLOSED | No | 2026-12-15 16:58:24 UTC | — |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | CLOSED | No | 2026-12-15 16:57:59 UTC | — |
-| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN (draft) | No | 2026-12-15 14:00:12 UTC | [c6974c33f790](https://github.com/Team-Smist/NUWERAA/commit/c6974c33f7904367bf37c8f2a75e9ca086b3f767) |
 
 ## Interpretation rules
 
