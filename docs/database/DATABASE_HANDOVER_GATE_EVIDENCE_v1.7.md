@@ -151,3 +151,26 @@ No difference detected.
 waiting for server to shut down.... done
 server stopped
 ```
+
+---
+
+## 6. Post-Phase A1 Updates & Live Handover Status (`2026-12-17`)
+
+- **Base `main` SHA:** `3c3aa77c3cb6a4b58895e4b1dbbe686ddb661574` (`81` models, `29` enums, `181` `onDelete: Restrict`, `0` `Cascade`, `0` `SetNull`, `2` ordered forward-only migrations).
+- **Verified Merged Foundation & Governance PRs:**
+  - **PR #83** (`dd3ba69`, merged `2026-12-13`) — Ring-0 multi-agent attestation verification bound to immutable PR head (`--tree-ref`).
+  - **PR #92** (`86bebe0`, merged `2026-12-16`) & **PR #95** (`7f9c5ef`, merged `2026-12-16`) — Official role mapping (`Member 01 = Team Leader = Project Owner`, no separate Sponsor) and `D-059` Human-Owner Ring-0 authorization.
+  - **PR #84** (`0705991`, merged `2026-12-16`, Member 02) — Dedicated `disposable-postgres-auth-integration` CI job, fail-closed `auth.disposable-db.spec.ts` CI gating, and `tests/database/audit-event-concurrency.test.mjs` Node 24 unhandled-rejection fix.
+  - **PR #80** (`6cf2a58`, merged `2026-12-16`, Member 01) — `TenancyModule` foundation and tests (`CI` green).
+  - **PR #94** (`efe6be8`, merged `2026-12-16`, Member 01) — PostgreSQL 18 standardization (`docker-compose.yml` + `LOCAL_POSTGRESQL_SETUP.md`).
+  - **PR #81** (`aa79b76`, merged `2026-12-16`, Member 01) — Shared `D-051` Retail & Supermarket disposable DB fixture (`D-040` `PlanVersion.priceAmount = NULL`, `featureLimits = '{}'`, `usageLimits = '{}'`, `trialDays = 7`); `node scripts/disposable-db-runner.mjs` passed **6 files / 8/8 tests (0 fail, 0 skip)** on PostgreSQL 18.7 (`nuweraa_migration_test`).
+- **Remaining Open Member 01 UI PRs (Not Yet Merged):**
+  - **PR #88** (`35691a3`): Customer Super Admin `CustomerInvitationsPanel` wired to Member 02's customer invitations API.
+  - **PR #90** (`2df859f`): `CustomerInvitationsPanel` SSR component & RBAC tests (stacked on PR #88).
+  - **PR #82** (`961596c`): Customer Super Admin `OrganizationGovernancePanel` hardened with cross-tab/org-switch binding guards.
+  - *(Superseded PRs closed: `#69`, `#74`, `#51`; Draft `#93` superseded by merged PR #94.)*
+- **Remaining Gate Closure Steps (Phase 2 `database-foundation`):**
+  1. Do **not** promote or edit `docs/project-control/RELEASE_GATE_EVIDENCE.json` inside PR #89; Phase 2 (`database-foundation`) and the Authentication Handover Gate (`Member 02`) remain pending formal acceptance.
+  2. After authorized human/reviewer sign-off for Phase 2, open a dedicated promotion PR on `docs/project-control/RELEASE_GATE_EVIDENCE.json` that **preserves** the existing `{ "type": "issue", "number": 25 }` entry, **adds** a valid merged pull request number (e.g., `#80` / `#81` / `#94`) and a successful completed `CI` workflow run ID (e.g., `49884670833`) to `gates[database-foundation].evidence` (`scripts/verify-handover-gate.mjs:45-50`), and only then updates `status` from `OPEN` to `VERIFIED`.
+  3. Update & merge **PR #88 → PR #90** and **PR #82** for Customer Super Admin UIs, while Member 02 completes Authentication Handover Gate acceptance.
+  4. Preserved `nuweraa` database remains completely untouched.
