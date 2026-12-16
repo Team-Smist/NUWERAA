@@ -70,3 +70,14 @@
 - **Affected Requirements / ERD / UML / API / Prisma / Tests:** Operationalizes `15_DEMO_OWNERSHIP_AND_DELIVERY_MATRIX.md` & `33_DAY_DELIVERY_ROADMAP.md` (`D-045`, `D-046`, `D-051`).
 - **Migration Impact:** None.
 - **Verification Plan:** Per-demo acceptance tracking in `docs/project-control/EXECUTION_STATE.json` + explicit limitations disclosure on `02 Jan 2027`.
+
+### `D-059` — Designation of Member 01 (Team Leader / Project Owner) as Authorized Human-Owner Authority for Ring-0 Technical Governance Authorization
+- **Date / Proposer / Approver:** `2026-12-17` · Project Owner (`Member 01 = Team Leader = Project Owner`) · Project Owner *(Explicitly Approved Governance Decision)*
+- **Rationale:** Clarify who holds the Human-Owner Ring-0 technical governance approval authority under `D-056` in the absence of a separate Project Sponsor role, without weakening independent review, security, CI, or GitHub repository controls.
+- **Chosen Option:** Narrowly designate **Member 01 (Team Leader / Project Owner)** as the authorized **Human-Owner authority** for Ring-0 technical governance authorization in NUWERAA, empowered solely to grant or reject the required Human-Owner Ring-0 technical governance approval (including `[RING0-BOOTSTRAP]` authorization) for specific, reviewed Ring-0 changes.
+  - **Strict Non-Bypass Safeguards:** This designation does **not** bypass `D-056`, independent multi-agent reviews, security reviews, exact-tree attestations (`docs/project-control/attestations/PR-<n>.json`), CI gates, or applicable branch protections, and does **not** infer or grant GitHub repository administrator permissions.
+  - **No Automatic PR Authorization:** Recording `D-059` establishes the authority only; each Ring-0 PR (such as PR #84) still requires explicit per-PR Human-Owner `[RING0-BOOTSTRAP]` authorization bound to its exact commit SHA and source tree SHA after prerequisites are satisfied.
+- **Rejected Options:** Leaving Ring-0 Human-Owner authority unassigned; treating Project Owner status as an automatic bypass of `D-056` reviews/CI or as GitHub administrator privilege; modifying Ring-0 files (`AGENTS.md`, `scripts/verify-*.mjs`) as part of documenting this designation.
+- **Affected Requirements / ERD / UML / API / Prisma / Tests:** Preserves all Version 1.2 decisions, `D-032`–`D-058`, canonical v1.5 ERD, and Member 01–05 ownership boundaries intact; updates `ROLE_MAPPING_MEMBER_01_TEAM_LEADER_PROJECT_OWNER.md` and `docs/architecture/README.md`.
+- **Migration Impact:** None.
+- **Verification Plan:** `node scripts/verify-pr-policy.mjs`, `node scripts/verify-security-policy.mjs`, `node scripts/verify-handover-gate.mjs`, and independent `D-056` multi-agent review.
