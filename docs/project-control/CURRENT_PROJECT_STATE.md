@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 16b6c40e71a8d9ad328ba17a48f2b6f1d5e162e38544a225b2649ae98f2e6583 -->
-<!-- generated-at: 2026-12-16T13:01:59.243Z -->
+<!-- data-fingerprint: 97cb0f11888a9742e61157d78fee3915f85a30a695e2fb5c76cd26ceb1ca8d88 -->
+<!-- generated-at: 2026-12-16T13:11:58.126Z -->
 <!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
 
-- **Generated at:** 2026-12-16T13:01:59.243Z
+- **Generated at:** 2026-12-16T13:11:58.126Z
 - **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
 - **Source commit date:** 2026-12-13 02:06:35 UTC
 - **Member tracking issues open:** 4 of 6
@@ -42,8 +42,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-16 13:01:37 UTC | [b2aa93ae56a4](https://github.com/Team-Smist/NUWERAA/commit/b2aa93ae56a4be6430812796a9733547a8319049) |
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-16 13:01:19 UTC | [6f344f2bfb92](https://github.com/Team-Smist/NUWERAA/commit/6f344f2bfb922a1e5595f1d178d41bec4095e11a) |
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-16 13:11:51 UTC | [6f344f2bfb92](https://github.com/Team-Smist/NUWERAA/commit/6f344f2bfb922a1e5595f1d178d41bec4095e11a) |
+| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-16 13:03:15 UTC | [b2aa93ae56a4](https://github.com/Team-Smist/NUWERAA/commit/b2aa93ae56a4be6430812796a9733547a8319049) |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-15 18:37:03 UTC | [4a62fe09e287](https://github.com/Team-Smist/NUWERAA/commit/4a62fe09e287326026a4732c595e8bdd2ff6fdac) |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-15 17:46:54 UTC | [da41eef67b05](https://github.com/Team-Smist/NUWERAA/commit/da41eef67b0514dd6cc29c464ea7f26dc34a0d49) |
 | [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | No | 2026-12-15 17:33:11 UTC | [5868654dc769](https://github.com/Team-Smist/NUWERAA/commit/5868654dc76972548bccdaa5bf864ab7d5614aec) |
