@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: c83405002c6c6ca57481698be65e583dc5bce1b3b0795ede5d78c6c3b186e3dc -->
-<!-- generated-at: 2026-12-16T16:48:28.601Z -->
+<!-- data-fingerprint: 2d8f4bad527f9426bd5e940e3df4459f34bd9a2fdf46a5d6f10ca9f64a56f7e4 -->
+<!-- generated-at: 2026-12-16T16:49:44.825Z -->
 <!-- source-main-commit: 86bebe0116baf4146861a35cbbc447a6ada24044 -->
 
-- **Generated at:** 2026-12-16T16:48:28.601Z
+- **Generated at:** 2026-12-16T16:49:44.825Z
 - **Source main commit:** [86bebe0116baf4146861a35cbbc447a6ada24044](https://github.com/Team-Smist/NUWERAA/commit/86bebe0116baf4146861a35cbbc447a6ada24044)
 - **Source commit date:** 2026-12-16 16:48:13 UTC
 - **Member tracking issues open:** 4 of 6
@@ -15,10 +15,10 @@
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — queued / no conclusion
+- **Workflow:** CI — completed / failure
 - **Run:** [#255 (49850789604)](https://github.com/Team-Smist/NUWERAA/actions/runs/49850789604)
 - **Commit:** [86bebe0116baf4146861a35cbbc447a6ada24044](https://github.com/Team-Smist/NUWERAA/commit/86bebe0116baf4146861a35cbbc447a6ada24044)
-- **Updated:** 2026-12-16 16:48:17 UTC
+- **Updated:** 2026-12-16 16:49:38 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#92 docs(governance): formalize Member 01 = Team Leader = Project Owner role mapping](https://github.com/Team-Smist/NUWERAA/pull/92) | CLOSED | Yes — 2026-12-16 16:48:14 UTC | 2026-12-16 16:48:14 UTC | [86bebe0116ba](https://github.com/Team-Smist/NUWERAA/commit/86bebe0116baf4146861a35cbbc447a6ada24044) |
+| [#92 docs(governance): formalize Member 01 = Team Leader = Project Owner role mapping](https://github.com/Team-Smist/NUWERAA/pull/92) | CLOSED | Yes — 2026-12-16 16:48:14 UTC | 2026-12-16 16:49:28 UTC | [86bebe0116ba](https://github.com/Team-Smist/NUWERAA/commit/86bebe0116baf4146861a35cbbc447a6ada24044) |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | OPEN (draft) | No | 2026-12-16 15:00:16 UTC | [1f6df0966c25](https://github.com/Team-Smist/NUWERAA/commit/1f6df0966c2523ff2d0c904df8edd1f8bf7f8cba) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-16 13:15:35 UTC | [b2aa93ae56a4](https://github.com/Team-Smist/NUWERAA/commit/b2aa93ae56a4be6430812796a9733547a8319049) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-16 13:11:51 UTC | [6f344f2bfb92](https://github.com/Team-Smist/NUWERAA/commit/6f344f2bfb922a1e5595f1d178d41bec4095e11a) |
