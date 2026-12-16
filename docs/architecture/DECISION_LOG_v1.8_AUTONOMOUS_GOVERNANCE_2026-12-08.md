@@ -4,7 +4,9 @@
 **Document ID:** `NWR-GOV-AUTONOMY-v1.8`  
 **Proposer:** Chief Engineering Orchestrator (`agent-00-chief-orchestrator`)  
 **Independent Reviewers:** `agent-02-solution-architect`, `agent-07-database-prisma-architect`, `agent-09-application-security`, `agent-16-devops-cicd`  
-**Approver:** Project Owner / Sponsor *(Formally Approved)*  
+**Approver:** Project Owner / Sponsor *(Formally Approved — Historical `2026-12-08` Record)*  
+
+> **Governance Clarification (`2026-12-16`):** Per [Official Role Mapping](../governance/ROLE_MAPPING_MEMBER_01_TEAM_LEADER_PROJECT_OWNER.md), **NUWERAA has no separate Project Sponsor role**; **Member 01**, **Team Leader**, and **Project Owner** are held by one individual. Historical `2026-12-08` `"Project Sponsor"` wording below is preserved intact as historical evidence and superseded for active governance by **Project Owner approval** (while Ring-0, GitHub repository administration, and independent reviewer/security authorities remain separate).
 **Precedence:** Recorded under `SOURCE_PRECEDENCE_AND_TERMS.md` §A.1 and `CHANGE_CONTROL_AND_APPROVAL_PROVENANCE.md`. Supersedes repetitive individual human prompts in `AGENTS.md` §5 and `.agents/rules/*` **only** within the machine-enforced policy envelopes below; preserves all closed v1.2 decision groups, v1.5 Master ERD (81 models, 29 enums), `D-032–D-052`, `v1.6.1` `AuditEvent` rules, and v1.7 Member 01–05 accountability unchanged.
 
 ---
