@@ -14,6 +14,7 @@ import { Icon } from "./components/Icons";
 import { PlatformAuthPanel } from "./components/PlatformAuthPanel";
 import { PlatformOperationsPanel } from "./components/PlatformOperationsPanel";
 import { PlatformOperatorsPanel } from "./components/PlatformOperatorsPanel";
+import { TenantLifecycleGuide } from "./components/TenantLifecycleGuide";
 import {
   overallHealthBadgeMeta,
   RuntimeHealthPanel,
@@ -452,11 +453,9 @@ export function App(): JSX.Element {
                   </span>
                 </div>
               </div>
+              <TenantLifecycleGuide />
               <div className="surface-foot">
-                <span>
-                  Tenant lifecycle: PENDING → PROVISIONING → ACTIVE → SUSPENDED →
-                  DEACTIVATED
-                </span>
+                <span>Tenant records and lifecycle transitions remain API-gated.</span>
                 <span>Authenticated role: {actor.role}</span>
               </div>
             </section>
