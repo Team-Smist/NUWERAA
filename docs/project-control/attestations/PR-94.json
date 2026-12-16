@@ -1,8 +1,8 @@
 {
   "prNumber": 94,
   "branch": "chore/m01-postgres-18-standardization",
-  "commitSha": "e247d0cb8c9c72aaf92bbbc55648b3b9f2c8a238",
-  "attestedSourceTreeSha": "e9e3045f3b4680b0344f2fd91fd73b188682c6c7ee525bff63db82b54de68228",
+  "commitSha": "fde15e803be6631d0cf6a243a873c8f2b1be4bb7",
+  "attestedSourceTreeSha": "b3172707f9cd18143a92d9349d29dfa2e2c7bdf7394ff157a3fed7f6c450ad16",
   "accountableMember": "Member 01",
   "authorAgents": [
     "agent-00-chief-orchestrator"
