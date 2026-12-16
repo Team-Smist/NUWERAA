@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 6f0de8261a0771eb55a5754d1f416ee650165a08448e7bf971b5d8eb81e62f8d -->
-<!-- generated-at: 2026-12-16T18:42:33.783Z -->
+<!-- data-fingerprint: 32d594426b8471fc496dbf2fa4b25b644ca84b18c1be1a640493e2ceb7005add -->
+<!-- generated-at: 2026-12-16T18:45:08.113Z -->
 <!-- source-main-commit: 7f9c5ef5915fcfcb468d04fafaed0498d22ab031 -->
 
-- **Generated at:** 2026-12-16T18:42:33.783Z
+- **Generated at:** 2026-12-16T18:45:08.113Z
 - **Source main commit:** [7f9c5ef5915fcfcb468d04fafaed0498d22ab031](https://github.com/Team-Smist/NUWERAA/commit/7f9c5ef5915fcfcb468d04fafaed0498d22ab031)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#84 [RING0-BOOTSTRAP] fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | fix/member-02-auth-disposable-db-ci-gate | 2026-12-16 18:44:57 UTC |
 | [#95 docs(governance): record D-059 Ring-0 Human-Owner authority](https://github.com/Team-Smist/NUWERAA/pull/95) | MERGED | docs/governance-d059-ring0-human-owner-authority | 2026-12-16 18:41:03 UTC |
 | [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | OPEN | chore/m01-postgres-18-standardization | 2026-12-16 18:23:19 UTC |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | OPEN | chore/postgresql-18-standardization | 2026-12-16 17:37:51 UTC |
@@ -34,7 +35,6 @@
 | [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | chore/m01-refresh-handover-and-execution-state | 2026-12-15 17:33:11 UTC |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | feat/m01-customer-super-admin-org-ui | 2026-12-15 17:12:28 UTC |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | feat/m01-d051-shared-db-fixtures | 2026-12-15 17:04:12 UTC |
-| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | fix/member-02-auth-disposable-db-ci-gate | 2026-12-15 17:00:32 UTC |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | CLOSED | feature/member-01-security-foundation | 2026-12-15 16:58:51 UTC |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | CLOSED | docs/database-first-five-interface-operating-model | 2026-12-15 16:58:24 UTC |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | CLOSED | fix/auditevent-global-scope-behavior-tests | 2026-12-15 16:57:59 UTC |
