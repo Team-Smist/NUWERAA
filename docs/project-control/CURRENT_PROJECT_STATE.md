@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: c30a0828029ade77722ceb4d6386f7f7fc7045572b6e004bc2b0b3e24e0da9c6 -->
-<!-- generated-at: 2026-12-16T18:51:20.660Z -->
-<!-- source-main-commit: 07059915298edd1f83399e93f09a6764d3832d39 -->
+<!-- data-fingerprint: 2a4deee4b8b52a43cf2825fa32aaa27a7c6e064203e5e26a78a208eef8f916c1 -->
+<!-- generated-at: 2026-12-16T19:24:40.144Z -->
+<!-- source-main-commit: 6cf2a58ea2661bcbd216933e7dd468de8bf47c37 -->
 
-- **Generated at:** 2026-12-16T18:51:20.660Z
-- **Source main commit:** [07059915298edd1f83399e93f09a6764d3832d39](https://github.com/Team-Smist/NUWERAA/commit/07059915298edd1f83399e93f09a6764d3832d39)
-- **Source commit date:** 2026-12-16 18:49:38 UTC
+- **Generated at:** 2026-12-16T19:24:40.144Z
+- **Source main commit:** [6cf2a58ea2661bcbd216933e7dd468de8bf47c37](https://github.com/Team-Smist/NUWERAA/commit/6cf2a58ea2661bcbd216933e7dd468de8bf47c37)
+- **Source commit date:** 2026-12-16 19:24:25 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#264 (49876621163)](https://github.com/Team-Smist/NUWERAA/actions/runs/49876621163)
-- **Commit:** [07059915298edd1f83399e93f09a6764d3832d39](https://github.com/Team-Smist/NUWERAA/commit/07059915298edd1f83399e93f09a6764d3832d39)
-- **Updated:** 2026-12-16 18:51:05 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#266 (49883958898)](https://github.com/Team-Smist/NUWERAA/actions/runs/49883958898)
+- **Commit:** [6cf2a58ea2661bcbd216933e7dd468de8bf47c37](https://github.com/Team-Smist/NUWERAA/commit/6cf2a58ea2661bcbd216933e7dd468de8bf47c37)
+- **Updated:** 2026-12-16 19:24:32 UTC
 
 ## Release gates
 
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | CLOSED | Yes — 2026-12-16 19:24:25 UTC | 2026-12-16 19:24:28 UTC | [6cf2a58ea266](https://github.com/Team-Smist/NUWERAA/commit/6cf2a58ea2661bcbd216933e7dd468de8bf47c37) |
 | [#84 [RING0-BOOTSTRAP] fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | CLOSED | Yes — 2026-12-16 18:49:38 UTC | 2026-12-16 18:49:41 UTC | [07059915298e](https://github.com/Team-Smist/NUWERAA/commit/07059915298edd1f83399e93f09a6764d3832d39) |
 | [#95 docs(governance): record D-059 Ring-0 Human-Owner authority](https://github.com/Team-Smist/NUWERAA/pull/95) | CLOSED | Yes — 2026-12-16 18:41:03 UTC | 2026-12-16 18:41:03 UTC | [7f9c5ef5915f](https://github.com/Team-Smist/NUWERAA/commit/7f9c5ef5915fcfcb468d04fafaed0498d22ab031) |
 | [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | OPEN | No | 2026-12-16 18:23:19 UTC | [726e06eb7f08](https://github.com/Team-Smist/NUWERAA/commit/726e06eb7f080b3fd0e74ae1c2675761222b83e6) |
@@ -56,7 +57,6 @@
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-15 18:37:03 UTC | [4a62fe09e287](https://github.com/Team-Smist/NUWERAA/commit/4a62fe09e287326026a4732c595e8bdd2ff6fdac) |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-15 17:46:54 UTC | [d581b7e48233](https://github.com/Team-Smist/NUWERAA/commit/d581b7e4823317d4d9dfe8f17c32dd665018f089) |
 | [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | OPEN | No | 2026-12-15 17:33:11 UTC | [cfb10bed112d](https://github.com/Team-Smist/NUWERAA/commit/cfb10bed112d22e5d8714ecdae682b8bf6784fc4) |
-| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | No | 2026-12-15 17:12:28 UTC | [918dc36a8c4a](https://github.com/Team-Smist/NUWERAA/commit/918dc36a8c4a7515594c81c0acb9e46b2db71b05) |
 
 ## Interpretation rules
 

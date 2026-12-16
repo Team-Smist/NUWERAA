@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: c30a0828029ade77722ceb4d6386f7f7fc7045572b6e004bc2b0b3e24e0da9c6 -->
-<!-- generated-at: 2026-12-16T18:51:20.660Z -->
-<!-- source-main-commit: 07059915298edd1f83399e93f09a6764d3832d39 -->
+<!-- data-fingerprint: 2a4deee4b8b52a43cf2825fa32aaa27a7c6e064203e5e26a78a208eef8f916c1 -->
+<!-- generated-at: 2026-12-16T19:24:40.144Z -->
+<!-- source-main-commit: 6cf2a58ea2661bcbd216933e7dd468de8bf47c37 -->
 
-- **Generated at:** 2026-12-16T18:51:20.660Z
-- **Source main commit:** [07059915298edd1f83399e93f09a6764d3832d39](https://github.com/Team-Smist/NUWERAA/commit/07059915298edd1f83399e93f09a6764d3832d39)
+- **Generated at:** 2026-12-16T19:24:40.144Z
+- **Source main commit:** [6cf2a58ea2661bcbd216933e7dd468de8bf47c37](https://github.com/Team-Smist/NUWERAA/commit/6cf2a58ea2661bcbd216933e7dd468de8bf47c37)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | MERGED | fix/m01-db-concurrency-and-tenancy | 2026-12-16 19:24:28 UTC |
 | [#84 [RING0-BOOTSTRAP] fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | MERGED | fix/member-02-auth-disposable-db-ci-gate | 2026-12-16 18:49:41 UTC |
 | [#95 docs(governance): record D-059 Ring-0 Human-Owner authority](https://github.com/Team-Smist/NUWERAA/pull/95) | MERGED | docs/governance-d059-ring0-human-owner-authority | 2026-12-16 18:41:03 UTC |
 | [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | OPEN | chore/m01-postgres-18-standardization | 2026-12-16 18:23:19 UTC |
@@ -41,7 +42,6 @@
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-15 14:00:12 UTC |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-13 17:00:21 UTC |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | fix/prisma-service-unit-test-hermetic | 2026-12-13 14:47:34 UTC |
-| [#85 test(member-02): verify production bootstrap secrets fail closed](https://github.com/Team-Smist/NUWERAA/pull/85) | CLOSED | test/member-02-production-bootstrap-fail-closed | 2026-12-13 08:19:31 UTC |
 
 ## Owner update protocol
 
