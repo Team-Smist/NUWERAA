@@ -1,0 +1,40 @@
+{
+  "prNumber": 94,
+  "branch": "chore/m01-postgres-18-standardization",
+  "commitSha": "e247d0cb8c9c72aaf92bbbc55648b3b9f2c8a238",
+  "attestedSourceTreeSha": "e9e3045f3b4680b0344f2fd91fd73b188682c6c7ee525bff63db82b54de68228",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-00-chief-orchestrator"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "verdict": "APPROVE",
+      "conversationId": "8e973ad4-0423-4706-9413-c1e62cb70544",
+      "attestedAt": "2026-12-16T18:21:55Z",
+      "summary": "Approved PostgreSQL 18 standardization across docker-compose.yml (nuweraa_postgres18_data:/var/lib/postgresql) and docs/database/LOCAL_POSTGRESQL_SETUP.md with zero schema, Ring-0, or nuweraa database impact."
+    },
+    {
+      "agentId": "agent-07-database-prisma-architect",
+      "verdict": "APPROVE",
+      "conversationId": "02a8ec46-eff3-4800-af4e-757278e8fdcd",
+      "attestedAt": "2026-12-16T18:22:03Z",
+      "summary": "Approved Member 01 DB review; docker-compose.yml postgres:18 and separate nuweraa_postgres18_data volume align with CI and PG 18.7 handover verification while preserving nuweraa_postgres_data and nuweraa."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "verdict": "APPROVE",
+      "conversationId": "5377550c-49e1-4ec8-a096-442fd1c6c866",
+      "attestedAt": "2026-12-16T18:22:00Z",
+      "summary": "Approved security review; preserves 127.0.0.1 loopback binding, zero Ring-0 edits, zero hardcoded secrets, and zero impact on preserved nuweraa."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "verdict": "APPROVE",
+      "conversationId": "5ed09b4f-3767-415a-a992-777477ec2356",
+      "attestedAt": "2026-12-16T18:21:56Z",
+      "summary": "Approved QA review; disposable PostgreSQL 18.7 runner passed 5/5 suites with zero schema drift and db:validate passed."
+    }
+  ]
+}
