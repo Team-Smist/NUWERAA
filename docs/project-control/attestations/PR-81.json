@@ -1,40 +1,47 @@
 {
   "prNumber": 81,
   "branch": "feat/m01-d051-shared-db-fixtures",
-  "commitSha": "29e2b9cf3c202e8e0ceada727dac720aab12b4be",
-  "attestedSourceTreeSha": "375acc45f3669d057aa6248f8ca8e5a500020683c8714d1f8a00efd7264d86d1",
+  "commitSha": "39662812c6444876bc3246ce58536e4fc8f3e628",
+  "attestedSourceTreeSha": "51446bd5a92a3883030ce7ff725ade6b9d4b9cc9ab63d74776ae4766f09e6e15",
   "accountableMember": "Member 01",
   "authorAgents": [
-    "agent-07-database-prisma-architect"
+    "agent-00-chief-orchestrator"
   ],
   "reviewers": [
     {
       "agentId": "agent-02-solution-architect",
-      "conversationId": "5293702b-5a54-49e6-9bc6-d7462804c300",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T16:54:40Z",
-      "summary": "Confirmed on 29e2b9c (tree 375acc45) that apps/api/tsconfig*.tsbuildinfo are absent, canonical Prisma models and RETAIL_D051_FIXTURE_IDS parity align under Member 01 sole DB fixture ownership, PlanVersion.priceAmount is NULL (D-040), all seeded users have mfaStatus='VERIFIED', and both pg URL override parameters and active-session current_database() checks block non-disposable targets before writes."
+      "conversationId": "33f16f2d-85cc-4502-ba55-c4a2e5743d7e",
+      "attestedAt": "2026-12-16T20:04:50Z",
+      "summary": "Approved PR #81: conforms to D-053 canonical ERD and v1.6.1 AuditEvent rules without schema/migration edits, enforces D-040 unset commercial terms, and provides deterministic D-051 fixture with fail-closed disposable-DB guards."
     },
     {
       "agentId": "agent-03-technical-integration-lead",
-      "conversationId": "4c2ae27c-d70f-4a06-bdbc-7216f5f31437",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T16:54:31Z",
-      "summary": "Approved PR #81 (29e2b9c, tree 375acc45) after verifying exact 23-key @nuweraa/shared RETAIL_D051_FIXTURE_IDS parity with prisma/seeds/retail-d051-fixture.mjs, zero top-level await, D-040/D-051/D-057/D-058 compliance, zero tsbuildinfo changes, and clean pg URL override rejection plus pre-write current_database() hardening."
+      "conversationId": "8e973ad4-0423-4706-9413-c1e62cb70544",
+      "attestedAt": "2026-12-16T20:04:29Z",
+      "summary": "Approved PR #81: exports RETAIL_D051_FIXTURE_IDS from packages/shared/src/core/index.ts matching retail-d051-fixture.mjs, complies strictly with D-040, and enforces fail-closed disposable-DB guards."
+    },
+    {
+      "agentId": "agent-07-database-prisma-architect",
+      "verdict": "APPROVE",
+      "conversationId": "02a8ec46-eff3-4800-af4e-757278e8fdcd",
+      "attestedAt": "2026-12-16T20:04:58Z",
+      "summary": "Approved Member 01 DB ownership review: deterministic idempotent seeding across 13 tables, ownership triggers and SEC-MAIN-03 AuditEvent satisfied, D-040 PlanVersion limits unset, and disposable-DB/current_database() guards verified."
     },
     {
       "agentId": "agent-09-application-security",
-      "conversationId": "bd9763b6-6e18-482f-9da0-c4e9176a58a0",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T16:54:05Z",
-      "summary": "Commit 29e2b9c (tree 375acc45) enforces disposable-only DB targeting (blocking nuweraa, non-allowlisted DBs, remote hosts, and case-insensitive host/hostaddr/dbname/port/service override params), checks active session current_database() before any INSERT with rollback on mismatch, uses non-login placeholder scrypt hash, records v1.6.1 SYSTEM-scoped AuditEvent, and introduces no secret leakage."
+      "conversationId": "5377550c-49e1-4ec8-a096-442fd1c6c866",
+      "attestedAt": "2026-12-16T20:04:44Z",
+      "summary": "Approved security review: zero Ring-0 edits, fail-closed assertDisposableDatabaseUrl and active-session current_database() !== nuweraa guards, and D-040 unset commercial limits explicitly asserted."
     },
     {
       "agentId": "agent-15-qa-test-automation",
-      "conversationId": "80cb7841-6dd8-4086-8d53-848b0ac42c28",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T16:54:19Z",
-      "summary": "At commit 29e2b9c (tree 375acc45), retail-d051-fixture.mjs and retail-d051-seed.test.mjs cover case-insensitive override rejections, active-session current_database()='nuweraa' rollback before any INSERT, full 13-table idempotent counts plus mfa_verified_user_count=4, zero tsbuildinfo diffs, matching 6 files / 8/8 passing disposable PG 18.7 tests and @nuweraa/shared typecheck+build."
+      "conversationId": "5ed09b4f-3767-415a-a992-777477ec2356",
+      "attestedAt": "2026-12-16T20:05:42Z",
+      "summary": "Approved QA review: disposable-db-runner.mjs passed 8/8 across 6 suites on PG 18.7, typecheck/build/npm test passed, and D-040 PlanVersion assertions verified."
     }
   ]
 }
