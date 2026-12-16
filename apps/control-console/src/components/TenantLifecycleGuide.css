@@ -1,0 +1,89 @@
+.tenant-lifecycle-guide {
+  margin-top: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid var(--border, #dce3ea);
+  border-radius: 0.875rem;
+  background: var(--surface-subtle, #f8fafc);
+}
+
+.tenant-lifecycle-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.tenant-lifecycle-heading h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.tenant-lifecycle-heading p,
+.tenant-lifecycle-list p,
+.tenant-lifecycle-note {
+  margin: 0.35rem 0 0;
+  color: var(--muted, #64748b);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.tenant-lifecycle-list {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tenant-lifecycle-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.tenant-lifecycle-index {
+  display: inline-grid;
+  flex: 0 0 1.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  border: 1px solid var(--border, #cbd5e1);
+  border-radius: 50%;
+  color: var(--muted, #64748b);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.tenant-lifecycle-list strong {
+  font-size: 0.78rem;
+  letter-spacing: 0.035em;
+}
+
+.tenant-lifecycle-list p {
+  font-size: 0.78rem;
+}
+
+.tenant-lifecycle-note {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border, #dce3ea);
+}
+
+@media (max-width: 900px) {
+  .tenant-lifecycle-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .tenant-lifecycle-heading {
+    flex-direction: column;
+  }
+
+  .tenant-lifecycle-list {
+    grid-template-columns: 1fr;
+  }
+}
