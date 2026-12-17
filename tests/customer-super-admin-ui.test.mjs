@@ -68,31 +68,48 @@ describe("Customer Super Admin UI component tests (real TSX via Vite SSR)", () =
     }
   });
 
-  test("SUPER_ADMIN sees invitation form with ADMIN, TEAM_LEADER, MEMBER options and truthful Outbox notice", () => {
+  test("SUPER_ADMIN sees gated invitation form with ADMIN, TEAM_LEADER, MEMBER options, no fullName PII, and truthful Outbox notice", () => {
     const html = renderToStaticMarkup(
       React.createElement(CustomerInvitationsPanel, { actor: buildActor() }),
     );
     assert.match(html, /data-testid="invitations-status-pill"/);
-    assert.match(html, /Preview · Outbox Delivery Pending/);
+    assert.match(html, /Gated · Email Delivery Pending/);
     assert.match(html, /data-testid="invitations-outbox-notice"/);
     assert.match(html, /data-testid="customer-invitation-form"/);
+    assert.match(html, /Email Delivery Pending/);
     assert.match(html, /value="ADMIN"/);
     assert.match(html, /value="TEAM_LEADER"/);
     assert.match(html, /value="MEMBER"/);
+    assert.doesNotMatch(html, /invite-name-input/);
     assert.doesNotMatch(html, /type="password"/i);
     assert.doesNotMatch(html, /invitationToken/i);
   });
 
-  test("ADMIN role ceiling restricts target role options to TEAM_LEADER and MEMBER only", () => {
+  test("ADMIN role ceiling restricts target role options and filters OU/Team scope to actor.organizationUnitScopeIds", () => {
     const html = renderToStaticMarkup(
       React.createElement(CustomerInvitationsPanel, {
         actor: buildActor({
           role: "ADMIN",
           permissionCodes: ["VIEW", "CREATE", "ADMINISTER"],
+          organizationUnitScopeIds: ["ou-1"],
         }),
+        organizationUnits: [
+          { id: "ou-1", organizationId: "org-1", parentId: null, name: "Colombo Branch", code: "CMB" },
+          { id: "ou-2", organizationId: "org-1", parentId: null, name: "Kandy Branch", code: "KDY" },
+        ],
+        teams: [
+          { id: "team-1", organizationId: "org-1", organizationUnitId: "ou-1", name: "Colombo Ops" },
+          { id: "team-2", organizationId: "org-1", organizationUnitId: "ou-2", name: "Kandy Ops" },
+        ],
       }),
     );
     assert.match(html, /data-testid="customer-invitation-form"/);
+    assert.match(html, /data-testid="invite-ou-select"/);
+    assert.match(html, /data-testid="invite-team-select"/);
+    assert.match(html, /Colombo Branch/);
+    assert.doesNotMatch(html, /Kandy Branch/);
+    assert.match(html, /Colombo Ops/);
+    assert.doesNotMatch(html, /Kandy Ops/);
     assert.doesNotMatch(html, /value="ADMIN"/);
     assert.doesNotMatch(html, /value="SUPER_ADMIN"/);
     assert.match(html, /value="TEAM_LEADER"/);
