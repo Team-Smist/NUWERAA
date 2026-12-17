@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type JSX } from "react";
-import type { CustomerRole, InvitationCreatedResponseDto } from "@nuweraa/shared";
+import type {
+  CustomerRole,
+  InvitationCreatedResponseDto,
+  OrganizationUnitNodeDto,
+  TeamScopeDto,
+} from "@nuweraa/shared";
 import {
   ApiRequestError,
   createCustomerInvitation,
+  fetchCustomerOrganizationUnits,
+  fetchCustomerTeams,
   type CustomerActorView,
 } from "../api";
 import { formatCustomerRoleLabel, hasPermission, isTenantSuspended } from "../navigation";
@@ -29,25 +36,44 @@ function allowedTargetRolesFor(role: CustomerRole): readonly CustomerRole[] {
 
 export function CustomerInvitationsPanel({
   actor,
+  deliveryEnabled = false,
+  organizationUnits: initialOrganizationUnits,
+  teams: initialTeams,
 }: {
   readonly actor: CustomerActorView;
+  /**
+   * Member 02 AuthOutboxService is currently an in-memory buffer with no SMTP/email provider.
+   * Keep live submission gated (`false`) until outbound email delivery is connected.
+   */
+  readonly deliveryEnabled?: boolean;
+  readonly organizationUnits?: readonly OrganizationUnitNodeDto[];
+  readonly teams?: readonly TeamScopeDto[];
 }): JSX.Element {
   const suspended = isTenantSuspended(actor);
   const canInvite =
     hasPermission(actor.permissionCodes, "ADMINISTER") &&
     (actor.role === "SUPER_ADMIN" || actor.role === "ADMIN") &&
     !suspended;
+  const requiresScope = actor.role === "ADMIN";
   const allowedRoles = useMemo(
     () => allowedTargetRolesFor(actor.role),
     [actor.role],
   );
 
   const [email, setEmail] = useState("");
-  const [fullName, setFullName] = useState("");
   const [targetRole, setTargetRole] = useState<CustomerRole>(
     allowedRoles[0] ?? "MEMBER",
   );
+  const [selectedOuId, setSelectedOuId] = useState("");
+  const [selectedTeamId, setSelectedTeamId] = useState("");
+  const [loadedOus, setLoadedOus] = useState<readonly OrganizationUnitNodeDto[]>(
+    initialOrganizationUnits ?? [],
+  );
+  const [loadedTeams, setLoadedTeams] = useState<readonly TeamScopeDto[]>(
+    initialTeams ?? [],
+  );
   const [submitting, setSubmitting] = useState(false);
+  const [unconfirmedOutcomeLocked, setUnconfirmedOutcomeLocked] = useState(false);
   const [errorState, setErrorState] = useState<{
     readonly title: string;
     readonly message: string;
@@ -57,22 +83,87 @@ export function CustomerInvitationsPanel({
   const boundOrgIdRef = useRef<string>(actor.organizationId);
   const submitSeqRef = useRef(0);
 
+  // Reset form state whenever server-resolved organization context or role ceiling changes.
+  // Note: server-side rejection of stale cross-org SUPER_ADMIN submissions also requires
+  // Member 02 to support an expected-organization check on CustomerAuthController.
   useEffect(() => {
     boundOrgIdRef.current = actor.organizationId;
     submitSeqRef.current += 1;
     setSubmitting(false);
+    setUnconfirmedOutcomeLocked(false);
     setEmail("");
-    setFullName("");
     setTargetRole(allowedRoles[0] ?? "MEMBER");
+    setSelectedOuId("");
+    setSelectedTeamId("");
     setErrorState(null);
     setLastCreated(null);
   }, [actor.organizationId, allowedRoles]);
 
+  useEffect(() => {
+    if (initialOrganizationUnits !== undefined) {
+      setLoadedOus(initialOrganizationUnits);
+    }
+    if (initialTeams !== undefined) {
+      setLoadedTeams(initialTeams);
+    }
+  }, [initialOrganizationUnits, initialTeams]);
+
+  useEffect(() => {
+    if (!canInvite || !deliveryEnabled) return;
+    if (initialOrganizationUnits !== undefined && initialTeams !== undefined) return;
+
+    let cancelled = false;
+    void Promise.all([
+      initialOrganizationUnits === undefined
+        ? fetchCustomerOrganizationUnits().catch(() => [])
+        : Promise.resolve(initialOrganizationUnits),
+      initialTeams === undefined
+        ? fetchCustomerTeams().catch(() => [])
+        : Promise.resolve(initialTeams),
+    ]).then(([ous, teams]) => {
+      if (cancelled) return;
+      if (initialOrganizationUnits === undefined) setLoadedOus(ous);
+      if (initialTeams === undefined) setLoadedTeams(teams);
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [canInvite, deliveryEnabled, initialOrganizationUnits, initialTeams]);
+
+  const availableOus = useMemo(() => {
+    if (actor.role !== "ADMIN") return loadedOus;
+    if (actor.organizationUnitScopeIds.length === 0) return [];
+    const allowed = new Set(actor.organizationUnitScopeIds);
+    return loadedOus.filter((ou) => allowed.has(ou.id));
+  }, [actor.role, actor.organizationUnitScopeIds, loadedOus]);
+
+  const availableTeams = useMemo(() => {
+    const ouScoped =
+      actor.role === "ADMIN"
+        ? loadedTeams.filter((team) =>
+            actor.organizationUnitScopeIds.includes(team.organizationUnitId),
+          )
+        : loadedTeams;
+    if (!selectedOuId) return ouScoped;
+    return ouScoped.filter((team) => team.organizationUnitId === selectedOuId);
+  }, [actor.role, actor.organizationUnitScopeIds, loadedTeams, selectedOuId]);
+
   async function handleSubmit(event: FormEvent): Promise<void> {
     event.preventDefault();
-    const trimmedEmail = email.trim().toLowerCase();
-    const trimmedName = fullName.trim();
+    if (!deliveryEnabled) {
+      setErrorState({
+        title: "Invitation submission gated",
+        message:
+          "Outbound email delivery is not connected in Member 02 AuthOutboxService yet. Invitations are disabled until delivery is active.",
+      });
+      return;
+    }
+    if (unconfirmedOutcomeLocked) {
+      return;
+    }
 
+    const trimmedEmail = email.trim().toLowerCase();
     if (!trimmedEmail || !trimmedEmail.includes("@") || trimmedEmail.length > 255) {
       setErrorState({
         title: "Invitation not created",
@@ -87,9 +178,18 @@ export function CustomerInvitationsPanel({
       });
       return;
     }
+    if (requiresScope && !selectedOuId && !selectedTeamId) {
+      setErrorState({
+        title: "Invitation not created",
+        message:
+          "ADMIN invitations require at least one authorized Organization Unit or Team scope.",
+      });
+      return;
+    }
     if (boundOrgIdRef.current !== actor.organizationId) {
       setEmail("");
-      setFullName("");
+      setSelectedOuId("");
+      setSelectedTeamId("");
       setLastCreated(null);
       setErrorState({
         title: "Invitation not created",
@@ -106,15 +206,17 @@ export function CustomerInvitationsPanel({
     try {
       const created = await createCustomerInvitation({
         email: trimmedEmail,
-        fullName: trimmedName || undefined,
         targetRole,
+        organizationUnitScopeIds: selectedOuId ? [selectedOuId] : undefined,
+        teamId: selectedTeamId || undefined,
       });
       if (seq !== submitSeqRef.current || boundOrgIdRef.current !== expectedOrgId) {
         return;
       }
       setLastCreated(created);
       setEmail("");
-      setFullName("");
+      setSelectedOuId("");
+      setSelectedTeamId("");
     } catch (err) {
       if (seq !== submitSeqRef.current || boundOrgIdRef.current !== expectedOrgId) {
         return;
@@ -122,6 +224,7 @@ export function CustomerInvitationsPanel({
       const isUnconfirmedOutcome =
         !(err instanceof ApiRequestError) ||
         err.status === 0 ||
+        err.status >= 502 ||
         err.code === "API_UNREACHABLE" ||
         err.code === "INVALID_RESPONSE";
       if (!isUnconfirmedOutcome) {
@@ -130,10 +233,11 @@ export function CustomerInvitationsPanel({
           message: err.message,
         });
       } else {
+        setUnconfirmedOutcomeLocked(true);
         setErrorState({
           title: "Invitation status unconfirmed",
           message:
-            "The server outcome could not be confirmed due to a network or response error. Check audit records before retrying to avoid duplicate invitations.",
+            "The server outcome could not be confirmed due to a network or gateway error. Check audit records before retrying to avoid duplicate invitations.",
         });
       }
     } finally {
@@ -142,6 +246,8 @@ export function CustomerInvitationsPanel({
       }
     }
   }
+
+  const formDisabled = submitting || !deliveryEnabled || unconfirmedOutcomeLocked;
 
   return (
     <section
@@ -157,28 +263,30 @@ export function CustomerInvitationsPanel({
           <div>
             <h2 id="customer-invitations-heading">Customer User Invitations</h2>
             <p>
-              Issues 24-hour single-use customer invitations via Member 02&apos;s shared auth
+              Prepares 24-hour single-use customer invitations via Member 02&apos;s shared auth
               contract (<code>POST /api/v1/auth/customer/invitations</code>). No passwords or
               raw tokens are displayed in this UI.
             </p>
           </div>
         </div>
         <span className="status-pill tone-neutral" data-testid="invitations-status-pill">
-          Preview · Outbox Delivery Pending
+          {deliveryEnabled ? "Ready · Outbox Active" : "Gated · Email Delivery Pending"}
         </span>
       </div>
 
-      <div className="gated-notice-box" role="status" data-testid="invitations-outbox-notice">
-        <Icon name="clock" />
-        <div>
-          <strong>Outbound email delivery pending Member 02 AuthOutbox adapter</strong>
-          <p>
-            Invitations persist via <code>POST /api/v1/auth/customer/invitations</code> and
-            enqueue in <code>AuthOutboxService</code>, but recipients cannot receive invitation
-            links until the outbound delivery transport is connected.
-          </p>
+      {!deliveryEnabled && (
+        <div className="gated-notice-box" role="status" data-testid="invitations-outbox-notice">
+          <Icon name="clock" />
+          <div>
+            <strong>Invitation submission gated pending Member 02 email delivery</strong>
+            <p>
+              <code>AuthOutboxService</code> currently uses an in-memory buffer with no SMTP or
+              email provider transport, so invitations cannot be delivered to recipients yet.
+              Submission is disabled until outbound delivery is connected.
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {suspended && (
         <div
@@ -220,6 +328,19 @@ export function CustomerInvitationsPanel({
           <div>
             <strong>{errorState.title}</strong>
             <p>{errorState.message}</p>
+            {unconfirmedOutcomeLocked && (
+              <button
+                type="button"
+                className="btn-secondary"
+                data-testid="invitation-acknowledge-unconfirmed"
+                onClick={() => {
+                  setUnconfirmedOutcomeLocked(false);
+                  setErrorState(null);
+                }}
+              >
+                Acknowledge &amp; Unlock Form
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -231,7 +352,7 @@ export function CustomerInvitationsPanel({
           data-testid="invitation-success-banner"
         >
           <strong>Invitation created:</strong>{" "}
-          <code>{lastCreated.email}</code> invited as{" "}
+          <code>{lastCreated.email}</code> registered as{" "}
           <code>{formatCustomerRoleLabel(lastCreated.targetRole as CustomerRole)}</code> (ID:{" "}
           <code>{lastCreated.invitationId}</code>, expires{" "}
           {formatExpiry(lastCreated.expiresAt)}).
@@ -252,25 +373,17 @@ export function CustomerInvitationsPanel({
               id="invite-email-input"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (unconfirmedOutcomeLocked) {
+                  setUnconfirmedOutcomeLocked(false);
+                  setErrorState(null);
+                }
+              }}
               placeholder="colleague@organization.lk"
               maxLength={255}
               required
-              disabled={submitting}
-            />
-          </div>
-          <div>
-            <label htmlFor="invite-name-input" className="detail-label">
-              Full Name (optional)
-            </label>
-            <input
-              id="invite-name-input"
-              type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
-              placeholder="e.g. Kasun Perera"
-              maxLength={160}
-              disabled={submitting}
+              disabled={formDisabled}
             />
           </div>
           <div>
@@ -281,7 +394,7 @@ export function CustomerInvitationsPanel({
               id="invite-role-select"
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value as CustomerRole)}
-              disabled={submitting}
+              disabled={formDisabled}
             >
               {allowedRoles.map((role) => (
                 <option key={role} value={role}>
@@ -291,8 +404,55 @@ export function CustomerInvitationsPanel({
             </select>
           </div>
           <div>
-            <button type="submit" className="btn-primary" disabled={submitting}>
-              {submitting ? "Sending…" : "Send Invitation"}
+            <label htmlFor="invite-ou-select" className="detail-label">
+              Organization Unit Scope{requiresScope ? " (OU or Team required)" : " (optional)"}
+            </label>
+            <select
+              id="invite-ou-select"
+              data-testid="invite-ou-select"
+              value={selectedOuId}
+              onChange={(e) => {
+                setSelectedOuId(e.target.value);
+                setSelectedTeamId("");
+              }}
+              disabled={formDisabled}
+            >
+              <option value="">
+                {requiresScope ? "Select Organization Unit…" : "All Organization Units (Org-wide)"}
+              </option>
+              {availableOus.map((ou) => (
+                <option key={ou.id} value={ou.id}>
+                  {ou.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="invite-team-select" className="detail-label">
+              Team Scope{requiresScope ? " (or OU above)" : " (optional)"}
+            </label>
+            <select
+              id="invite-team-select"
+              data-testid="invite-team-select"
+              value={selectedTeamId}
+              onChange={(e) => setSelectedTeamId(e.target.value)}
+              disabled={formDisabled}
+            >
+              <option value="">No specific team</option>
+              {availableTeams.map((team) => (
+                <option key={team.id} value={team.id}>
+                  {team.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <button type="submit" className="btn-primary" disabled={formDisabled}>
+              {!deliveryEnabled
+                ? "Email Delivery Pending"
+                : submitting
+                  ? "Creating…"
+                  : "Create Invitation"}
             </button>
           </div>
         </form>

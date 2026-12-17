@@ -17,7 +17,9 @@ import {
   type MfaEnrollResponseDto,
   type MfaVerifyEnrollmentRequestDto,
   type MfaVerifyEnrollmentResponseDto,
+  type OrganizationUnitNodeDto,
   type ResolvedCustomerActorContext,
+  type TeamScopeDto,
 } from "@nuweraa/shared";
 
 const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -523,5 +525,21 @@ export function createCustomerInvitation(
       body: JSON.stringify(dto),
     },
     "Unable to create customer invitation.",
+  );
+}
+
+export function fetchCustomerOrganizationUnits(): Promise<OrganizationUnitNodeDto[]> {
+  return requestJson<OrganizationUnitNodeDto[]>(
+    `/api/${API_VERSION}/customer/organization/units`,
+    { method: "GET" },
+    "Unable to load organization units.",
+  );
+}
+
+export function fetchCustomerTeams(): Promise<TeamScopeDto[]> {
+  return requestJson<TeamScopeDto[]>(
+    `/api/${API_VERSION}/customer/organization/teams`,
+    { method: "GET" },
+    "Unable to load teams.",
   );
 }
