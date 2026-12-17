@@ -1,8 +1,8 @@
 {
   "prNumber": 90,
   "branch": "test/m01-customer-super-admin-component-tests",
-  "commitSha": "de0eaed7c22db04777b1221bffeff35d4dcbbff2",
-  "attestedSourceTreeSha": "8d3206388f2966f1867f2bb46f2271379bf7fbf55ed14860c94aa21d6872beb2",
+  "commitSha": "80c6716db5fcc7a486d733766dbb82656e587f21",
+  "attestedSourceTreeSha": "de2565e9a6c1801f0c5483d50678fed2a44d4029e7f85211f339b956767b1c28",
   "accountableMember": "Member 01",
   "authorAgents": [
     "agent-05-frontend-engineer"
@@ -12,29 +12,29 @@
       "agentId": "agent-02-solution-architect",
       "conversationId": "c26c1501-c359-47f9-ae91-d3f8956a53ce",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T18:32:43Z",
-      "summary": "Test-only commit de0eaed (policy tree SHA 8d320638) adds only tests/customer-super-admin-ui.test.mjs with zero new dependencies, tests real apps/customer-web TSX/TS modules via Vite SSR, respects Member 01 Customer Super Admin ownership, and passed 6/6 tests via node --test."
+      "attestedAt": "2026-12-17T05:33:20Z",
+      "summary": "Approved PR #90 at 80c6716 (sourceTreeSha de2565e9): test-only scope in tests/customer-super-admin-ui.test.mjs with OrganizationUnitNodeDto (parentOrganizationUnitId) and TeamScopeDto (code) alignment, Member 01 ownership preserved, and 6/6 Vite SSR tests passing."
     },
     {
       "agentId": "agent-03-technical-integration-lead",
       "conversationId": "091c8822-d1af-4f78-bc39-40e303cc2c1b",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T18:36:10Z",
-      "summary": "Commit de0eaed (policy tree SHA 8d320638) adds only tests/customer-super-admin-ui.test.mjs with clean ssr external @nuweraa/shared integration, zero duplicate code, zero new dependencies, zero unintended edits, and full node --test compatibility (6/6 passing)."
+      "attestedAt": "2026-12-17T05:33:17Z",
+      "summary": "Approved PR #90 at 80c6716 (sourceTreeSha de2565e9): resolves shared-contract fixture mismatch (OrganizationUnitNodeDto.parentOrganizationUnitId and TeamScopeDto.code), maintains ssr external @nuweraa/shared, zero unintended edits, 6/6 passing."
     },
     {
       "agentId": "agent-09-application-security",
       "conversationId": "d3b0a5d9-cf14-4fac-b3bf-2fb7e31fa3ba",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T18:32:27Z",
-      "summary": "Commit de0eaed (policy tree 8d320638) only adds tests/customer-super-admin-ui.test.mjs with zero unintended file changes or secret leakage, and correctly asserts D-033 suspended behavior, ADMIN role ceiling, and MEMBER read-only/no-form enforcement."
+      "attestedAt": "2026-12-17T05:33:30Z",
+      "summary": "Approved PR #90 at 80c6716 (sourceTreeSha de2565e9): clean test-only commit verifying D-033 suspended behavior, ADMIN role ceiling and organizationUnitScopeIds filtering, gated delivery, absence of fullName PII and raw tokens, and verify-security-policy.mjs pass."
     },
     {
       "agentId": "agent-15-qa-test-automation",
       "conversationId": "de18455f-33a9-4b18-a5cc-535a5de4c33b",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T18:32:27Z",
-      "summary": "Test-only commit de0eaed (policy tree SHA 8d320638) cleanly adds 6 deterministic Vite SSR component and RBAC unit tests in tests/customer-super-admin-ui.test.mjs verifying role ceilings, D-033 masking, MEMBER read-only access, truthful Outbox notice, and navigation visibility with zero schema/DB/Ring-0 edits."
+      "attestedAt": "2026-12-17T05:33:27Z",
+      "summary": "Approved PR #90 at 80c6716 (sourceTreeSha de2565e9): verified 6/6 Vite SSR component tests passing, verify-security-policy.mjs pass, and disposable-db-runner.mjs pass (8/8 DB tests on PostgreSQL 18.7) with zero schema/DB/Ring-0 edits."
     }
   ]
 }
