@@ -1,8 +1,8 @@
 {
   "prNumber": 88,
   "branch": "feat/m01-customer-invitations-ui",
-  "commitSha": "66fc838e9a70fb25501f76c2b814702042658af0",
-  "attestedSourceTreeSha": "09fdac35eec300f4e374083c28588969425abaa944444cf5e2ac03a878bb2b03",
+  "commitSha": "b1d3669122ada4be6e883b5736eabebd8f97e5c2",
+  "attestedSourceTreeSha": "81f96acf88bb6faa17aa6be24003283743cb909411fca4c2a40ab66a1a821abe",
   "accountableMember": "Member 01",
   "authorAgents": [
     "agent-05-frontend-engineer"
@@ -12,29 +12,29 @@
       "agentId": "agent-02-solution-architect",
       "verdict": "APPROVE",
       "conversationId": "33f16f2d-85cc-4502-ba55-c4a2e5743d7e",
-      "attestedAt": "2026-12-16T21:19:31Z",
-      "summary": "Approved PR #88: CustomerInvitationsPanel, AuthenticatedViews (organization), and createCustomerInvitation adhere strictly to v1.7 Member 01 UI / Member 02 Auth API boundaries with D-033 gating and zero Ring-0/schema/M02 edits."
+      "attestedAt": "2026-12-17T05:25:34Z",
+      "summary": "Approved PR #88 at b1d3669: CustomerInvitationsPanel defaults deliveryEnabled=false to gate live submission pending M02 AuthOutboxService email delivery, wires ADMIN OU/Team scope via M01 tenancy endpoints, removes non-persisted fullName PII, and introduces zero Ring-0, schema, or M02 edits."
     },
     {
       "agentId": "agent-03-technical-integration-lead",
       "verdict": "APPROVE",
       "conversationId": "8e973ad4-0423-4706-9413-c1e62cb70544",
-      "attestedAt": "2026-12-16T21:19:26Z",
-      "summary": "Approved PR #88: wires CustomerInvitationsPanel cleanly to Member 02 POST /api/v1/auth/customer/invitations via @nuweraa/shared DTOs with org-switch/sequence guards and zero backend duplication."
+      "attestedAt": "2026-12-17T05:26:02Z",
+      "summary": "Approved PR #88 at b1d3669: cleanly aligns api.ts and CustomerInvitationsPanel with @nuweraa/shared DTOs (organizationUnitScopeIds/teamId, OrganizationUnitNodeDto, TeamScopeDto), M01 organization/units and teams endpoints, and M02 invitations endpoint with delivery gating and retry lock."
     },
     {
       "agentId": "agent-09-application-security",
       "verdict": "APPROVE",
       "conversationId": "5377550c-49e1-4ec8-a096-442fd1c6c866",
-      "attestedAt": "2026-12-16T21:19:44Z",
-      "summary": "Approved security review: role ceilings, ADMINISTER permission, D-033 suspended-tenant lockout, org-switch binding guards, zero raw token exposure, and zero Ring-0/M02 edits verified."
+      "attestedAt": "2026-12-17T05:25:44Z",
+      "summary": "Approved security review at b1d3669: explicit M02 AuthOutbox UI gating, zero raw token exposure, unpersisted fullName PII removed, ADMIN OU/Team scope collection preserving server-side authority, org-session reset/drop guards, unconfirmed outcome lock, and verify-security-policy.mjs pass."
     },
     {
       "agentId": "agent-15-qa-test-automation",
       "verdict": "APPROVE",
       "conversationId": "5ed09b4f-3767-415a-a992-777477ec2356",
-      "attestedAt": "2026-12-16T21:20:38Z",
-      "summary": "Approved QA review: db:validate, typecheck, build, npm test (Jest 10 passed / 0 failed, node --test 28 passed / 0 failed), verify-security-policy, and verify-handover-gate all pass."
+      "attestedAt": "2026-12-17T05:27:18Z",
+      "summary": "Approved QA review at b1d3669: typecheck, build, npm test (API Jest 10 passed / 1 skipped, node --test 28 passed / 6 skipped without NUWERAA_TEST_DATABASE_URL), verify-security-policy, and verify-handover-gate all pass."
     }
   ]
 }
