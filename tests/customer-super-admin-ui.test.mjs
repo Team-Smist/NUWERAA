@@ -68,11 +68,16 @@ describe("Customer Super Admin UI component tests (real TSX via Vite SSR)", () =
     }
   });
 
+<<<<<<< HEAD
   test("SUPER_ADMIN sees gated invitation form with ADMIN, TEAM_LEADER, MEMBER options, no fullName PII, and truthful Outbox notice", () => {
+=======
+  test("SUPER_ADMIN sees invitation form with ADMIN, TEAM_LEADER, MEMBER options and truthful Outbox notice", () => {
+>>>>>>> 2df859f961a4c1bdd5cdd61e48cc399b75a94856
     const html = renderToStaticMarkup(
       React.createElement(CustomerInvitationsPanel, { actor: buildActor() }),
     );
     assert.match(html, /data-testid="invitations-status-pill"/);
+<<<<<<< HEAD
     assert.match(html, /Gated · Email Delivery Pending/);
     assert.match(html, /data-testid="invitations-outbox-notice"/);
     assert.match(html, /data-testid="customer-invitation-form"/);
@@ -81,16 +86,29 @@ describe("Customer Super Admin UI component tests (real TSX via Vite SSR)", () =
     assert.match(html, /value="TEAM_LEADER"/);
     assert.match(html, /value="MEMBER"/);
     assert.doesNotMatch(html, /invite-name-input/);
+=======
+    assert.match(html, /Preview · Outbox Delivery Pending/);
+    assert.match(html, /data-testid="invitations-outbox-notice"/);
+    assert.match(html, /data-testid="customer-invitation-form"/);
+    assert.match(html, /value="ADMIN"/);
+    assert.match(html, /value="TEAM_LEADER"/);
+    assert.match(html, /value="MEMBER"/);
+>>>>>>> 2df859f961a4c1bdd5cdd61e48cc399b75a94856
     assert.doesNotMatch(html, /type="password"/i);
     assert.doesNotMatch(html, /invitationToken/i);
   });
 
+<<<<<<< HEAD
   test("ADMIN role ceiling restricts target role options and filters OU/Team scope to actor.organizationUnitScopeIds", () => {
+=======
+  test("ADMIN role ceiling restricts target role options to TEAM_LEADER and MEMBER only", () => {
+>>>>>>> 2df859f961a4c1bdd5cdd61e48cc399b75a94856
     const html = renderToStaticMarkup(
       React.createElement(CustomerInvitationsPanel, {
         actor: buildActor({
           role: "ADMIN",
           permissionCodes: ["VIEW", "CREATE", "ADMINISTER"],
+<<<<<<< HEAD
           organizationUnitScopeIds: ["ou-1"],
         }),
         organizationUnits: [
@@ -110,6 +128,12 @@ describe("Customer Super Admin UI component tests (real TSX via Vite SSR)", () =
     assert.doesNotMatch(html, /Kandy Branch/);
     assert.match(html, /Colombo Ops/);
     assert.doesNotMatch(html, /Kandy Ops/);
+=======
+        }),
+      }),
+    );
+    assert.match(html, /data-testid="customer-invitation-form"/);
+>>>>>>> 2df859f961a4c1bdd5cdd61e48cc399b75a94856
     assert.doesNotMatch(html, /value="ADMIN"/);
     assert.doesNotMatch(html, /value="SUPER_ADMIN"/);
     assert.match(html, /value="TEAM_LEADER"/);
