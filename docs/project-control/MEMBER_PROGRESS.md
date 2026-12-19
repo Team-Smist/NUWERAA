@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 7edab550c9dc8df59c83ca998d7559b908e441000404283de7d33b0edbbdb226 -->
-<!-- generated-at: 2026-12-17T17:41:25.086Z -->
+<!-- data-fingerprint: 5527dfae8c4c002ed7e3d90c3c4897752d2a8bcbd0838a9cfdbe7c408e4c26b6 -->
+<!-- generated-at: 2026-12-19T16:35:17.433Z -->
 <!-- source-main-commit: efcd94cc0ecb3a27420f011a5f814fd6874c40d6 -->
 
-- **Generated at:** 2026-12-17T17:41:25.086Z
+- **Generated at:** 2026-12-19T16:35:17.433Z
 - **Source main commit:** [efcd94cc0ecb3a27420f011a5f814fd6874c40d6](https://github.com/Team-Smist/NUWERAA/commit/efcd94cc0ecb3a27420f011a5f814fd6874c40d6)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-19 04:25:12 UTC |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | feat/m01-customer-invitations-ui | 2026-12-17 06:12:07 UTC |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | test/m01-customer-super-admin-component-tests | 2026-12-17 05:34:22 UTC |
 | [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | MERGED | chore/m01-refresh-handover-and-execution-state | 2026-12-16 20:54:23 UTC |
@@ -39,7 +40,6 @@
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | CLOSED | feature/member-01-security-foundation | 2026-12-15 16:58:51 UTC |
 | [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | CLOSED | docs/database-first-five-interface-operating-model | 2026-12-15 16:58:24 UTC |
 | [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | CLOSED | fix/auditevent-global-scope-behavior-tests | 2026-12-15 16:57:59 UTC |
-| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-15 14:00:12 UTC |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-13 17:00:21 UTC |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | fix/prisma-service-unit-test-hermetic | 2026-12-13 14:47:34 UTC |
 
