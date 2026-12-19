@@ -10,21 +10,34 @@ function git(gitArgs) {
   return execFileSync("git", gitArgs, { cwd: repoRoot, encoding: "utf8" }).trim();
 }
 
-export function computeAttestedSourceTreeSha() {
-  const output = git(["ls-files", "--stage"]);
-  const entries = output
-    .split(/\r?\n/)
-    .filter(Boolean)
-    .map((line) => {
-      const [meta, filePath] = line.split("\t");
-      const [, blobSha] = meta.trim().split(/\s+/);
-      return { filePath: filePath.replace(/\\/g, "/"), blobSha };
-    })
+const treeRef = args.find((a) => a.startsWith("--tree-ref="))?.split("=")[1];
+
+export function computeAttestedSourceTreeSha(ref = treeRef) {
+  const entries = ref
+    ? git(["ls-tree", "-r", "--full-tree", ref])
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((line) => {
+          const [meta, filePath] = line.split("\t");
+          const parts = meta.trim().split(/\s+/);
+          const blobSha = parts[2];
+          return { filePath: filePath.replace(/\\/g, "/"), blobSha };
+        })
+    : git(["ls-files", "--stage"])
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .map((line) => {
+          const [meta, filePath] = line.split("\t");
+          const [, blobSha] = meta.trim().split(/\s+/);
+          return { filePath: filePath.replace(/\\/g, "/"), blobSha };
+        });
+
+  const sorted = entries
     .filter((entry) => !entry.filePath.startsWith("docs/project-control/attestations/"))
     .sort((a, b) => a.filePath.localeCompare(b.filePath));
 
   const hash = crypto.createHash("sha256");
-  for (const entry of entries) {
+  for (const entry of sorted) {
     hash.update(`${entry.filePath}:${entry.blobSha}\n`);
   }
   return hash.digest("hex");
@@ -54,15 +67,31 @@ const RING0_CONTROL_PLANE = [
   /^scripts\/generate-project-status\.mjs$/,
 ];
 
-let changedFiles = [];
-try {
-  const diffOut = git(["diff", "--name-only", `${baseRef}...HEAD`]);
-  changedFiles = diffOut ? diffOut.split(/\r?\n/).filter(Boolean).map((p) => p.replace(/\\/g, "/")) : [];
-} catch {
-  changedFiles = [];
+const violations = [];
+
+if (treeRef) {
+  let objType = "";
+  try {
+    objType = git(["cat-file", "-t", treeRef]);
+  } catch {
+    objType = "";
+  }
+  if (objType !== "commit") {
+    violations.push(`--tree-ref must resolve to a commit object (got '${objType || "invalid"}')`);
+  }
 }
 
-const violations = [];
+let changedFiles = [];
+if (violations.length === 0) {
+  try {
+    const diffOut = git(["diff", "--name-only", `${baseRef}...${treeRef || "HEAD"}`]);
+    changedFiles = diffOut ? diffOut.split(/\r?\n/).filter(Boolean).map((p) => p.replace(/\\/g, "/")) : [];
+  } catch (err) {
+    violations.push(
+      `Failed to compute diff against ${baseRef}: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+}
 
 for (const file of changedFiles) {
   if (RING0_IMMUTABLE_ARCHIVES.some((rx) => rx.test(file))) {
