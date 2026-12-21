@@ -1,0 +1,47 @@
+{
+  "prNumber": 84,
+  "branch": "fix/member-02-auth-disposable-db-ci-gate",
+  "commitSha": "98a9bdc023aa339e84add5f4447defdd61184326",
+  "attestedSourceTreeSha": "3d4c9ef2f2ed646c127600eeaee8f4eff14d89591076c65592be3989e9c1189d",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-08-identity-access-security"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "verdict": "APPROVE",
+      "conversationId": "33f16f2d-85cc-4502-ba55-c4a2e5743d7e",
+      "attestedAt": "2026-12-16T18:21:33Z",
+      "summary": "Approved architecture and D-053/D-056 database conformance: dedicated disposable-postgres-auth-integration CI job on PostgreSQL 18 (nuweraa_migration_test), fail-closed auth.disposable-db.spec.ts gating, and Node 24 unhandled-rejection fix in audit-event-concurrency.test.mjs preserving 23514 assertions."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "verdict": "APPROVE",
+      "conversationId": "8e973ad4-0423-4706-9413-c1e62cb70544",
+      "attestedAt": "2026-12-16T18:21:55Z",
+      "summary": "Approved integration review: isolates disposable-postgres-auth-integration on PostgreSQL 18 (nuweraa_migration_test), gates auth.disposable-db.spec.ts safely on NUWERAA_TEST_DATABASE_URL/NUWERAA_FORCE_DISPOSABLE_DB_TESTS, and stabilizes audit-event-concurrency.test.mjs."
+    },
+    {
+      "agentId": "agent-07-database-prisma-architect",
+      "verdict": "APPROVE",
+      "conversationId": "02a8ec46-eff3-4800-af4e-757278e8fdcd",
+      "attestedAt": "2026-12-16T18:22:03Z",
+      "summary": "Approved Member 01 DB ownership review: audit-event-concurrency.test.mjs preserves 4-session lock serialization, 23514 checks, and disposable-DB guards; PR #84 sequenced before PR #80 with zero prisma/ schema or migration edits."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "verdict": "APPROVE",
+      "conversationId": "5377550c-49e1-4ec8-a096-442fd1c6c866",
+      "attestedAt": "2026-12-16T18:22:00Z",
+      "summary": "Approved security review: auth.disposable-db.spec.ts remains strictly fail-closed when NUWERAA_TEST_DATABASE_URL or NUWERAA_FORCE_DISPOSABLE_DB_TESTS=true is set, enforcing db_name !== nuweraa; additive CI workflow uses pinned action SHAs."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "verdict": "APPROVE",
+      "conversationId": "5ed09b4f-3767-415a-a992-777477ec2356",
+      "attestedAt": "2026-12-16T18:21:56Z",
+      "summary": "Approved QA review: test integrity preserved across auth.disposable-db.spec.ts, disposable-postgres-auth-integration, and audit-event-concurrency.test.mjs."
+    }
+  ]
+}
