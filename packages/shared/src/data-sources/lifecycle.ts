@@ -42,7 +42,7 @@ export function evaluateDataSourceActivationGate(input: DataSourceActivationGate
     const passed = summary.results.filter((result) => result.passed).length;
     const failed = summary.results.length - passed;
     const expectedId = (input.dataSourceId ?? input.expectedValidationDataSourceId)?.trim() ?? "";
-    if (input.dataSourceId !== undefined && !expectedId) blockingReasons.push("Activation requires an authoritative data source ID.");
+    if (!expectedId) blockingReasons.push("Activation requires an authoritative data source ID.");
     const started = Date.parse(summary.startedAt);
     const completed = Date.parse(summary.completedAt);
     const maxAge = input.validationMaxAgeMinutes ?? DEFAULT_VALIDATION_MAX_AGE_MINUTES;
@@ -53,10 +53,11 @@ export function evaluateDataSourceActivationGate(input: DataSourceActivationGate
       blockingReasons.push("Validation run is stale.");
     }
     const invalidCounts = summary.results.some((result) =>
-      !Number.isInteger(result.checkedCount) || result.checkedCount < 0 ||
+      !Number.isInteger(result.checkedCount) || result.checkedCount <= 0 ||
       !Number.isInteger(result.passedCount) || result.passedCount < 0 ||
       !Number.isInteger(result.failedCount) || result.failedCount < 0 ||
-      result.passedCount + result.failedCount !== result.checkedCount
+      result.passedCount + result.failedCount !== result.checkedCount ||
+      result.details?.configurationError !== undefined
     );
     const ruleIds = summary.results.map((result) => result.ruleId);
     if (summary.totalRulesChecked <= 0 || summary.results.length !== summary.totalRulesChecked ||

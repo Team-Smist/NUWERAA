@@ -957,7 +957,10 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
       failedRulesCount: 0,
       results: [],
       configurationErrors: errors,
-      policy: { ...policy, requiredDimensions: [...policy.requiredDimensions] },
+      policy: {
+        ...policy,
+        requiredDimensions: Array.isArray(policy.requiredDimensions) ? [...policy.requiredDimensions] : [],
+      },
     };
   }
   const results: DataQualityDimensionResult[] = rules.map((r) => {
@@ -976,9 +979,10 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
     if (minimum === undefined) return withSeverity;
     const meetsMinimum = result.checkedCount > 0 &&
       result.passedCount / result.checkedCount * 100 >= minimum;
+    const passed = r.ruleType === "COMPLETENESS" ? result.passed && meetsMinimum : meetsMinimum;
     return {
       ...withSeverity,
-      passed: meetsMinimum,
+      passed,
       details: {
         ...result.details,
         policyMinimumPercentage: minimum,
