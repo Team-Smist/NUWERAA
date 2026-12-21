@@ -1,0 +1,20 @@
+@startuml
+start
+:Member opens invitation link;
+:Backend validates token and invitation status;
+if (Valid, unexpired, not revoked?) then (yes)
+  :Load server-assigned role, organization, scope, Team;
+  :Member completes activation steps;
+  :Enroll/confirm mandatory MFA;
+  if (Activation requirements pass?) then (yes)
+    :Activate account with assigned role/scope;
+    :Record activation and audit event;
+    :Allow sign-in with MFA;
+  else (no)
+    :Keep account inactive and show safe error;
+  endif
+else (no)
+  :Reject token without revealing sensitive details;
+endif
+stop
+@enduml

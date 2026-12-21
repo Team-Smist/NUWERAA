@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Admin | actor" name="NUWERAA | Admin | actor">
+    <mxGraphModel dx="1650" dy="1067" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1750" pageHeight="1167" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="frag_0" value="alt [allowed]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#475569;dashed=1;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="185" width="1510" height="802" as="geometry"/>
+        </mxCell>
+        <mxCell id="Admin" value="Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_Admin" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="155" y="115" as="sourcePoint"/>
+            <mxPoint x="155" y="1027" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UI" value="UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_UI" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="375" y="115" as="sourcePoint"/>
+            <mxPoint x="375" y="1027" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="API" value="REST API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="520" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_API" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="595" y="115" as="sourcePoint"/>
+            <mxPoint x="595" y="1027" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AuthZ" value="Authorization Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="740" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_AuthZ" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="815" y="115" as="sourcePoint"/>
+            <mxPoint x="815" y="1027" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="KPI" value="KPI Assignment Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="960" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_KPI" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1035" y="115" as="sourcePoint"/>
+            <mxPoint x="1035" y="1027" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DB" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_DB" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1255" y="115" as="sourcePoint"/>
+            <mxPoint x="1255" y="1027" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Worker" value="KPI Worker" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_Worker" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1475" y="115" as="sourcePoint"/>
+            <mxPoint x="1475" y="1027" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_1" value="Select approved KPI and target scope" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Admin" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_2" value="Create assignment + target request" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="UI" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_3" value="Validate role, scope, ASSIGN/UPDATE" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="AuthZ">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_4" value="Decision" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="AuthZ" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_5" value="Validate definition, unit, thresholds, dates" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="KPI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_6" value="Load definition and target versions" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="KPI" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_7" value="Current configuration" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="DB" target="KPI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_8" value="Validate target policy and effective dates" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="KPI" target="KPI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_9" value="Transaction: create assignment and target version" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="KPI" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_10" value="Commit" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="DB" target="KPI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_11" value="Assignment and version IDs" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="KPI" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_12" value="Success + effective date/version" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="API" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_13" value="Load ACTIVE sources and applicable configuration" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Worker" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_14" value="Deterministic calculation" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Worker" target="Worker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_15" value="Persist observation/status/breach" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Worker" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_16" value="Safe authorization/validation error" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="API" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,832 @@
+{
+  "version": 1,
+  "title": "NUWERAA | Super Admin | SA_InviteAdminSequence",
+  "product": "lucidchart",
+  "documentSettings": {
+    "gridSize": 20,
+    "snapToGrid": true
+  },
+  "pages": [
+    {
+      "id": "page_1",
+      "title": "SA_InviteAdminSequence",
+      "shapes": [
+        {
+          "id": "SA",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 80,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "<<actor>>\nSuper Admin",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "UI",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 300,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "Web UI",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "AUTH",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 520,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "Auth/Authorization API",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "INV",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 740,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "Invitation Service",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "DB",
+          "type": "cylinder",
+          "boundingBox": {
+            "x": 960,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "PostgreSQL",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "MAIL",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1180,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "Email Delivery",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "ADMIN",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1400,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "<<actor>>\nInvitee Admin",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "msg_1",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "SA",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Enter invitee details and scope",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_2",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "AUTH",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "POST /admins/invitations",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_3",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "AUTH",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "AUTH",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Verify session, MFA, role, scope, permission",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_4",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "AUTH",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Check duplicate account/invitation",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_5",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "AUTH",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Validation result",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_6",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "AUTH",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Create invitation",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_7",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Generate signed, single-use token (24-hour expiry)",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_8",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Store token hash and pending invitation",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_9",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "MAIL",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Send invitation link",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_10",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "MAIL",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "ADMIN",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Invitation email",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_11",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Pending invitation status (no raw token)",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_12",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "ADMIN",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Open invitation link",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_13",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Verify invitation token",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_14",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Validate hash, expiry, status, single-use",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_15",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Valid/invalid",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_16",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Continue or reject safely",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_17",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "ADMIN",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Set password and enroll MFA",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_18",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Activate invitation",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_19",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Activate account and store role/scope assignment",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_20",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Append audit event",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_21",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "INV",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Account activated",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        }
+      ],
+      "groups": []
+    }
+  ]
+}

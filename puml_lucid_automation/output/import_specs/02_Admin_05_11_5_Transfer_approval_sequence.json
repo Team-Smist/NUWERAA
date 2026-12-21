@@ -1,0 +1,754 @@
+{
+  "version": 1,
+  "title": "NUWERAA | Admin | actor",
+  "product": "lucidchart",
+  "documentSettings": {
+    "gridSize": 20,
+    "snapToGrid": true
+  },
+  "pages": [
+    {
+      "id": "page_1",
+      "title": "actor",
+      "shapes": [
+        {
+          "id": "frag_0",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 60,
+            "y": 185,
+            "w": 1730,
+            "h": 854
+          },
+          "text": "alt [allowed and valid]",
+          "zIndex": 0,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#F8FAFC"
+            },
+            "stroke": {
+              "color": "#64748B",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "TL",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 80,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "<<actor>>\nTeam Leader",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Admin",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 300,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "<<actor>>\nAdmin",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "UI",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 520,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "UI",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "API",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 740,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "REST API",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "TS",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 960,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "Transfer Service",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "AuthZ",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1180,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "Authorization Service",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "DB",
+          "type": "cylinder",
+          "boundingBox": {
+            "x": 1400,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "PostgreSQL",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "Notify",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 1620,
+            "y": 60,
+            "w": 150,
+            "h": 55
+          },
+          "text": "Notification Service",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "msg_1",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "TL",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Submit transfer request",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_2",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Validate requester and destination",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_3",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Store pending request",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_4",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Request ID",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_5",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Pending",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_6",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TL",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Request status",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_7",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "Admin",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Review request",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_8",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Approve/reject transfer",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_9",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "AuthZ",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Check APPROVE + scope",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_10",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "AuthZ",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Allow/deny",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_11",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Execute decision",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_12",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Transaction: update membership/history + request + audit",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_13",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "DB",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Commit",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_14",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "none",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "Notify",
+            "style": "arrow",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "text": "Notify authorized affected users",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "msg_15",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "TS",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Final status",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_16",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Success",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        },
+        {
+          "id": "msg_17",
+          "lineType": "straight",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "API",
+            "style": "none",
+            "position": {
+              "x": 0.0,
+              "y": 0.5
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "UI",
+            "style": "arrow",
+            "position": {
+              "x": 1.0,
+              "y": 0.5
+            }
+          },
+          "text": "Safe error; no partial transfer",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "dashed"
+            }
+          }
+        }
+      ],
+      "groups": []
+    }
+  ]
+}

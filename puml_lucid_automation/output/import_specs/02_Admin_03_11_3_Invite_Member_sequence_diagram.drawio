@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Admin | actor" name="NUWERAA | Admin | actor">
+    <mxGraphModel dx="1430" dy="807" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1530" pageHeight="907" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="frag_0" value="alt [allowed]" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#475569;dashed=1;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="185" width="1290" height="542" as="geometry"/>
+        </mxCell>
+        <mxCell id="Admin" value="Admin" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="80" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_Admin" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="155" y="115" as="sourcePoint"/>
+            <mxPoint x="155" y="767" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="UI" value="Web UI" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_UI" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="375" y="115" as="sourcePoint"/>
+            <mxPoint x="375" y="767" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="API" value="REST API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="520" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_API" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="595" y="115" as="sourcePoint"/>
+            <mxPoint x="595" y="767" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="AuthZ" value="Authorization Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="740" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_AuthZ" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="815" y="115" as="sourcePoint"/>
+            <mxPoint x="815" y="767" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="DB" value="PostgreSQL" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="960" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_DB" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1035" y="115" as="sourcePoint"/>
+            <mxPoint x="1035" y="767" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Mail" value="Invitation Provider" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1180" y="60" width="150" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="lifeline_Mail" value="" style="strokeColor=#94A3B8;strokeWidth=1;dashed=1;endArrow=none;html=1;" edge="1" parent="1">
+          <mxGeometry width="50" height="50" relative="1" as="geometry">
+            <mxPoint x="1255" y="115" as="sourcePoint"/>
+            <mxPoint x="1255" y="767" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="msg_1" value="Enter invitee and Team" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="Admin" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_2" value="POST /admin/invitations/members" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="UI" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_3" value="Check role + scope + CREATE/ASSIGN" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="AuthZ">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_4" value="Allow/deny" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="AuthZ" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_5" value="Validate Team, duplicate rules, create invitation" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_6" value="Invitation metadata" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="DB" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_7" value="Send secure invitation" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="Mail">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_8" value="Delivery result" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="Mail" target="API">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_9" value="Record audit event/status" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="API" target="DB">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_10" value="Pending invitation status" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="API" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="msg_11" value="Safe 403/404 response" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=open;dashed=1;endFill=0;" edge="1" parent="1" source="API" target="UI">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

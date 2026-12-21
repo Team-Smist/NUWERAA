@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 2880" width="1000" height="2880" style="background-color: #FFFFFF; font-family: Arial, sans-serif;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="0 1, 12 6, 0 11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="10" markerHeight="6" orient="auto-start-reverse">
+      <polygon points="0 5, 8 1, 16 5, 8 9" fill="#1E293B" stroke="#1E293B" stroke-width="1"/>
+    </marker>
+  </defs>
+  <!-- Title Banner -->
+  <text x="50" y="32" font-size="16" font-weight="bold" fill="#0F172A">NUWERAA | Super Admin | SA_OnboardingActivity</text>
+  <line x1="480.0" y1="76.0" x2="480.0" y2="152.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="152.0" x2="480.0" y2="237.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="237.0" x2="480.0" y2="322.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="322.0" x2="480.0" y2="407.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="407.0" x2="480.0" y2="492.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="492.0" x2="480.0" y2="577.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="577.0" x2="480.0" y2="662.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="662.0" x2="480.0" y2="747.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="747.0" x2="480.0" y2="832.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="832.0" x2="480.0" y2="917.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="917.0" x2="480.0" y2="1002.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1002.0" x2="480.0" y2="1087.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1087.0" x2="480.0" y2="1172.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1172.0" x2="480.0" y2="1257.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1257.0" x2="480.0" y2="1349.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1349.5" x2="480.0" y2="1442.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="1390.75" font-size="10" fill="#475569" text-anchor="middle">yes</text>
+  <line x1="480.0" y1="1349.5" x2="480.0" y2="1527.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="1433.25" font-size="10" fill="#475569" text-anchor="middle">no</text>
+  <line x1="480.0" y1="1527.0" x2="480.0" y2="1612.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1442.0" x2="480.0" y2="1690.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1612.0" x2="480.0" y2="1690.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1690.0" x2="480.0" y2="1768.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1768.0" x2="480.0" y2="1853.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1853.0" x2="480.0" y2="1938.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="1938.0" x2="480.0" y2="2023.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="2023.0" x2="480.0" y2="2108.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="2108.0" x2="480.0" y2="2200.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="2200.5" x2="480.0" y2="2293.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="2241.75" font-size="10" fill="#475569" text-anchor="middle">yes</text>
+  <line x1="480.0" y1="2293.0" x2="480.0" y2="2378.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="2378.0" x2="480.0" y2="2463.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="2200.5" x2="480.0" y2="2548.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="480.0" y="2369.25" font-size="10" fill="#475569" text-anchor="middle">no</text>
+  <line x1="480.0" y1="2548.0" x2="480.0" y2="2633.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="2463.0" x2="480.0" y2="2711.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="2633.0" x2="480.0" y2="2711.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="480.0" y1="2711.0" x2="480.0" y2="2782.0" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <circle cx="480.0" cy="76.0" r="16.0" fill="#1E293B" stroke="#1E293B"/>
+  <rect x="350.0" y="127" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="156.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Authenticate Super Admin</text>
+  <rect x="350.0" y="212" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="241.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Complete mandatory MFA</text>
+  <rect x="350.0" y="297" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="326.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Open onboarding</text>
+  <rect x="350.0" y="382" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="411.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Enter organization profile</text>
+  <rect x="350.0" y="467" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="496.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Select industry</text>
+  <rect x="350.0" y="552" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="581.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">System suggests monitoring areas</text>
+  <rect x="350.0" y="637" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="666.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Super Admin reviews/edits/accepts areas</text>
+  <rect x="350.0" y="722" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="751.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Filter KPI library</text>
+  <rect x="350.0" y="807" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="836.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Select/create KPI definitions</text>
+  <rect x="350.0" y="892" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="921.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Configure OrganizationUnit tree and Teams</text>
+  <rect x="350.0" y="977" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1006.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Invite Admins and assign scopes</text>
+  <rect x="350.0" y="1062" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1091.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Configure organization-owned sources</text>
+  <rect x="350.0" y="1147" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1176.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Test connection and mappings</text>
+  <rect x="350.0" y="1232" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1261.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Run data-quality checks</text>
+  <polygon points="480.0,1317 545.0,1349.5 480.0,1382 415.0,1349.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1353.5" font-size="10" font-weight="bold" fill="#1E293B" text-anchor="middle">All source activ</text>
+  <rect x="350.0" y="1417" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1446.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Activate source</text>
+  <rect x="350.0" y="1502" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1531.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Show failed checks</text>
+  <rect x="350.0" y="1587" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1616.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Keep source non-active</text>
+  <polygon points="480.0,1672 498.0,1690.0 480.0,1708 462.0,1690.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <rect x="350.0" y="1743" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1772.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Review Permissions</text>
+  <rect x="350.0" y="1828" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1857.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Review Data Access</text>
+  <rect x="350.0" y="1913" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="1942.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Review KPI Access</text>
+  <rect x="350.0" y="1998" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="2027.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Configure alerts and escalation</text>
+  <rect x="350.0" y="2083" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="2112.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Run launch-readiness validation</text>
+  <polygon points="480.0,2168 545.0,2200.5 480.0,2233 415.0,2200.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="2204.5" font-size="10" font-weight="bold" fill="#1E293B" text-anchor="middle">All mandatory la</text>
+  <rect x="350.0" y="2268" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="2297.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Confirm launch</text>
+  <rect x="350.0" y="2353" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="2382.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Write audit event</text>
+  <rect x="350.0" y="2438" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="2467.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Open organization dashboard</text>
+  <rect x="350.0" y="2523" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="2552.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Show unresolved blockers</text>
+  <rect x="350.0" y="2608" width="260" height="50" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="480.0" y="2637.0" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle">Return to relevant stage</text>
+  <polygon points="480.0,2693 498.0,2711.0 480.0,2729 462.0,2711.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <circle cx="480.0" cy="2782.0" r="18.0" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <circle cx="480.0" cy="2782.0" r="14.0" fill="#1E293B" stroke="#1E293B"/>
+</svg>

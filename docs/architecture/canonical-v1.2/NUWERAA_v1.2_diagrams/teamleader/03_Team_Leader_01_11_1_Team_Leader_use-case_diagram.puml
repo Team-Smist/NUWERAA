@@ -1,0 +1,56 @@
+@startuml
+left to right direction
+actor "Team Leader" as TL
+actor Admin
+actor Member
+actor "Background Worker" as Worker
+actor "AI Insights Service" as AI
+actor "Notification Service" as Notify
+
+rectangle NUWERAA {
+  usecase "Sign in with MFA" as UC1
+  usecase "View Team dashboard" as UC2
+  usecase "Monitor Team/Member KPIs" as UC3
+  usecase "Create/manage Team activity" as UC4
+  usecase "Acknowledge alert" as UC5
+  usecase "Escalate alert" as UC6
+  usecase "Record root cause" as UC7
+  usecase "Maintain follow-up" as UC8
+  usecase "Review Member context/evidence" as UC9
+  usecase "Request Member transfer" as UC10
+  usecase "Request AI explanation" as UC11
+  usecase "View basic report" as UC12
+  usecase "Export report if authorized" as UC13
+  usecase "Calculate KPI deterministically" as UC14
+  usecase "Check acknowledgement timeout" as UC15
+  usecase "Resolve alert" as UC16
+}
+TL --> UC1
+TL --> UC2
+TL --> UC3
+TL --> UC4
+TL --> UC5
+TL --> UC6
+TL --> UC7
+TL --> UC8
+TL --> UC9
+TL --> UC10
+TL --> UC11
+TL --> UC12
+TL --> UC13
+TL --> UC16
+Worker --> UC14
+Worker --> UC15
+AI --> UC11
+Admin --> UC10 : reviews request
+Member --> UC9 : contributes context/evidence
+Notify --> UC6 : delivers escalation
+note bottom of UC10
+Team Leader requests transfer only.
+Admin decides; Team Leader cannot approve.
+end note
+note bottom of UC3
+KPI definitions, formulas, targets,
+thresholds and statuses are not editable.
+end note
+@enduml

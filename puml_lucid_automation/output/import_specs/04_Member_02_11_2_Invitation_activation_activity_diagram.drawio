@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Member | start" name="NUWERAA | Member | start">
+    <mxGraphModel dx="1000" dy="1435" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="1535" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="initial_node" value="Start" style="ellipse;html=1;shape=startState;fillColor=#1E293B;strokeColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="464" y="60" width="32" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_1" value="Member opens invitation link" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="127" width="260" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_2" value="Backend validates token and invitation status" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="347" y="212" width="265" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="dec_3" value="Valid, unexpired, not revoked?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="415" y="297" width="130" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_4" value="Load server-assigned role, organization, scope, Team" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="330" y="397" width="300" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_5" value="Member completes activation steps" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="482" width="260" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_6" value="Enroll/confirm mandatory MFA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="567" width="260" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="dec_7" value="Activation requirements pass?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="415" y="652" width="130" height="65" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_8" value="Activate account with assigned role/scope" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="752" width="260" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_9" value="Record activation and audit event" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="837" width="260" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_10" value="Allow sign-in with MFA" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="922" width="260" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_11" value="Keep account inactive and show safe error" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="350" y="1007" width="260" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="merge_12" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="462" y="1092" width="36" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="act_13" value="Reject token without revealing sensitive details" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="340" y="1163" width="280" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="merge_14" value="" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="462" y="1248" width="36" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="final_node" value="Stop" style="ellipse;html=1;shape=endState;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="462" y="1319" width="36" height="36" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_initial_node_act_1" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="initial_node" target="act_1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_1_act_2" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_1" target="act_2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_2_dec_3" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_2" target="dec_3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_dec_3_act_4" value="yes" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="dec_3" target="act_4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_4_act_5" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_4" target="act_5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_5_act_6" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_5" target="act_6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_6_dec_7" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_6" target="dec_7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_dec_7_act_8" value="yes" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="dec_7" target="act_8">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_8_act_9" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_8" target="act_9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_9_act_10" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_9" target="act_10">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_dec_7_act_11" value="no" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="dec_7" target="act_11">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_10_merge_12" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_10" target="merge_12">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_11_merge_12" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_11" target="merge_12">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_dec_3_act_13" value="no" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="dec_3" target="act_13">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_merge_12_merge_14" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="merge_12" target="merge_14">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_act_13_merge_14" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="act_13" target="merge_14">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="flow_merge_14_final_node" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="merge_14" target="final_node">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,104 @@
+erDiagram
+    data_sources ||--o{ data_source_access_grants : "grants access"
+    data_sources ||--o{ data_quality_rules : "enforces"
+    data_sources ||--o{ source_validation_runs : "tested by"
+    source_validation_runs ||--o{ source_validation_results : "yields"
+    data_quality_rules ||--o{ source_validation_results : "evaluates"
+    data_sources ||--o{ ingestion_runs : "ingests"
+
+    data_sources ||--o{ field_mappings : "physical input"
+    semantic_variables ||--o{ field_mappings : "semantic target"
+
+    kpi_definitions ||--o{ kpi_formula_versions : "versions"
+    kpi_definitions ||--o{ kpi_formula_variables : "requires"
+    semantic_variables ||--o{ kpi_formula_variables : "binds to"
+
+    kpi_definitions ||--o{ kpi_assignments : "assigns to unit/team"
+    kpi_assignments ||--o{ kpi_targets : "configures thresholds"
+
+    users ||--o{ admin_coverage_assignments : "absent admin"
+    users ||--o{ admin_coverage_assignments : "covering admin"
+
+    data_sources {
+        uuid id PK
+        varchar name
+        varchar connector_type
+        varchar lifecycle_state
+        jsonb config
+    }
+    data_quality_rules {
+        uuid id PK
+        uuid data_source_id FK
+        varchar rule_type
+        jsonb parameters
+        boolean is_required
+    }
+    source_validation_runs {
+        uuid id PK
+        uuid data_source_id FK
+        varchar overall_status
+        timestamptz started_at
+    }
+    source_validation_results {
+        uuid id PK
+        uuid run_id FK
+        uuid rule_id FK
+        varchar outcome
+        jsonb details
+    }
+    ingestion_runs {
+        uuid id PK
+        uuid data_source_id FK
+        integer accepted_count
+        integer rejected_count
+        varchar status
+    }
+    semantic_variables {
+        uuid id PK
+        varchar name
+        varchar data_type
+        varchar unit
+    }
+    field_mappings {
+        uuid id PK
+        uuid data_source_id FK
+        uuid semantic_variable_id FK
+        varchar physical_field
+        integer version
+    }
+    kpi_definitions {
+        uuid id PK
+        varchar name
+        text formula
+        varchar aggregation
+    }
+    kpi_formula_versions {
+        uuid id PK
+        uuid kpi_definition_id FK
+        integer version
+        text formula
+    }
+    kpi_assignments {
+        uuid id PK
+        uuid kpi_definition_id FK
+        varchar scope_type
+        uuid unit_scope_id
+        uuid team_scope_id
+    }
+    kpi_targets {
+        uuid id PK
+        uuid assignment_id FK
+        numeric target
+        numeric warning_threshold
+        numeric critical_threshold
+        varchar direction
+    }
+    admin_coverage_assignments {
+        uuid id PK
+        uuid absent_admin_id FK
+        uuid covering_admin_id FK
+        uuid[] permitted_unit_ids
+        text[] allowed_verbs
+        timestamptz starts_at
+        timestamptz ends_at
+    }

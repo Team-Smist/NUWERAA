@@ -1,0 +1,1077 @@
+{
+  "version": 1,
+  "title": "NUWERAA | Team Leader | start",
+  "product": "lucidchart",
+  "documentSettings": {
+    "gridSize": 20,
+    "snapToGrid": true
+  },
+  "pages": [
+    {
+      "id": "page_1",
+      "title": "start",
+      "shapes": [
+        {
+          "id": "initial_node",
+          "type": "circle",
+          "boundingBox": {
+            "x": 464.0,
+            "y": 60,
+            "w": 32,
+            "h": 32
+          },
+          "text": "Start",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#1E293B"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_1",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 127,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Open authorized alert/follow-up",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_2",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 212,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Load active root-cause categories",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_3",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 342.5,
+            "y": 297,
+            "w": 275,
+            "h": 50
+          },
+          "text": "Review KPI observation and data-quality context",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "dec_4",
+          "type": "diamond",
+          "boundingBox": {
+            "x": 415.0,
+            "y": 382,
+            "w": 130,
+            "h": 65
+          },
+          "text": "Root cause known enough to record?",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_5",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 482,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Select approved category",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_6",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 567,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Write factual human note",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_7",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 322.5,
+            "y": 652,
+            "w": 315,
+            "h": 50
+          },
+          "text": "Record uncertainty/data issue and request investigation",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "merge_8",
+          "type": "circle",
+          "boundingBox": {
+            "x": 462.0,
+            "y": 737,
+            "w": 36,
+            "h": 36
+          },
+          "text": "",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_9",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 808,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Review Member context/evidence if authorized",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_10",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 893,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Keep AI suggestions separate as hypotheses",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_11",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 978,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Save root-cause record and audit event",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_12",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 1063,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Update follow-up status and progress note",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "dec_13",
+          "type": "diamond",
+          "boundingBox": {
+            "x": 415.0,
+            "y": 1148,
+            "w": 130,
+            "h": 65
+          },
+          "text": "Blocked or overdue?",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_14",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 1248,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Escalate according to policy",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_15",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 1333,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Continue follow-up",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "merge_16",
+          "type": "circle",
+          "boundingBox": {
+            "x": 462.0,
+            "y": 1418,
+            "w": 36,
+            "h": 36
+          },
+          "text": "",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "act_17",
+          "type": "rectangle",
+          "boundingBox": {
+            "x": 350.0,
+            "y": 1489,
+            "w": 260,
+            "h": 50
+          },
+          "text": "Preserve prior history",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "final_node",
+          "type": "circle",
+          "boundingBox": {
+            "x": 462.0,
+            "y": 1574,
+            "w": 36,
+            "h": 36
+          },
+          "text": "Stop",
+          "zIndex": 1,
+          "style": {
+            "fill": {
+              "type": "color",
+              "color": "#FFFFFF"
+            },
+            "stroke": {
+              "color": "#1E293B",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "lines": [
+        {
+          "id": "flow_initial_node_act_1",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "initial_node",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_1",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_1_act_2",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_1",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_2",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_2_act_3",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_2",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_3",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_3_dec_4",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_3",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_4",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_dec_4_act_5",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_4",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_5",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "yes",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_5_act_6",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_5",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_6",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_dec_4_act_7",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_4",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_7",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "no",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_6_merge_8",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_6",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_8",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_7_merge_8",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_7",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_8",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_merge_8_act_9",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_8",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_9",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_9_act_10",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_9",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_10",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_10_act_11",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_10",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_11",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_11_act_12",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_11",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_12",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_12_dec_13",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_12",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_13",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_dec_13_act_14",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_13",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_14",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "yes",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_dec_13_act_15",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "dec_13",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_15",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "no",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_14_merge_16",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_14",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_16",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_15_merge_16",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_15",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_16",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_merge_16_act_17",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "merge_16",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_17",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        },
+        {
+          "id": "flow_act_17_final_node",
+          "lineType": "elbow",
+          "zIndex": 3,
+          "endpoint1": {
+            "type": "shapeEndpoint",
+            "shapeId": "act_17",
+            "style": "none",
+            "position": {
+              "x": 0.5,
+              "y": 1.0
+            }
+          },
+          "endpoint2": {
+            "type": "shapeEndpoint",
+            "shapeId": "final_node",
+            "style": "arrow",
+            "position": {
+              "x": 0.5,
+              "y": 0.0
+            }
+          },
+          "text": "",
+          "style": {
+            "stroke": {
+              "color": "#334155",
+              "width": 1,
+              "style": "solid"
+            }
+          }
+        }
+      ],
+      "groups": []
+    }
+  ]
+}

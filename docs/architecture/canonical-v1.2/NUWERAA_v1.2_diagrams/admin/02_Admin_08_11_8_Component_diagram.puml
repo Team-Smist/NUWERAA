@@ -1,0 +1,45 @@
+@startuml
+component "React Admin UI" as UI
+component "REST API / Modular Monolith" as API
+component "Authentication + MFA" as Auth
+component "Authorization (Role+Scope+Permission)" as AuthZ
+component "Organization & Team Module" as Org
+component "User & Invitation Module" as Users
+component "KPI Assignment & Target Module" as KPI
+component "Data Source / Mapping Module" as Data
+component "Transfer Module" as Transfer
+component "Alerts & Follow-up Module" as Alerts
+component "Reports & Export Module" as Reports
+component "Audit Module" as Audit
+component "AI Insights Module" as AI
+database "PostgreSQL" as DB
+component "Background Worker/Scheduler" as Worker
+
+UI --> API
+API --> Auth
+API --> AuthZ
+API --> Org
+API --> Users
+API --> KPI
+API --> Data
+API --> Transfer
+API --> Alerts
+API --> Reports
+API --> Audit
+API --> AI
+Auth --> DB
+AuthZ --> DB
+Org --> DB
+Users --> DB
+KPI --> DB
+Data --> DB
+Transfer --> DB
+Alerts --> DB
+Reports --> DB
+Audit --> DB
+AI --> DB : authorized/minimized context
+Worker --> DB
+Worker --> Data
+Worker --> KPI
+Worker --> Alerts
+@enduml

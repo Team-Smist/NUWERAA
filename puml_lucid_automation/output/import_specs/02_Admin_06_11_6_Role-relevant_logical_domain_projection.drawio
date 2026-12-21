@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Admin | hide" name="NUWERAA | Admin | hide">
+    <mxGraphModel dx="1485" dy="1232" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1585" pageHeight="1332" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="Organization" value="&lt;b&gt;Organization&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ name&lt;br/&gt;+ status" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="60" width="220" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="OrganizationUnit" value="&lt;b&gt;OrganizationUnit&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ organization_id&lt;br/&gt;+ parent_id&lt;br/&gt;+ name&lt;br/&gt;+ status" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="435" y="60" width="220" height="152" as="geometry"/>
+        </mxCell>
+        <mxCell id="Team" value="&lt;b&gt;Team&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ organization_unit_id&lt;br/&gt;+ name&lt;br/&gt;+ status" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="60" width="220" height="133" as="geometry"/>
+        </mxCell>
+        <mxCell id="User" value="&lt;b&gt;User&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ email&lt;br/&gt;+ status" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="60" width="220" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="RoleAssignment" value="&lt;b&gt;RoleAssignment&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ user_id&lt;br/&gt;+ role&lt;br/&gt;+ effective_from&lt;br/&gt;+ effective_to" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="229" width="220" height="133" as="geometry"/>
+        </mxCell>
+        <mxCell id="ScopeAssignment" value="&lt;b&gt;ScopeAssignment&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ user_id&lt;br/&gt;+ scope_type&lt;br/&gt;+ scope_id&lt;br/&gt;+ effective_from&lt;br/&gt;+ effective_to" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="229" width="220" height="152" as="geometry"/>
+        </mxCell>
+        <mxCell id="TeamMembership" value="&lt;b&gt;TeamMembership&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ team_id&lt;br/&gt;+ member_id&lt;br/&gt;+ start_at&lt;br/&gt;+ end_at" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="248" width="220" height="133" as="geometry"/>
+        </mxCell>
+        <mxCell id="Invitation" value="&lt;b&gt;Invitation&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ role&lt;br/&gt;+ status&lt;br/&gt;+ expires_at" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="435" y="267" width="220" height="133" as="geometry"/>
+        </mxCell>
+        <mxCell id="KPIDefinition" value="&lt;b&gt;KPIDefinition&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ formula_version&lt;br/&gt;+ status" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="417" width="220" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="KPIAssignment" value="&lt;b&gt;KPIAssignment&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ kpi_definition_id&lt;br/&gt;+ target_type&lt;br/&gt;+ target_id&lt;br/&gt;+ status" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="436" width="220" height="152" as="geometry"/>
+        </mxCell>
+        <mxCell id="KPITarget" value="&lt;b&gt;KPITarget&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ assignment_id&lt;br/&gt;+ target_value&lt;br/&gt;+ warning_threshold&lt;br/&gt;+ critical_threshold&lt;br/&gt;+ effective_from&lt;br/&gt;+ effective_to" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="436" width="220" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="KPIObservation" value="&lt;b&gt;KPIObservation&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ assignment_id&lt;br/&gt;+ period&lt;br/&gt;+ value&lt;br/&gt;+ calculated_at&lt;br/&gt;+ config_version" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="435" y="455" width="220" height="171" as="geometry"/>
+        </mxCell>
+        <mxCell id="KPIStatus" value="&lt;b&gt;KPIStatus&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ assignment_id&lt;br/&gt;+ period&lt;br/&gt;+ observation_id?&lt;br/&gt;+ status&lt;br/&gt;+ config_version&lt;br/&gt;+ evaluated_at" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="586" width="220" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="KPIBreach" value="&lt;b&gt;KPIBreach&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ observation_id&lt;br/&gt;+ breach_type&lt;br/&gt;+ detected_at&lt;br/&gt;+ config_version" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="643" width="220" height="152" as="geometry"/>
+        </mxCell>
+        <mxCell id="DataSource" value="&lt;b&gt;DataSource&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ organization_id&lt;br/&gt;+ lifecycle_state" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="435" y="681" width="220" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="PhysicalFieldMapping" value="&lt;b&gt;PhysicalFieldMapping&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ source_id&lt;br/&gt;+ semantic_variable_id&lt;br/&gt;+ version" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="681" width="220" height="133" as="geometry"/>
+        </mxCell>
+        <mxCell id="SemanticVariable" value="&lt;b&gt;SemanticVariable&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ name&lt;br/&gt;+ data_type" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="831" width="220" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="Alert" value="&lt;b&gt;Alert&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ assignment_id&lt;br/&gt;+ observation_id?&lt;br/&gt;+ kpi_breach_id?&lt;br/&gt;+ lifecycle_state&lt;br/&gt;+ created_at&lt;br/&gt;+ acknowledged_by?&lt;br/&gt;+ acknowledged_at?&lt;br/&gt;+ resolved_by?&lt;br/&gt;+ resolved_at?&lt;br/&gt;+ escalation_level" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="435" y="850" width="220" height="266" as="geometry"/>
+        </mxCell>
+        <mxCell id="RootCauseCategory" value="&lt;b&gt;RootCauseCategory&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ name&lt;br/&gt;+ status" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="850" width="220" height="114" as="geometry"/>
+        </mxCell>
+        <mxCell id="RootCauseRecord" value="&lt;b&gt;RootCauseRecord&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ alert_id&lt;br/&gt;+ category_id&lt;br/&gt;+ note" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="869" width="220" height="133" as="geometry"/>
+        </mxCell>
+        <mxCell id="TransferRequest" value="&lt;b&gt;TransferRequest&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ member_id&lt;br/&gt;+ source_team_id&lt;br/&gt;+ destination_team_id&lt;br/&gt;+ status" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="60" y="1000" width="220" height="152" as="geometry"/>
+        </mxCell>
+        <mxCell id="AuditEvent" value="&lt;b&gt;AuditEvent&lt;/b&gt;&lt;br/&gt;&lt;hr/&gt;&lt;br/&gt;+ id&lt;br/&gt;+ actor_id&lt;br/&gt;+ action&lt;br/&gt;+ created_at" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;" vertex="1" parent="1">
+          <mxGeometry x="810" y="1019" width="220" height="133" as="geometry"/>
+        </mxCell>
+        <mxCell id="note_0" value="At most one primary active Team per Member.
+Keep ended memberships for history." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#92400E;fontSize=11;align=left;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1050" y="248" width="280" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="note_1" value="Admin cannot create/edit formula." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#92400E;fontSize=11;align=left;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="300" y="417" width="180" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="note_2" value="versions when policy permits." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#92400E;fontSize=11;align=left;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="600" width="180" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_Organization_OrganizationUnit_0" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;startArrow=diamond;startFill=0;endArrow=none;strokeColor=#1E293B;" edge="1" parent="1" source="Organization" target="OrganizationUnit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_OrganizationUnit_OrganizationUnit_1" value="[1] parent/child [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;startArrow=diamond;startFill=0;endArrow=none;strokeColor=#1E293B;" edge="1" parent="1" source="OrganizationUnit" target="OrganizationUnit">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_OrganizationUnit_Team_2" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;startArrow=diamond;startFill=0;endArrow=none;strokeColor=#1E293B;" edge="1" parent="1" source="OrganizationUnit" target="Team">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_User_RoleAssignment_3" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="User" target="RoleAssignment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_User_ScopeAssignment_4" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="User" target="ScopeAssignment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_User_TeamMembership_5" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="User" target="TeamMembership">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_Team_TeamMembership_6" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="Team" target="TeamMembership">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_User_Invitation_7" value="[1] invitee/actor references [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="User" target="Invitation">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIDefinition_KPIAssignment_8" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIDefinition" target="KPIAssignment">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIAssignment_KPITarget_9" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIAssignment" target="KPITarget">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIAssignment_KPIObservation_10" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIAssignment" target="KPIObservation">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIAssignment_KPIStatus_11" value="[1] status by period [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIAssignment" target="KPIStatus">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIObservation_KPIStatus_12" value="[0..1] optional usable observation [0..1]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIObservation" target="KPIStatus">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIObservation_KPIBreach_13" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIObservation" target="KPIBreach">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_Organization_DataSource_14" value="[1] owns [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="Organization" target="DataSource">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_DataSource_PhysicalFieldMapping_15" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="DataSource" target="PhysicalFieldMapping">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_SemanticVariable_PhysicalFieldMapping_16" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="SemanticVariable" target="PhysicalFieldMapping">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIAssignment_Alert_17" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIAssignment" target="Alert">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIObservation_Alert_18" value="[0..1] observation context [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIObservation" target="Alert">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_KPIBreach_Alert_19" value="[0..1] may trigger [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="KPIBreach" target="Alert">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_Alert_RootCauseRecord_20" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="Alert" target="RootCauseRecord">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_RootCauseCategory_RootCauseRecord_21" value="[1] [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="RootCauseCategory" target="RootCauseRecord">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_User_TransferRequest_22" value="[1] requester/decision actor [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="User" target="TransferRequest">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_Team_TransferRequest_23" value="[1] source/destination [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="Team" target="TransferRequest">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="class_rel_User_AuditEvent_24" value="[1] actor [*]" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=none;" edge="1" parent="1" source="User" target="AuditEvent">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

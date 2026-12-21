@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="NUWERAA UML Automation" agent="Antigravity UML Engine" version="21.0.0" type="device">
+  <diagram id="NUWERAA | Member | 04 Member 07 11 7 Alert state machine" name="NUWERAA | Member | 04 Member 07 11 7 Alert state machine">
+    <mxGraphModel dx="1102" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1202" pageHeight="800" background="#ffffff">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="initial_pseudostate" value="Start" style="ellipse;html=1;shape=startState;fillColor=#1E293B;strokeColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="70" y="180" width="32" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="OPEN" value="OPEN" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="180" width="160" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="ACKNOWLEDGED" value="ACKNOWLEDGED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="530" y="180" width="160" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="RESOLVED" value="RESOLVED" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=1.2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="760" y="180" width="160" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="final_pseudostate" value="End" style="ellipse;html=1;shape=endState;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="990" y="180" width="32" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="note_0" value="Member cannot resolve alerts.
+RESOLVED is reachable only after ACKNOWLEDGED.
+Resolution requires a reason and any required follow-up must be COMPLETED." style="shape=note;whiteSpace=wrap;html=1;backgroundOutline=1;darkOpacity=0.05;fillColor=#FEF3C7;strokeColor=#D97706;fontColor=#92400E;fontSize=11;align=left;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="710" y="180" width="280" height="76" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_initial_pseudostate_OPEN_0" value="deterministic alert created" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="initial_pseudostate" target="OPEN">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_OPEN_ACKNOWLEDGED_1" value="authorized acknowledgement" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="OPEN" target="ACKNOWLEDGED">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_ACKNOWLEDGED_RESOLVED_2" value="Team Leader/Admin/Super Admin within scope + UPDATE" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="ACKNOWLEDGED" target="RESOLVED">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="trans_RESOLVED_final_pseudostate_3" value="" style="html=1;strokeColor=#334155;strokeWidth=1.2;fontSize=11;endArrow=classic;endFill=1;" edge="1" parent="1" source="RESOLVED" target="final_pseudostate">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

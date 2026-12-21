@@ -1,0 +1,27 @@
+@startuml
+actor "Team Leader" as TL
+participant UI
+participant "REST API" as API
+participant "Authorization Service" as AuthZ
+database PostgreSQL as DB
+participant "AI Insights Service" as AI
+
+TL -> UI: Request KPI explanation
+UI -> API: POST AI explanation request
+API -> AuthZ: Validate Team scope and VIEW permission
+AuthZ --> API: Allow/deny
+alt allowed
+  API -> DB: Load observation and applicable target/config version
+  DB --> API: Authorized minimal context
+  API -> AI: Explain result; no mutation permission
+  AI --> API: Summary + possible causes + limitations
+  API -> API: Validate response and strip unsupported claims
+  API --> UI: Advisory explanation + deterministic result
+else denied
+  API --> UI: Safe 403/404 response
+end
+note over UI,AI
+AI output must never update KPI value,
+status, target, alert lifecycle, or transfer outcome.
+end note
+@enduml

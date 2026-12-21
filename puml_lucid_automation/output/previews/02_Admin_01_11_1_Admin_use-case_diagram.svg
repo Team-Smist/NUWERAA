@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 1124" width="1010" height="1124" style="background-color: #FFFFFF; font-family: Arial, sans-serif;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+    </marker>
+    <marker id="openArrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+    </marker>
+    <marker id="triangle" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="0 1, 12 6, 0 11" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.2"/>
+    </marker>
+    <marker id="diamond" viewBox="0 0 16 10" refX="16" refY="5" markerWidth="10" markerHeight="6" orient="auto-start-reverse">
+      <polygon points="0 5, 8 1, 16 5, 8 9" fill="#1E293B" stroke="#1E293B" stroke-width="1"/>
+    </marker>
+  </defs>
+  <!-- Title Banner -->
+  <text x="50" y="32" font-size="16" font-weight="bold" fill="#0F172A">NUWERAA | Admin | left</text>
+  <rect x="220" y="50" width="580" height="994" rx="4" fill="#F8FAFC" stroke="#64748B" stroke-width="1.2" />
+  <text x="235" y="72" font-size="13" font-weight="bold" fill="#334155">NUWERAA</text>
+  <line x1="100.0" y1="462.0" x2="375.0" y2="127.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="974.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="435.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="512.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="589.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="666.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="743.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="820.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="897.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="204.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="281.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="358.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="435.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="512.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="589.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="666.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="743.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="820.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="375.0" y2="897.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="127.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="900.0" y1="612.0" x2="645.0" y2="204.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="900.0" y1="612.0" x2="645.0" y2="281.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="100.0" y1="462.0" x2="645.0" y2="358.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="900.0" y1="747.0" x2="375.0" y2="897.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <line x1="900.0" y1="342.0" x2="375.0" y2="512.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="637.5" y="422.25" font-size="10" fill="#475569" text-anchor="middle">submits request</text>
+  <line x1="100.0" y1="602.0" x2="375.0" y2="281.5" stroke="#334155" stroke-width="1.2"  marker-end="url(#arrow)" />
+  <text x="237.5" y="436.75" font-size="10" fill="#475569" text-anchor="middle">organization-wide policy</text>
+  <!-- Actor Admin -->
+  <circle cx="100.0" cy="439.0" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="100.0" y1="453.0" x2="100.0" y2="481.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="82.0" y1="463.0" x2="118.0" y2="463.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="100.0" y1="481.0" x2="86.0" y2="507.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="100.0" y1="481.0" x2="114.0" y2="507.0" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="100.0" y="523.0" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Admin</text>
+  <!-- Actor Super Admin -->
+  <circle cx="100.0" cy="579.0" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="100.0" y1="593.0" x2="100.0" y2="621.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="82.0" y1="603.0" x2="118.0" y2="603.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="100.0" y1="621.0" x2="86.0" y2="647.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="100.0" y1="621.0" x2="114.0" y2="647.0" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="100.0" y="663.0" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Super Admin</text>
+  <!-- Actor Team Leader -->
+  <circle cx="900.0" cy="319.0" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="333.0" x2="900.0" y2="361.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="882.0" y1="343.0" x2="918.0" y2="343.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="361.0" x2="886.0" y2="387.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="361.0" x2="914.0" y2="387.0" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="900.0" y="403.0" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Team Leader</text>
+  <!-- Actor Member -->
+  <circle cx="900.0" cy="454.0" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="468.0" x2="900.0" y2="496.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="882.0" y1="478.0" x2="918.0" y2="478.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="496.0" x2="886.0" y2="522.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="496.0" x2="914.0" y2="522.0" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="900.0" y="538.0" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Member</text>
+  <!-- Actor Background Worker -->
+  <circle cx="900.0" cy="589.0" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="603.0" x2="900.0" y2="631.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="882.0" y1="613.0" x2="918.0" y2="613.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="631.0" x2="886.0" y2="657.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="631.0" x2="914.0" y2="657.0" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="900.0" y="673.0" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">Background Worker</text>
+  <!-- Actor AI Insights Service -->
+  <circle cx="900.0" cy="724.0" r="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="738.0" x2="900.0" y2="766.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="882.0" y1="748.0" x2="918.0" y2="748.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="766.0" x2="886.0" y2="792.0" stroke="#1E293B" stroke-width="1.5"/>
+  <line x1="900.0" y1="766.0" x2="914.0" y2="792.0" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="900.0" y="808.0" font-size="12" font-weight="bold" fill="#1E293B" text-anchor="middle">AI Insights Service</text>
+  <ellipse cx="375.0" cy="127.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="131.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Sign in with MFA</text>
+  <ellipse cx="375.0" cy="974.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="978.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">View scoped dashboard</text>
+  <ellipse cx="645.0" cy="435.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="439.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Manage Teams in scope</text>
+  <ellipse cx="645.0" cy="512.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="516.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Invite Team Leader</text>
+  <ellipse cx="645.0" cy="589.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="593.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Invite Member</text>
+  <ellipse cx="645.0" cy="666.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="670.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Manage scoped assignments</text>
+  <ellipse cx="645.0" cy="743.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="747.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Assign approved KPI</text>
+  <ellipse cx="645.0" cy="820.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="824.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Configure scoped target</text>
+  <ellipse cx="645.0" cy="897.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="901.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Inspect source health</text>
+  <ellipse cx="375.0" cy="204.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="208.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Configure permitted mapping</text>
+  <ellipse cx="375.0" cy="281.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="285.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Review Permissions</text>
+  <ellipse cx="375.0" cy="358.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="362.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Review Data Access</text>
+  <ellipse cx="375.0" cy="435.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="439.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Review KPI Access</text>
+  <ellipse cx="375.0" cy="512.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="516.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Approve/reject transfer</text>
+  <ellipse cx="375.0" cy="589.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="593.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Directly transfer Member</text>
+  <ellipse cx="375.0" cy="666.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="670.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Monitor alerts/follow-up</text>
+  <ellipse cx="375.0" cy="743.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="747.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Manage root-cause categories</text>
+  <ellipse cx="375.0" cy="820.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="824.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Generate/export report</text>
+  <ellipse cx="375.0" cy="897.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="375.0" y="901.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Request AI explanation</text>
+  <ellipse cx="645.0" cy="127.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="131.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">View scoped audit events</text>
+  <ellipse cx="645.0" cy="204.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="208.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Validate/ingest data</text>
+  <ellipse cx="645.0" cy="281.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="285.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Calculate KPI deterministically</text>
+  <ellipse cx="645.0" cy="358.5" rx="115.0" ry="27.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.3"/>
+  <text x="645.0" y="362.5" font-size="11.5" font-weight="500" fill="#0F172A" text-anchor="middle">Resolve scoped alert</text>
+  <rect x="530" y="786" width="210" height="50" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="538" y="802" font-size="10" font-weight="bold" fill="#92400E">Note:</text>
+  <text x="538" y="816" font-size="10" fill="#78350F">KPI definition/formula is read-only to Admin.</text>
+  <rect x="260" y="632" width="182" height="50" rx="2" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+  <text x="268" y="648" font-size="10" font-weight="bold" fill="#92400E">Note:</text>
+  <text x="268" y="662" font-size="10" fill="#78350F">Only with explicit transfer authority.</text>
+</svg>

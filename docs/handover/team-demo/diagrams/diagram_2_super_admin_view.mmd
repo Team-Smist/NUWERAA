@@ -1,0 +1,101 @@
+erDiagram
+    organizations ||--o{ organization_units : "configures"
+    organizations ||--o{ teams : "governs"
+    organizations ||--o{ users : "manages accounts"
+    organizations ||--o{ invitations : "issues"
+    organizations ||--o{ connector_policies : "sets policy"
+    organizations ||--o{ organization_structure_proposals : "reviews AI proposals"
+    organizations ||--o{ audit_events : "inspects logs"
+    organizations ||--o{ kpi_definitions : "approves standards"
+
+    users ||--o{ role_assignments : "holds roles"
+    roles ||--o{ role_assignments : "grants"
+    roles ||--o{ role_permissions : "maps"
+    permissions ||--o{ role_permissions : "defines capabilities"
+
+    users ||--o{ invitations : "invited_by"
+    users ||--o{ mfa_credentials : "enrolls MFA"
+    users ||--o{ organization_structure_proposals : "submits/confirms"
+    users ||--o{ audit_events : "operator action"
+
+    organizations {
+        uuid id PK
+        varchar name
+        varchar status
+        varchar time_zone
+    }
+    organization_units {
+        uuid id PK
+        uuid organization_id FK
+        varchar name
+        varchar status
+    }
+    teams {
+        uuid id PK
+        uuid organization_id FK
+        varchar name
+    }
+    users {
+        uuid id PK
+        varchar email
+        varchar display_name
+        varchar account_status
+        varchar mfa_status
+    }
+    roles {
+        uuid id PK
+        varchar name
+    }
+    permissions {
+        uuid id PK
+        varchar code
+        text description
+    }
+    role_permissions {
+        uuid role_id PK,FK
+        uuid permission_id PK,FK
+    }
+    role_assignments {
+        uuid id PK
+        uuid user_id FK
+        uuid role_id FK
+        varchar scope_type
+    }
+    invitations {
+        uuid id PK
+        varchar invitee_email
+        varchar intended_role
+        varchar status
+        timestamptz expires_at
+    }
+    mfa_credentials {
+        uuid id PK
+        uuid user_id FK
+        varchar totp_secret_ref
+        varchar status
+    }
+    connector_policies {
+        uuid id PK
+        varchar connector_type
+        jsonb policy
+        integer version
+    }
+    organization_structure_proposals {
+        uuid id PK
+        jsonb proposed_hierarchy
+        varchar status
+        uuid confirmed_by_id FK
+    }
+    audit_events {
+        uuid id PK
+        varchar action
+        varchar resource_type
+        varchar outcome
+        timestamptz occurred_at
+    }
+    kpi_definitions {
+        uuid id PK
+        varchar name
+        text formula
+        varchar status
+    }
