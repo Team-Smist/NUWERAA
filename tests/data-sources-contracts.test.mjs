@@ -33,10 +33,19 @@ test("mapping contract rejects incompatible field types and missing required sem
 });
 
 test("activation matrix allows only a trusted Super Admin with a passing run", () => {
-  const base = { currentState: "TESTING", connectionSuccessful: true, hasDiscoveredSchema: true, mappedRequiredVariablesCount: 2, missingRequiredVariablesCount: 0, validationConfigurationValid: true, requestedByAuthorizedAdmin: true, validationSummary: { dataSourceId: "ds", startedAt: new Date(Date.now() - 1000).toISOString(), completedAt: new Date().toISOString(), overallStatus: "PASSED", totalRulesChecked: 1, passedRulesCount: 1, failedRulesCount: 0, results: [{ ruleId: "r", ruleType: "RANGE", ruleName: "range", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }], policy: { requiredDimensions: ["RANGE"], warningBlocksActivation: true } } };
+  const base = { dataSourceId: "ds", currentState: "TESTING", connectionSuccessful: true, hasDiscoveredSchema: true, mappedRequiredVariablesCount: 2, missingRequiredVariablesCount: 0, validationConfigurationValid: true, requestedByAuthorizedAdmin: true, validationSummary: { dataSourceId: "ds", startedAt: new Date(Date.now() - 1000).toISOString(), completedAt: new Date().toISOString(), overallStatus: "PASSED", totalRulesChecked: 1, passedRulesCount: 1, failedRulesCount: 0, results: [{ ruleId: "r", ruleType: "RANGE", ruleName: "range", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 }], policy: { requiredDimensions: ["RANGE"], warningBlocksActivation: true } } };
   assert.equal(evaluateDataSourceActivationGate({ ...base, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa" } }).canActivate, true);
   assert.equal(evaluateDataSourceActivationGate({ ...base, finalApproval: { resolvedByTrustedBackend: true, actorRole: "ADMIN", actorId: "admin" } }).canActivate, false);
   assert.equal(evaluateDataSourceActivationGate({ ...base, validationSummary: { ...base.validationSummary, overallStatus: "FAILED" }, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa" } }).canActivate, false);
-  assert.equal(evaluateDataSourceActivationGate({ ...base, expectedValidationDataSourceId: "other", finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa" } }).canActivate, false);
+  assert.equal(evaluateDataSourceActivationGate({ ...base, validationSummary: { ...base.validationSummary, dataSourceId: "other" }, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa" } }).canActivate, false);
   assert.equal(evaluateDataSourceActivationGate({ ...base, validationSummary: { ...base.validationSummary, policy: { requiredDimensions: ["RANGE", "VALIDITY"], warningBlocksActivation: true } }, finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa" } }).canActivate, false);
+});
+
+test("redaction covers passwd keys and URL credentials in connector errors", () => {
+  assert.deepEqual(redactConnectionDetails({ nested: { passwd: "example", region: "lk" } }), {
+    nested: { passwd: "[REDACTED]", region: "lk" },
+  });
+  const sanitized = sanitizeConnectorError(new Error("connect postgres://user:supersecret@db:5432/app failed; token=abc"));
+  assert.equal(sanitized, "connect postgres://[REDACTED]@db:5432/app failed; token=[REDACTED]");
+  assert.doesNotMatch(sanitized, /supersecret|user:|token=abc/);
 });

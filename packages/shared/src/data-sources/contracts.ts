@@ -3,7 +3,7 @@ import type { FieldMappingDefinition, PhysicalFieldDescriptor, SemanticVariableD
 import type { ActivationRequestStatus, DataSourceConnectorType, DataSourceLifecycleState } from "./types";
 
 /** Transport contracts only; persistence and authorization stay in the API layer. */
-export interface CreateDataSourceRequest { readonly name: string; readonly connectorType: DataSourceConnectorType; readonly connectionConfig: Readonly<Record<string, unknown>>; readonly credentialSecretRef?: string; }
+export interface CreateDataSourceRequest { readonly name: string; readonly connectorType: DataSourceConnectorType; readonly connectionConfig: Readonly<Record<string, unknown>>; }
 export interface DataSourceResponse { readonly id: string; readonly name: string; readonly connectorType: DataSourceConnectorType; readonly lifecycleState: DataSourceLifecycleState; readonly createdAt: string; readonly activatedAt?: string; readonly disabledAt?: string; }
 export interface DiscoverFieldsResponse { readonly dataSourceId: string; readonly discoveredAt: string; readonly fields: readonly PhysicalFieldDescriptor[]; }
 export interface CreateQualityRuleRequest { readonly dataSourceId: string; readonly rule: DataQualityRuleDefinition; }
@@ -12,4 +12,4 @@ export interface FieldMappingResponse { readonly dataSourceId: string; readonly 
 export interface ValidationRunResponse { readonly dataSourceId: string; readonly summary: SourceValidationRunSummary; readonly results: readonly DataQualityDimensionResult[]; }
 export interface CreateActivationRequest { readonly dataSourceId: string; readonly validationRunId: string; readonly requestNote?: string; }
 export interface ActivationRequestResponse { readonly id: string; readonly dataSourceId: string; readonly validationRunId: string; readonly status: ActivationRequestStatus; readonly requestedAt: string; readonly reviewedAt?: string; }
-export interface ReviewActivationRequest { readonly decision: "APPROVE" | "REJECT"; readonly reviewNote?: string; }
+export interface ReviewActivationRequest { readonly decision: "APPROVED" | "REJECTED"; readonly reviewNote?: string; }
