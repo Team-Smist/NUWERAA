@@ -183,6 +183,41 @@ export function App(): JSX.Element {
           ? "dot-unavailable"
           : "dot-pending";
 
+  // Authentication is a dedicated public entry route. Keep the platform
+  // identity flow outside the operator dashboard and its navigation shell.
+  if (sessionState.status === "loading") {
+    return <main className="auth-loading" role="status">Checking platform session…</main>;
+  }
+
+  if (sessionState.status !== "authenticated") {
+    return (
+      <main className="auth-entry">
+        <aside className="auth-entry-aside">
+          <div className="brand-lockup">
+            <span className="brand-mark">N</span>
+            <span className="brand-name">NUWERAA<small>PLATFORM CONTROL</small></span>
+          </div>
+          <div className="auth-aside-copy">
+            <p className="eyebrow">SECURE PLATFORM ACCESS</p>
+            <h1>Manage your platform with confidence.</h1>
+            <p>Control Console access is reserved for invited Platform Operators. Every operator signs in with mandatory authenticator MFA.</p>
+            <div className="auth-security-card"><Icon name="shield" /><span>Platform identities are isolated from customer accounts. Roles, scope and permissions are resolved by the platform API.</span></div>
+          </div>
+          <span className="auth-entry-footer">NUWERAA SMIST · CONTROL CONSOLE</span>
+        </aside>
+        <section className="auth-entry-content">
+          <div className="auth-entry-card">
+            <p className="eyebrow">INVITATION ONLY · MFA REQUIRED</p>
+            <h2>Welcome back</h2>
+            <p className="auth-entry-subtitle">Sign in to the NUWERAA Control Console</p>
+            {sessionState.status === "unreachable" && <div className="api-error-banner" role="alert"><strong>Authentication service unavailable</strong><p>{sessionState.error.message}</p><button type="button" className="secondary-button" onClick={() => void refreshSession()}>Retry connection</button></div>}
+            {sessionState.status !== "unreachable" && <PlatformAuthPanel initialSessionNotice={sessionState.status === "unauthenticated" ? sessionState.error : null} onAuthenticated={refreshSession} />}
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
     <main className="app-shell">
       {mobileNavOpen && (
