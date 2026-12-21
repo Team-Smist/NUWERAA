@@ -498,3 +498,92 @@ test("mapping validation rejects duplicate semantic variables and non-finite mul
   assert.ok(dup.errors.some((e) => e.includes("Duplicate mapping")));
   assert.throws(() => applyFieldMapping(1e308, { multiplier: 10 }), /non-finite/);
 });
+
+test("activation gate requires an authoritative source ID and rejects zero-observation rule results", () => {
+  const now = new Date().toISOString();
+  const results = [
+    { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "c", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+    { ruleId: "v", ruleType: "VALIDITY", ruleName: "v", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+    { ruleId: "d", ruleType: "DUPLICATE", ruleName: "d", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+    { ruleId: "f", ruleType: "FRESHNESS", ruleName: "f", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+    { ruleId: "r", ruleType: "RANGE", ruleName: "r", passed: true, checkedCount: 1, passedCount: 1, failedCount: 0, failureRate: 0 },
+  ];
+  const summary = {
+    dataSourceId: "ds-1",
+    startedAt: now,
+    completedAt: now,
+    overallStatus: "PASSED",
+    totalRulesChecked: 5,
+    passedRulesCount: 5,
+    failedRulesCount: 0,
+    results,
+  };
+  const base = {
+    currentState: "TESTING",
+    connectionSuccessful: true,
+    hasDiscoveredSchema: true,
+    mappedRequiredVariablesCount: 5,
+    missingRequiredVariablesCount: 0,
+    validationConfigurationValid: true,
+    requestedByAuthorizedAdmin: true,
+    finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa-1" },
+    validationSummary: summary,
+  };
+  const missingId = evaluateDataSourceActivationGate(base);
+  assert.equal(missingId.canActivate, false);
+  assert.ok(missingId.blockingReasons.some((reason) => reason.includes("authoritative data source ID")));
+
+  const zeroObs = evaluateDataSourceActivationGate({
+    ...base,
+    dataSourceId: "ds-1",
+    validationSummary: {
+      ...summary,
+      overallStatus: "WARNING",
+      passedRulesCount: 4,
+      failedRulesCount: 1,
+      policy: { warningBlocksActivation: false },
+      results: results.map((result) => result.ruleId === "r"
+        ? { ...result, passed: false, checkedCount: 0, passedCount: 0, failedCount: 0, details: { configurationError: "Invalid range configuration." } }
+        : result),
+    },
+  });
+  assert.equal(zeroObs.canActivate, false);
+  assert.ok(zeroObs.blockingReasons.some((reason) => reason.includes("internally inconsistent")));
+});
+
+test("stricter completeness threshold is not overridden by the D-046 policy minimum", () => {
+  const rows = Array.from({ length: 100 }, (_, index) => ({
+    required: index === 0 ? null : "present",
+    valid: "valid",
+    id: String(index),
+    ts: new Date().toISOString(),
+    amount: "5",
+  }));
+  const rules = [
+    { ruleId: "c", ruleType: "COMPLETENESS", ruleName: "Completeness", severity: "ERROR", config: { requiredFields: ["required"], maxNullPercentage: 0 } },
+    { ruleId: "v", ruleType: "VALIDITY", ruleName: "Validity", severity: "ERROR", config: { fieldName: "valid", expectedType: "STRING" } },
+    { ruleId: "d", ruleType: "DUPLICATE", ruleName: "Unique IDs", severity: "ERROR", config: { keyFields: ["id"], allowDuplicates: false } },
+    { ruleId: "f", ruleType: "FRESHNESS", ruleName: "Freshness", severity: "ERROR", config: { timestampField: "ts", maxAgeHours: 24 } },
+    { ruleId: "r", ruleType: "RANGE", ruleName: "Range", severity: "ERROR", config: { numericField: "amount", minValue: 0, maxValue: 10 } },
+  ];
+  const summary = executeValidationSuite("ds-strict", rows, rules, {
+    ...DEFAULT_DATA_QUALITY_POLICY,
+    minimumCompletenessPercentage: 95,
+    minimumValidityPercentage: 98,
+  });
+  const completeness = summary.results.find((result) => result.ruleType === "COMPLETENESS");
+  assert.equal(completeness.passed, false);
+  assert.equal(completeness.details?.policyMinimumPassed, true);
+  assert.equal(summary.overallStatus, "FAILED");
+});
+
+test("malformed policy requiredDimensions fails closed as CONFIGURATION_ERROR", () => {
+  const result = executeValidationSuite("ds-null-dims", [{ id: "1" }], [], {
+    ...DEFAULT_DATA_QUALITY_POLICY,
+    requiredDimensions: null,
+  });
+  assert.equal(result.overallStatus, "CONFIGURATION_ERROR");
+  assert.deepEqual(result.results, []);
+  assert.ok(result.configurationErrors.some((error) => error.includes("requiredDimensions")));
+  assert.deepEqual(result.policy.requiredDimensions, []);
+});
