@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import pg from "pg";
 
 const databaseUrl = process.env.NUWERAA_TEST_DATABASE_URL;
-const expectedDatabaseName = "nuweraa_ci_test";
+const expectedDatabaseName = "nuweraa_migration_test";
 
 function validateDisposableUrl(connectionString) {
   let parsed;
