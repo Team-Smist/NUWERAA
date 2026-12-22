@@ -1,16 +1,20 @@
 import {
   API_VERSION,
   evaluateReadinessStatus,
+  type AccountRecoveryStatusResponseDto,
   type AiInsightResponseDto,
   type ApiErrorBody,
   type AuthLoginResponseDto,
+  type BootstrapResponseDto,
   type CreateCustomerInvitationRequestDto,
+  type CustomerBootstrapRequestDto,
   type CustomerKpiDashboardResponseDto,
   type CustomerLoginRequestDto,
   type CustomerSessionResponseDto,
   type DependencyHealthState,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
+  type InitiateAccountRecoveryRequestDto,
   type InvitationCreatedResponseDto,
   type KpiAssignmentHistoryResponseDto,
   type LogoutResponseDto,
@@ -22,6 +26,9 @@ import {
   type MfaVerifyEnrollmentResponseDto,
   type OrganizationContextDto,
   type OrganizationUnitNodeDto,
+  type RedeemAccountRecoveryRequestDto,
+  type RedeemInvitationRequestDto,
+  type RedeemInvitationResponseDto,
   type ResolvedCustomerActorContext,
   type TeamScopeDto,
   type TriggerKpiEvaluationRequestDto,
@@ -34,6 +41,10 @@ const API_BASE = RAW_API_BASE.replace(/\/+$/, "");
 export function apiUrl(path: string): string {
   const normalized = path.startsWith("/") ? path : `/${path}`;
   return `${API_BASE}${normalized}`;
+}
+
+export function isCustomerInvitationDeliveryEnabled(): boolean {
+  return import.meta.env.VITE_CUSTOMER_INVITATION_DELIVERY_ENABLED === "true";
 }
 
 export interface ParsedApiError {
@@ -468,6 +479,58 @@ export function loginCustomer(
       body: JSON.stringify(dto),
     },
     "Customer sign-in failed.",
+  );
+}
+
+export function bootstrapCustomer(
+  dto: CustomerBootstrapRequestDto,
+): Promise<BootstrapResponseDto> {
+  return requestJson<BootstrapResponseDto>(
+    `/api/${API_VERSION}/auth/customer/bootstrap`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Customer Super Admin bootstrap failed.",
+  );
+}
+
+export function redeemCustomerInvitation(
+  dto: RedeemInvitationRequestDto,
+): Promise<RedeemInvitationResponseDto> {
+  return requestJson<RedeemInvitationResponseDto>(
+    `/api/${API_VERSION}/auth/customer/invitations/redeem`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Invitation redemption failed.",
+  );
+}
+
+export function initiateCustomerRecovery(
+  dto: InitiateAccountRecoveryRequestDto,
+): Promise<AccountRecoveryStatusResponseDto> {
+  return requestJson<AccountRecoveryStatusResponseDto>(
+    `/api/${API_VERSION}/auth/customer/recovery/initiate`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to initiate account recovery.",
+  );
+}
+
+export function redeemCustomerRecovery(
+  dto: RedeemAccountRecoveryRequestDto,
+): Promise<AuthLoginResponseDto> {
+  return requestJson<AuthLoginResponseDto>(
+    `/api/${API_VERSION}/auth/customer/recovery/redeem`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Account recovery redemption failed.",
   );
 }
 

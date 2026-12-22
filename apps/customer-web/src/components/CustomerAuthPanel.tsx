@@ -1,18 +1,34 @@
 import { useState } from "react";
 import type { FormEvent, JSX } from "react";
-import type { MfaEnrollResponseDto } from "@nuweraa/shared";
+import type {
+  AccountRecoveryStatusResponseDto,
+  MfaEnrollResponseDto,
+} from "@nuweraa/shared";
 import {
   ApiRequestError,
+  bootstrapCustomer,
   challengeCustomerMfa,
   enrollCustomerMfa,
+  initiateCustomerRecovery,
   loginCustomer,
+  redeemCustomerInvitation,
+  redeemCustomerRecovery,
   verifyCustomerMfa,
   type ParsedApiError,
 } from "../api";
 import { Icon } from "./Icons";
 
+export type CustomerAuthEntryMode =
+  | "SIGN_IN"
+  | "REDEEM_INVITATION"
+  | "ACCOUNT_RECOVERY"
+  | "BOOTSTRAP";
+
 type AuthFlowStep =
   | { readonly step: "LOGIN" }
+  | { readonly step: "BOOTSTRAP" }
+  | { readonly step: "REDEEM_INVITATION" }
+  | { readonly step: "ACCOUNT_RECOVERY" }
   | {
       readonly step: "MFA_ENROLL";
       readonly email: string;
@@ -33,6 +49,44 @@ type AuthFlowStep =
       readonly challengeExpiresAt: string;
     };
 
+function entryStepForMode(mode: CustomerAuthEntryMode): AuthFlowStep {
+  switch (mode) {
+    case "REDEEM_INVITATION":
+      return { step: "REDEEM_INVITATION" };
+    case "ACCOUNT_RECOVERY":
+      return { step: "ACCOUNT_RECOVERY" };
+    case "BOOTSTRAP":
+      return { step: "BOOTSTRAP" };
+    default:
+      return { step: "LOGIN" };
+  }
+}
+
+function formatTimestamp(iso: string): string {
+  const parsed = Date.parse(iso);
+  if (!Number.isFinite(parsed)) return iso;
+  return new Date(parsed).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function toParsedError(err: unknown, fallbackMessage: string): ParsedApiError {
+  if (err instanceof ApiRequestError) {
+    return {
+      status: err.status,
+      code: err.code,
+      message: err.message,
+      traceId: err.traceId,
+    };
+  }
+  return {
+    status: 0,
+    code: "UNEXPECTED_ERROR",
+    message: fallbackMessage,
+  };
+}
+
 function formatApiErrorHint(code: string): string | null {
   switch (code) {
     case "IDENTITY_DOMAIN_MISMATCH":
@@ -43,6 +97,18 @@ function formatApiErrorHint(code: string): string | null {
       return "This tenant is suspended (D-033 read-only KPI mode applies).";
     case "ACCOUNT_LOCKED":
       return "This account is locked. Contact your Customer Super Admin or Platform Support for audited recovery.";
+    case "INVITATION_INVALID_OR_EXPIRED":
+      return "Invitation tokens are single-use and expire after 24 hours. Request a fresh invitation from your administrator.";
+    case "RECOVERY_APPROVAL_REQUIRED":
+      return "Customer Super Admin recovery requires operator-assisted verification (D-037). Ask your Platform Support operator to issue a recovery token.";
+    case "RECOVERY_EXPIRED_OR_USED":
+      return "Recovery tokens are single-use and expire after 30 minutes (D-037).";
+    case "BOOTSTRAP_ALREADY_COMPLETED":
+      return "Initial Super Admin bootstrap has already been completed for this tenant.";
+    case "BOOTSTRAP_TOKEN_INVALID":
+      return "The bootstrap secret is invalid or expired. Use the operator-controlled deployment secret.";
+    case "MFA_CODE_INVALID":
+      return "The authenticator or recovery code was rejected. Check the time window and try again.";
     default:
       return null;
   }
@@ -51,13 +117,26 @@ function formatApiErrorHint(code: string): string | null {
 export function CustomerAuthPanel({
   initialSessionNotice,
   onAuthenticated,
+  mode = "SIGN_IN",
 }: {
   readonly initialSessionNotice: ParsedApiError | null;
   readonly onAuthenticated: () => Promise<void>;
+  readonly mode?: CustomerAuthEntryMode;
 }): JSX.Element {
-  const [flow, setFlow] = useState<AuthFlowStep>({ step: "LOGIN" });
+  const [flow, setFlow] = useState<AuthFlowStep>(entryStepForMode(mode));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [tenantCode, setTenantCode] = useState("");
+  const [bootstrapSecret, setBootstrapSecret] = useState("");
+  const [invitationToken, setInvitationToken] = useState("");
+  const [recoveryEmail, setRecoveryEmail] = useState("");
+  const [recoveryReason, setRecoveryReason] = useState("");
+  const [recoveryToken, setRecoveryToken] = useState("");
+  const [recoveryNewPassword, setRecoveryNewPassword] = useState("");
+  const [recoveryStatus, setRecoveryStatus] =
+    useState<AccountRecoveryStatusResponseDto | null>(null);
   const [totpCode, setTotpCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
   const [useRecoveryMode, setUseRecoveryMode] = useState(false);
@@ -71,13 +150,46 @@ export function CustomerAuthPanel({
       ? initialSessionNotice
       : null);
 
-  function resetToLogin(): void {
-    setFlow({ step: "LOGIN" });
+  function resetToEntry(): void {
+    setFlow(entryStepForMode(mode));
     setPassword("");
+    setConfirmPassword("");
+    setBootstrapSecret("");
+    setInvitationToken("");
+    setRecoveryToken("");
+    setRecoveryNewPassword("");
     setTotpCode("");
     setRecoveryCode("");
     setUseRecoveryMode(false);
     setError(null);
+    if (mode !== "ACCOUNT_RECOVERY") {
+      setRecoveryStatus(null);
+    }
+  }
+
+  async function continueAfterCredentialCheck(
+    nextStep: "MFA_ENROLL" | "MFA_CHALLENGE",
+    challengeToken: string,
+    challengeExpiresAt: string,
+    displayEmail: string,
+  ): Promise<void> {
+    if (nextStep === "MFA_ENROLL") {
+      const enrollment = await enrollCustomerMfa({ challengeToken });
+      setFlow({
+        step: "MFA_ENROLL",
+        email: displayEmail,
+        challengeToken,
+        challengeExpiresAt,
+        enrollment,
+      });
+    } else {
+      setFlow({
+        step: "MFA_CHALLENGE",
+        email: displayEmail,
+        challengeToken,
+        challengeExpiresAt,
+      });
+    }
   }
 
   async function handleLoginSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -90,41 +202,147 @@ export function CustomerAuthPanel({
         password,
       });
       setPassword("");
-
-      if (loginResult.nextStep === "MFA_ENROLL") {
-        const enrollment = await enrollCustomerMfa({
-          challengeToken: loginResult.challengeToken,
-        });
-        setFlow({
-          step: "MFA_ENROLL",
-          email: email.trim(),
-          challengeToken: loginResult.challengeToken,
-          challengeExpiresAt: loginResult.challengeExpiresAt,
-          enrollment,
-        });
-      } else {
-        setFlow({
-          step: "MFA_CHALLENGE",
-          email: email.trim(),
-          challengeToken: loginResult.challengeToken,
-          challengeExpiresAt: loginResult.challengeExpiresAt,
-        });
-      }
+      await continueAfterCredentialCheck(
+        loginResult.nextStep,
+        loginResult.challengeToken,
+        loginResult.challengeExpiresAt,
+        email.trim(),
+      );
     } catch (err: unknown) {
-      if (err instanceof ApiRequestError) {
-        setError({
-          status: err.status,
-          code: err.code,
-          message: err.message,
-          traceId: err.traceId,
-        });
-      } else {
-        setError({
-          status: 0,
-          code: "UNEXPECTED_ERROR",
-          message: "Unexpected error during customer sign-in.",
-        });
-      }
+      setError(toParsedError(err, "Unexpected error during customer sign-in."));
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleBootstrapSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
+    event.preventDefault();
+    setError(null);
+    if (password !== confirmPassword) {
+      setError({
+        status: 0,
+        code: "PASSWORD_MISMATCH",
+        message: "The password and confirmation do not match.",
+      });
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const result = await bootstrapCustomer({
+        bootstrapSecret: bootstrapSecret.trim(),
+        tenantCode: tenantCode.trim(),
+        email: normalizedEmail,
+        fullName: fullName.trim(),
+        password,
+      });
+      setPassword("");
+      setConfirmPassword("");
+      setBootstrapSecret("");
+      await continueAfterCredentialCheck(
+        result.nextStep,
+        result.challengeToken,
+        result.challengeExpiresAt,
+        normalizedEmail,
+      );
+    } catch (err: unknown) {
+      setError(
+        toParsedError(
+          err,
+          "Unexpected error during customer Super Admin bootstrap.",
+        ),
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleRedeemInvitationSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
+    event.preventDefault();
+    setError(null);
+    if (password !== confirmPassword) {
+      setError({
+        status: 0,
+        code: "PASSWORD_MISMATCH",
+        message: "The password and confirmation do not match.",
+      });
+      return;
+    }
+    setIsSubmitting(true);
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      const result = await redeemCustomerInvitation({
+        invitationToken: invitationToken.trim(),
+        ...(fullName.trim() ? { fullName: fullName.trim() } : {}),
+        password,
+      });
+      setInvitationToken("");
+      setPassword("");
+      setConfirmPassword("");
+      await continueAfterCredentialCheck(
+        result.nextStep,
+        result.challengeToken,
+        result.challengeExpiresAt,
+        normalizedEmail || "your invited account",
+      );
+    } catch (err: unknown) {
+      setError(
+        toParsedError(err, "Unexpected error while redeeming invitation."),
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleInitiateRecovery(
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
+    event.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const result = await initiateCustomerRecovery({
+        email: recoveryEmail.trim().toLowerCase(),
+        reason: recoveryReason.trim(),
+      });
+      setRecoveryStatus(result);
+    } catch (err: unknown) {
+      setError(
+        toParsedError(err, "Unexpected error while requesting recovery."),
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleRedeemRecovery(
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
+    event.preventDefault();
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const result = await redeemCustomerRecovery({
+        recoveryToken: recoveryToken.trim(),
+        ...(recoveryNewPassword ? { newPassword: recoveryNewPassword } : {}),
+      });
+      const displayEmail = recoveryEmail.trim().toLowerCase() || "your account";
+      setRecoveryToken("");
+      setRecoveryNewPassword("");
+      await continueAfterCredentialCheck(
+        result.nextStep,
+        result.challengeToken,
+        result.challengeExpiresAt,
+        displayEmail,
+      );
+    } catch (err: unknown) {
+      setError(
+        toParsedError(err, "Unexpected error while redeeming recovery token."),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -149,14 +367,7 @@ export function CustomerAuthPanel({
         sessionExpiresAt: verified.sessionExpiresAt,
       });
     } catch (err: unknown) {
-      if (err instanceof ApiRequestError) {
-        setError({
-          status: err.status,
-          code: err.code,
-          message: err.message,
-          traceId: err.traceId,
-        });
-      }
+      setError(toParsedError(err, "Unable to verify the authenticator code."));
     } finally {
       setIsSubmitting(false);
     }
@@ -183,14 +394,7 @@ export function CustomerAuthPanel({
       setRecoveryCode("");
       await onAuthenticated();
     } catch (err: unknown) {
-      if (err instanceof ApiRequestError) {
-        setError({
-          status: err.status,
-          code: err.code,
-          message: err.message,
-          traceId: err.traceId,
-        });
-      }
+      setError(toParsedError(err, "Unable to complete MFA verification."));
     } finally {
       setIsSubmitting(false);
     }
@@ -213,6 +417,7 @@ export function CustomerAuthPanel({
       className="surface auth-card"
       aria-labelledby="customer-auth-heading"
       data-testid="customer-auth-panel"
+      data-auth-mode={mode}
     >
       <div className="auth-card-header">
         <span className="section-icon-box">
@@ -222,6 +427,10 @@ export function CustomerAuthPanel({
           <p className="eyebrow">CUSTOMER IDENTITY DOMAIN</p>
           <h2 id="customer-auth-heading">
             {flow.step === "LOGIN" && "Sign in to NUWERAA Customer Web"}
+            {flow.step === "BOOTSTRAP" &&
+              "One-Time Customer Super Admin Bootstrap"}
+            {flow.step === "REDEEM_INVITATION" && "Redeem Customer Invitation"}
+            {flow.step === "ACCOUNT_RECOVERY" && "Customer Account Recovery"}
             {flow.step === "MFA_ENROLL" && "Enroll Mandatory TOTP MFA"}
             {flow.step === "MFA_RECOVERY_CODES" && "Save Your One-Time Recovery Codes"}
             {flow.step === "MFA_CHALLENGE" && "Two-Factor Verification"}
@@ -294,6 +503,317 @@ export function CustomerAuthPanel({
         </form>
       )}
 
+      {flow.step === "BOOTSTRAP" && (
+        <form
+          className="auth-form"
+          onSubmit={handleBootstrapSubmit}
+          data-testid="customer-bootstrap-form"
+        >
+          <p className="auth-intro">
+            Non-public, operator-controlled one-time bootstrap for the first Customer
+            Super Admin. The server requires the deployment bootstrap secret and rejects
+            replay after completion. This is not a public sign-up form.
+          </p>
+          <label className="form-field">
+            <span>Bootstrap secret</span>
+            <input
+              type="password"
+              name="bootstrapSecret"
+              autoComplete="off"
+              value={bootstrapSecret}
+              onChange={(event) => setBootstrapSecret(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <label className="form-field">
+            <span>Tenant code</span>
+            <input
+              type="text"
+              name="tenantCode"
+              autoComplete="organization"
+              value={tenantCode}
+              onChange={(event) => setTenantCode(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <label className="form-field">
+            <span>Super Admin full name</span>
+            <input
+              type="text"
+              name="fullName"
+              autoComplete="name"
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <label className="form-field">
+            <span>Work email</span>
+            <input
+              type="email"
+              name="email"
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <label className="form-field">
+            <span>Password</span>
+            <input
+              type="password"
+              name="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <p className="auth-field-hint">
+            Use at least 12 characters with uppercase, lowercase, a digit, and a symbol.
+          </p>
+          <label className="form-field">
+            <span>Confirm password</span>
+            <input
+              type="password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <div className="auth-form-actions">
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={isSubmitting}
+              data-testid="bootstrap-submit-button"
+            >
+              <Icon name="shield" />
+              <span>{isSubmitting ? "Bootstrapping…" : "Bootstrap & Continue to MFA"}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {flow.step === "REDEEM_INVITATION" && (
+        <form
+          className="auth-form"
+          onSubmit={handleRedeemInvitationSubmit}
+          data-testid="customer-invitation-redeem-form"
+        >
+          <p className="auth-intro">
+            Paste the single-use invitation token delivered to you out-of-band by your
+            administrator. The server resolves and enforces your organization, role and
+            scope. Tokens expire after 24 hours and are never accepted from the URL.
+          </p>
+          <label className="form-field">
+            <span>Invitation token</span>
+            <input
+              type="text"
+              name="invitationToken"
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Paste single-use invitation token"
+              value={invitationToken}
+              onChange={(event) => setInvitationToken(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <label className="form-field">
+            <span>Full name (optional)</span>
+            <input
+              type="text"
+              name="fullName"
+              autoComplete="name"
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+              disabled={isSubmitting}
+            />
+          </label>
+          <label className="form-field">
+            <span>Work email</span>
+            <input
+              type="email"
+              name="email"
+              autoComplete="username"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="you@organization.com"
+              disabled={isSubmitting}
+            />
+          </label>
+          <label className="form-field">
+            <span>Create password</span>
+            <input
+              type="password"
+              name="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <p className="auth-field-hint">
+            Use at least 12 characters with uppercase, lowercase, a digit, and a symbol.
+          </p>
+          <label className="form-field">
+            <span>Confirm password</span>
+            <input
+              type="password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+              required
+              disabled={isSubmitting}
+            />
+          </label>
+          <div className="auth-form-actions">
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={isSubmitting}
+              data-testid="invitation-redeem-submit-button"
+            >
+              <Icon name="check" />
+              <span>{isSubmitting ? "Redeeming…" : "Redeem Invitation & Continue to MFA"}</span>
+            </button>
+          </div>
+        </form>
+      )}
+
+      {flow.step === "ACCOUNT_RECOVERY" && (
+        <div className="auth-form" data-testid="customer-recovery-panel">
+          <p className="auth-intro">
+            Request an audited account recovery and redeem the single-use token issued
+            after approval. Single-use recovery tokens expire after 30 minutes (D-037).
+            Recovery never disables mandatory TOTP MFA — you will re-enroll before access
+            is granted.
+          </p>
+
+          <form
+            className="auth-form"
+            onSubmit={handleInitiateRecovery}
+            data-testid="customer-recovery-initiate-form"
+          >
+            <h3 className="auth-subheading">1. Request recovery</h3>
+            <label className="form-field">
+              <span>Account email</span>
+              <input
+                type="email"
+                name="recoveryEmail"
+                autoComplete="username"
+                value={recoveryEmail}
+                onChange={(event) => setRecoveryEmail(event.target.value)}
+                required
+                disabled={isSubmitting}
+              />
+            </label>
+            <label className="form-field">
+              <span>Recovery reason</span>
+              <input
+                type="text"
+                name="recoveryReason"
+                value={recoveryReason}
+                onChange={(event) => setRecoveryReason(event.target.value)}
+                placeholder="Lost authenticator device"
+                minLength={3}
+                required
+                disabled={isSubmitting}
+              />
+            </label>
+            <div className="auth-form-actions">
+              <button
+                type="submit"
+                className="secondary-button"
+                disabled={isSubmitting}
+                data-testid="recovery-initiate-submit-button"
+              >
+                <Icon name="clock" />
+                <span>{isSubmitting ? "Submitting…" : "Request Account Recovery"}</span>
+              </button>
+            </div>
+          </form>
+
+          {recoveryStatus && (
+            <div
+              className="recovery-status-box"
+              role="status"
+              data-testid="recovery-status-box"
+            >
+              <strong>Recovery request status: {recoveryStatus.status}</strong>
+              <p>
+                Case <code>{recoveryStatus.recoveryCaseId}</code> expires{" "}
+                {formatTimestamp(recoveryStatus.expiresAt)}.
+              </p>
+              <p>
+                {recoveryStatus.requiresOperatorOrSuperAdminApproval
+                  ? "An administrator or Platform Support operator must approve this request and deliver a single-use recovery token out-of-band (30-minute TTL)."
+                  : "The single-use recovery token has been issued out-of-band. Paste it below to continue (30-minute TTL)."}
+              </p>
+            </div>
+          )}
+
+          <form
+            className="auth-form"
+            onSubmit={handleRedeemRecovery}
+            data-testid="customer-recovery-redeem-form"
+          >
+            <h3 className="auth-subheading">2. Redeem recovery token</h3>
+            <label className="form-field">
+              <span>Recovery token</span>
+              <input
+                type="text"
+                name="recoveryToken"
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="Paste single-use recovery token"
+                value={recoveryToken}
+                onChange={(event) => setRecoveryToken(event.target.value)}
+                required
+                disabled={isSubmitting}
+              />
+            </label>
+            <label className="form-field">
+              <span>New password (optional)</span>
+              <input
+                type="password"
+                name="recoveryNewPassword"
+                autoComplete="new-password"
+                value={recoveryNewPassword}
+                onChange={(event) => setRecoveryNewPassword(event.target.value)}
+                disabled={isSubmitting}
+              />
+            </label>
+            <p className="auth-field-hint">
+              If set, the password must satisfy the same 12+ character policy. Mandatory
+              TOTP MFA re-enrollment always follows recovery.
+            </p>
+            <div className="auth-form-actions">
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={isSubmitting}
+                data-testid="recovery-redeem-submit-button"
+              >
+                <Icon name="shield" />
+                <span>{isSubmitting ? "Redeeming…" : "Redeem Token & Continue to MFA"}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
       {flow.step === "MFA_ENROLL" && (
         <form className="auth-form" onSubmit={handleVerifyEnrollment} data-testid="mfa-enroll-form">
           <p className="auth-intro">
@@ -337,7 +857,7 @@ export function CustomerAuthPanel({
             <button
               type="button"
               className="secondary-button"
-              onClick={resetToLogin}
+              onClick={resetToEntry}
               disabled={isSubmitting}
             >
               Back
@@ -434,7 +954,7 @@ export function CustomerAuthPanel({
             <button
               type="button"
               className="secondary-button"
-              onClick={resetToLogin}
+              onClick={resetToEntry}
               disabled={isSubmitting}
             >
               Back
