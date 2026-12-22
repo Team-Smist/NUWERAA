@@ -23,6 +23,8 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
   let lifecycleService: KpiEvaluationLifecycleService;
   let prismaMock: any;
   let auditEventsStore: any[];
+  let observationsStore: any[];
+  let breachesStore: any[];
 
   const mockTenantId = 'tenant-uuid-1111';
   const otherTenantId = 'tenant-uuid-2222';
@@ -116,6 +118,8 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
 
   beforeEach(async () => {
     auditEventsStore = [];
+    observationsStore = [];
+    breachesStore = [];
     prismaMock = {
       user: {
         findFirst: jest.fn().mockImplementation(({ where }: any) => {
@@ -162,12 +166,27 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
         }),
       },
       kPIObservation: {
+        findFirst: jest.fn().mockImplementation(({ where }: any) => {
+          const matches = observationsStore.filter((obs) => {
+            if (where.assignmentId && obs.assignmentId !== where.assignmentId) return false;
+            if (where.definitionVersionId && obs.definitionVersionId !== where.definitionVersionId) return false;
+            if (where.targetId && obs.targetId !== where.targetId) return false;
+            if (where.periodType && obs.periodType !== where.periodType) return false;
+            if (where.periodStart && new Date(obs.periodStart).getTime() !== new Date(where.periodStart).getTime()) return false;
+            if (where.periodEnd && new Date(obs.periodEnd).getTime() !== new Date(where.periodEnd).getTime()) return false;
+            if (where.configVersion && obs.configVersion !== where.configVersion) return false;
+            return true;
+          });
+          return Promise.resolve(matches.length > 0 ? matches[matches.length - 1] : null);
+        }),
         create: jest.fn().mockImplementation(({ data }: any) => {
-          return Promise.resolve({
+          const record = {
             ...data,
             id: data.id ?? 'obs-created-uuid',
-            calculatedAt: new Date(),
-          });
+            calculatedAt: data.calculatedAt ?? new Date(),
+          };
+          observationsStore.push(record);
+          return Promise.resolve(record);
         }),
       },
       kPIStatus: {
@@ -180,13 +199,24 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
         }),
       },
       kPIBreach: {
-        findFirst: jest.fn().mockResolvedValue(null),
+        findFirst: jest.fn().mockImplementation(({ where }: any) => {
+          if (!where) return Promise.resolve(null);
+          const match = breachesStore.find((b) => {
+            if (where.observationId && b.observationId !== where.observationId) return false;
+            if (where.targetId && b.targetId !== where.targetId) return false;
+            if (where.breachType && b.breachType !== where.breachType) return false;
+            return true;
+          });
+          return Promise.resolve(match ?? null);
+        }),
         create: jest.fn().mockImplementation(({ data }: any) => {
-          return Promise.resolve({
+          const record = {
             ...data,
             id: data.id ?? 'breach-created-uuid',
-            detectedAt: new Date(),
-          });
+            detectedAt: data.detectedAt ?? new Date(),
+          };
+          breachesStore.push(record);
+          return Promise.resolve(record);
         }),
         update: jest.fn().mockImplementation(({ where, data }: any) => {
           return Promise.resolve({
@@ -195,6 +225,11 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
             detectedAt: new Date(),
           });
         }),
+      },
+      alert: {
+        create: jest.fn(),
+        update: jest.fn(),
+        upsert: jest.fn(),
       },
       auditEvent: {
         create: jest.fn().mockImplementation(({ data }: any) => {
@@ -699,6 +734,169 @@ describe('KPI Evaluation Lifecycle & Persistence Suite (Issue #28)', () => {
       expect(runs[0].assignmentId).toBe(mockAssignmentId);
       expect(runs[0].definitionVersionId).toBe(mockDefVersionId);
       expect(prismaMock.auditEvent.findMany).toHaveBeenCalled();
+    });
+  });
+
+  describe('5. Issue #46 Step 02: Successive Target Boundaries & Retry Idempotency', () => {
+    it('should deterministically select two successive half-open [effectiveFrom, effectiveTo) targets across adjacent periods without false overlap errors', async () => {
+      const targetV1 = {
+        ...mockTarget,
+        id: 'target-v1-jan-feb',
+        versionNo: 1,
+        targetValue: '100.000000',
+        warningThreshold: '80.000000',
+        criticalThreshold: '60.000000',
+        effectiveFrom: new Date('2026-01-01T00:00:00Z'),
+        effectiveTo: new Date('2026-03-01T00:00:00Z'), // Half-open [Jan 1, Mar 1)
+      };
+      const targetV2 = {
+        ...mockTarget,
+        id: 'target-v2-mar-may',
+        versionNo: 2,
+        targetValue: '150.000000',
+        warningThreshold: '120.000000',
+        criticalThreshold: '90.000000',
+        effectiveFrom: new Date('2026-03-01T00:00:00Z'), // Exact boundary instant Mar 1
+        effectiveTo: new Date('2026-06-01T00:00:00Z'), // Half-open [Mar 1, Jun 1)
+      };
+
+      const successiveAssignment = {
+        ...mockAssignment,
+        kpiTargetByAssignmentId: [targetV1, targetV2],
+      };
+      prismaMock.kPIAssignment.findFirst.mockResolvedValue(successiveAssignment);
+
+      // 1. Evaluate Period 1: [2026-01-01T00:00:00Z, 2026-03-01T00:00:00Z) with value = 110 -> ON_TRACK under targetV1 (100)
+      const febResult = await lifecycleService.evaluateAssignment({
+        assignmentId: mockAssignmentId,
+        periodStart: new Date('2026-01-01T00:00:00Z'),
+        periodEnd: new Date('2026-03-01T00:00:00Z'),
+        observations: [
+          { variableAlias: 'revenue', value: 110, recordedAt: new Date('2026-02-15T12:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-02-15T12:00:00Z') },
+        ],
+        context: systemContext,
+      });
+
+      expect(febResult.observation.targetId).toBe('target-v1-jan-feb');
+      expect(febResult.calculatedValue).toBe(110);
+      expect(febResult.statusCode).toBe(KpiStatusCode.ON_TRACK);
+      expect(febResult.breachResult.breach).toBeNull();
+
+      // 2. Evaluate Period 2: [2026-03-01T00:00:00Z, 2026-04-01T00:00:00Z) with same value = 110 -> CRITICAL/WARNING under targetV2 (150, warning 120, critical 90 -> WARNING)
+      const marResult = await lifecycleService.evaluateAssignment({
+        assignmentId: mockAssignmentId,
+        periodStart: new Date('2026-03-01T00:00:00Z'),
+        periodEnd: new Date('2026-04-01T00:00:00Z'),
+        observations: [
+          { variableAlias: 'revenue', value: 110, recordedAt: new Date('2026-03-15T12:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-15T12:00:00Z') },
+        ],
+        context: systemContext,
+      });
+
+      expect(marResult.observation.targetId).toBe('target-v2-mar-may');
+      expect(marResult.calculatedValue).toBe(110);
+      expect(marResult.statusCode).toBe(KpiStatusCode.WARNING);
+      expect(marResult.breachResult.action).toBe('CREATED');
+
+      // 3. Single-instant boundary date (pStart === pEnd === 2026-03-01T00:00:00Z) belongs strictly to targetV2 [Mar 1, Jun 1)
+      const exactBoundaryDayResult = await lifecycleService.evaluateAssignment({
+        assignmentId: mockAssignmentId,
+        periodType: KpiPeriodType.DAILY,
+        periodStart: new Date('2026-03-01T00:00:00Z'),
+        periodEnd: new Date('2026-03-01T00:00:00Z'),
+        observations: [
+          { variableAlias: 'revenue', value: 160, recordedAt: new Date('2026-03-01T00:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-01T00:00:00Z') },
+        ],
+        context: systemContext,
+      });
+
+      expect(exactBoundaryDayResult.observation.targetId).toBe('target-v2-mar-may');
+      expect(exactBoundaryDayResult.statusCode).toBe(KpiStatusCode.ON_TRACK);
+    });
+
+    it('should guarantee retry idempotency: re-running the exact same breach evaluation reuses KPIObservation, avoids duplicate KPIBreach, and never mutates historical breaches', async () => {
+      const breachObservations = [
+        { variableAlias: 'revenue', value: 50, recordedAt: new Date('2026-03-20T10:00:00Z') },
+        { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-20T10:00:00Z') },
+      ];
+
+      // 1st execution -> creates KPIObservation and immutable KPIBreach + emits D-06 KpiBreachDetectedFact
+      const firstRun = await lifecycleService.evaluateAssignment({
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations: breachObservations,
+        context: systemContext,
+      });
+
+      expect(firstRun.isIdempotentReplay).toBe(false);
+      expect(firstRun.statusCode).toBe(KpiStatusCode.CRITICAL);
+      expect(firstRun.breachResult.action).toBe('CREATED');
+      expect(firstRun.breachResult.isDuplicatePrevented).toBe(false);
+      expect(firstRun.breachDetectedFact).not.toBeNull();
+      expect(prismaMock.kPIObservation.create).toHaveBeenCalledTimes(1);
+      expect(prismaMock.kPIBreach.create).toHaveBeenCalledTimes(1);
+
+      // 2nd execution (exact retry/replay of same period, versions, and inputs)
+      const retryRun = await lifecycleService.evaluateAssignment({
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations: breachObservations,
+        context: systemContext,
+      });
+
+      expect(retryRun.isIdempotentReplay).toBe(true);
+      expect(retryRun.observation.id).toBe(firstRun.observation.id);
+      expect(retryRun.breachResult.breach?.id).toBe(firstRun.breachResult.breach?.id);
+      expect(retryRun.breachResult.action).toBe('NONE');
+      expect(retryRun.breachResult.isDuplicatePrevented).toBe(true);
+      // Duplicate downstream D-06 breach fact emission suppressed on replay
+      expect(retryRun.breachDetectedFact).toBeNull();
+
+      // Zero duplicate KPIObservation or KPIBreach inserts; zero mutations on historical KPIBreach or Alert
+      expect(prismaMock.kPIObservation.create).toHaveBeenCalledTimes(1);
+      expect(prismaMock.kPIBreach.create).toHaveBeenCalledTimes(1);
+      expect(prismaMock.kPIBreach.update).not.toHaveBeenCalled();
+      expect(prismaMock.alert.create).not.toHaveBeenCalled();
+    });
+
+    it('should create a distinct new KPIObservation and immutable KPIBreach when re-evaluated with changed input values while leaving prior KPIBreach untouched', async () => {
+      // Initial evaluation: WARNING (value = 85)
+      const firstRun = await lifecycleService.evaluateAssignment({
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations: [
+          { variableAlias: 'revenue', value: 85, recordedAt: new Date('2026-03-10T10:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-10T10:00:00Z') },
+        ],
+        context: systemContext,
+      });
+
+      // Subsequent evaluation with updated input data: CRITICAL (value = 45)
+      const updatedRun = await lifecycleService.evaluateAssignment({
+        assignmentId: mockAssignmentId,
+        periodStart,
+        periodEnd,
+        observations: [
+          { variableAlias: 'revenue', value: 45, recordedAt: new Date('2026-03-25T10:00:00Z') },
+          { variableAlias: 'orders', value: 1, recordedAt: new Date('2026-03-25T10:00:00Z') },
+        ],
+        context: systemContext,
+      });
+
+      expect(updatedRun.isIdempotentReplay).toBe(false);
+      expect(updatedRun.observation.id).not.toBe(firstRun.observation.id);
+      expect(updatedRun.statusCode).toBe(KpiStatusCode.CRITICAL);
+      expect(updatedRun.breachResult.action).toBe('CREATED');
+      expect(updatedRun.breachDetectedFact?.statusCode).toBe('CRITICAL');
+      expect(prismaMock.kPIObservation.create).toHaveBeenCalledTimes(2);
+      expect(prismaMock.kPIBreach.create).toHaveBeenCalledTimes(2);
+      expect(prismaMock.kPIBreach.update).not.toHaveBeenCalled();
     });
   });
 });

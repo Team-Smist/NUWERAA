@@ -27,13 +27,7 @@ export interface RangeRuleConfig {
   readonly maxValue?: number;
   readonly inclusive?: boolean;
 }
-export type DataQualityRuleConfig =
-  | CompletenessRuleConfig
-  | ValidityRuleConfig
-  | DuplicateRuleConfig
-  | FreshnessRuleConfig
-  | RangeRuleConfig;
-
+export type DataQualityRuleConfig = CompletenessRuleConfig | ValidityRuleConfig | DuplicateRuleConfig | FreshnessRuleConfig | RangeRuleConfig;
 export interface DataQualityRuleDefinition {
   readonly ruleId: string;
   readonly ruleType: DataQualityRuleType;
@@ -41,7 +35,6 @@ export interface DataQualityRuleDefinition {
   readonly config: DataQualityRuleConfig;
   readonly severity: "ERROR" | "WARNING";
 }
-
 /** D-046 defaults. Freshness and range values remain governed source-specific settings. */
 export interface DataQualityPolicy {
   readonly requiredDimensions: readonly DataQualityRuleType[];
@@ -49,14 +42,12 @@ export interface DataQualityPolicy {
   readonly minimumValidityPercentage: number;
   readonly warningBlocksActivation: boolean;
 }
-
 export const DEFAULT_DATA_QUALITY_POLICY: DataQualityPolicy = {
   requiredDimensions: ["COMPLETENESS", "VALIDITY", "DUPLICATE", "FRESHNESS", "RANGE"],
   minimumCompletenessPercentage: 95,
   minimumValidityPercentage: 98,
   warningBlocksActivation: true,
 };
-
 export interface DataQualityDimensionResult {
   readonly ruleId: string;
   readonly ruleType: DataQualityRuleType;
@@ -70,7 +61,6 @@ export interface DataQualityDimensionResult {
   readonly details?: Readonly<Record<string, unknown>>;
   readonly sampleFailures?: readonly unknown[];
 }
-
 export interface SourceValidationRunSummary {
   readonly dataSourceId: string;
   readonly startedAt: string;
@@ -83,7 +73,6 @@ export interface SourceValidationRunSummary {
   readonly configurationErrors?: readonly string[];
   readonly policy?: DataQualityPolicy;
 }
-
 /** Contract boundary only: adapter errors must be surfaced as operational failures, not quality failures. */
 export interface OpenMetadataProfilingAdapter {
   profile(input: { dataSourceId: string; connectorType: string }): Promise<{ results: readonly DataQualityDimensionResult[] }>;
