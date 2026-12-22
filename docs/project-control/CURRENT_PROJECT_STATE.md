@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: c12382b562d93f7e0c4e2b3a3e9745127fb09ba66e6948b28026789201b9c824 -->
-<!-- generated-at: 2026-12-22T15:36:21.613Z -->
+<!-- data-fingerprint: 553be3edab41cce8e5537123efb58b42324be7e53f136f2ac1f0e397aee0bfa9 -->
+<!-- generated-at: 2026-12-22T15:36:48.602Z -->
 <!-- source-main-commit: 7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9 -->
 
-- **Generated at:** 2026-12-22T15:36:21.613Z
+- **Generated at:** 2026-12-22T15:36:48.602Z
 - **Source main commit:** [7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9)
 - **Source commit date:** 2026-12-22 14:54:51 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | OPEN | No | 2026-12-22 15:35:59 UTC | [751c79f1de17](https://github.com/Team-Smist/NUWERAA/commit/751c79f1de178a986948a677266d613d24e2537f) |
+| [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | OPEN | No | 2026-12-22 15:36:27 UTC | [751c79f1de17](https://github.com/Team-Smist/NUWERAA/commit/751c79f1de178a986948a677266d613d24e2537f) |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | OPEN | No | 2026-12-22 15:14:45 UTC | [4731bf8d293c](https://github.com/Team-Smist/NUWERAA/commit/4731bf8d293c70d842efbc944ff124e0b21f91aa) |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | CLOSED | Yes — 2026-12-22 14:54:52 UTC | 2026-12-22 14:54:58 UTC | [7a7823ca7490](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9) |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | CLOSED | Yes — 2026-12-22 14:43:07 UTC | 2026-12-22 14:43:13 UTC | [dd611647303e](https://github.com/Team-Smist/NUWERAA/commit/dd611647303e1c4cdd7102df0dbd882a2a99a955) |
