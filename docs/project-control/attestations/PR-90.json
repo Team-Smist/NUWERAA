@@ -1,8 +1,8 @@
 {
   "prNumber": 90,
   "branch": "test/m01-customer-super-admin-component-tests",
-  "commitSha": "80c6716db5fcc7a486d733766dbb82656e587f21",
-  "attestedSourceTreeSha": "de2565e9a6c1801f0c5483d50678fed2a44d4029e7f85211f339b956767b1c28",
+  "commitSha": "8dcde08a196c450d9c8e2676f3f2aa8d4c77b2f8",
+  "attestedSourceTreeSha": "ce8aa473c92991d2d0e1e13f26f3fea2eb17ff7510aa65a3fa13208dd1109e16",
   "accountableMember": "Member 01",
   "authorAgents": [
     "agent-05-frontend-engineer"
@@ -10,31 +10,31 @@
   "reviewers": [
     {
       "agentId": "agent-02-solution-architect",
-      "conversationId": "c26c1501-c359-47f9-ae91-d3f8956a53ce",
+      "conversationId": "9c82ceb3-3b12-4d1b-9e15-fec96101ad4d",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-17T05:33:20Z",
-      "summary": "Approved PR #90 at 80c6716 (sourceTreeSha de2565e9): test-only scope in tests/customer-super-admin-ui.test.mjs with OrganizationUnitNodeDto (parentOrganizationUnitId) and TeamScopeDto (code) alignment, Member 01 ownership preserved, and 6/6 Vite SSR tests passing."
+      "attestedAt": "2026-12-22T13:54:47Z",
+      "summary": "Approved PR #90 after main sync (sourceTreeSha ce8aa473): test-only scope in tests/customer-super-admin-ui.test.mjs with zero canonical schema/ERD drift, zero Ring-0 edits, and full compliance with Member 01 Customer Super Admin interface ownership."
     },
     {
       "agentId": "agent-03-technical-integration-lead",
-      "conversationId": "091c8822-d1af-4f78-bc39-40e303cc2c1b",
+      "conversationId": "bba1ab83-b481-4ac2-a918-06ca82658d21",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-17T05:33:17Z",
-      "summary": "Approved PR #90 at 80c6716 (sourceTreeSha de2565e9): resolves shared-contract fixture mismatch (OrganizationUnitNodeDto.parentOrganizationUnitId and TeamScopeDto.code), maintains ssr external @nuweraa/shared, zero unintended edits, 6/6 passing."
+      "attestedAt": "2026-12-22T13:55:18Z",
+      "summary": "Approved PR #90 after main sync (sourceTreeSha ce8aa473): zero DTO, service, schema, or Ring-0 edits; aligns with OrganizationUnitNodeDto, TeamScopeDto, and CustomerInvitationsPanel on main; 6/6 SSR tests passing."
     },
     {
       "agentId": "agent-09-application-security",
-      "conversationId": "d3b0a5d9-cf14-4fac-b3bf-2fb7e31fa3ba",
+      "conversationId": "7d3a1b37-e056-4fea-946d-0534cdb876b2",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-17T05:33:30Z",
-      "summary": "Approved PR #90 at 80c6716 (sourceTreeSha de2565e9): clean test-only commit verifying D-033 suspended behavior, ADMIN role ceiling and organizationUnitScopeIds filtering, gated delivery, absence of fullName PII and raw tokens, and verify-security-policy.mjs pass."
+      "attestedAt": "2026-12-22T13:54:25Z",
+      "summary": "Approved PR #90 after main sync (sourceTreeSha ce8aa473): clean test-only change verifying D-033 suspended behavior, ADMIN role ceiling, organizationUnitScopeIds filtering, absence of fullName PII and raw tokens, and verify-security-policy.mjs pass (103 files, 6 controllers)."
     },
     {
       "agentId": "agent-15-qa-test-automation",
-      "conversationId": "de18455f-33a9-4b18-a5cc-535a5de4c33b",
+      "conversationId": "530dbfee-9197-4f2b-9543-301e61c55acd",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-17T05:33:27Z",
-      "summary": "Approved PR #90 at 80c6716 (sourceTreeSha de2565e9): verified 6/6 Vite SSR component tests passing, verify-security-policy.mjs pass, and disposable-db-runner.mjs pass (8/8 DB tests on PostgreSQL 18.7) with zero schema/DB/Ring-0 edits."
+      "attestedAt": "2026-12-22T13:54:22Z",
+      "summary": "Approved PR #90 after main sync (sourceTreeSha ce8aa473): node --test tests/customer-super-admin-ui.test.mjs passed 6/6 Vite SSR component tests (0 failed, 0 skipped) with zero schema, DB, or Ring-0 edits."
     }
   ]
 }
