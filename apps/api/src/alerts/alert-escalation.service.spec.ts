@@ -153,4 +153,27 @@ describe("AlertEscalationService", () => {
     expect(attempts[3].status).toBe("FAILED");
     expect(attempts[3].retryAfterAt).toBeNull();
   });
+
+  it("registers and unregisters the UTC escalation job on WorkerRuntimeService", () => {
+    const workerRuntime: any = {
+      registerJob: jest.fn(),
+      unregisterJob: jest.fn(),
+    };
+    const service = new AlertEscalationService(
+      {} as any,
+      { record: jest.fn() } as any,
+      workerRuntime,
+    );
+    service.onModuleInit();
+    expect(workerRuntime.registerJob).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: AlertEscalationService.ESCALATION_JOB_ID,
+        intervalMs: 60_000,
+      }),
+    );
+    service.onModuleDestroy();
+    expect(workerRuntime.unregisterJob).toHaveBeenCalledWith(
+      AlertEscalationService.ESCALATION_JOB_ID,
+    );
+  });
 });

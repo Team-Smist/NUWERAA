@@ -473,4 +473,73 @@ describe("AlertsService", () => {
       ),
     ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
   });
+
+  it("adds comments and evidence metadata without exposing internal storageKey", async () => {
+    const row: any = alertFixture();
+    row.commentByAlertId = [];
+    row.evidenceByAlertId = [];
+    const auditRecord = jest.fn(async () => undefined);
+    const tx: any = {
+      alert: {
+        findFirst: jest.fn(async () => row),
+      },
+      comment: {
+        create: jest.fn(async ({ data }: any) => {
+          row.commentByAlertId.push({
+            ...data,
+            userByAuthorUserId: { id: actor.actorId, displayName: "Team Leader" },
+          });
+          return data;
+        }),
+      },
+      evidence: {
+        create: jest.fn(async ({ data }: any) => {
+          row.evidenceByAlertId.push({
+            ...data,
+            userByUploadedByUserId: { id: actor.actorId, displayName: "Team Leader" },
+            evidenceVersionByEvidenceId: [],
+          });
+          return data;
+        }),
+      },
+      evidenceVersion: {
+        create: jest.fn(async ({ data }: any) => {
+          row.evidenceByAlertId[0].evidenceVersionByEvidenceId.push(data);
+          return data;
+        }),
+      },
+    };
+    const prisma: any = { $transaction: jest.fn(async (fn: any) => fn(tx)) };
+    const service = new AlertsService(prisma, { record: auditRecord } as any);
+
+    await expect(
+      service.addComment(row.id, { body: "   " }, actor),
+    ).rejects.toMatchObject({ errorCode: "COMMENT_BODY_REQUIRED" });
+
+    const withComment = await service.addComment(
+      row.id,
+      { body: "Verified shelf count" },
+      actor,
+    );
+    expect(withComment.comments).toHaveLength(1);
+    expect(withComment.comments[0].body).toBe("Verified shelf count");
+
+    await expect(
+      service.addEvidence(
+        row.id,
+        { fileName: "bad.exe", mediaType: "application/x-msdownload" },
+        actor,
+      ),
+    ).rejects.toMatchObject({ errorCode: "EVIDENCE_MEDIA_TYPE_UNSUPPORTED" });
+
+    const withEvidence = await service.addEvidence(
+      row.id,
+      { fileName: "stock-audit.pdf", mediaType: "application/pdf", summary: "Shelf count" },
+      actor,
+    );
+    expect(withEvidence.evidence).toHaveLength(1);
+    expect(withEvidence.evidence[0].fileName).toBe("stock-audit.pdf");
+    expect((withEvidence.evidence[0] as any).storageKey).toBeUndefined();
+    expect(auditRecord).toHaveBeenCalledTimes(2);
+  });
 });

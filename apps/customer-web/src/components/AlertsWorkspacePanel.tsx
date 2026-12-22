@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { FormEvent, JSX } from "react";
 import {
   acknowledgeCustomerAlert,
+  addCustomerAlertComment,
+  addCustomerAlertEvidence,
   exportCustomerAlerts,
   fetchAlertAuditEvents,
   fetchCustomerAlerts,
@@ -79,6 +81,10 @@ export function AlertsWorkspacePanel({
   const [rootCauseCategory, setRootCauseCategory] = useState<string>("Process delay");
   const [rootCauseNote, setRootCauseNote] = useState<string>("");
   const [resolutionReason, setResolutionReason] = useState<string>("");
+  const [commentBody, setCommentBody] = useState<string>("");
+  const [evidenceFileName, setEvidenceFileName] = useState<string>("");
+  const [evidenceMediaType, setEvidenceMediaType] = useState<string>("application/pdf");
+  const [evidenceSummary, setEvidenceSummary] = useState<string>("");
 
   const selectedAlert = useMemo(
     () => alerts.find((a) => a.id === selectedId) ?? alerts[0] ?? null,
@@ -231,6 +237,49 @@ export function AlertsWorkspacePanel({
       setStatusMsg("Alert resolved and AuditEvent recorded.");
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Resolution failed.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleAddComment(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!selectedAlert) return;
+    setBusyAction("comment");
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const updated = await addCustomerAlertComment(selectedAlert.id, {
+        body: commentBody,
+      });
+      replaceAlert(updated);
+      setCommentBody("");
+      setStatusMsg("Comment added and AuditEvent recorded.");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Unable to add comment.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleAddEvidence(e: FormEvent): Promise<void> {
+    e.preventDefault();
+    if (!selectedAlert) return;
+    setBusyAction("evidence");
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const updated = await addCustomerAlertEvidence(selectedAlert.id, {
+        fileName: evidenceFileName,
+        mediaType: evidenceMediaType,
+        summary: evidenceSummary,
+      });
+      replaceAlert(updated);
+      setEvidenceFileName("");
+      setEvidenceSummary("");
+      setStatusMsg("Evidence metadata recorded (scan: PENDING).");
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Unable to attach evidence.");
     } finally {
       setBusyAction(null);
     }
@@ -718,6 +767,114 @@ export function AlertsWorkspacePanel({
                   </span>
                 </div>
               )}
+
+              <div style={{ marginTop: "1.5rem" }} data-testid="alert-escalations-section">
+                <h4>Escalation Timeline ({selectedAlert.escalations?.length ?? 0})</h4>
+                {!selectedAlert.escalations || selectedAlert.escalations.length === 0 ? (
+                  <small>No escalation records yet.</small>
+                ) : (
+                  <ul style={{ paddingLeft: "1.1rem", marginTop: "0.5rem" }}>
+                    {selectedAlert.escalations.map((esc) => (
+                      <li key={esc.id} style={{ marginBottom: "0.3rem" }}>
+                        <strong>Level {esc.escalationLevel}</strong> ·{" "}
+                        {esc.reason ?? "Escalated"} · <small>{formatUtc(esc.escalatedAt)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div style={{ marginTop: "1.5rem" }} data-testid="alert-comments-section">
+                <h4>Comments &amp; Context ({selectedAlert.comments?.length ?? 0})</h4>
+                {selectedAlert.comments && selectedAlert.comments.length > 0 ? (
+                  <ul style={{ paddingLeft: "1.1rem", marginTop: "0.5rem" }}>
+                    {selectedAlert.comments.map((c) => (
+                      <li key={c.id} style={{ marginBottom: "0.35rem" }}>
+                        <code>{c.commentType}</code> ·{" "}
+                        <strong>{c.authorName ?? c.authorUserId.slice(0, 8)}</strong>: {c.body}{" "}
+                        <small>({formatUtc(c.createdAt)})</small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <small>No comments recorded yet.</small>
+                )}
+                <form
+                  onSubmit={(e) => void handleAddComment(e)}
+                  style={{ marginTop: "0.6rem", display: "flex", gap: "0.5rem" }}
+                  data-testid="add-comment-form"
+                >
+                  <input
+                    type="text"
+                    value={commentBody}
+                    onChange={(e) => setCommentBody(e.target.value)}
+                    placeholder="Add workflow comment or context"
+                    disabled={!canUpdate || busyAction !== null}
+                    data-testid="comment-body-input"
+                  />
+                  <button
+                    type="submit"
+                    className="secondary-button"
+                    disabled={!canUpdate || busyAction !== null}
+                    data-testid="add-comment-btn"
+                  >
+                    {busyAction === "comment" ? "Posting…" : "Add Comment"}
+                  </button>
+                </form>
+              </div>
+
+              <div style={{ marginTop: "1.5rem" }} data-testid="alert-evidence-section">
+                <h4>Evidence Attachments ({selectedAlert.evidence?.length ?? 0})</h4>
+                {selectedAlert.evidence && selectedAlert.evidence.length > 0 ? (
+                  <ul style={{ paddingLeft: "1.1rem", marginTop: "0.5rem" }}>
+                    {selectedAlert.evidence.map((ev) => (
+                      <li key={ev.id} style={{ marginBottom: "0.35rem" }}>
+                        <strong>{ev.fileName ?? ev.id}</strong> ({ev.mediaType}) · Scan:{" "}
+                        <code>{ev.scanStatus}</code> ·{" "}
+                        <small>{formatUtc(ev.createdAt)}</small>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <small>No evidence attached yet.</small>
+                )}
+                <form
+                  onSubmit={(e) => void handleAddEvidence(e)}
+                  style={{ marginTop: "0.6rem", display: "grid", gap: "0.4rem" }}
+                  data-testid="add-evidence-form"
+                >
+                  <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+                    <input
+                      type="text"
+                      value={evidenceFileName}
+                      onChange={(e) => setEvidenceFileName(e.target.value)}
+                      placeholder="Evidence file name (e.g. stock-count.pdf)"
+                      disabled={!canUpdate || busyAction !== null}
+                      data-testid="evidence-filename-input"
+                    />
+                    <select
+                      value={evidenceMediaType}
+                      onChange={(e) => setEvidenceMediaType(e.target.value)}
+                      disabled={!canUpdate || busyAction !== null}
+                      data-testid="evidence-mediatype-select"
+                    >
+                      <option value="application/pdf">application/pdf</option>
+                      <option value="text/csv">text/csv</option>
+                      <option value="text/plain">text/plain</option>
+                      <option value="image/png">image/png</option>
+                      <option value="image/jpeg">image/jpeg</option>
+                    </select>
+                    <button
+                      type="submit"
+                      className="secondary-button"
+                      disabled={!canUpdate || busyAction !== null}
+                      data-testid="add-evidence-btn"
+                    >
+                      {busyAction === "evidence" ? "Attaching…" : "Attach Evidence"}
+                    </button>
+                  </div>
+                </form>
+              </div>
 
               <div style={{ marginTop: "1.5rem" }} data-testid="alert-audit-trail">
                 <h4>Append-Only Audit Trail ({auditEvents.length})</h4>
