@@ -10,5 +10,6 @@ export * from "./audit";
 export * from "./data-sources";
 export * from "./alerts";
 export * from "./kpi";
+export * from "./billing";
 export * from "./operations";
 export * from "./ai";

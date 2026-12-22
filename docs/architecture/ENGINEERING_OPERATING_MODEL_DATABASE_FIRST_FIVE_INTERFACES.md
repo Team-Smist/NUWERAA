@@ -22,6 +22,8 @@ This document records the project-owner-directed delivery sequence and work allo
 
 This is an ownership and delivery-process decision. It does **not** replace or weaken the approved v1.2/v1.3/v1.4 requirements, v1.5 canonical ERD, Version 1.2 architecture decisions, security controls, current canonical model, existing monorepo or MVP release gates.
 
+> **Role Mapping Clarification (`2026-12-16`):** Per [Official Role Mapping](../governance/ROLE_MAPPING_MEMBER_01_TEAM_LEADER_PROJECT_OWNER.md), **Member 01**, **Team Leader**, and **Project Owner** are three distinct responsibilities held by the **same individual**, and **NUWERAA has no separate Project Sponsor role**. Members 02–05 retain their bounded technical ownership, and GitHub repository administration, Ring-0 controls, and independent review/security approval authorities remain separate.
+
 ## 2. Non-negotiable architecture boundaries
 
 - Continue using the existing monorepo and applications. The four customer roles are role-specific experiences within the existing Customer Web; Control Console remains the separate existing platform application. Do not create five duplicate frontend applications.

@@ -7,6 +7,7 @@ import {
   type CustomerNavItem,
   type CustomerSectionId,
 } from "../navigation";
+import { CustomerInvitationsPanel } from "./CustomerInvitationsPanel";
 import { Icon } from "./Icons";
 import { OrganizationGovernancePanel } from "./OrganizationGovernancePanel";
 import { RuntimeHealthPanel } from "./RuntimeHealthPanel";
@@ -230,6 +231,7 @@ export function AuthenticatedViews({
       <div className="content-stack">
         {suspended && <SuspendedTenantBanner />}
         <OrganizationGovernancePanel actor={actor} />
+        <CustomerInvitationsPanel actor={actor} />
       </div>
     );
   }
