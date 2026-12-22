@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 52e52b5254e9ff28baf9a94e97cd0ddf0ec0b966e72119ed6de6e588fc381b99 -->
-<!-- generated-at: 2026-12-22T17:36:13.612Z -->
+<!-- data-fingerprint: e602b43d9829887833cef1ba4c9b2d1b0f2fdbc8b50e43eed73e9388b75c2ea0 -->
+<!-- generated-at: 2026-12-22T17:37:50.996Z -->
 <!-- source-main-commit: 3d8b69794e646d85906e96ca36d4561136d8af9c -->
 
-- **Generated at:** 2026-12-22T17:36:13.612Z
+- **Generated at:** 2026-12-22T17:37:50.996Z
 - **Source main commit:** [3d8b69794e646d85906e96ca36d4561136d8af9c](https://github.com/Team-Smist/NUWERAA/commit/3d8b69794e646d85906e96ca36d4561136d8af9c)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,8 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | MERGED | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 17:37:27 UTC |
 | [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | MERGED | feat/member-02-demo-03-platform-identity | 2026-12-22 17:35:56 UTC |
-| [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | MERGED | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 16:33:01 UTC |
 | [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | feat/m03-control-console-billing-ui | 2026-12-22 16:22:39 UTC |
 | [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | OPEN | feat/member-04-remaining-slices | 2026-12-22 16:21:04 UTC |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | MERGED | feat/m03-payhere-webhook | 2026-12-22 15:43:48 UTC |
