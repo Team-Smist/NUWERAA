@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FormEvent, JSX } from "react";
+import type { JSX } from "react";
 import { PLATFORM_ROLES } from "@nuweraa/shared";
 import {
   fetchRuntimeHealth,
@@ -14,6 +14,7 @@ import { Icon } from "./components/Icons";
 import { PlatformAuthPanel } from "./components/PlatformAuthPanel";
 import { PlatformOperationsPanel } from "./components/PlatformOperationsPanel";
 import { PlatformOperatorsPanel } from "./components/PlatformOperatorsPanel";
+import { TenantManagementPanel } from "./components/TenantManagementPanel";
 import {
   overallHealthBadgeMeta,
   RuntimeHealthPanel,
@@ -26,14 +27,6 @@ import {
   getPlatformNavItem,
   type Section,
 } from "./navigation";
-
-type TenantStatus =
-  | "ALL"
-  | "PENDING"
-  | "PROVISIONING"
-  | "ACTIVE"
-  | "SUSPENDED"
-  | "DEACTIVATED";
 
 type SessionProbeUiState =
   | { readonly status: "loading" }
@@ -70,8 +63,6 @@ export function App(): JSX.Element {
     INITIAL_HEALTH_SNAPSHOT,
   );
   const [isHealthRefreshing, setIsHealthRefreshing] = useState<boolean>(true);
-  const [tenantStatus, setTenantStatus] = useState<TenantStatus>("ALL");
-  const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -120,24 +111,6 @@ export function App(): JSX.Element {
   }, [visibleNavItems, active]);
 
   const current = getPlatformNavItem(resolvedSection);
-
-  const filteredPlaceholder = useMemo(() => {
-    const term = search.trim();
-    if (term) {
-      return `Search is ready for “${term}”. Tenant records will appear when the Phase B tenant-list API is connected.`;
-    }
-    if (tenantStatus !== "ALL") {
-      return `The ${tenantStatus.toLowerCase()} filter is selected. Live filtering will be enabled with the Phase B tenant-list API.`;
-    }
-    return "Tenant records will appear here when the authorized Phase B tenant-list API is connected.";
-  }, [search, tenantStatus]);
-
-  function submitCreate(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    setNotice(
-      "Tenant creation is not submitted. Phase B tenant-provisioning API integration awaits handover gates.",
-    );
-  }
 
   function handleSessionInvalidated(err: ParsedApiError): void {
     setActive("overview");
@@ -394,72 +367,12 @@ export function App(): JSX.Element {
           )}
 
           {resolvedSection === "tenants" && actor && (
-            <section className="surface tenant-surface">
-              <div className="surface-toolbar">
-                <div>
-                  <h2>Tenant directory</h2>
-                  <p>Lifecycle overview across authorized platform scope</p>
-                </div>
-                <span className="count-label">PHASE B API PENDING</span>
-              </div>
-              <div className="filter-row">
-                <label className="search-field">
-                  <Icon name="search" />
-                  <input
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search tenant name or reference"
-                  />
-                </label>
-                <label className="select-wrap">
-                  <span className="sr-only">Filter by lifecycle status</span>
-                  <select
-                    value={tenantStatus}
-                    onChange={(event) =>
-                      setTenantStatus(event.target.value as TenantStatus)
-                    }
-                  >
-                    <option value="ALL">All lifecycle states</option>
-                    <option value="PENDING">Pending</option>
-                    <option value="PROVISIONING">Provisioning</option>
-                    <option value="ACTIVE">Active</option>
-                    <option value="SUSPENDED">Suspended</option>
-                    <option value="DEACTIVATED">Deactivated</option>
-                  </select>
-                </label>
-              </div>
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>TENANT</th>
-                      <th>REFERENCE</th>
-                      <th>LIFECYCLE</th>
-                      <th>CREATED</th>
-                      <th aria-label="Actions" />
-                    </tr>
-                  </thead>
-                </table>
-                <div className="empty-state">
-                  <div className="empty-icon">
-                    <Icon name="tenants" />
-                  </div>
-                  <h3>No tenant data available</h3>
-                  <p>{filteredPlaceholder}</p>
-                  <span>
-                    Tenant list/lifecycle endpoints land in Phase B (Demo 04 &amp;
-                    Demo 14) after handover gates close.
-                  </span>
-                </div>
-              </div>
-              <div className="surface-foot">
-                <span>
-                  Tenant lifecycle: PENDING → PROVISIONING → ACTIVE → SUSPENDED →
-                  DEACTIVATED
-                </span>
-                <span>Authenticated role: {actor.role}</span>
-              </div>
-            </section>
+            <TenantManagementPanel
+              actor={actor}
+              createOpen={createOpen}
+              onCloseCreate={() => setCreateOpen(false)}
+              onSessionInvalidated={handleSessionInvalidated}
+            />
           )}
 
           {resolvedSection === "subscriptions" && actor && (
@@ -535,148 +448,6 @@ export function App(): JSX.Element {
           )}
         </div>
       </section>
-
-      {createOpen && (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setCreateOpen(false);
-          }}
-        >
-          <section
-            className="create-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-title"
-          >
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">TENANT MANAGEMENT</p>
-                <h2 id="create-title">Create tenant</h2>
-                <p>Prepare a tenant onboarding request.</p>
-              </div>
-              <button
-                type="button"
-                className="icon-button"
-                aria-label="Close create tenant panel"
-                onClick={() => setCreateOpen(false)}
-              >
-                <Icon name="close" />
-              </button>
-            </div>
-            <div className="form-contract-note">
-              <Icon name="shield" />
-              <span>
-                Form preview only. Submission remains disabled until the Phase B
-                tenant-provisioning API contract is connected.
-              </span>
-            </div>
-            <form onSubmit={submitCreate}>
-              <label className="form-field">
-                Tenant name
-                <input
-                  name="tenantName"
-                  placeholder="Enter tenant name"
-                  required
-                />
-              </label>
-              <label className="form-field">
-                Unique tenant code
-                <input
-                  name="tenantCode"
-                  placeholder="Enter unique tenant code"
-                  required
-                />
-              </label>
-              <label className="form-field">
-                Tenant contact email
-                <input
-                  name="contactEmail"
-                  type="email"
-                  placeholder="contact@organization.com"
-                  required
-                />
-              </label>
-              <label className="form-field">
-                Primary organization name
-                <input
-                  name="organizationName"
-                  placeholder="Enter organization name"
-                  required
-                />
-              </label>
-              <div className="form-section-heading">
-                Initial customer administrator
-              </div>
-              <label className="form-field">
-                Customer Super Admin email
-                <input
-                  name="initialSuperAdminEmail"
-                  type="email"
-                  placeholder="admin@organization.com"
-                  required
-                />
-                <small className="field-help">
-                  A single-use invitation will be issued to this address. The
-                  invitee completes password setup and MFA in the Customer Web
-                  before privileged access is granted.
-                </small>
-              </label>
-              <div className="form-section-heading">Initial subscription</div>
-              <label className="form-field">
-                Selected plan
-                <select name="planId" defaultValue="" required disabled>
-                  <option value="">
-                    Configured plans will load from the approved API
-                  </option>
-                </select>
-                <small className="field-help">
-                  Plan options and feature limits are managed separately by an
-                  authorized Platform Super Admin.
-                </small>
-              </label>
-              <label className="form-field">
-                Billing frequency
-                <select name="billingFrequency" defaultValue="MONTHLY" disabled>
-                  <option value="MONTHLY">Monthly</option>
-                  <option value="ANNUAL">Annual</option>
-                </select>
-              </label>
-              <label className="form-field">
-                Initial lifecycle state
-                <select name="lifecycle" defaultValue="PENDING" disabled>
-                  <option value="PENDING">PENDING</option>
-                </select>
-              </label>
-              <div className="form-contract-note secondary-contract-note">
-                <Icon name="clock" />
-                <span>
-                  Invitation delivery, subscription creation and tenant
-                  provisioning must be coordinated server-side. No invitation,
-                  subscription or tenant record is created by this preview.
-                </span>
-              </div>
-              <div className="form-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setCreateOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="primary-button" disabled>
-                  Submit onboarding request
-                </button>
-              </div>
-            </form>
-            <p className="panel-footnote">
-              No tenant, organization, customer account, invitation or
-              subscription record will be created by this preview.
-            </p>
-          </section>
-        </div>
-      )}
 
       <footer className="mobile-footer">NUWERAA · PLATFORM CONTROL</footer>
     </main>

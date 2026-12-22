@@ -1,0 +1,33 @@
+{
+  "prNumber": 99,
+  "branch": "chore/m01-promote-database-foundation-gate",
+  "commitSha": "71fda37d5af89c83a6567444e0379167a8605c3e",
+  "attestedSourceTreeSha": "214e2607173e7dcccb252801dbd551ccbc25833e509f8f986669685f84baefbe",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-00-chief-orchestrator"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "verdict": "APPROVE",
+      "conversationId": "ec5d113f-a025-49e4-88c6-2035ccfd1d5c",
+      "attestedAt": "2026-12-22T12:02:27Z",
+      "summary": "Approved PR #99: only docs/project-control/RELEASE_GATE_EVIDENCE.json is modified (no unrelated gates or Ring-0 files touched), promoting database-foundation from OPEN to VERIFIED while preserving issue #25 and citing PR #98 and CI workflow_run 51050286424."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "verdict": "APPROVE",
+      "conversationId": "b44ea952-e78d-46bd-b3f9-6bad2b27d9ba",
+      "attestedAt": "2026-12-22T12:02:24Z",
+      "summary": "Approved PR #99: security gates (security-and-tenancy, release-assurance) remain OPEN and unmodified, D-035/D-050 remain explicitly open, and no Ring-0 files were touched."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "verdict": "APPROVE",
+      "conversationId": "65bffd8d-8543-4c07-a66e-9a976ad6f835",
+      "attestedAt": "2026-12-22T12:02:31Z",
+      "summary": "Approved PR #99: node scripts/verify-handover-gate.mjs passed (exit 0), and the promoted evidence aligns with merged PR #98 (9ede8c4) and PR-98.json (14/14 tests across 8 suites on PG 18.7)."
+    }
+  ]
+}
