@@ -35,12 +35,18 @@
     {
       "id": "security-and-tenancy",
       "title": "Phase 3 — Security and Tenancy",
-      "status": "OPEN",
-      "owner": "Member 01 / Team Lead",
-      "reviewed_at": "2026-11-19",
-      "summary": "Customer/platform identity separation, secure activation/MFA, sessions, server-derived tenant context, backend Role + Scope + Permission enforcement, tenant lifecycle and cross-tenant negative tests remain gated until implementation and acceptance evidence are reviewed.",
+      "status": "VERIFIED",
+      "owner": "Member 01 / Team Lead with Member 02 AuthN/AuthZ",
+      "reviewed_at": "2026-12-22",
+      "summary": "Explicitly approved by Member 01 / Team Lead / Project Owner under D-056 after PR #80 (TenancyModule), PR #84 (disposable-postgres-auth-integration CI gate), PR #88 (CustomerInvitationsPanel), PR #90 (CustomerInvitationsPanel SSR RBAC tests), PR #82 (OrganizationGovernancePanel), and main CI workflow run 51077069692 passed. Verifies separate Customer User & PlatformOperator AuthN/AuthZ, MFA, sessions, global default-deny APP_GUARD, R+S+P enforcement, D-033/D-042 tenancy lifecycle, Issue #45 reconciliation, and cross-tenant negative disposable-DB tests.",
       "evidence": [
-        { "type": "issue", "number": 25 }
+        { "type": "issue", "number": 25 },
+        { "type": "pull_request", "number": 80 },
+        { "type": "pull_request", "number": 84 },
+        { "type": "pull_request", "number": 88 },
+        { "type": "pull_request", "number": 90 },
+        { "type": "pull_request", "number": 82 },
+        { "type": "workflow_run", "id": 51077069692 }
       ]
     },
     {
