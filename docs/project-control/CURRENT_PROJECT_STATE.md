@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 3164cb0832b276c59eecb7ab73b816a229a98b64b8dbc83cecd4c44f5b89bced -->
-<!-- generated-at: 2026-12-22T20:17:31.775Z -->
+<!-- data-fingerprint: ffee8e2cdcd1302b339d8c6ec8ac0a7a7d0ddfdb34727cf18cd9de5e23391574 -->
+<!-- generated-at: 2026-12-22T20:17:51.805Z -->
 <!-- source-main-commit: 597496aac203ac165f82ace0937e4b2138c22c78 -->
 
-- **Generated at:** 2026-12-22T20:17:31.775Z
+- **Generated at:** 2026-12-22T20:17:51.805Z
 - **Source main commit:** [597496aac203ac165f82ace0937e4b2138c22c78](https://github.com/Team-Smist/NUWERAA/commit/597496aac203ac165f82ace0937e4b2138c22c78)
 - **Source commit date:** 2026-12-22 20:17:12 UTC
 - **Member tracking issues open:** 4 of 6
@@ -15,10 +15,10 @@
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — queued / no conclusion
+- **Workflow:** CI — in_progress / no conclusion
 - **Run:** [#352 (51159595756)](https://github.com/Team-Smist/NUWERAA/actions/runs/51159595756)
 - **Commit:** [597496aac203ac165f82ace0937e4b2138c22c78](https://github.com/Team-Smist/NUWERAA/commit/597496aac203ac165f82ace0937e4b2138c22c78)
-- **Updated:** 2026-12-22 20:17:15 UTC
+- **Updated:** 2026-12-22 20:17:36 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | CLOSED | Yes — 2026-12-22 20:17:12 UTC | 2026-12-22 20:17:23 UTC | [597496aac203](https://github.com/Team-Smist/NUWERAA/commit/597496aac203ac165f82ace0937e4b2138c22c78) |
+| [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | CLOSED | Yes — 2026-12-22 20:17:12 UTC | 2026-12-22 20:17:37 UTC | [597496aac203](https://github.com/Team-Smist/NUWERAA/commit/597496aac203ac165f82ace0937e4b2138c22c78) |
 | [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | CLOSED | Yes — 2026-12-22 19:32:41 UTC | 2026-12-22 19:32:50 UTC | [bd0219eeba34](https://github.com/Team-Smist/NUWERAA/commit/bd0219eeba34e82362eb8cd71358b74b2cd44f7b) |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | No | 2026-12-22 19:05:18 UTC | — |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | CLOSED | Yes — 2026-12-22 19:00:15 UTC | 2026-12-22 19:00:24 UTC | [b02dc1ad17c2](https://github.com/Team-Smist/NUWERAA/commit/b02dc1ad17c255719bdddd22d900ae9105c5df35) |
