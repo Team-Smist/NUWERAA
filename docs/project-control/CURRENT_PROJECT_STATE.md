@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 4ff9a5db0730f19263b7e0be3bf11d83659631912b3a1dbbee9f35374bf8a01c -->
-<!-- generated-at: 2026-12-22T14:14:58.742Z -->
-<!-- source-main-commit: 04a940caa8995093b8fb413d01879a4699e01177 -->
+<!-- data-fingerprint: ae6f7c625cca548c30f400c75d60ac4813f8db6dc38c052fb95557e110440362 -->
+<!-- generated-at: 2026-12-22T14:16:35.886Z -->
+<!-- source-main-commit: 3f0cfb0ebdc6b6aa757d03742134a26be8be286b -->
 
-- **Generated at:** 2026-12-22T14:14:58.742Z
-- **Source main commit:** [04a940caa8995093b8fb413d01879a4699e01177](https://github.com/Team-Smist/NUWERAA/commit/04a940caa8995093b8fb413d01879a4699e01177)
-- **Source commit date:** 2026-12-22 14:12:56 UTC
+- **Generated at:** 2026-12-22T14:16:35.886Z
+- **Source main commit:** [3f0cfb0ebdc6b6aa757d03742134a26be8be286b](https://github.com/Team-Smist/NUWERAA/commit/3f0cfb0ebdc6b6aa757d03742134a26be8be286b)
+- **Source commit date:** 2026-12-22 14:16:16 UTC
 - **Member tracking issues open:** 4 of 6
-- **Maintainer-verified gates:** 2 of 5
+- **Maintainer-verified gates:** 3 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#308 (51078983318)](https://github.com/Team-Smist/NUWERAA/actions/runs/51078983318)
-- **Commit:** [04a940caa8995093b8fb413d01879a4699e01177](https://github.com/Team-Smist/NUWERAA/commit/04a940caa8995093b8fb413d01879a4699e01177)
-- **Updated:** 2026-12-22 14:14:35 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#310 (51079725396)](https://github.com/Team-Smist/NUWERAA/actions/runs/51079725396)
+- **Commit:** [3f0cfb0ebdc6b6aa757d03742134a26be8be286b](https://github.com/Team-Smist/NUWERAA/commit/3f0cfb0ebdc6b6aa757d03742134a26be8be286b)
+- **Updated:** 2026-12-22 14:16:28 UTC
 
 ## Release gates
 
@@ -26,7 +26,7 @@
 |---|---|---|
 | Shared Development Foundation | COMPLETED / VERIFIED | Team Lead / Member 01 |
 | Phase 2 — Database Foundation | COMPLETED / VERIFIED | Member 01 / Team Lead with affected feature owners |
-| Phase 3 — Security and Tenancy | OPEN | Member 01 / Team Lead |
+| Phase 3 — Security and Tenancy | COMPLETED / VERIFIED | Member 01 / Team Lead with Member 02 AuthN/AuthZ |
 | Phase 4 — Domain Implementation and Integration | OPEN | Members 02–05 with Team Lead integration ownership |
 | Phase 5 — Release Assurance | OPEN | Team Lead and all feature owners |
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | OPEN | No | 2026-12-22 14:13:58 UTC | [c5e557009211](https://github.com/Team-Smist/NUWERAA/commit/c5e557009211b236461a829db298385fc7945431) |
+| [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | CLOSED | Yes — 2026-12-22 14:16:17 UTC | 2026-12-22 14:16:24 UTC | [3f0cfb0ebdc6](https://github.com/Team-Smist/NUWERAA/commit/3f0cfb0ebdc6b6aa757d03742134a26be8be286b) |
 | [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | CLOSED | Yes — 2026-12-22 14:12:57 UTC | 2026-12-22 14:13:02 UTC | [04a940caa899](https://github.com/Team-Smist/NUWERAA/commit/04a940caa8995093b8fb413d01879a4699e01177) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | CLOSED | Yes — 2026-12-22 14:04:13 UTC | 2026-12-22 14:04:19 UTC | [691b1643ff4d](https://github.com/Team-Smist/NUWERAA/commit/691b1643ff4d24f6980c06e53f0b891556c472cb) |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | CLOSED | Yes — 2026-12-22 13:58:53 UTC | 2026-12-22 13:58:59 UTC | [45a530d1630f](https://github.com/Team-Smist/NUWERAA/commit/45a530d1630f7697aa6059d41154569eb485d195) |
