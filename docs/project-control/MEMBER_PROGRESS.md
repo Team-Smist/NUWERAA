@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 553be3edab41cce8e5537123efb58b42324be7e53f136f2ac1f0e397aee0bfa9 -->
-<!-- generated-at: 2026-12-22T15:36:48.602Z -->
-<!-- source-main-commit: 7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9 -->
+<!-- data-fingerprint: 53934a8ff1bf3d97f7c5d93df5039dd3d1f1f38f4d43537d924b0b3b379ca520 -->
+<!-- generated-at: 2026-12-22T15:43:59.558Z -->
+<!-- source-main-commit: 2a2f576b79dc01536d4d8bbabbf3f93f4a27c575 -->
 
-- **Generated at:** 2026-12-22T15:36:48.602Z
-- **Source main commit:** [7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9)
+- **Generated at:** 2026-12-22T15:43:59.558Z
+- **Source main commit:** [2a2f576b79dc01536d4d8bbabbf3f93f4a27c575](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | OPEN | feat/m03-payhere-webhook | 2026-12-22 15:36:27 UTC |
+| [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | MERGED | feat/m03-payhere-webhook | 2026-12-22 15:43:48 UTC |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | OPEN | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 15:14:45 UTC |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | MERGED | feat/member-04-alert-api-foundation | 2026-12-22 14:54:58 UTC |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | MERGED | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:43:13 UTC |
