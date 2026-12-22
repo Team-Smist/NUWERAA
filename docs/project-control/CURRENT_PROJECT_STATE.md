@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: f6a154b3285591076ce0b646673b6e464db928abe9b978be6280efc97e1dec56 -->
-<!-- generated-at: 2026-12-22T14:13:18.417Z -->
+<!-- data-fingerprint: dc648f74927e2151d1953df75489db0da6081d741854504517d462d256eeba99 -->
+<!-- generated-at: 2026-12-22T14:14:20.725Z -->
 <!-- source-main-commit: 04a940caa8995093b8fb413d01879a4699e01177 -->
 
-- **Generated at:** 2026-12-22T14:13:18.417Z
+- **Generated at:** 2026-12-22T14:14:20.725Z
 - **Source main commit:** [04a940caa8995093b8fb413d01879a4699e01177](https://github.com/Team-Smist/NUWERAA/commit/04a940caa8995093b8fb413d01879a4699e01177)
 - **Source commit date:** 2026-12-22 14:12:56 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,8 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | OPEN | No | 2026-12-22 14:13:58 UTC | [c5e557009211](https://github.com/Team-Smist/NUWERAA/commit/c5e557009211b236461a829db298385fc7945431) |
 | [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | CLOSED | Yes — 2026-12-22 14:12:57 UTC | 2026-12-22 14:13:02 UTC | [04a940caa899](https://github.com/Team-Smist/NUWERAA/commit/04a940caa8995093b8fb413d01879a4699e01177) |
-| [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | OPEN | No | 2026-12-22 14:10:53 UTC | [4ba31accee7a](https://github.com/Team-Smist/NUWERAA/commit/4ba31accee7aef758b176be6891eaa45766ba7a9) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | CLOSED | Yes — 2026-12-22 14:04:13 UTC | 2026-12-22 14:04:19 UTC | [691b1643ff4d](https://github.com/Team-Smist/NUWERAA/commit/691b1643ff4d24f6980c06e53f0b891556c472cb) |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | CLOSED | Yes — 2026-12-22 13:58:53 UTC | 2026-12-22 13:58:59 UTC | [45a530d1630f](https://github.com/Team-Smist/NUWERAA/commit/45a530d1630f7697aa6059d41154569eb485d195) |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED (draft) | No | 2026-12-22 13:52:37 UTC | — |
