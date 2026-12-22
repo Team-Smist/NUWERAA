@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 41851538ac5848d64774e6a8beab5d4b5e45d4fd2533ea75abb422e744790a6a -->
-<!-- generated-at: 2026-12-22T18:21:28.470Z -->
+<!-- data-fingerprint: dbd1a393d670a3abdd31a67670e3e1bf1e2176714e2f311e856633b6b4e5f34b -->
+<!-- generated-at: 2026-12-22T18:50:25.645Z -->
 <!-- source-main-commit: e6f3943efcb1a8aad7ec2717a5ac583325214ad4 -->
 
-- **Generated at:** 2026-12-22T18:21:28.470Z
+- **Generated at:** 2026-12-22T18:50:25.645Z
 - **Source main commit:** [e6f3943efcb1a8aad7ec2717a5ac583325214ad4](https://github.com/Team-Smist/NUWERAA/commit/e6f3943efcb1a8aad7ec2717a5ac583325214ad4)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | OPEN | feat/m05-incident-operations-api | 2026-12-22 18:50:01 UTC |
 | [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | MERGED | feat/member-04-remaining-slices | 2026-12-22 18:12:19 UTC |
 | [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | MERGED | feat/m03-control-console-billing-ui | 2026-12-22 18:12:13 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | CLOSED | feature/member-04-alert-api | 2026-12-22 18:12:11 UTC |
@@ -41,7 +42,6 @@
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | MERGED | test/m01-customer-super-admin-component-tests | 2026-12-22 13:58:59 UTC |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED | chore/postgresql-18-standardization | 2026-12-22 13:52:37 UTC |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | MERGED | feat/m01-customer-invitations-ui | 2026-12-22 13:51:39 UTC |
-| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | feat/member-05-incident-operations | 2026-12-22 12:14:37 UTC |
 
 ## Owner update protocol
 
