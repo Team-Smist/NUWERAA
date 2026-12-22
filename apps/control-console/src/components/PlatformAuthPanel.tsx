@@ -13,10 +13,13 @@ import {
 } from "../api";
 import { Icon } from "./Icons";
 
-type EntryMode = "SIGN_IN" | "INVITE_REDEEM" | "RECOVERY_REDEEM";
+export type PlatformAuthEntryMode =
+  | "SIGN_IN"
+  | "INVITE_REDEEM"
+  | "RECOVERY_REDEEM";
 
 type AuthFlowStep =
-  | { readonly step: "ENTRY"; readonly mode: EntryMode }
+  | { readonly step: "ENTRY"; readonly mode: PlatformAuthEntryMode }
   | {
       readonly step: "MFA_ENROLL";
       readonly label: string;
@@ -60,13 +63,15 @@ function formatPlatformErrorHint(code: string): string | null {
 export function PlatformAuthPanel({
   initialSessionNotice,
   onAuthenticated,
+  mode = "SIGN_IN",
 }: {
   readonly initialSessionNotice: ParsedApiError | null;
   readonly onAuthenticated: () => Promise<void>;
+  readonly mode?: PlatformAuthEntryMode;
 }): JSX.Element {
   const [flow, setFlow] = useState<AuthFlowStep>({
     step: "ENTRY",
-    mode: "SIGN_IN",
+    mode,
   });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -91,7 +96,7 @@ export function PlatformAuthPanel({
     visibleError?.code === "SESSION_EXPIRED" ||
     visibleError?.code === "SESSION_REVOKED";
 
-  function switchEntryMode(mode: EntryMode): void {
+  function switchEntryMode(mode: PlatformAuthEntryMode): void {
     setFlow({ step: "ENTRY", mode });
     setPassword("");
     setNewPassword("");
@@ -369,6 +374,7 @@ export function PlatformAuthPanel({
             <div>
               <strong>Session ended ({visibleError.code})</strong>
               <p>{visibleError.message}</p>
+              {errorHint && <p className="api-error-hint">{errorHint}</p>}
             </div>
           </div>
         )}
