@@ -61,9 +61,20 @@ export class KpiEngineService {
       });
     }
 
+    const targetEffFromTs = target.effectiveFrom
+      ? new Date(target.effectiveFrom).getTime()
+      : null;
+    const targetEffToTs = target.effectiveTo
+      ? new Date(target.effectiveTo).getTime()
+      : null;
+    const pStartTs = periodStart.getTime();
+    const pEndTs = periodEnd.getTime();
+
+    // Half-open [effectiveFrom, effectiveTo) target coverage check
     if (
-      (target.effectiveFrom && periodEnd < target.effectiveFrom) ||
-      (target.effectiveTo && periodStart > target.effectiveTo)
+      (targetEffFromTs !== null && pStartTs < targetEffFromTs) ||
+      (targetEffToTs !== null &&
+        (pStartTs >= targetEffToTs || pEndTs > targetEffToTs))
     ) {
       return this.buildFallbackResponse({
         assignmentId: assignment.id,

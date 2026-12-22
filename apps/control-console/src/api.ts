@@ -15,6 +15,8 @@ import {
   type MfaEnrollResponseDto,
   type MfaVerifyEnrollmentRequestDto,
   type MfaVerifyEnrollmentResponseDto,
+  type OrganizationContextDto,
+  type PlanVersionSummaryDto,
   type PlatformLoginRequestDto,
   type PlatformOperationalActionRequestDto,
   type PlatformOperationalActionResponseDto,
@@ -24,6 +26,10 @@ import {
   type RedeemInvitationRequestDto,
   type RedeemInvitationResponseDto,
   type ResolvedPlatformActorContext,
+  type TenantLifecycleState,
+  type TenantSubscriptionEligibilityResponseDto,
+  type TenantSummaryDto,
+  type TenantSuspensionReason,
 } from "@nuweraa/shared";
 
 const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -601,5 +607,130 @@ export function executePlatformOperationalAction(
       body: JSON.stringify(dto),
     },
     "Unable to execute allowlisted operational action.",
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Platform Tenancy & Billing Eligibility (`/api/v1/platform/tenants|plans`)  */
+/* -------------------------------------------------------------------------- */
+
+export interface CreateAndProvisionTenantDto {
+  readonly tenantCode: string;
+  readonly contactEmail: string;
+  readonly organizationName: string;
+  readonly timezone?: string;
+  readonly industry?: string;
+  readonly initialSuperAdminEmail?: string;
+  readonly correlationId?: string;
+}
+
+export interface ProvisionedTenantResultDto {
+  readonly tenant: TenantSummaryDto;
+  readonly organization: OrganizationContextDto;
+  readonly provisioningAttempt: {
+    readonly id: string;
+    readonly attemptNo: number;
+    readonly state: string;
+    readonly startedAt: string;
+    readonly completedAt: string | null;
+  } | null;
+  readonly initialSuperAdminInvitation?: {
+    readonly invitationId: string;
+    readonly email: string;
+    readonly role: string;
+    readonly expiresAt: string;
+  };
+  readonly invitationDeliveryStatus:
+    | "NOT_REQUESTED"
+    | "DISPATCHED_DEV_OUTBOX"
+    | "DELIVERY_UNAVAILABLE_PENDING_OUTBOX_ADAPTER";
+}
+
+export interface TransitionTenantLifecycleDto {
+  readonly targetState: TenantLifecycleState;
+  readonly suspensionReason?: TenantSuspensionReason;
+  readonly reason: string;
+  readonly correlationId?: string;
+}
+
+export interface RequestTenantDeletionDto {
+  readonly reason: string;
+  readonly correlationId?: string;
+}
+
+export interface TenantDeletionRequestDto {
+  readonly id: string;
+  readonly tenantId: string;
+  readonly requestedByOperatorId: string;
+  readonly status: string;
+  readonly executionGate: string;
+  readonly reason: string;
+  readonly requestedAt: string;
+}
+
+export function listPlatformTenants(): Promise<TenantSummaryDto[]> {
+  return requestJson<TenantSummaryDto[]>(
+    `/api/${API_VERSION}/platform/tenants`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load platform tenants.",
+  );
+}
+
+export function createAndProvisionTenant(
+  dto: CreateAndProvisionTenantDto,
+): Promise<ProvisionedTenantResultDto> {
+  return requestJson<ProvisionedTenantResultDto>(
+    `/api/${API_VERSION}/platform/tenants`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create and provision tenant.",
+  );
+}
+
+export function transitionPlatformTenantLifecycle(
+  tenantId: string,
+  dto: TransitionTenantLifecycleDto,
+): Promise<TenantSummaryDto> {
+  return requestJson<TenantSummaryDto>(
+    `/api/${API_VERSION}/platform/tenants/${encodeURIComponent(tenantId)}/lifecycle`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(dto),
+    },
+    "Unable to update tenant lifecycle state.",
+  );
+}
+
+export function requestPlatformTenantDeletion(
+  tenantId: string,
+  dto: RequestTenantDeletionDto,
+): Promise<TenantDeletionRequestDto> {
+  return requestJson<TenantDeletionRequestDto>(
+    `/api/${API_VERSION}/platform/tenants/${encodeURIComponent(tenantId)}/deletion-requests`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to submit tenant deletion request.",
+  );
+}
+
+export function listPlatformPlans(): Promise<PlanVersionSummaryDto[]> {
+  return requestJson<PlanVersionSummaryDto[]>(
+    `/api/${API_VERSION}/platform/plans`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load configured commercial plans.",
+  );
+}
+
+export function getTenantSubscriptionEligibility(
+  tenantId: string,
+): Promise<TenantSubscriptionEligibilityResponseDto> {
+  return requestJson<TenantSubscriptionEligibilityResponseDto>(
+    `/api/${API_VERSION}/platform/tenants/${encodeURIComponent(tenantId)}/subscription-eligibility`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load tenant subscription eligibility.",
   );
 }
