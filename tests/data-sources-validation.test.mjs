@@ -587,3 +587,23 @@ test("malformed policy requiredDimensions fails closed as CONFIGURATION_ERROR", 
   assert.ok(result.configurationErrors.some((error) => error.includes("requiredDimensions")));
   assert.deepEqual(result.policy.requiredDimensions, []);
 });
+
+test("evaluator configuration errors override rule severity and are preserved in the summary", () => {
+  const rules = [
+    { ruleId: "range", ruleType: "RANGE", ruleName: "Range", severity: "WARNING", config: { numericField: "absent", minValue: 0 } },
+  ];
+  const policy = { ...DEFAULT_DATA_QUALITY_POLICY, requiredDimensions: ["RANGE"], warningBlocksActivation: false };
+  const summary = executeValidationSuite("ds-range-config-error", [{ present: 1 }], rules, policy);
+  assert.equal(summary.overallStatus, "CONFIGURATION_ERROR");
+  assert.deepEqual(summary.configurationErrors, ["Invalid range configuration."]);
+  assert.equal(summary.results[0].passed, false);
+  assert.equal(summary.results[0].details.configurationError, "Invalid range configuration.");
+  const gate = evaluateDataSourceActivationGate({
+    dataSourceId: "ds-range-config-error", currentState: "TESTING", connectionSuccessful: true,
+    hasDiscoveredSchema: true, mappedRequiredVariablesCount: 1, missingRequiredVariablesCount: 0,
+    validationSummary: summary, validationConfigurationValid: true, requestedByAuthorizedAdmin: true,
+    finalApproval: { resolvedByTrustedBackend: true, actorRole: "SUPER_ADMIN", actorId: "sa" },
+  });
+  assert.equal(gate.canActivate, false);
+  assert.ok(gate.blockingReasons.some((reason) => reason.includes("failed quality thresholds or configuration checks")));
+});

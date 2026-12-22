@@ -963,6 +963,7 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
       },
     };
   }
+  const evaluationConfigurationErrors: string[] = [];
   const results: DataQualityDimensionResult[] = rules.map((r) => {
     let result: DataQualityDimensionResult;
     switch (r.ruleType) {
@@ -972,6 +973,9 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
       case "FRESHNESS": result = evaluateFreshness(rows, r.config as FreshnessRuleConfig, r.ruleId, r.ruleName); break;
       case "RANGE": result = evaluateRange(rows, r.config as RangeRuleConfig, r.ruleId, r.ruleName); break;
       default: throw new Error("Validated data-quality rule type became unsupported.");
+    }
+    if (result.details?.configurationError !== undefined) {
+      evaluationConfigurationErrors.push(String(result.details.configurationError));
     }
     const minimum = r.ruleType === "COMPLETENESS" ? policy.minimumCompletenessPercentage
       : r.ruleType === "VALIDITY" ? policy.minimumValidityPercentage : undefined;
@@ -992,7 +996,9 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
   });
   const failed = results.filter((r) => !r.passed);
   const errorFailed = failed.filter((r) => rules.find((rule) => rule.ruleId === r.ruleId)?.severity === "ERROR");
-  const overall = errorFailed.length ? "FAILED" : failed.length ? "WARNING" : "PASSED";
+  const overall = evaluationConfigurationErrors.length > 0
+    ? "CONFIGURATION_ERROR"
+    : errorFailed.length ? "FAILED" : failed.length ? "WARNING" : "PASSED";
   return {
     dataSourceId,
     startedAt,
@@ -1002,7 +1008,7 @@ export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rul
     passedRulesCount: results.length - failed.length,
     failedRulesCount: failed.length,
     results,
-    configurationErrors: [],
+    configurationErrors: evaluationConfigurationErrors,
     policy,
   };
 }
