@@ -1,0 +1,40 @@
+{
+  "prNumber": 109,
+  "branch": "feat/m05-control-console-auth-entry-recovery",
+  "commitSha": "5a9ec30e21e327aa8e0e2b694e0621a051fd9886",
+  "attestedSourceTreeSha": "917aa80a0cd07440fbb09adda68420ae4440e276034e8f5bb817aa817547418e",
+  "accountableMember": "Member 05",
+  "authorAgents": [
+    "agent-05-frontend-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "e576955d-d64b-4a4d-855d-4bbe143f1f6c",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T19:28:02Z",
+      "summary": "Approved PR #109 (5a9ec30, tree 917aa80a): strictly scoped to 3 Control Console UI/test files with zero Ring-0/schema/API/customer-web drift; preserves Member 02 PlatformOperator auth isolation, invitation-only entry, and Demo 01 health badge."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "f6d6fc58-3f39-4d2b-addb-44ed2222f173",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T19:28:23Z",
+      "summary": "Approved PR #109 (5a9ec30, tree 917aa80a): no regressions to TenantManagementPanel (PR #100), BillingEligibilityPanel (PR #104), PlatformIncidentsPanel (PR #108), or PlatformAuthPanel (DEMO_03)."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "2ea7f126-bc4c-4c37-939d-f6c318bedf01",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T19:28:18Z",
+      "summary": "Approved PR #109 (5a9ec30, tree 917aa80a): unauthenticated visitors only see PlatformAuthEntry + safe TopbarHealthBadge; PlatformAuthPanel is unchanged (no Sign Up tab); protected workspaces and API queries remain gated behind authenticated sessionState."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "9eeffd39-cfc4-4608-a181-b6ca2aed3b43",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T19:27:42Z",
+      "summary": "Approved PR #109 (5a9ec30, tree 917aa80a): typecheck, @nuweraa/control-console build, verify-security-policy.mjs, and 14/14 Control Console SSR tests pass with 0 failures and 0 skips."
+    }
+  ]
+}
