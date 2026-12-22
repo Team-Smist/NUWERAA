@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 5028bc5db39340b4f4035ef7bbf7506115e00f7a30ca8099cae776bda6c45a2e -->
-<!-- generated-at: 2026-12-22T16:21:26.145Z -->
+<!-- data-fingerprint: 95cdf522b86700c218cf2fce7afcc64708192897241bec75da07789e858b2026 -->
+<!-- generated-at: 2026-12-22T16:32:18.095Z -->
 <!-- source-main-commit: 2a2f576b79dc01536d4d8bbabbf3f93f4a27c575 -->
 
-- **Generated at:** 2026-12-22T16:21:26.145Z
+- **Generated at:** 2026-12-22T16:32:18.095Z
 - **Source main commit:** [2a2f576b79dc01536d4d8bbabbf3f93f4a27c575](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,10 +22,10 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | OPEN | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 16:32:08 UTC |
+| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | feat/m03-control-console-billing-ui | 2026-12-22 16:22:39 UTC |
 | [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | OPEN | feat/member-04-remaining-slices | 2026-12-22 16:21:04 UTC |
-| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | feat/m03-control-console-billing-ui | 2026-12-22 16:11:05 UTC |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | MERGED | feat/m03-payhere-webhook | 2026-12-22 15:43:48 UTC |
-| [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | OPEN | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 15:14:45 UTC |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | MERGED | feat/member-04-alert-api-foundation | 2026-12-22 14:54:58 UTC |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | MERGED | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:43:13 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | MERGED | feat/member-02-persistence-security | 2026-12-22 14:37:42 UTC |
