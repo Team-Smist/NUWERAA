@@ -17,3 +17,4 @@ generated/
 *.key
 *.dump
 *.bak
+.local-auth-outbox/

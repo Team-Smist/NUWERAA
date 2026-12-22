@@ -1,5 +1,9 @@
 import type { JSX } from "react";
-import type { CustomerSessionView, RuntimeHealthSnapshot } from "../api";
+import {
+  isCustomerInvitationDeliveryEnabled,
+  type CustomerSessionView,
+  type RuntimeHealthSnapshot,
+} from "../api";
 import {
   formatCustomerRoleLabel,
   getCustomerNavItem,
@@ -255,7 +259,10 @@ export function AuthenticatedViews({
       <div className="content-stack">
         {suspended && <SuspendedTenantBanner />}
         <OrganizationGovernancePanel actor={actor} />
-        <CustomerInvitationsPanel actor={actor} />
+        <CustomerInvitationsPanel
+          actor={actor}
+          deliveryEnabled={isCustomerInvitationDeliveryEnabled()}
+        />
       </div>
     );
   }
