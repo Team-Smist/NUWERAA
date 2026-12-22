@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 8eccecda55bb6c0ee83419d303eb3a621a284a6bcfd832883cd1b758c7ea13a1 -->
-<!-- generated-at: 2026-12-22T17:33:25.153Z -->
+<!-- data-fingerprint: 66b9527291db64b6e5a1e36f007b62c6e2653822eb5cc2868f72344ccef4b6f3 -->
+<!-- generated-at: 2026-12-22T17:33:48.570Z -->
 <!-- source-main-commit: 8df65112fda43b644b85055699644e4f708edd74 -->
 
-- **Generated at:** 2026-12-22T17:33:25.153Z
+- **Generated at:** 2026-12-22T17:33:48.570Z
 - **Source main commit:** [8df65112fda43b644b85055699644e4f708edd74](https://github.com/Team-Smist/NUWERAA/commit/8df65112fda43b644b85055699644e4f708edd74)
 - **Source commit date:** 2026-12-22 16:32:53 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | OPEN | No | 2026-12-22 17:33:22 UTC | [11468a342996](https://github.com/Team-Smist/NUWERAA/commit/11468a34299671015a97cfa341dfa774e10348b7) |
+| [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | OPEN | No | 2026-12-22 17:33:25 UTC | [11468a342996](https://github.com/Team-Smist/NUWERAA/commit/11468a34299671015a97cfa341dfa774e10348b7) |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | CLOSED | Yes — 2026-12-22 16:32:54 UTC | 2026-12-22 16:33:01 UTC | [8df65112fda4](https://github.com/Team-Smist/NUWERAA/commit/8df65112fda43b644b85055699644e4f708edd74) |
 | [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | No | 2026-12-22 16:22:39 UTC | [1696a1b9a792](https://github.com/Team-Smist/NUWERAA/commit/1696a1b9a7922b55019647eadd46528834899db5) |
 | [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | OPEN | No | 2026-12-22 16:21:04 UTC | [c542d364493b](https://github.com/Team-Smist/NUWERAA/commit/c542d364493bb1b59572a579559a62fa3894e91b) |
