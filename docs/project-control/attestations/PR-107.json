@@ -1,0 +1,40 @@
+{
+  "prNumber": 107,
+  "branch": "feat/m05-incident-operations-api",
+  "commitSha": "f17f0e791a9199dbff4205f0b46706404ad9239a",
+  "attestedSourceTreeSha": "97e9cfe7c32e9801e1efee6c2b98187d9447bf8dfca7832640ec46d07209d74a",
+  "accountableMember": "Member 05",
+  "authorAgents": [
+    "agent-14-ai-automation"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "da3a5b62-5fcb-452a-9d04-2fa2d7b67165",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T18:50:41Z",
+      "summary": "Approved PR #107 (f17f0e7, tree 97e9cfe7): touches only the 7 expected API files with zero Ring-0/schema/customer-web drift; preserves D-034, D-049, and Member 05 ownership."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "3c57d9d2-553b-415c-ad1a-c29dd162bdaa",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T18:51:29Z",
+      "summary": "Approved PR #107 (f17f0e7, tree 97e9cfe7): PlatformIncidentsService, AiAdvisoryService.generatePlatformIncidentAdvisory, PlatformOperationsController, and PlatformOperationsModule align cleanly with @nuweraa/shared contracts on main."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "50d34147-7595-44fc-a88a-f915bebb3963",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T18:51:06Z",
+      "summary": "Approved PR #107 (f17f0e7, tree 97e9cfe7): enforces D-034 role checks, allowlists, D-049 advisory-only AI, masked append-only AuditEvent logging, and passes verify-security-policy.mjs (136 files, 10 controllers)."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "56d1af52-d18c-44ad-9394-60d526b2c818",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T18:50:37Z",
+      "summary": "Approved PR #107 (f17f0e7, tree 97e9cfe7): 3/3 Jest suites (ai.service, platform-operations, app.module) passed 19/19 tests with zero failures."
+    }
+  ]
+}
