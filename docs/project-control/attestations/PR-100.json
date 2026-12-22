@@ -1,0 +1,40 @@
+{
+  "prNumber": 100,
+  "branch": "feat/m01-control-console-tenant-provisioning",
+  "commitSha": "d65887a1a8c3c6f1d458a3b45e9f681494b63765",
+  "attestedSourceTreeSha": "61d5cd7f032d77f961a773867c8a4e92141098c9cebfb6388480ad30ebae7af1",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-05-frontend-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "77ee8edf-79f1-4fff-8c34-0d6760f86e76",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:07:19Z",
+      "summary": "Approved PR #100 (d65887a, tree 61d5cd7f): touches only apps/control-console and tests/control-console-tenant-ui.test.mjs with zero Ring-0 or schema drift, preserves Platform/Customer identity separation, keeps DEACTIVATED terminal (D-042), gates deletion behind D-035, and loads plans dynamically (D-040)."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "39f79b7d-e991-401d-ace8-acc1cdb63f45",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:08:01Z",
+      "summary": "Approved PR #100 (d65887a, tree 61d5cd7f): aligns cleanly with @nuweraa/shared DTOs and live PlatformTenancyController and BillingController endpoints on main."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "cefb4870-b087-4051-9feb-8893c52af04b",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:07:24Z",
+      "summary": "Approved PR #100 (d65887a, tree 61d5cd7f): enforces PLATFORM_SUPER_ADMIN gating on create/lifecycle/deletion actions, handles session invalidation across all API error paths, never exposes raw tokens, and passes verify-security-policy.mjs (104 files, 6 controllers)."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "57d8aeb2-2b16-444e-a28b-ac705649afe2",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:07:31Z",
+      "summary": "Approved PR #100 (d65887a, tree 61d5cd7f): @nuweraa/control-console typecheck, Vite build (74 modules), and 2/2 SSR component tests pass with zero failures or skipped assertions."
+    }
+  ]
+}

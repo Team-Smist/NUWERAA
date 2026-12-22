@@ -1,0 +1,40 @@
+{
+  "prNumber": 101,
+  "branch": "chore/m01-promote-security-and-tenancy-gate",
+  "commitSha": "e31262ba2f69d27257302e91a267c5d913540fad",
+  "attestedSourceTreeSha": "3301f57721408fb64083b4d2abd3445e4cfeec92fd229090f410149d924fd888",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-00-chief-orchestrator"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "633f58cb-c721-4a17-b916-735e473e759f",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:11:49Z",
+      "summary": "Approved PR #101 (tree 3301f577): modifies only RELEASE_GATE_EVIDENCE.json to promote security-and-tenancy to VERIFIED with zero Ring-0/schema drift and preserved M01/M02 ownership."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "4da620c6-ec5b-4588-85a5-8414e41fe0e7",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:12:05Z",
+      "summary": "Approved PR #101 (tree 3301f577): accurately reflects merged AuthModule, TenancyModule (PR #80), disposable-DB auth gate (PR #84), CustomerInvitationsPanel + tests (PRs #88/#90), OrganizationGovernancePanel (PR #82), and Issue #45 reconciliation."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "5b42122b-cec6-4d3a-ada6-1073ae67c0bc",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:11:48Z",
+      "summary": "Approved PR #101 (tree 3301f577): verify-security-policy.mjs (104 files, 6 controllers) and verify-handover-gate.mjs pass; preserves D-033, D-042, and D-055 controls."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "dfbbb17a-1d02-4998-848e-8d65864786db",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:11:36Z",
+      "summary": "Approved PR #101 (tree 3301f577): verify-handover-gate.mjs passes and RELEASE_GATE_EVIDENCE.json references green main CI run 51077069692."
+    }
+  ]
+}

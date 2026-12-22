@@ -1,0 +1,6 @@
+record_id,team_id,recorded_date,tasks_completed,customer_satisfaction_score,response_time_minutes,status
+REC-6001,team-alpha,2026-11-21T08:00:00Z,-15,4.8,12.5,FINAL
+REC-6002,team-alpha,2026-11-21T09:00:00Z,38,9.9,14.2,FINAL
+REC-6003,team-beta,2026-11-21T08:30:00Z,55,-1.2,9.8,FINAL
+REC-6004,team-beta,2026-11-21T10:00:00Z,47,4.2,-5.0,PROVISIONAL
+REC-6005,team-gamma,2026-11-21T09:15:00Z,-1,5.5,11.3,FINAL
