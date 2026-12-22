@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 58c0fdeba240c395293eac1001bd07acb1eb089e5971d62c6bfcb4c728247700 -->
-<!-- generated-at: 2026-12-22T13:52:57.634Z -->
+<!-- data-fingerprint: 7df0fe5d1d559a3349b06715e88462f4d9b6c8edf6b20cef1bc048d308620b1a -->
+<!-- generated-at: 2026-12-22T13:56:52.338Z -->
 <!-- source-main-commit: a4ba5a30326315f8221fcc14a68fc917d8786119 -->
 
-- **Generated at:** 2026-12-22T13:52:57.634Z
+- **Generated at:** 2026-12-22T13:56:52.338Z
 - **Source main commit:** [a4ba5a30326315f8221fcc14a68fc917d8786119](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,8 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | test/m01-customer-super-admin-component-tests | 2026-12-22 13:56:31 UTC |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED | chore/postgresql-18-standardization | 2026-12-22 13:52:37 UTC |
-| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | test/m01-customer-super-admin-component-tests | 2026-12-22 13:52:07 UTC |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | MERGED | feat/m01-customer-invitations-ui | 2026-12-22 13:51:39 UTC |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | feat/member-05-incident-operations | 2026-12-22 12:14:37 UTC |
 | [#99 chore(release-gate): promote database-foundation to VERIFIED (PR #98)](https://github.com/Team-Smist/NUWERAA/pull/99) | MERGED | chore/m01-promote-database-foundation-gate | 2026-12-22 12:10:39 UTC |
