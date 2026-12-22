@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 5f2b10b91e067cf23a29de7dab3a81872a98c75788d209c048ea376df739160f -->
-<!-- generated-at: 2026-12-22T12:02:39.903Z -->
+<!-- data-fingerprint: 1ffd37bebeb086e18d17acc9c17aeaae30e4338ad2e3f208314b3506412e027e -->
+<!-- generated-at: 2026-12-22T12:03:45.385Z -->
 <!-- source-main-commit: 9ede8c43e3ada6d5c95b1ad209685cf2ca7bfbb1 -->
 
-- **Generated at:** 2026-12-22T12:02:39.903Z
+- **Generated at:** 2026-12-22T12:03:45.385Z
 - **Source main commit:** [9ede8c43e3ada6d5c95b1ad209685cf2ca7bfbb1](https://github.com/Team-Smist/NUWERAA/commit/9ede8c43e3ada6d5c95b1ad209685cf2ca7bfbb1)
 - **Source commit date:** 2026-12-22 11:51:20 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#99 chore(release-gate): promote database-foundation to VERIFIED (PR #98)](https://github.com/Team-Smist/NUWERAA/pull/99) | OPEN | No | 2026-12-22 12:02:17 UTC | [ed5acfef4d50](https://github.com/Team-Smist/NUWERAA/commit/ed5acfef4d50e78fae74742c507ca1fa6822794f) |
+| [#99 chore(release-gate): promote database-foundation to VERIFIED (PR #98)](https://github.com/Team-Smist/NUWERAA/pull/99) | OPEN | No | 2026-12-22 12:03:27 UTC | [d57aa6755b49](https://github.com/Team-Smist/NUWERAA/commit/d57aa6755b49c268753dd391508bc4662dcc5f4c) |
 | [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | CLOSED | Yes — 2026-12-22 11:51:21 UTC | 2026-12-22 11:51:26 UTC | [9ede8c43e3ad](https://github.com/Team-Smist/NUWERAA/commit/9ede8c43e3ada6d5c95b1ad209685cf2ca7bfbb1) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-22 11:48:37 UTC | [ff1a302a66f9](https://github.com/Team-Smist/NUWERAA/commit/ff1a302a66f93dcbbbfa401cd28ad1cb6df3d08a) |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-22 11:17:55 UTC | [d0f82dd03df3](https://github.com/Team-Smist/NUWERAA/commit/d0f82dd03df33e1e7b3fea2d724d1cb977e3e0b9) |
