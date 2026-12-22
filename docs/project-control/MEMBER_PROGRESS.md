@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 94d90cc507f86900ea95952e33bc42b71ae6fd7aa321991faa6245fa145fc060 -->
-<!-- generated-at: 2026-12-22T14:01:18.299Z -->
-<!-- source-main-commit: 45a530d1630f7697aa6059d41154569eb485d195 -->
+<!-- data-fingerprint: 102959316c67ad71c4207c57fc6404e8b54c3ad818a3c649d99287e27c0590c4 -->
+<!-- generated-at: 2026-12-22T14:04:37.503Z -->
+<!-- source-main-commit: 691b1643ff4d24f6980c06e53f0b891556c472cb -->
 
-- **Generated at:** 2026-12-22T14:01:18.299Z
-- **Source main commit:** [45a530d1630f7697aa6059d41154569eb485d195](https://github.com/Team-Smist/NUWERAA/commit/45a530d1630f7697aa6059d41154569eb485d195)
+- **Generated at:** 2026-12-22T14:04:37.503Z
+- **Source main commit:** [691b1643ff4d24f6980c06e53f0b891556c472cb](https://github.com/Team-Smist/NUWERAA/commit/691b1643ff4d24f6980c06e53f0b891556c472cb)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | feat/m01-customer-super-admin-org-ui | 2026-12-22 14:00:53 UTC |
+| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | MERGED | feat/m01-customer-super-admin-org-ui | 2026-12-22 14:04:19 UTC |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | MERGED | test/m01-customer-super-admin-component-tests | 2026-12-22 13:58:59 UTC |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED | chore/postgresql-18-standardization | 2026-12-22 13:52:37 UTC |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | MERGED | feat/m01-customer-invitations-ui | 2026-12-22 13:51:39 UTC |
