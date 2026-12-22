@@ -3,7 +3,10 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  ServiceUnavailableException,
+  UnauthorizedException,
 } from "@nestjs/common";
+import * as crypto from "node:crypto";
 import {
   BILLING_CURRENCY_CODE,
   PAYMENT_GRACE_PERIOD_DAYS,
@@ -17,6 +20,197 @@ import {
   type TenantSubscriptionEligibilityResponseDto,
 } from "@nuweraa/shared";
 import { PrismaService } from "../prisma/prisma.service";
+
+export interface PayHereWebhookPayload {
+  merchant_id?: string;
+  order_id?: string;
+  payment_id?: string;
+  payhere_amount?: string | number;
+  payhere_currency?: string;
+  status_code?: string | number;
+  md5sig?: string;
+  custom_1?: string;
+  custom_2?: string;
+  subscription_id?: string;
+  recurring?: string | number | boolean;
+  status_message?: string;
+}
+
+export interface PayHereWebhookProcessResult {
+  readonly processed: boolean;
+  readonly duplicate: boolean;
+  readonly providerEventId: string;
+  readonly subscriptionId: string | null;
+  readonly paymentAttemptId: string | null;
+  readonly statusCode: number;
+  readonly processingStatus:
+    | "PROCESSED"
+    | "DUPLICATE"
+    | "IGNORED_NO_SUBSCRIPTION";
+}
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Computes the canonical PayHere MD5 checksum matching `kpi-payment-mock.service.ts`:
+ * strtoupper(md5(merchant_id + order_id + Number(amount).toFixed(2) + currency + status_code + strtoupper(md5(merchant_secret))))
+ */
+export function generatePayHereWebhookChecksum(
+  merchantId: string,
+  orderId: string,
+  amount: number,
+  currency: string,
+  statusCode: number | string,
+  merchantSecret: string,
+): string {
+  const hashedSecret = crypto
+    .createHash("md5")
+    .update(merchantSecret)
+    .digest("hex")
+    .toUpperCase();
+
+  const formattedAmount = Number(amount).toFixed(2);
+  const raw = `${merchantId}${orderId}${formattedAmount}${currency}${statusCode}${hashedSecret}`;
+
+  return crypto.createHash("md5").update(raw).digest("hex").toUpperCase();
+}
+
+/**
+ * Verifies an incoming PayHere webhook signature using timing-safe comparison.
+ */
+export function verifyPayHereWebhookSignature(
+  event: {
+    merchant_id: string;
+    order_id: string;
+    payhere_amount: number;
+    payhere_currency: string;
+    status_code: number | string;
+    md5sig: string;
+  },
+  merchantSecret: string,
+): boolean {
+  if (!event.md5sig || !merchantSecret || !event.merchant_id || !event.order_id) {
+    return false;
+  }
+
+  try {
+    const expectedChecksum = generatePayHereWebhookChecksum(
+      event.merchant_id,
+      event.order_id,
+      event.payhere_amount,
+      event.payhere_currency,
+      event.status_code,
+      merchantSecret,
+    );
+
+    const expectedBuf = Buffer.from(expectedChecksum.toUpperCase(), "utf-8");
+    const receivedBuf = Buffer.from(event.md5sig.trim().toUpperCase(), "utf-8");
+
+    if (expectedBuf.length !== receivedBuf.length) {
+      return false;
+    }
+
+    return crypto.timingSafeEqual(expectedBuf, receivedBuf);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Deterministically maps `("PAYHERE", payment_id, status_code)` into a valid RFC 4122 UUID
+ * so `PaymentProviderEvent.providerEventId` (`@unique @db.Uuid`) provides persistent idempotency.
+ */
+export function derivePayHereProviderEventId(
+  paymentId: string,
+  statusCode: number | string,
+): string {
+  const hex = crypto
+    .createHash("sha256")
+    .update(`PAYHERE:${paymentId.trim()}:${String(statusCode).trim()}`)
+    .digest("hex");
+
+  const versionChar = "5";
+  const variantNibble = ((parseInt(hex[16], 16) & 0x3) | 0x8).toString(16);
+
+  return [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    `${versionChar}${hex.slice(13, 16)}`,
+    `${variantNibble}${hex.slice(17, 20)}`,
+    hex.slice(20, 32),
+  ].join("-");
+}
+
+/**
+ * Computes a SHA-256 hex digest (64 chars) over canonical non-secret webhook fields.
+ */
+export function computePayHerePayloadHash(payload: {
+  merchant_id: string;
+  order_id: string;
+  payment_id: string;
+  payhere_amount: number;
+  payhere_currency: string;
+  status_code: number;
+  subscription_id?: string | null;
+}): string {
+  const canonical = JSON.stringify({
+    merchant_id: payload.merchant_id,
+    order_id: payload.order_id,
+    payment_id: payload.payment_id,
+    payhere_amount: Number(payload.payhere_amount).toFixed(2),
+    payhere_currency: payload.payhere_currency,
+    status_code: payload.status_code,
+    subscription_id: payload.subscription_id ?? null,
+  });
+  return crypto.createHash("sha256").update(canonical).digest("hex");
+}
+
+function timingSafeEqualsString(a: string, b: string): boolean {
+  const bufA = Buffer.from(a, "utf-8");
+  const bufB = Buffer.from(b, "utf-8");
+  if (bufA.length !== bufB.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+function mapPayHereEventType(statusCode: number): string {
+  switch (statusCode) {
+    case 2:
+      return "PAYHERE_PAYMENT_SUCCEEDED";
+    case 0:
+      return "PAYHERE_PAYMENT_PENDING";
+    case -1:
+      return "PAYHERE_PAYMENT_CANCELED";
+    case -2:
+      return "PAYHERE_PAYMENT_FAILED";
+    case -3:
+      return "PAYHERE_PAYMENT_CHARGEBACK";
+    default:
+      return `PAYHERE_STATUS_${statusCode}`;
+  }
+}
+
+function mapPayHereAttemptStatus(statusCode: number): {
+  status: string;
+  failureCode: string | null;
+} {
+  switch (statusCode) {
+    case 2:
+      return { status: "SUCCEEDED", failureCode: null };
+    case 0:
+      return { status: "PENDING", failureCode: null };
+    case -1:
+      return { status: "CANCELED", failureCode: "PAYHERE_CANCELED" };
+    case -2:
+      return { status: "FAILED", failureCode: "PAYHERE_FAILED" };
+    case -3:
+      return { status: "CHARGEBACK", failureCode: "PAYHERE_CHARGEBACK" };
+    default:
+      return { status: "UNKNOWN", failureCode: `PAYHERE_STATUS_${statusCode}` };
+  }
+}
 
 interface RawPlanRecord {
   id: string;
@@ -378,6 +572,282 @@ export class BillingService {
       paymentConsentRecorded,
       providerConfigured,
     };
+  }
+
+  /**
+   * Transactional, idempotent PayHere webhook processor (`D-10`, `D-038`–`D-041`, `D-057`).
+   *
+   * - Fails closed with `503 Service Unavailable` when PayHere env credentials are absent (`D-057`).
+   * - Verifies `merchant_id` and timing-safe MD5 `md5sig` before persisting any verified event.
+   * - Uses a Prisma transaction (`$transaction`) to deduplicate `PaymentProviderEvent` by a
+   *   deterministic UUID derived from `("PAYHERE", payment_id, status_code)`, record `PaymentAttempt`,
+   *   update `Subscription` status/period, and open/resolve `PaymentGracePeriod`.
+   * - Strictly never mutates `Tenant.lifecycleState` (`D-10`).
+   * - Never logs raw secrets or sensitive payloads.
+   */
+  public async processPayHereWebhook(
+    payload: PayHereWebhookPayload,
+    asOf: Date = new Date(),
+  ): Promise<PayHereWebhookProcessResult> {
+    if (!this.isPayHereConfigured()) {
+      throw new ServiceUnavailableException(
+        "PayHere webhook integration is not configured (missing PAYHERE_MERCHANT_ID or PAYHERE_MERCHANT_SECRET).",
+      );
+    }
+
+    const expectedMerchantId = process.env.PAYHERE_MERCHANT_ID!.trim();
+    const merchantSecret = process.env.PAYHERE_MERCHANT_SECRET!.trim();
+
+    const merchantId = payload?.merchant_id?.trim() ?? "";
+    const orderId = payload?.order_id?.trim() ?? "";
+    const paymentId = payload?.payment_id?.trim() ?? "";
+    const currency = payload?.payhere_currency?.trim().toUpperCase() ?? "";
+    const md5sig = payload?.md5sig?.trim() ?? "";
+    const rawAmount = payload?.payhere_amount;
+    const rawStatusCode = payload?.status_code;
+
+    if (
+      !merchantId ||
+      !orderId ||
+      !paymentId ||
+      !currency ||
+      !md5sig ||
+      rawAmount === undefined ||
+      rawAmount === null ||
+      rawAmount === "" ||
+      rawStatusCode === undefined ||
+      rawStatusCode === null ||
+      rawStatusCode === ""
+    ) {
+      throw new BadRequestException(
+        "Missing required PayHere webhook notification fields.",
+      );
+    }
+
+    const amount = Number(rawAmount);
+    const statusCode = Number(rawStatusCode);
+    if (!Number.isFinite(amount) || amount < 0 || !Number.isInteger(statusCode)) {
+      throw new BadRequestException(
+        "Invalid numeric payhere_amount or status_code in PayHere webhook.",
+      );
+    }
+
+    if (!timingSafeEqualsString(merchantId, expectedMerchantId)) {
+      throw new UnauthorizedException("Invalid PayHere merchant_id.");
+    }
+
+    const isSignatureValid = verifyPayHereWebhookSignature(
+      {
+        merchant_id: merchantId,
+        order_id: orderId,
+        payhere_amount: amount,
+        payhere_currency: currency,
+        status_code: statusCode,
+        md5sig,
+      },
+      merchantSecret,
+    );
+
+    if (!isSignatureValid) {
+      throw new UnauthorizedException("Invalid PayHere md5sig signature.");
+    }
+
+    const providerEventId = derivePayHereProviderEventId(paymentId, statusCode);
+    const candidateSubscriptionId =
+      payload.subscription_id?.trim() || payload.custom_2?.trim() || null;
+    const payloadHash = computePayHerePayloadHash({
+      merchant_id: merchantId,
+      order_id: orderId,
+      payment_id: paymentId,
+      payhere_amount: amount,
+      payhere_currency: currency,
+      status_code: statusCode,
+      subscription_id: candidateSubscriptionId,
+    });
+    const eventType = mapPayHereEventType(statusCode);
+    const attemptMapping = mapPayHereAttemptStatus(statusCode);
+
+    return this.prisma.$transaction(async (tx) => {
+      const existingEvent = (await tx.paymentProviderEvent.findUnique({
+        where: { providerEventId },
+      })) as {
+        id: string;
+        subscriptionId: string | null;
+        paymentAttemptId: string | null;
+      } | null;
+
+      if (existingEvent) {
+        return {
+          processed: false,
+          duplicate: true,
+          providerEventId,
+          subscriptionId: existingEvent.subscriptionId ?? null,
+          paymentAttemptId: existingEvent.paymentAttemptId ?? null,
+          statusCode,
+          processingStatus: "DUPLICATE",
+        };
+      }
+
+      const subscription =
+        candidateSubscriptionId && UUID_REGEX.test(candidateSubscriptionId)
+          ? ((await tx.subscription.findUnique({
+              where: { id: candidateSubscriptionId },
+              include: {
+                planVersionByPlanVersionId: {
+                  select: { billingFrequency: true },
+                },
+              },
+            })) as {
+              id: string;
+              status: string;
+              periodEndsAt: Date | string | null;
+              planVersionByPlanVersionId?: { billingFrequency?: string } | null;
+            } | null)
+          : null;
+
+      if (!subscription) {
+        await tx.paymentProviderEvent.create({
+          data: {
+            id: crypto.randomUUID(),
+            paymentAttemptId: null,
+            subscriptionId: null,
+            providerEventId,
+            providerCode: "PAYHERE",
+            eventType,
+            signatureVerified: true,
+            payloadHash,
+            receivedAt: asOf,
+            processedAt: asOf,
+            processingStatus: "IGNORED_NO_SUBSCRIPTION",
+          },
+        });
+
+        return {
+          processed: true,
+          duplicate: false,
+          providerEventId,
+          subscriptionId: null,
+          paymentAttemptId: null,
+          statusCode,
+          processingStatus: "IGNORED_NO_SUBSCRIPTION",
+        };
+      }
+
+      const latestAttempt = (await tx.paymentAttempt.findFirst({
+        where: { subscriptionId: subscription.id },
+        orderBy: { attemptNo: "desc" },
+        select: { attemptNo: true },
+      })) as { attemptNo: number } | null;
+
+      const nextAttemptNo = (latestAttempt?.attemptNo ?? 0) + 1;
+      const createdAttempt = (await tx.paymentAttempt.create({
+        data: {
+          id: crypto.randomUUID(),
+          subscriptionId: subscription.id,
+          paymentMethodReferenceId: null,
+          attemptNo: nextAttemptNo,
+          amount: amount.toFixed(6),
+          currency,
+          providerPaymentRef: paymentId,
+          status: attemptMapping.status,
+          attemptedAt: asOf,
+          retryAfterAt:
+            statusCode < 0
+              ? new Date(asOf.getTime() + MS_PER_DAY)
+              : null,
+          failureCode: attemptMapping.failureCode,
+        },
+      })) as { id: string };
+
+      if (statusCode === 2) {
+        const frequency =
+          subscription.planVersionByPlanVersionId?.billingFrequency?.toUpperCase() ===
+          "ANNUAL"
+            ? "ANNUAL"
+            : "MONTHLY";
+        const periodDurationDays = frequency === "ANNUAL" ? 365 : 30;
+        const nextPeriodEndsAt = new Date(
+          asOf.getTime() + periodDurationDays * MS_PER_DAY,
+        );
+
+        await tx.subscription.update({
+          where: { id: subscription.id },
+          data: {
+            status: "ACTIVE",
+            periodStartsAt: asOf,
+            periodEndsAt: nextPeriodEndsAt,
+          },
+        });
+
+        await tx.paymentGracePeriod.updateMany({
+          where: {
+            subscriptionId: subscription.id,
+            status: "ACTIVE",
+          },
+          data: {
+            status: "RESOLVED",
+            closedAt: asOf,
+          },
+        });
+      } else if (statusCode === -1 || statusCode === -2 || statusCode === -3) {
+        await tx.subscription.update({
+          where: { id: subscription.id },
+          data: {
+            status: "PAST_DUE",
+          },
+        });
+
+        const existingGrace = (await tx.paymentGracePeriod.findFirst({
+          where: {
+            subscriptionId: subscription.id,
+            status: "ACTIVE",
+          },
+        })) as { id: string } | null;
+
+        if (!existingGrace) {
+          await tx.paymentGracePeriod.create({
+            data: {
+              id: crypto.randomUUID(),
+              subscriptionId: subscription.id,
+              failedPaymentAttemptId: createdAttempt.id,
+              startsAt: asOf,
+              endsAt: new Date(
+                asOf.getTime() + PAYMENT_GRACE_PERIOD_DAYS * MS_PER_DAY,
+              ),
+              status: "ACTIVE",
+              closedAt: null,
+            },
+          });
+        }
+      }
+
+      await tx.paymentProviderEvent.create({
+        data: {
+          id: crypto.randomUUID(),
+          paymentAttemptId: createdAttempt.id,
+          subscriptionId: subscription.id,
+          providerEventId,
+          providerCode: "PAYHERE",
+          eventType,
+          signatureVerified: true,
+          payloadHash,
+          receivedAt: asOf,
+          processedAt: asOf,
+          processingStatus: "PROCESSED",
+        },
+      });
+
+      // Strict D-10 invariant: NEVER mutate Tenant.lifecycleState inside BillingService.
+      return {
+        processed: true,
+        duplicate: false,
+        providerEventId,
+        subscriptionId: subscription.id,
+        paymentAttemptId: createdAttempt.id,
+        statusCode,
+        processingStatus: "PROCESSED",
+      };
+    });
   }
 
   private resolveBillingState(

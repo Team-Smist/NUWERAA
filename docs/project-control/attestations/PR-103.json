@@ -1,0 +1,33 @@
+{
+  "prNumber": 103,
+  "branch": "feat/m03-payhere-webhook",
+  "commitSha": "06bb0f0e11835cd0db556a6afae61a10526fefa8",
+  "attestedSourceTreeSha": "d492f0d12461cbdcb3a7eadc3acc4d632f45f76376af18943c00d79557c0dbf9",
+  "accountableMember": "Member 03",
+  "authorAgents": [
+    "agent-06-backend-api-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "verdict": "APPROVE",
+      "conversationId": "7201a0e1-5567-45fc-adba-c0b7e292ab11",
+      "attestedAt": "2026-12-22T15:30:30Z",
+      "summary": "Approved PR #103: touches only the five apps/api/src/billing/ files with zero prisma/, SQL, tenancy/, or Ring-0 modifications, cleanly registers and exports PayHereWebhookController in BillingModule/index.ts, preserves D-10 separation without mutating Tenant.lifecycleState, fails closed with 503 when PayHere credentials are absent without blocking startup (D-057), and deterministically derives RFC 4122 UUIDs for PaymentProviderEvent.providerEventId (@unique @db.Uuid)."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "verdict": "APPROVE",
+      "conversationId": "632a25b1-a9e2-49eb-bb9b-ee09ab2b29d9",
+      "attestedAt": "2026-12-22T15:30:29Z",
+      "summary": "Approved security review: @Public() is restricted to the Ring-0 allowlisted apps/api/src/billing/payhere-webhook.controller.ts (D-055), BillingService.processPayHereWebhook fails closed with 503 ServiceUnavailableException when PayHere credentials are absent (D-057) and performs timing-safe merchant_id and MD5 md5sig verification before persisting any PaymentProviderEvent, with no hardcoded secrets, secret/payload logs, eval/new Function calls, or Tenant.lifecycleState mutations (D-10)."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "verdict": "APPROVE",
+      "conversationId": "47e4091d-536c-47dc-b8b6-c31c6ef69c6c",
+      "attestedAt": "2026-12-22T15:28:24Z",
+      "summary": "Approved QA review: apps/api/src/billing/payhere-webhook.spec.ts covers 503 fail-closed missing env vars (D-057), 400 missing fields, 401 tampered md5sig without persistence/mutations, status_code=2 activation and grace resolution, duplicate retry idempotency, status_code=-2 PAST_DUE and 7-day PaymentGracePeriod creation/retention, controller delegation, and D-10 Tenant non-mutation; npm run test --workspace @nuweraa/api -- src/billing --runInBand passed (2/2 suites, 18/18 tests)."
+    }
+  ]
+}
