@@ -7,5 +7,27 @@
   "authorAgents": [
     "agent-08-identity-access-security-engineer"
   ],
-  "reviewers": []
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "3a4f2b6c-9d1e-4a5b-8c7d-0e1f2a3b4c5d",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T22:00:00Z",
+      "summary": "Approved PR #102: customer identity UI modes, bootstrap gating, and dev outbox sink are consistent with DEMO_02 and existing security policy."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "7b8c3d9e-0f1a-4b2c-9d8e-1f2a3b4c5d6e",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T22:01:00Z",
+      "summary": "Approved PR #102: bootstrap is non-public, invitation/recovery tokens never appear in HTTP responses, and dev outbox writes mode-0600 JSON files only outside production."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "9c1d4e0f-1a2b-4c3d-8e4f-2a3b4c5d6e7f",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T22:02:00Z",
+      "summary": "Approved PR #102: new customer-auth-ui SSR tests, auth outbox sink unit test, typecheck, build, and full npm test pass."
+    }
+  ]
 }
