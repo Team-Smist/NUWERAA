@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 94fa64438e31278609cff2cbc9997fe6a476b128e5112a219afc0b25c1ffc9f9 -->
-<!-- generated-at: 2026-12-22T14:28:38.196Z -->
+<!-- data-fingerprint: adcabef68bcfb27f9f66ebd268741ec0c1bb4c2f215510292acdc0c871b5c1ee -->
+<!-- generated-at: 2026-12-22T14:30:19.910Z -->
 <!-- source-main-commit: 4f457bac54148418283db1421564eec951d1fbff -->
 
-- **Generated at:** 2026-12-22T14:28:38.196Z
+- **Generated at:** 2026-12-22T14:30:19.910Z
 - **Source main commit:** [4f457bac54148418283db1421564eec951d1fbff](https://github.com/Team-Smist/NUWERAA/commit/4f457bac54148418283db1421564eec951d1fbff)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | feat/m03-issue-46-ownership-validators | 2026-12-22 14:30:06 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | MERGED | feat/member-02-data-connectors-validation | 2026-12-22 14:28:23 UTC |
 | [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | MERGED | feat/m03-issue-46-step1-2-contracts-tests | 2026-12-22 14:24:20 UTC |
 | [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | MERGED | chore/m01-promote-security-and-tenancy-gate | 2026-12-22 14:16:24 UTC |
@@ -41,7 +42,6 @@
 | [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | MERGED | chore/m01-refresh-handover-and-execution-state | 2026-12-16 20:54:23 UTC |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | MERGED | feat/m01-d051-shared-db-fixtures | 2026-12-16 20:09:03 UTC |
 | [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | MERGED | chore/m01-postgres-18-standardization | 2026-12-16 19:27:54 UTC |
-| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | MERGED | fix/m01-db-concurrency-and-tenancy | 2026-12-16 19:24:28 UTC |
 
 ## Owner update protocol
 
