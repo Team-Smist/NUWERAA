@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 7767cf399a397f08f40a39c850fccd0ad01316bc3be12a6a5f29f89a5f01099f -->
-<!-- generated-at: 2026-12-22T11:33:11.732Z -->
+<!-- data-fingerprint: 20d0511bb12bf7ac079505b2856e144d5bb9f85c187eef5f6c3432c7bfbe318c -->
+<!-- generated-at: 2026-12-22T11:41:02.832Z -->
 <!-- source-main-commit: accf3b1f10265c8305681156d2f68da158c656c5 -->
 
-- **Generated at:** 2026-12-22T11:33:11.732Z
+- **Generated at:** 2026-12-22T11:41:02.832Z
 - **Source main commit:** [accf3b1f10265c8305681156d2f68da158c656c5](https://github.com/Team-Smist/NUWERAA/commit/accf3b1f10265c8305681156d2f68da158c656c5)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | OPEN | feat/m01-dev-seed-nuweraa-dev | 2026-12-22 11:40:45 UTC |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | feat/member-05-incident-operations | 2026-12-22 11:28:13 UTC |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | feat/m01-customer-invitations-ui | 2026-12-22 11:17:55 UTC |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 10:16:35 UTC |
@@ -41,7 +42,6 @@
 | [#92 docs(governance): formalize Member 01 = Team Leader = Project Owner role mapping](https://github.com/Team-Smist/NUWERAA/pull/92) | MERGED | docs/project-owner-team-leader-role-alignment | 2026-12-16 16:49:28 UTC |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | OPEN | feat/member-05-tenant-directory-readiness | 2026-12-16 15:00:16 UTC |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | feat/m01-customer-super-admin-org-ui | 2026-12-15 17:12:28 UTC |
-| [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | CLOSED | feature/member-01-security-foundation | 2026-12-15 16:58:51 UTC |
 
 ## Owner update protocol
 
