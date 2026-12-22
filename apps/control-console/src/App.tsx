@@ -157,6 +157,26 @@ export function App(): JSX.Element {
           ? "dot-unavailable"
           : "dot-pending";
 
+  if (sessionState.status === "loading") {
+    return (
+      <main className="auth-loading" role="status">
+        Checking platform session…
+      </main>
+    );
+  }
+
+  if (sessionState.status !== "authenticated") {
+    return (
+      <PlatformAuthEntry
+        health={health}
+        isHealthRefreshing={isHealthRefreshing}
+        sessionState={sessionState}
+        onRefreshHealth={() => void refreshHealth()}
+        onRefreshSession={refreshSession}
+      />
+    );
+  }
+
   return (
     <main className="app-shell">
       {mobileNavOpen && (
@@ -197,9 +217,7 @@ export function App(): JSX.Element {
             <span>
               {actor
                 ? `${formatPlatformRoleLabel(actor.role)} · ${actor.scopeType}`
-                : sessionState.status === "loading"
-                  ? "Checking session…"
-                  : "Sign in required"}
+                : "Sign in required"}
             </span>
           </div>
           <span className={`status-dot ${sidebarDotTone}`} />
@@ -235,7 +253,7 @@ export function App(): JSX.Element {
             );
           })}
 
-          {!actor && sessionState.status !== "loading" && (
+          {!actor && (
             <div className="nav-group">
               <p className="nav-heading">PROTECTED WORKSPACES</p>
               <div className="locked-nav-note" data-testid="locked-nav-notice">
@@ -308,11 +326,7 @@ export function App(): JSX.Element {
             ) : (
               <div className="user-chip" data-testid="topbar-session-status">
                 <span className="user-avatar">OP</span>
-                <span>
-                  {sessionState.status === "loading"
-                    ? "Checking session…"
-                    : "Not signed in"}
-                </span>
+                <span>Not signed in</span>
               </div>
             )}
           </div>
@@ -438,6 +452,106 @@ export function App(): JSX.Element {
       </section>
 
       <footer className="mobile-footer">NUWERAA · PLATFORM CONTROL</footer>
+    </main>
+  );
+}
+
+export interface PlatformAuthEntryProps {
+  readonly health: RuntimeHealthSnapshot;
+  readonly isHealthRefreshing: boolean;
+  readonly sessionState: Exclude<SessionProbeUiState, { status: "authenticated" }>;
+  readonly onRefreshHealth: () => void;
+  readonly onRefreshSession: () => Promise<void>;
+}
+
+/**
+ * Dedicated public entry route for Control Console authentication.
+ * Keeps platform identity sign-in/invitation/recovery outside the operator
+ * navigation shell while preserving a safe Demo 01 service-health badge.
+ */
+export function PlatformAuthEntry({
+  health,
+  isHealthRefreshing,
+  sessionState,
+  onRefreshHealth,
+  onRefreshSession,
+}: PlatformAuthEntryProps) {
+  if (sessionState.status === "loading") {
+    return (
+      <main className="auth-loading" role="status">
+        Checking platform session…
+      </main>
+    );
+  }
+
+  return (
+    <main className="auth-entry" data-testid="platform-auth-entry">
+      <aside className="auth-entry-aside">
+        <div className="brand-lockup">
+          <span className="brand-mark">N</span>
+          <span className="brand-name">
+            NUWERAA<small>PLATFORM CONTROL</small>
+          </span>
+        </div>
+        <div className="auth-aside-copy">
+          <p className="eyebrow">SECURE PLATFORM ACCESS</p>
+          <h1>Manage your platform with confidence.</h1>
+          <p>
+            Control Console access is reserved for invited Platform Operators.
+            Every operator signs in with mandatory authenticator MFA.
+          </p>
+          <div className="auth-security-card">
+            <Icon name="shield" />
+            <span>
+              Platform identities are isolated from customer accounts. Roles,
+              scope and permissions are resolved by the platform API.
+            </span>
+          </div>
+          <div style={{ marginTop: "16px" }}>
+            <TopbarHealthBadge
+              health={health}
+              isRefreshing={isHealthRefreshing}
+              onClick={onRefreshHealth}
+            />
+          </div>
+        </div>
+        <span className="auth-entry-footer">
+          NUWERAA SMIST · CONTROL CONSOLE
+        </span>
+      </aside>
+
+      <section className="auth-entry-content">
+        <div className="auth-entry-card">
+          <p className="eyebrow">INVITATION ONLY · MFA REQUIRED</p>
+          <h2>Welcome back</h2>
+          <p className="auth-entry-subtitle">
+            Sign in to the NUWERAA Control Console
+          </p>
+          {sessionState.status === "unreachable" && (
+            <div className="api-error-banner" role="alert">
+              <strong>Authentication service unavailable</strong>
+              <p>{sessionState.error.message}</p>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => void onRefreshSession()}
+              >
+                Retry connection
+              </button>
+            </div>
+          )}
+          {sessionState.status !== "unreachable" && (
+            <PlatformAuthPanel
+              initialSessionNotice={
+                sessionState.status === "unauthenticated"
+                  ? sessionState.error
+                  : null
+              }
+              onAuthenticated={onRefreshSession}
+            />
+          )}
+        </div>
+      </section>
     </main>
   );
 }
