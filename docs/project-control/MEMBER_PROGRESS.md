@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 21027e2dcd0b925479d88ae8e34d0ff6cdc59add00b3b834bc5ff3ac8f0b406a -->
-<!-- generated-at: 2026-12-22T14:45:04.731Z -->
+<!-- data-fingerprint: 8a4a1f44ea63531a5b6f84be695c0c25a7fb0a5db361e57e590033839bc7454c -->
+<!-- generated-at: 2026-12-22T14:53:05.305Z -->
 <!-- source-main-commit: dd611647303e1c4cdd7102df0dbd882a2a99a955 -->
 
-- **Generated at:** 2026-12-22T14:45:04.731Z
+- **Generated at:** 2026-12-22T14:53:05.305Z
 - **Source main commit:** [dd611647303e1c4cdd7102df0dbd882a2a99a955](https://github.com/Team-Smist/NUWERAA/commit/dd611647303e1c4cdd7102df0dbd882a2a99a955)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-22 14:52:45 UTC |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | MERGED | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:43:13 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | MERGED | feat/member-02-persistence-security | 2026-12-22 14:37:42 UTC |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | MERGED | feat/m03-issue-46-ownership-validators | 2026-12-22 14:37:16 UTC |
@@ -38,7 +39,6 @@
 | [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | MERGED | feat/m01-dev-seed-nuweraa-dev | 2026-12-22 11:51:26 UTC |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 10:16:35 UTC |
 | [#96 feat(billing): add Demo 04 plans and subscription eligibility API (D-10, D-040, D-057)](https://github.com/Team-Smist/NUWERAA/pull/96) | MERGED | feat/m03-demo-04-billing-module | 2026-12-22 06:31:13 UTC |
-| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-19 04:25:12 UTC |
 | [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | MERGED | chore/m01-refresh-handover-and-execution-state | 2026-12-16 20:54:23 UTC |
 | [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | MERGED | feat/m01-d051-shared-db-fixtures | 2026-12-16 20:09:03 UTC |
 | [#94 chore(db): standardize Docker Compose and setup docs on PostgreSQL 18 (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/94) | MERGED | chore/m01-postgres-18-standardization | 2026-12-16 19:27:54 UTC |
