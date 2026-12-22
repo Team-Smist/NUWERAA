@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 2f426e3627352d6858bac222a3b70a810b8bc6cf7dfe1d476050c326211ecc2e -->
-<!-- generated-at: 2026-12-22T14:39:16.354Z -->
-<!-- source-main-commit: d4c6d5460a7c5338676ba51cb22904354bb6369e -->
+<!-- data-fingerprint: b3c6da502b34cdc1291cf1e643cacd82100bc895db12dac67a308897e10d8894 -->
+<!-- generated-at: 2026-12-22T14:43:49.697Z -->
+<!-- source-main-commit: dd611647303e1c4cdd7102df0dbd882a2a99a955 -->
 
-- **Generated at:** 2026-12-22T14:39:16.354Z
-- **Source main commit:** [d4c6d5460a7c5338676ba51cb22904354bb6369e](https://github.com/Team-Smist/NUWERAA/commit/d4c6d5460a7c5338676ba51cb22904354bb6369e)
+- **Generated at:** 2026-12-22T14:43:49.697Z
+- **Source main commit:** [dd611647303e1c4cdd7102df0dbd882a2a99a955](https://github.com/Team-Smist/NUWERAA/commit/dd611647303e1c4cdd7102df0dbd882a2a99a955)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,10 +22,10 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | MERGED | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:43:13 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | MERGED | feat/member-02-persistence-security | 2026-12-22 14:37:42 UTC |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | MERGED | feat/m03-issue-46-ownership-validators | 2026-12-22 14:37:16 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | MERGED | feat/member-02-data-connectors-validation | 2026-12-22 14:36:04 UTC |
-| [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:33:51 UTC |
 | [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | MERGED | feat/m03-issue-46-step1-2-contracts-tests | 2026-12-22 14:24:20 UTC |
 | [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | MERGED | chore/m01-promote-security-and-tenancy-gate | 2026-12-22 14:16:24 UTC |
 | [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | MERGED | feat/m01-control-console-tenant-provisioning | 2026-12-22 14:13:02 UTC |

@@ -10,6 +10,7 @@ import {
 import { AlertsWorkspacePanel } from "./AlertsWorkspacePanel";
 import { CustomerInvitationsPanel } from "./CustomerInvitationsPanel";
 import { Icon } from "./Icons";
+import { KpiDashboardPanel } from "./KpiDashboardPanel";
 import { OrganizationGovernancePanel } from "./OrganizationGovernancePanel";
 import { RuntimeHealthPanel } from "./RuntimeHealthPanel";
 
@@ -210,9 +211,11 @@ export function AuthenticatedViews({
                   >
                     {item.phaseStatus === "LIVE_IN_DEMO_01"
                       ? "Live · Demo 01"
-                      : item.phaseStatus === "LIVE_DEMOS_11_13"
-                        ? "Live · Demos 11–13"
-                        : "Phase B Gated"}
+                      : item.phaseStatus === "LIVE_DEMO_09_10"
+                        ? "Live · Demo 09/10"
+                        : item.phaseStatus === "LIVE_DEMOS_11_13"
+                          ? "Live · Demos 11–13"
+                          : "Phase B Gated"}
                   </span>
                 </div>
                 <strong>{item.label}</strong>
@@ -234,6 +237,15 @@ export function AuthenticatedViews({
       <div className="content-stack">
         {suspended && <SuspendedTenantBanner />}
         <AlertsWorkspacePanel session={session} />
+      </div>
+    );
+  }
+
+  if (activeSection === "kpis") {
+    return (
+      <div className="content-stack" data-testid="section-kpis">
+        {suspended && <SuspendedTenantBanner />}
+        <KpiDashboardPanel actor={actor} />
       </div>
     );
   }
@@ -283,14 +295,6 @@ export function AuthenticatedViews({
             </p>
           </div>
         </div>
-
-        {activeSection === "kpis" && suspended && (
-          <div className="d033-scope-callout" data-testid="kpi-d033-notice">
-            <strong>D-033 Suspended Tenant Policy Active:</strong> When KPI monitoring APIs
-            connect, only read-only KPI values, statuses, targets, trend history, and data
-            quality summaries will be accessible while suspended.
-          </div>
-        )}
 
         <div className="scope-preview-row">
           <div>

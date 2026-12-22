@@ -1,15 +1,18 @@
 import {
   API_VERSION,
   evaluateReadinessStatus,
+  type AiInsightResponseDto,
   type ApiErrorBody,
   type AuthLoginResponseDto,
   type CreateCustomerInvitationRequestDto,
+  type CustomerKpiDashboardResponseDto,
   type CustomerLoginRequestDto,
   type CustomerSessionResponseDto,
   type DependencyHealthState,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
   type InvitationCreatedResponseDto,
+  type KpiAssignmentHistoryResponseDto,
   type LogoutResponseDto,
   type MfaChallengeRequestDto,
   type MfaChallengeResponseDto,
@@ -21,6 +24,8 @@ import {
   type OrganizationUnitNodeDto,
   type ResolvedCustomerActorContext,
   type TeamScopeDto,
+  type TriggerKpiEvaluationRequestDto,
+  type TriggerKpiEvaluationResponseDto,
 } from "@nuweraa/shared";
 
 const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -747,6 +752,105 @@ export function exportCustomerAlerts(
 
 export const exportCustomerAlertsCsv = () => exportCustomerAlerts("CSV");
 
+/* -------------------------------------------------------------------------- */
+/* Demo 09 & Demo 10 Role/Scope-Aware KPI API (`/api/v1/customer/*`)          */
+/* -------------------------------------------------------------------------- */
+
+function buildOptionalBearerHeaders(
+  token?: string | null,
+): Record<string, string> {
+  return token && token.trim().length > 0
+    ? { Authorization: `Bearer ${token.trim()}` }
+    : {};
+}
+
+export function fetchCustomerKpiDashboard(
+  token?: string | null,
+): Promise<CustomerKpiDashboardResponseDto> {
+  return requestJson<CustomerKpiDashboardResponseDto>(
+    `/api/${API_VERSION}/customer/dashboard/summary`,
+    {
+      method: "GET",
+      cache: "no-store",
+      headers: buildOptionalBearerHeaders(token),
+    },
+    "Failed to load role-scoped KPI dashboard summary.",
+  );
+}
+
+export function fetchTeamKpis(
+  token: string | null | undefined,
+  teamId: string,
+): Promise<CustomerKpiDashboardResponseDto> {
+  return requestJson<CustomerKpiDashboardResponseDto>(
+    `/api/${API_VERSION}/customer/teams/${encodeURIComponent(teamId)}/kpis`,
+    {
+      method: "GET",
+      cache: "no-store",
+      headers: buildOptionalBearerHeaders(token),
+    },
+    "Failed to load KPI data for the requested team.",
+  );
+}
+
+export function fetchMyKpis(
+  token?: string | null,
+): Promise<CustomerKpiDashboardResponseDto> {
+  return requestJson<CustomerKpiDashboardResponseDto>(
+    `/api/${API_VERSION}/customer/me/kpis`,
+    {
+      method: "GET",
+      cache: "no-store",
+      headers: buildOptionalBearerHeaders(token),
+    },
+    "Failed to load personal KPI assignments.",
+  );
+}
+
+export function fetchKpiAssignmentHistory(
+  token: string | null | undefined,
+  assignmentId: string,
+): Promise<KpiAssignmentHistoryResponseDto> {
+  return requestJson<KpiAssignmentHistoryResponseDto>(
+    `/api/${API_VERSION}/customer/kpis/assignments/${encodeURIComponent(assignmentId)}/history`,
+    {
+      method: "GET",
+      cache: "no-store",
+      headers: buildOptionalBearerHeaders(token),
+    },
+    "Failed to load KPI observation and evaluation history.",
+  );
+}
+
+export function requestKpiAiExplanation(
+  token: string | null | undefined,
+  observationId: string,
+): Promise<AiInsightResponseDto> {
+  return requestJson<AiInsightResponseDto>(
+    `/api/${API_VERSION}/customer/kpis/observations/${encodeURIComponent(observationId)}/explain`,
+    {
+      method: "POST",
+      headers: buildOptionalBearerHeaders(token),
+      body: JSON.stringify({}),
+    },
+    "Failed to generate advisory AI explanation.",
+  );
+}
+
+export function triggerKpiEvaluation(
+  token: string | null | undefined,
+  payload: TriggerKpiEvaluationRequestDto,
+): Promise<TriggerKpiEvaluationResponseDto> {
+  return requestJson<TriggerKpiEvaluationResponseDto>(
+    `/api/${API_VERSION}/customer/kpis/evaluations`,
+    {
+      method: "POST",
+      headers: buildOptionalBearerHeaders(token),
+      body: JSON.stringify(payload),
+    },
+    "Failed to execute deterministic KPI evaluation.",
+  );
+}
 export interface CustomerOrganizationContextResponseDto {
   readonly organization: OrganizationContextDto;
   readonly organizationUnits: readonly OrganizationUnitNodeDto[];

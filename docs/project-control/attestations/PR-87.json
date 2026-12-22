@@ -1,0 +1,41 @@
+{
+  "prNumber": 87,
+  "branch": "feat/m03-issue-46-phase-b-contracts-scope",
+  "commitSha": "21a80649f6a2b30dd4d44d641b12d6ee9905ed9b",
+  "attestedSourceTreeSha": "b8b26be83c56f73bc3549d7bf6394df996ec0ebe1d5888b83ab87c2dd42677a5",
+  "accountableMember": "Member 03",
+  "authorAgents": [
+    "agent-11-kpi-analytics",
+    "agent-05-frontend-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "a916e9e9-77b5-455f-a6ea-7c3708a5ac30",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:38:20Z",
+      "summary": "Approved PR #87 (21a8064, tree b8b26be8): strictly scoped to apps/api/src/kpi/*, apps/customer-web/src/*, and packages/shared/src/kpi/* with zero Ring-0 or schema drift; preserves D-032/D-033/D-042/D-049 and mounts KpiDashboardPanel alongside OrganizationGovernancePanel and CustomerInvitationsPanel."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "99fa7a2f-446f-4a22-9e81-71b0220d843a",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:39:12Z",
+      "summary": "Approved PR #87 (21a8064, tree b8b26be8): aligns KpiController, KpiDashboardService, KpiScopeService, KpiDashboardPanel, and customer-web api.ts with @nuweraa/shared and Member 01/02 contracts on main; workspace typecheck and build pass."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "e81d7c9d-1df6-42b1-a1bf-6a3f5c932aba",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:39:36Z",
+      "summary": "Approved PR #87 (21a8064, tree b8b26be8): enforces CUSTOMER auth, Role+Scope+Permission default-deny, and D-033 suspended read-only KPI access with blocked mutations/AI explanations; verify-security-policy.mjs passes (117 files, 7 controllers)."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "76affed6-9a38-4dce-aa5e-1e321de7a59b",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:38:43Z",
+      "summary": "Approved PR #87 (21a8064, tree b8b26be8): 6/6 KPI suites (94/94 tests) and 6/6 Customer Super Admin UI SSR tests pass with zero failures or skipped assertions."
+    }
+  ]
+}
