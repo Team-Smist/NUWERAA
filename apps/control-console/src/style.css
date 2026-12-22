@@ -87,3 +87,26 @@
 .job-error-text{margin:6px 0 0;color:#9c2b2b;font-size:10px}
 .allowlisted-actions-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 @media(max-width:760px){.jobs-list-grid{grid-template-columns:1fr}}
+
+/* Demo 14 Operational Incident Queue & Advisory Triage */
+.incident-create-form{padding:16px;border:1px solid #dfe6ea;border-radius:8px;background:#f8fafb;margin-bottom:16px}
+.incident-create-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.incident-create-header h3{margin:0;color:#18364e;font-size:12px}
+.incident-create-grid{display:grid;grid-template-columns:140px 140px minmax(0,1fr);gap:0 12px}
+.incident-card-list{display:flex;flex-direction:column;gap:12px}
+.incident-card{padding:14px 16px;border:1px solid #e1e8ec;border-radius:8px;background:#fff}
+.incident-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.incident-card-top strong{display:block;color:#18364e;font-size:12px}
+.incident-card-top small{color:#788996;font-size:10px}
+.incident-badges{display:flex;gap:6px;flex:none}
+.incident-timeline{display:flex;flex-direction:column;gap:6px;margin:12px 0;padding:10px 12px;border-radius:6px;background:#f7fafb;border:1px solid #eaf0f3}
+.incident-timeline-row{display:flex;align-items:baseline;gap:8px;font-size:11px;color:#354d5f}
+.incident-advisory-row{margin-top:8px}
+.advisory-triage-box{margin-top:10px;padding:12px 14px;border-radius:8px;border:1px solid #cde0e5;background:#f3f9fb;font-size:11px;color:#1d4257}
+.advisory-triage-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.advisory-triage-box p{margin:0 0 8px;line-height:1.5}
+.advisory-triage-box ul{margin:0 0 8px;padding-left:18px;line-height:1.5}
+.advisory-triage-box small{display:block;color:#526f82;font-size:10px}
+.incident-actions-bar{margin-top:12px;padding-top:12px;border-top:1px solid #edf0f2}
+.incident-actions-bar input{width:100%;height:36px;padding:0 11px;border:1px solid #d7e1e7;border-radius:6px;font-size:11px}
+@media(max-width:760px){.incident-create-grid{grid-template-columns:1fr}.incident-card-top{flex-direction:column}}

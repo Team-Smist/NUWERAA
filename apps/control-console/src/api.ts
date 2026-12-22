@@ -3,8 +3,10 @@ import {
   evaluateReadinessStatus,
   type ApiErrorBody,
   type AuthLoginResponseDto,
+  type CreateOperationalIncidentRequestDto,
   type CreatePlatformInvitationRequestDto,
   type DependencyHealthState,
+  type ExecuteOperationalIncidentActionRequestDto,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
   type InvitationCreatedResponseDto,
@@ -15,6 +17,9 @@ import {
   type MfaEnrollResponseDto,
   type MfaVerifyEnrollmentRequestDto,
   type MfaVerifyEnrollmentResponseDto,
+  type OperationalIncidentAdvisoryResponseDto,
+  type OperationalIncidentListResponseDto,
+  type OperationalIncidentViewDto,
   type OrganizationContextDto,
   type PlanVersionSummaryDto,
   type PlatformLoginRequestDto,
@@ -732,5 +737,59 @@ export function getTenantSubscriptionEligibility(
     `/api/${API_VERSION}/platform/tenants/${encodeURIComponent(tenantId)}/subscription-eligibility`,
     { method: "GET", cache: "no-store" },
     "Unable to load tenant subscription eligibility.",
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Demo 14 Operational Incidents & Advisory Triage                            */
+/* -------------------------------------------------------------------------- */
+
+export function fetchPlatformIncidents(): Promise<OperationalIncidentListResponseDto> {
+  return requestJson<OperationalIncidentListResponseDto>(
+    `/api/${API_VERSION}/platform/operations/incidents`,
+    {
+      method: "GET",
+      cache: "no-store",
+    },
+    "Unable to load persisted operational incidents.",
+  );
+}
+
+export function createPlatformIncident(
+  dto: CreateOperationalIncidentRequestDto,
+): Promise<OperationalIncidentViewDto> {
+  return requestJson<OperationalIncidentViewDto>(
+    `/api/${API_VERSION}/platform/operations/incidents`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create operational incident.",
+  );
+}
+
+export function executeOperationalIncidentAction(
+  incidentId: string,
+  dto: ExecuteOperationalIncidentActionRequestDto,
+): Promise<OperationalIncidentViewDto> {
+  return requestJson<OperationalIncidentViewDto>(
+    `/api/${API_VERSION}/platform/operations/incidents/${encodeURIComponent(incidentId)}/actions`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to update operational incident.",
+  );
+}
+
+export function generateOperationalIncidentAdvisory(
+  incidentId: string,
+): Promise<OperationalIncidentAdvisoryResponseDto> {
+  return requestJson<OperationalIncidentAdvisoryResponseDto>(
+    `/api/${API_VERSION}/platform/operations/incidents/${encodeURIComponent(incidentId)}/advisory`,
+    {
+      method: "POST",
+    },
+    "Unable to generate advisory incident triage.",
   );
 }
