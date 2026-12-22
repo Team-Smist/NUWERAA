@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 7c83d7557a52cf778911c83909a5fa61af578f2d003258914670c7dae0f9dcc3 -->
-<!-- generated-at: 2026-12-22T10:02:59.449Z -->
+<!-- data-fingerprint: a8500bd6789a41cf9d62594e64cdfa4063e0336b3a00c8cfc3b82025f585bc75 -->
+<!-- generated-at: 2026-12-22T10:17:18.303Z -->
 <!-- source-main-commit: 3c1d34442aa8bd8225761b6b290563ec2db8bf5a -->
 
-- **Generated at:** 2026-12-22T10:02:59.449Z
+- **Generated at:** 2026-12-22T10:17:18.303Z
 - **Source main commit:** [3c1d34442aa8bd8225761b6b290563ec2db8bf5a](https://github.com/Team-Smist/NUWERAA/commit/3c1d34442aa8bd8225761b6b290563ec2db8bf5a)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 10:16:35 UTC |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | feat/m01-customer-invitations-ui | 2026-12-22 09:43:32 UTC |
 | [#96 feat(billing): add Demo 04 plans and subscription eligibility API (D-10, D-040, D-057)](https://github.com/Team-Smist/NUWERAA/pull/96) | MERGED | feat/m03-demo-04-billing-module | 2026-12-22 06:31:13 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-21 16:55:25 UTC |
@@ -41,7 +42,6 @@
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | OPEN | feat/member-05-tenant-directory-readiness | 2026-12-16 15:00:16 UTC |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | feat/m01-customer-super-admin-org-ui | 2026-12-15 17:12:28 UTC |
 | [#51 feat(member-01): add fail-closed customer authorization policy](https://github.com/Team-Smist/NUWERAA/pull/51) | CLOSED | feature/member-01-security-foundation | 2026-12-15 16:58:51 UTC |
-| [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | CLOSED | docs/database-first-five-interface-operating-model | 2026-12-15 16:58:24 UTC |
 
 ## Owner update protocol
 
