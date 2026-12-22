@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 6858b9b7ba4d71b045dd8ba2021aa578ec89dec3668ba52b639a09d38ed37fe9 -->
-<!-- generated-at: 2026-12-22T19:02:03.082Z -->
+<!-- data-fingerprint: 1259a9f08375f6ca19118207df748c9ee4f92abd290371bce3502e2898e75363 -->
+<!-- generated-at: 2026-12-22T19:05:42.242Z -->
 <!-- source-main-commit: b02dc1ad17c255719bdddd22d900ae9105c5df35 -->
 
-- **Generated at:** 2026-12-22T19:02:03.082Z
+- **Generated at:** 2026-12-22T19:05:42.242Z
 - **Source main commit:** [b02dc1ad17c255719bdddd22d900ae9105c5df35](https://github.com/Team-Smist/NUWERAA/commit/b02dc1ad17c255719bdddd22d900ae9105c5df35)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 19:05:18 UTC |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | MERGED | feat/m05-control-console-incidents-ui | 2026-12-22 19:00:24 UTC |
 | [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | MERGED | feat/m05-incident-operations-api | 2026-12-22 18:55:20 UTC |
 | [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | MERGED | feat/member-04-remaining-slices | 2026-12-22 18:12:19 UTC |
@@ -41,7 +42,6 @@
 | [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | MERGED | feat/m01-control-console-tenant-provisioning | 2026-12-22 14:13:02 UTC |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | MERGED | feat/m01-customer-super-admin-org-ui | 2026-12-22 14:04:19 UTC |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | MERGED | test/m01-customer-super-admin-component-tests | 2026-12-22 13:58:59 UTC |
-| [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED | chore/postgresql-18-standardization | 2026-12-22 13:52:37 UTC |
 
 ## Owner update protocol
 
