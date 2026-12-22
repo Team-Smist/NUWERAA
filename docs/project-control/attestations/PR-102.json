@@ -1,0 +1,11 @@
+{
+  "prNumber": 102,
+  "branch": "feat/member-02-demo-02-customer-identity-ui",
+  "commitSha": "b3e14cf6e40302d912dbcd274c056bb546f37326",
+  "attestedSourceTreeSha": "2b1122fa14dc1565fccf0896da3daddc8d1a0cfadb9626ce97715f1f0b75d6bb",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-08-identity-access-security-engineer"
+  ],
+  "reviewers": []
+}
