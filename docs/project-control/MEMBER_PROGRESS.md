@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 5bee01c0957d7da97616f23fb3e9a0f0d950430db957725e993f2d33edc9b15c -->
-<!-- generated-at: 2026-12-22T14:54:27.945Z -->
-<!-- source-main-commit: dd611647303e1c4cdd7102df0dbd882a2a99a955 -->
+<!-- data-fingerprint: 6b6ec77486bfe63cf2844095a77a14bf0a390d1a1163912aaca75af3103f5de8 -->
+<!-- generated-at: 2026-12-22T14:55:13.390Z -->
+<!-- source-main-commit: 7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9 -->
 
-- **Generated at:** 2026-12-22T14:54:27.945Z
-- **Source main commit:** [dd611647303e1c4cdd7102df0dbd882a2a99a955](https://github.com/Team-Smist/NUWERAA/commit/dd611647303e1c4cdd7102df0dbd882a2a99a955)
+- **Generated at:** 2026-12-22T14:55:13.390Z
+- **Source main commit:** [7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-22 14:53:48 UTC |
+| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | MERGED | feat/member-04-alert-api-foundation | 2026-12-22 14:54:58 UTC |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | MERGED | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:43:13 UTC |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | MERGED | feat/member-02-persistence-security | 2026-12-22 14:37:42 UTC |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | MERGED | feat/m03-issue-46-ownership-validators | 2026-12-22 14:37:16 UTC |

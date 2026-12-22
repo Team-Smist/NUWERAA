@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 5bee01c0957d7da97616f23fb3e9a0f0d950430db957725e993f2d33edc9b15c -->
-<!-- generated-at: 2026-12-22T14:54:27.945Z -->
-<!-- source-main-commit: dd611647303e1c4cdd7102df0dbd882a2a99a955 -->
+<!-- data-fingerprint: 6b6ec77486bfe63cf2844095a77a14bf0a390d1a1163912aaca75af3103f5de8 -->
+<!-- generated-at: 2026-12-22T14:55:13.390Z -->
+<!-- source-main-commit: 7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9 -->
 
-- **Generated at:** 2026-12-22T14:54:27.945Z
-- **Source main commit:** [dd611647303e1c4cdd7102df0dbd882a2a99a955](https://github.com/Team-Smist/NUWERAA/commit/dd611647303e1c4cdd7102df0dbd882a2a99a955)
-- **Source commit date:** 2026-12-22 14:43:06 UTC
+- **Generated at:** 2026-12-22T14:55:13.390Z
+- **Source main commit:** [7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9)
+- **Source commit date:** 2026-12-22 14:54:51 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 3 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#321 (51085712104)](https://github.com/Team-Smist/NUWERAA/actions/runs/51085712104)
-- **Commit:** [dd611647303e1c4cdd7102df0dbd882a2a99a955](https://github.com/Team-Smist/NUWERAA/commit/dd611647303e1c4cdd7102df0dbd882a2a99a955)
-- **Updated:** 2026-12-22 14:44:42 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#323 (51088344447)](https://github.com/Team-Smist/NUWERAA/actions/runs/51088344447)
+- **Commit:** [7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9)
+- **Updated:** 2026-12-22 14:55:03 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | No | 2026-12-22 14:53:48 UTC | [d97124f60eec](https://github.com/Team-Smist/NUWERAA/commit/d97124f60eec425cc471899417468fe2e84cef4f) |
+| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | CLOSED | Yes — 2026-12-22 14:54:52 UTC | 2026-12-22 14:54:58 UTC | [7a7823ca7490](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9) |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | CLOSED | Yes — 2026-12-22 14:43:07 UTC | 2026-12-22 14:43:13 UTC | [dd611647303e](https://github.com/Team-Smist/NUWERAA/commit/dd611647303e1c4cdd7102df0dbd882a2a99a955) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | CLOSED | Yes — 2026-12-22 14:37:18 UTC | 2026-12-22 14:37:42 UTC | [d4c6d5460a7c](https://github.com/Team-Smist/NUWERAA/commit/d4c6d5460a7c5338676ba51cb22904354bb6369e) |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | CLOSED | Yes — 2026-12-22 14:32:50 UTC | 2026-12-22 14:37:16 UTC | [a8292852322f](https://github.com/Team-Smist/NUWERAA/commit/a8292852322f9c1d71de4e13cec60a14d0413020) |
