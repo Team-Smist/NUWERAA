@@ -67,19 +67,30 @@ Current local `nuweraa-postgres-dev` runs `postgres:16.6` (`nuweraa_nuweraa_post
 ## 4. Windows `verify-migration-policy.mjs` Line-Ending Finding
 
 - `scripts/verify-migration-policy.mjs` hashes raw working-tree bytes against raw Git blob bytes (`git show origin/main:...`), assuming LF line endings (as on CI `ubuntu-latest`).
-- On Windows with `core.autocrlf=true`, `git` checks out `prisma/migrations/**/migration.sql` with CRLF, causing a local SHA-256 mismatch even with a clean working tree.
-- **Resolution:** Do not modify historical migrations or weaken `verify-migration-policy.mjs`. Enforce LF checkout for `*.sql` via `.gitattributes` in a reviewed PR or run `git config core.autocrlf input` locally.
+- On Windows with `core.autocrlf=true`, `* text=auto` in `.gitattributes` previously checked out `prisma/migrations/**/migration.sql` with CRLF, causing a local SHA-256 mismatch.
+- **Resolution:** Added `*.sql text eol=lf` to `.gitattributes` so all `.sql` files check out with LF across Windows and Linux without modifying historical migration files or weakening `verify-migration-policy.mjs`.
 
 ---
 
-## 5. Security, Lifecycle & Performance Findings
+## 5. Security, TLS, Role Separation & Lifecycle Decisions
 
-- **Database Security:**
-  - `nuweraa_app` in Docker dev currently has `SUPERUSER`, `CREATEROLE`, `CREATEDB`, `BYPASSRLS`, and `SSL=off` because Docker's `postgres` image creates `POSTGRES_USER` as bootstrap superuser.
-  - **Recommendation:** Before staging/production (`D-050`), separate a `nuweraa_migrator` schema owner from a least-privilege `nuweraa_runtime` role (`NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`, `SELECT/INSERT/UPDATE/DELETE` only—no `TRUNCATE`/`TRIGGER`), enable TLS (`ssl=on`), and keep `AuditEvent` append-only triggers (`SQLSTATE 55000`, verified in `tests/database/identity-security-and-isolation.test.mjs`).
-- **Data Lifecycle & Retention Gaps:**
+- **Role Separation (`nuweraa_migrator` vs `nuweraa_runtime`):**
+  - Docker dev `nuweraa_app` currently has `SUPERUSER`, `CREATEROLE`, `CREATEDB`, `BYPASSRLS`, and `SSL=off` (Docker bootstrap default).
+  - **Target Staging/Production Design (verified on disposable PG 18.7 in `tests/database/identity-security-and-isolation.test.mjs`):**
+    - `nuweraa_migrator`: `NOSUPERUSER NOCREATEDB NOCREATEROLE`, schema/migration owner used exclusively by `prisma migrate deploy`.
+    - `nuweraa_runtime`: `NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`, granted `USAGE` on `public` and `SELECT, INSERT, UPDATE` on tables (no `DELETE`, `TRUNCATE`, `TRIGGER`, or DDL). `PrismaClient` runtime operations succeed while `AuditEvent` append-only triggers (`SQLSTATE 55000`) and `DELETE` blocks remain enforced.
+- **TLS Requirements (Staging & Production — `D-050`):**
+  - Enforce `ssl=on` on PostgreSQL and `sslmode=verify-full` (or `ssl: { rejectUnauthorized: true }`) in `DATABASE_URL` / `@prisma/adapter-pg` for all non-local environments; `127.0.0.1` loopback is permitted without TLS only in local dev/CI.
+- **Backup & Restore Verification (`nuweraa_dev` → PG 18.7 `nuweraa_restore_test`):**
+  - `pg_dump` full backup (`237K`) restored cleanly via `psql -v ON_ERROR_STOP=1` into isolated PostgreSQL 18.7 (`nuweraa_restore_test`), matching `81` tables, `29` enums, `16` CHECKs, `181` FKs, `293` indexes, `13` triggers, `2` `_prisma_migrations`, all seeded row counts (`2` tenants, `5` customer users, `1` platform operator, `11` audit events), `AuditEvent` `55000` trigger enforcement, and `PrismaClient` queries.
+- **Data Lifecycle & `D-035` Retention Decisions Requiring Project Owner Approval:**
   - All 181 FKs use `onDelete: Restrict`; `DEACTIVATED` is terminal (`D-042`); permanent tenant deletion (`D-035`) remains disabled.
-  - **Pending Business Rules:** Automated expiry/cleanup policies for expired `CustomerAuthSession`/`PlatformAuthSession`, expired `CustomerInvitation`/`PlatformInvitation`, `RecoveryCase`/`RecoveryAction`, `ExportJob` downloads, `OperationalIncident` retention, and `AuditEvent` archival windows require explicit Product Owner / `D-035` approval.
+  - **Decisions Needed (do not implement cleanup jobs until approved):**
+    1. `CustomerAuthSession` / `PlatformAuthSession` expired-row retention window.
+    2. `CustomerInvitation` / `PlatformInvitation` expired/consumed retention window.
+    3. `RecoveryCase` / `RecoveryAction` retention after closure.
+    4. `ExportJob` artifact & metadata TTL (`expiresAt`).
+    5. `OperationalIncident` & `AuditEvent` archival/retention period aligned with `D-035`.
 - **Performance & Index Coverage:**
   - `EXPLAIN` on disposable PostgreSQL 18 confirms index usage for `User(organizationId, email)`, `CustomerAuthSession(sessionTokenHash)`, and `AuditEvent(tenantId, occurredAt)`.
   - High-growth tables (`AuditEvent`, `KPIObservation`, `Notification`, `IngestionRun`) should be monitored with `log_min_duration_statement` in staging and evaluated for composite `(tenantId, occurredAt DESC)` / `(assignmentId, periodStart DESC)` indexes via reviewed M01 migrations if query volume warrants.
