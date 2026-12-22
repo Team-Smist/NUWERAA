@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 27f7e8fe87e76cf24b09d7b3fd64d424fc0ce704e2f1c274b89d858466afb12e -->
-<!-- generated-at: 2026-12-22T14:18:08.322Z -->
+<!-- data-fingerprint: e50694e16f9b04569e27fb4477d9c99673c434e1dd815055ff079083222c01d8 -->
+<!-- generated-at: 2026-12-22T14:20:16.127Z -->
 <!-- source-main-commit: 3f0cfb0ebdc6b6aa757d03742134a26be8be286b -->
 
-- **Generated at:** 2026-12-22T14:18:08.322Z
+- **Generated at:** 2026-12-22T14:20:16.127Z
 - **Source main commit:** [3f0cfb0ebdc6b6aa757d03742134a26be8be286b](https://github.com/Team-Smist/NUWERAA/commit/3f0cfb0ebdc6b6aa757d03742134a26be8be286b)
 - **Source commit date:** 2026-12-22 14:16:16 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | OPEN | No | 2026-12-22 14:19:45 UTC | [1ef863bad430](https://github.com/Team-Smist/NUWERAA/commit/1ef863bad4300af428c196d49b845cc6a5d2efbe) |
 | [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | CLOSED | Yes — 2026-12-22 14:16:17 UTC | 2026-12-22 14:16:24 UTC | [3f0cfb0ebdc6](https://github.com/Team-Smist/NUWERAA/commit/3f0cfb0ebdc6b6aa757d03742134a26be8be286b) |
 | [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | CLOSED | Yes — 2026-12-22 14:12:57 UTC | 2026-12-22 14:13:02 UTC | [04a940caa899](https://github.com/Team-Smist/NUWERAA/commit/04a940caa8995093b8fb413d01879a4699e01177) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | CLOSED | Yes — 2026-12-22 14:04:13 UTC | 2026-12-22 14:04:19 UTC | [691b1643ff4d](https://github.com/Team-Smist/NUWERAA/commit/691b1643ff4d24f6980c06e53f0b891556c472cb) |
@@ -56,7 +57,6 @@
 | [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | CLOSED | Yes — 2026-12-22 11:51:21 UTC | 2026-12-22 11:51:26 UTC | [9ede8c43e3ad](https://github.com/Team-Smist/NUWERAA/commit/9ede8c43e3ada6d5c95b1ad209685cf2ca7bfbb1) |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | No | 2026-12-22 10:16:35 UTC | — |
 | [#96 feat(billing): add Demo 04 plans and subscription eligibility API (D-10, D-040, D-057)](https://github.com/Team-Smist/NUWERAA/pull/96) | CLOSED | Yes — 2026-12-22 06:31:13 UTC | 2026-12-22 06:31:13 UTC | [19f29d76cfb2](https://github.com/Team-Smist/NUWERAA/commit/19f29d76cfb2004900f7a984093902fd76ed1f4c) |
-| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-21 16:55:25 UTC | — |
 
 ## Interpretation rules
 
