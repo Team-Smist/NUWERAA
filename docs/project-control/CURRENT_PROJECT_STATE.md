@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: e602b43d9829887833cef1ba4c9b2d1b0f2fdbc8b50e43eed73e9388b75c2ea0 -->
-<!-- generated-at: 2026-12-22T17:37:50.996Z -->
+<!-- data-fingerprint: 0b4d2264a5a66eff8fa83910a0cf1d9cfc8399ca7147be4c6eb965122fa22fb4 -->
+<!-- generated-at: 2026-12-22T17:40:17.375Z -->
 <!-- source-main-commit: 3d8b69794e646d85906e96ca36d4561136d8af9c -->
 
-- **Generated at:** 2026-12-22T17:37:50.996Z
+- **Generated at:** 2026-12-22T17:40:17.375Z
 - **Source main commit:** [3d8b69794e646d85906e96ca36d4561136d8af9c](https://github.com/Team-Smist/NUWERAA/commit/3d8b69794e646d85906e96ca36d4561136d8af9c)
 - **Source commit date:** 2026-12-22 17:35:49 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,8 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | CLOSED | Yes — 2026-12-22 17:35:50 UTC | 2026-12-22 17:39:56 UTC | [3d8b69794e64](https://github.com/Team-Smist/NUWERAA/commit/3d8b69794e646d85906e96ca36d4561136d8af9c) |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | CLOSED | Yes — 2026-12-22 16:32:54 UTC | 2026-12-22 17:37:27 UTC | [8df65112fda4](https://github.com/Team-Smist/NUWERAA/commit/8df65112fda43b644b85055699644e4f708edd74) |
-| [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | CLOSED | Yes — 2026-12-22 17:35:50 UTC | 2026-12-22 17:35:56 UTC | [3d8b69794e64](https://github.com/Team-Smist/NUWERAA/commit/3d8b69794e646d85906e96ca36d4561136d8af9c) |
 | [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | No | 2026-12-22 16:22:39 UTC | [1696a1b9a792](https://github.com/Team-Smist/NUWERAA/commit/1696a1b9a7922b55019647eadd46528834899db5) |
 | [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | OPEN | No | 2026-12-22 16:21:04 UTC | [c542d364493b](https://github.com/Team-Smist/NUWERAA/commit/c542d364493bb1b59572a579559a62fa3894e91b) |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | CLOSED | Yes — 2026-12-22 15:43:39 UTC | 2026-12-22 15:43:48 UTC | [2a2f576b79dc](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575) |
