@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 1ffd37bebeb086e18d17acc9c17aeaae30e4338ad2e3f208314b3506412e027e -->
-<!-- generated-at: 2026-12-22T12:03:45.385Z -->
-<!-- source-main-commit: 9ede8c43e3ada6d5c95b1ad209685cf2ca7bfbb1 -->
+<!-- data-fingerprint: 7c978ac41f64ecb94ad489d681ad11d3786ea8c486dd3ac4b5e10884c7d0532a -->
+<!-- generated-at: 2026-12-22T12:10:51.717Z -->
+<!-- source-main-commit: ee3aa55d5e9573962a13e3b87a28c8697710facd -->
 
-- **Generated at:** 2026-12-22T12:03:45.385Z
-- **Source main commit:** [9ede8c43e3ada6d5c95b1ad209685cf2ca7bfbb1](https://github.com/Team-Smist/NUWERAA/commit/9ede8c43e3ada6d5c95b1ad209685cf2ca7bfbb1)
+- **Generated at:** 2026-12-22T12:10:51.717Z
+- **Source main commit:** [ee3aa55d5e9573962a13e3b87a28c8697710facd](https://github.com/Team-Smist/NUWERAA/commit/ee3aa55d5e9573962a13e3b87a28c8697710facd)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#99 chore(release-gate): promote database-foundation to VERIFIED (PR #98)](https://github.com/Team-Smist/NUWERAA/pull/99) | OPEN | chore/m01-promote-database-foundation-gate | 2026-12-22 12:03:27 UTC |
+| [#99 chore(release-gate): promote database-foundation to VERIFIED (PR #98)](https://github.com/Team-Smist/NUWERAA/pull/99) | MERGED | chore/m01-promote-database-foundation-gate | 2026-12-22 12:10:39 UTC |
 | [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | MERGED | feat/m01-dev-seed-nuweraa-dev | 2026-12-22 11:51:26 UTC |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | feat/member-05-incident-operations | 2026-12-22 11:48:37 UTC |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | feat/m01-customer-invitations-ui | 2026-12-22 11:17:55 UTC |
