@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 89df195477e8c23872a80563a1ba21309748a3c8444dfe4dfaff3223cb43a657 -->
-<!-- generated-at: 2026-12-22T14:07:04.167Z -->
+<!-- data-fingerprint: 8496045d21b8df4992d324c9bb54e99261542ca7baaeb8ed038ff3a4c1591192 -->
+<!-- generated-at: 2026-12-22T14:09:27.497Z -->
 <!-- source-main-commit: 691b1643ff4d24f6980c06e53f0b891556c472cb -->
 
-- **Generated at:** 2026-12-22T14:07:04.167Z
+- **Generated at:** 2026-12-22T14:09:27.497Z
 - **Source main commit:** [691b1643ff4d24f6980c06e53f0b891556c472cb](https://github.com/Team-Smist/NUWERAA/commit/691b1643ff4d24f6980c06e53f0b891556c472cb)
 - **Source commit date:** 2026-12-22 14:04:12 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | OPEN | No | 2026-12-22 14:06:34 UTC | [be55d9004942](https://github.com/Team-Smist/NUWERAA/commit/be55d90049422d416368ca56c9ec32c4fac27438) |
+| [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | OPEN | No | 2026-12-22 14:09:08 UTC | [0f60322919f2](https://github.com/Team-Smist/NUWERAA/commit/0f60322919f29dfd4f27a6e9bc7024903b8e727f) |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | CLOSED | Yes — 2026-12-22 14:04:13 UTC | 2026-12-22 14:04:19 UTC | [691b1643ff4d](https://github.com/Team-Smist/NUWERAA/commit/691b1643ff4d24f6980c06e53f0b891556c472cb) |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | CLOSED | Yes — 2026-12-22 13:58:53 UTC | 2026-12-22 13:58:59 UTC | [45a530d1630f](https://github.com/Team-Smist/NUWERAA/commit/45a530d1630f7697aa6059d41154569eb485d195) |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED (draft) | No | 2026-12-22 13:52:37 UTC | — |
