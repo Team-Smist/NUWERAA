@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 7c12f813a6d3500a4571861b84fcd0c37665db9fa5ec6bfc0cd1f610c42c4361 -->
-<!-- generated-at: 2026-12-11T17:13:16.364Z -->
-<!-- source-main-commit: 851c6235df10b536eb1af4b8c56192c441ecc6bd -->
+<!-- data-fingerprint: 20d0511bb12bf7ac079505b2856e144d5bb9f85c187eef5f6c3432c7bfbe318c -->
+<!-- generated-at: 2026-12-22T11:41:02.832Z -->
+<!-- source-main-commit: accf3b1f10265c8305681156d2f68da158c656c5 -->
 
-- **Generated at:** 2026-12-11T17:13:16.364Z
-- **Source main commit:** [851c6235df10b536eb1af4b8c56192c441ecc6bd](https://github.com/Team-Smist/NUWERAA/commit/851c6235df10b536eb1af4b8c56192c441ecc6bd)
-- **Source commit date:** 2026-12-11 17:11:57 UTC
+- **Generated at:** 2026-12-22T11:41:02.832Z
+- **Source main commit:** [accf3b1f10265c8305681156d2f68da158c656c5](https://github.com/Team-Smist/NUWERAA/commit/accf3b1f10265c8305681156d2f68da158c656c5)
+- **Source commit date:** 2026-12-22 11:31:15 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 1 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / failure
-- **Run:** [#180 (48833554319)](https://github.com/Team-Smist/NUWERAA/actions/runs/48833554319)
-- **Commit:** [851c6235df10b536eb1af4b8c56192c441ecc6bd](https://github.com/Team-Smist/NUWERAA/commit/851c6235df10b536eb1af4b8c56192c441ecc6bd)
-- **Updated:** 2026-12-11 17:13:03 UTC
+- **Workflow:** CI — completed / success
+- **Run:** [#291 (51046479704)](https://github.com/Team-Smist/NUWERAA/actions/runs/51046479704)
+- **Commit:** [accf3b1f10265c8305681156d2f68da158c656c5](https://github.com/Team-Smist/NUWERAA/commit/accf3b1f10265c8305681156d2f68da158c656c5)
+- **Updated:** 2026-12-22 11:32:50 UTC
 
 ## Release gates
 
@@ -34,7 +34,7 @@
 
 | Owner | Issue | GitHub state | Assignees | Labels | Last updated | Latest progress note |
 |---|---:|---|---|---|---|---|
-| Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | Ishara2004 | — | 2026-11-20 15:58:52 UTC | [comment 2026-11-19 15:53:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/25#issuecomment-7014294487) |
+| Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | Ishara2004 | — | 2026-12-17 05:20:38 UTC | [comment 2026-11-19 15:53:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/25#issuecomment-7014294487) |
 | Member 02 | [#26](https://github.com/Team-Smist/NUWERAA/issues/26) | OPEN | sithiraRandula | — | 2026-11-19 15:20:04 UTC | No progress comment recorded |
 | Member 03 | [#27](https://github.com/Team-Smist/NUWERAA/issues/27) | CLOSED | Madhuravishan | — | 2026-11-29 19:19:33 UTC | [comment 2026-11-20 06:32:59 UTC](https://github.com/Team-Smist/NUWERAA/issues/27#issuecomment-7032360727) |
 | Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | Thiseni-Nuda | — | 2026-11-30 16:11:39 UTC | [comment 2026-11-20 10:08:12 UTC](https://github.com/Team-Smist/NUWERAA/issues/28#issuecomment-7036807014) |
@@ -45,18 +45,18 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-09 09:15:48 UTC | — |
-| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | CLOSED | Yes — 2026-12-08 15:59:05 UTC | 2026-12-08 15:59:52 UTC | [f159e623815f](https://github.com/Team-Smist/NUWERAA/commit/f159e623815fefabf437074e1e6ba7595310980d) |
-| [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | No | 2026-12-06 11:48:20 UTC | — |
-| [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | No | 2026-12-03 13:39:39 UTC | — |
-| [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | CLOSED (draft) | No | 2026-12-03 13:25:30 UTC | [ea352492c71e](https://github.com/Team-Smist/NUWERAA/commit/ea352492c71e689551b5504d4678115e98183506) |
-| [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | CLOSED | No | 2026-12-03 11:47:13 UTC | [e10e11e065da](https://github.com/Team-Smist/NUWERAA/commit/e10e11e065da9445f5887e1981d0c3bb998e445e) |
-| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN (draft) | No | 2026-12-03 11:43:56 UTC | — |
-| [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | No | 2026-12-03 11:07:31 UTC | — |
-| [#70 fix(member-02): harden shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/70) | CLOSED (draft) | No | 2026-12-03 11:06:32 UTC | [907ec34cc77f](https://github.com/Team-Smist/NUWERAA/commit/907ec34cc77f9b9dca8869446116629124c86366) |
-| [#55 docs(member-02): add data-source ownership approval specification](https://github.com/Team-Smist/NUWERAA/pull/55) | CLOSED | Yes — 2026-12-02 16:57:51 UTC | 2026-12-03 05:51:20 UTC | [44809ccdd79c](https://github.com/Team-Smist/NUWERAA/commit/44809ccdd79c51e633cd641c4e1b69bb134a0a7a) |
-| [#68 docs(database): record AuditEvent PostgreSQL verification and fix disposable DB guard](https://github.com/Team-Smist/NUWERAA/pull/68) | CLOSED | Yes — 2026-12-02 21:12:51 UTC | 2026-12-02 21:20:41 UTC | [128e764b44e3](https://github.com/Team-Smist/NUWERAA/commit/128e764b44e3ccfa142475949cddd285bafd8fd8) |
-| [#67 feat(database): add AuditEvent scope and append-only enforcement](https://github.com/Team-Smist/NUWERAA/pull/67) | CLOSED | Yes — 2026-12-02 20:34:55 UTC | 2026-12-02 20:34:55 UTC | [98fb6ccf5c52](https://github.com/Team-Smist/NUWERAA/commit/98fb6ccf5c52b93706bbb314a6144db46a871c24) |
+| [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | OPEN | No | 2026-12-22 11:40:45 UTC | [a94748fa8177](https://github.com/Team-Smist/NUWERAA/commit/a94748fa817709a71353a1fa83c9a5da824f0ba5) |
+| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-22 11:28:13 UTC | [56589301bde1](https://github.com/Team-Smist/NUWERAA/commit/56589301bde1a05564aae00fd68d873b4db5bedd) |
+| [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-22 11:17:55 UTC | [d0f82dd03df3](https://github.com/Team-Smist/NUWERAA/commit/d0f82dd03df33e1e7b3fea2d724d1cb977e3e0b9) |
+| [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | No | 2026-12-22 10:16:35 UTC | — |
+| [#96 feat(billing): add Demo 04 plans and subscription eligibility API (D-10, D-040, D-057)](https://github.com/Team-Smist/NUWERAA/pull/96) | CLOSED | Yes — 2026-12-22 06:31:13 UTC | 2026-12-22 06:31:13 UTC | [19f29d76cfb2](https://github.com/Team-Smist/NUWERAA/commit/19f29d76cfb2004900f7a984093902fd76ed1f4c) |
+| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | No | 2026-12-21 16:55:25 UTC | [857afca9f143](https://github.com/Team-Smist/NUWERAA/commit/857afca9f1434a42724000d0b6dd9ed585c4885d) |
+| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-21 16:54:13 UTC | [7500dcb1906d](https://github.com/Team-Smist/NUWERAA/commit/7500dcb1906d1596ba4fef33fb789b78163ebcf8) |
+| [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | No | 2026-12-21 06:58:19 UTC | [ac8aa89fcf1e](https://github.com/Team-Smist/NUWERAA/commit/ac8aa89fcf1eef56ece0497c2fa2d4ec634429e4) |
+| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN (draft) | No | 2026-12-19 04:25:12 UTC | [afcc0fc5e5d0](https://github.com/Team-Smist/NUWERAA/commit/afcc0fc5e5d04d1109fb020f886109b34310a729) |
+| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-17 05:34:22 UTC | [a2caa7d602dc](https://github.com/Team-Smist/NUWERAA/commit/a2caa7d602dc29f195a8795d6fb98123b5fa5581) |
+| [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | CLOSED | Yes — 2026-12-16 20:54:20 UTC | 2026-12-16 20:54:23 UTC | [efcd94cc0ecb](https://github.com/Team-Smist/NUWERAA/commit/efcd94cc0ecb3a27420f011a5f814fd6874c40d6) |
+| [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | CLOSED | Yes — 2026-12-16 20:08:58 UTC | 2026-12-16 20:09:03 UTC | [aa79b7684641](https://github.com/Team-Smist/NUWERAA/commit/aa79b7684641ac2a00c9cd19c93ddb94c089089e) |
 
 ## Interpretation rules
 
