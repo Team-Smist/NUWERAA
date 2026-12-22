@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 0b4d2264a5a66eff8fa83910a0cf1d9cfc8399ca7147be4c6eb965122fa22fb4 -->
-<!-- generated-at: 2026-12-22T17:40:17.375Z -->
-<!-- source-main-commit: 3d8b69794e646d85906e96ca36d4561136d8af9c -->
+<!-- data-fingerprint: 92a0fc55fa6bccbda677930f62200a435906d9ae009f2afbe5a358e87f3ba37b -->
+<!-- generated-at: 2026-12-22T18:12:25.746Z -->
+<!-- source-main-commit: cb7fe9b82d2110e672374c5364a054588af0c654 -->
 
-- **Generated at:** 2026-12-22T17:40:17.375Z
-- **Source main commit:** [3d8b69794e646d85906e96ca36d4561136d8af9c](https://github.com/Team-Smist/NUWERAA/commit/3d8b69794e646d85906e96ca36d4561136d8af9c)
-- **Source commit date:** 2026-12-22 17:35:49 UTC
+- **Generated at:** 2026-12-22T18:12:25.746Z
+- **Source main commit:** [cb7fe9b82d2110e672374c5364a054588af0c654](https://github.com/Team-Smist/NUWERAA/commit/cb7fe9b82d2110e672374c5364a054588af0c654)
+- **Source commit date:** 2026-12-22 18:12:12 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 3 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#337 (51124866055)](https://github.com/Team-Smist/NUWERAA/actions/runs/51124866055)
-- **Commit:** [3d8b69794e646d85906e96ca36d4561136d8af9c](https://github.com/Team-Smist/NUWERAA/commit/3d8b69794e646d85906e96ca36d4561136d8af9c)
-- **Updated:** 2026-12-22 17:37:30 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#338 (51132758982)](https://github.com/Team-Smist/NUWERAA/actions/runs/51132758982)
+- **Commit:** [2974edcb12487728d032558cd0311c6b794d7e5c](https://github.com/Team-Smist/NUWERAA/commit/2974edcb12487728d032558cd0311c6b794d7e5c)
+- **Updated:** 2026-12-22 18:12:18 UTC
 
 ## Release gates
 
@@ -45,18 +45,18 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | CLOSED | Yes — 2026-12-22 18:12:12 UTC | 2026-12-22 18:12:19 UTC | [cb7fe9b82d21](https://github.com/Team-Smist/NUWERAA/commit/cb7fe9b82d2110e672374c5364a054588af0c654) |
+| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | CLOSED | Yes — 2026-12-22 18:12:06 UTC | 2026-12-22 18:12:13 UTC | [2974edcb1248](https://github.com/Team-Smist/NUWERAA/commit/2974edcb12487728d032558cd0311c6b794d7e5c) |
+| [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | CLOSED | No | 2026-12-22 18:12:11 UTC | — |
+| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | CLOSED | No | 2026-12-22 18:12:07 UTC | — |
 | [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | CLOSED | Yes — 2026-12-22 17:35:50 UTC | 2026-12-22 17:39:56 UTC | [3d8b69794e64](https://github.com/Team-Smist/NUWERAA/commit/3d8b69794e646d85906e96ca36d4561136d8af9c) |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | CLOSED | Yes — 2026-12-22 16:32:54 UTC | 2026-12-22 17:37:27 UTC | [8df65112fda4](https://github.com/Team-Smist/NUWERAA/commit/8df65112fda43b644b85055699644e4f708edd74) |
-| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | No | 2026-12-22 16:22:39 UTC | [1696a1b9a792](https://github.com/Team-Smist/NUWERAA/commit/1696a1b9a7922b55019647eadd46528834899db5) |
-| [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | OPEN | No | 2026-12-22 16:21:04 UTC | [c542d364493b](https://github.com/Team-Smist/NUWERAA/commit/c542d364493bb1b59572a579559a62fa3894e91b) |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | CLOSED | Yes — 2026-12-22 15:43:39 UTC | 2026-12-22 15:43:48 UTC | [2a2f576b79dc](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575) |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | CLOSED | Yes — 2026-12-22 14:54:52 UTC | 2026-12-22 14:54:58 UTC | [7a7823ca7490](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9) |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | CLOSED | Yes — 2026-12-22 14:43:07 UTC | 2026-12-22 14:43:13 UTC | [dd611647303e](https://github.com/Team-Smist/NUWERAA/commit/dd611647303e1c4cdd7102df0dbd882a2a99a955) |
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | CLOSED | Yes — 2026-12-22 14:37:18 UTC | 2026-12-22 14:37:42 UTC | [d4c6d5460a7c](https://github.com/Team-Smist/NUWERAA/commit/d4c6d5460a7c5338676ba51cb22904354bb6369e) |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | CLOSED | Yes — 2026-12-22 14:32:50 UTC | 2026-12-22 14:37:16 UTC | [a8292852322f](https://github.com/Team-Smist/NUWERAA/commit/a8292852322f9c1d71de4e13cec60a14d0413020) |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | CLOSED | Yes — 2026-12-22 14:28:19 UTC | 2026-12-22 14:36:04 UTC | [4f457bac5414](https://github.com/Team-Smist/NUWERAA/commit/4f457bac54148418283db1421564eec951d1fbff) |
-| [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | CLOSED | Yes — 2026-12-22 14:24:13 UTC | 2026-12-22 14:24:20 UTC | [795e9cce1f78](https://github.com/Team-Smist/NUWERAA/commit/795e9cce1f782978e574aa8b897686353e2ca536) |
-| [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | CLOSED | Yes — 2026-12-22 14:16:17 UTC | 2026-12-22 14:16:24 UTC | [3f0cfb0ebdc6](https://github.com/Team-Smist/NUWERAA/commit/3f0cfb0ebdc6b6aa757d03742134a26be8be286b) |
 
 ## Interpretation rules
 
