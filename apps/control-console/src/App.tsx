@@ -13,6 +13,7 @@ import {
 import { BillingEligibilityPanel } from "./components/BillingEligibilityPanel";
 import { Icon } from "./components/Icons";
 import { PlatformAuthPanel } from "./components/PlatformAuthPanel";
+import { PlatformIncidentsPanel } from "./components/PlatformIncidentsPanel";
 import { PlatformOperationsPanel } from "./components/PlatformOperationsPanel";
 import { PlatformOperatorsPanel } from "./components/PlatformOperatorsPanel";
 import { TenantManagementPanel } from "./components/TenantManagementPanel";
@@ -418,29 +419,12 @@ export function App(): JSX.Element {
                   onAfterAction={refreshHealth}
                 />
               )}
-              <section className="surface incident-queue-surface">
-                <div className="surface-toolbar">
-                  <div>
-                    <h2>Operational incident queue</h2>
-                    <p>
-                      Allowlisted incident actions require PlatformOperator role
-                      and Phase B Demo 14 operational endpoints
-                    </p>
-                  </div>
-                  <span className="count-label">DEMO 14 · PHASE B</span>
-                </div>
-                <div className="empty-state compact-empty">
-                  <div className="empty-icon">
-                    <Icon name="shield" />
-                  </div>
-                  <h3>Incident endpoints awaiting Phase B gate</h3>
-                  <p>
-                    Runtime liveness and dependency readiness above are live from
-                    the NestJS API. Persisted incident triage and allowlisted
-                    worker/scheduler recovery actions will connect in Demo 14.
-                  </p>
-                </div>
-              </section>
+              {actor && (
+                <PlatformIncidentsPanel
+                  actor={actor}
+                  onSessionInvalidated={handleSessionInvalidated}
+                />
+              )}
             </div>
           )}
 
