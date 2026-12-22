@@ -1,8 +1,8 @@
 # DEMO_03 — Platform Operator Identity & MFA Verification Evidence
 
-**Date:** 22 December 2026  
-**Owner:** Member 02  
-**Branch:** `feat/member-02-demo-03-platform-identity`  
+**Date:** 22 December 2026
+**Owner:** Member 02
+**Branch:** `feat/member-02-demo-03-platform-identity`
 **Scope:** DEMO_03 Control Console auth/navigation coverage, disposable PostgreSQL regression coverage for platform MFA/recovery/audit, and live Chromium verification against the Control Console + API.
 
 No Ring-0 files (`prisma/**`, `tests/database/**`, `.github/workflows/**`, `docs/source-of-truth/**`, `docs/handovers/**`, `scripts/verify-*.mjs`, root scripts) were modified.
@@ -43,8 +43,8 @@ Verified flow:
 
 1. Platform bootstrap accepted with one-time secret (`HTTP 201`) and returned MFA enrollment challenge.
 2. Root Platform Super Admin signed in through the Control Console UI, extracted the manual TOTP key, completed TOTP enrollment/verification, received 8 recovery codes, continued to the console, and saw `PLATFORM_SUPER_ADMIN`.
-3. Root issued a platform invitation for a `SUPPORT_AGENT` via the Operations panel. The raw `pinv_...` token was found only in the file outbox (`PLATFORM_INVITATION-*.json`), not in the HTTP response.
-4. A fresh browser context redeemed the invitation through the activation UI, enrolled TOTP MFA (8 recovery codes), reached the console as `SUPPORT_AGENT`, saw the tenants navigation item, and did not see operators or subscriptions navigation.
+3. Root issued a platform invitation for a `SUPPORT_AGENT` via the Platform operators panel. The raw `pinv_...` token was found only in the file outbox (`PLATFORM_INVITATION-*.json`), not in the HTTP response.
+4. A fresh browser context redeemed the invitation through the activation UI, enrolled TOTP MFA (8 recovery codes), reached the console as `SUPPORT_AGENT`, saw the Tenant operations navigation item, and did not see operators or subscriptions navigation.
 5. Root signed out via the UI and returned to the Platform Operator sign-in screen.
 
 Screenshots:
