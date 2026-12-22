@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 7c67006a03fda5f7f9e0e84d01b191ac007e6ddf7c2f919010528b79b73fc770 -->
-<!-- generated-at: 2026-12-22T16:34:38.838Z -->
+<!-- data-fingerprint: d59baa081d3c1cc874cd569173e8e64eda45205cd3f68d9caf7ea5256243b188 -->
+<!-- generated-at: 2026-12-22T17:08:42.968Z -->
 <!-- source-main-commit: 8df65112fda43b644b85055699644e4f708edd74 -->
 
-- **Generated at:** 2026-12-22T16:34:38.838Z
+- **Generated at:** 2026-12-22T17:08:42.968Z
 - **Source main commit:** [8df65112fda43b644b85055699644e4f708edd74](https://github.com/Team-Smist/NUWERAA/commit/8df65112fda43b644b85055699644e4f708edd74)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | OPEN | feat/member-02-demo-03-platform-identity | 2026-12-22 17:08:21 UTC |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | MERGED | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 16:33:01 UTC |
 | [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | feat/m03-control-console-billing-ui | 2026-12-22 16:22:39 UTC |
 | [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | OPEN | feat/member-04-remaining-slices | 2026-12-22 16:21:04 UTC |
@@ -41,7 +42,6 @@
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | feat/member-05-incident-operations | 2026-12-22 12:14:37 UTC |
 | [#99 chore(release-gate): promote database-foundation to VERIFIED (PR #98)](https://github.com/Team-Smist/NUWERAA/pull/99) | MERGED | chore/m01-promote-database-foundation-gate | 2026-12-22 12:10:39 UTC |
 | [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | MERGED | feat/m01-dev-seed-nuweraa-dev | 2026-12-22 11:51:26 UTC |
-| [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 10:16:35 UTC |
 
 ## Owner update protocol
 
