@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
 import test from "node:test";
 import pg from "pg";
+
+const require = createRequire(import.meta.url);
+const { PrismaPg } = require("@prisma/adapter-pg");
+const { PrismaClient } = require("../../generated/prisma");
 
 const connectionString = process.env.NUWERAA_TEST_DATABASE_URL;
 
@@ -217,6 +222,84 @@ test(
       assert.ok(JSON.stringify(sessPlan.rows[0]).includes("Index"));
       assert.ok(JSON.stringify(auditPlan.rows[0]).includes("Index"));
     } finally {
+      await pool.end();
+    }
+  },
+);
+
+test(
+  "PrismaClient runtime operations succeed under least-privilege nuweraa_runtime role without DELETE/DDL",
+  { skip: !connectionString },
+  async () => {
+    const pool = new pg.Pool({ connectionString });
+    const now = new Date("2026-12-08T00:00:00.000Z");
+    const runtimeRole = `nuweraa_runtime_${randomUUID().slice(0, 8).replace(/-/g, "")}`;
+    const tId = randomUUID();
+    const oId = randomUUID();
+
+    try {
+      await pool.query(
+        `CREATE ROLE "${runtimeRole}" LOGIN PASSWORD 'RuntimeRole!2026' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS`,
+      );
+      await pool.query(`GRANT USAGE ON SCHEMA public TO "${runtimeRole}"`);
+      await pool.query(`GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA public TO "${runtimeRole}"`);
+
+      const parsed = new URL(connectionString);
+      parsed.username = runtimeRole;
+      parsed.password = "RuntimeRole!2026";
+      const adapter = new PrismaPg({ connectionString: parsed.toString() });
+      const prisma = new PrismaClient({ adapter });
+
+      try {
+        await prisma.tenant.create({
+          data: {
+            id: tId,
+            tenantCode: `RT_${tId.slice(0, 8)}`,
+            contactEmail: "rt@test.local",
+            lifecycleState: "ACTIVE",
+            createdAt: now,
+            activatedAt: now,
+          },
+        });
+        await prisma.organization.create({
+          data: {
+            id: oId,
+            tenantId: tId,
+            name: "Runtime Role Org",
+            industry: "Retail",
+            timezone: "Asia/Colombo",
+            status: "ACTIVE",
+            createdAt: now,
+          },
+        });
+        await prisma.auditEvent.create({
+          data: {
+            id: randomUUID(),
+            actorDomain: "SYSTEM",
+            systemActorKey: "runtime-role-test",
+            tenantId: tId,
+            organizationId: oId,
+            action: "RUNTIME_ROLE_VERIFIED",
+            resourceType: "Tenant",
+            resourceId: tId,
+            outcome: "SUCCESS",
+            correlationId: randomUUID(),
+            metadata: {},
+            occurredAt: now,
+          },
+        });
+
+        const found = await prisma.tenant.findUnique({ where: { id: tId } });
+        assert.equal(found?.id, tId);
+
+        await assert.rejects(() => prisma.tenant.delete({ where: { id: tId } }));
+      } finally {
+        await prisma.$disconnect();
+      }
+    } finally {
+      await pool.query(`REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA public FROM "${runtimeRole}"`).catch(() => {});
+      await pool.query(`REVOKE USAGE ON SCHEMA public FROM "${runtimeRole}"`).catch(() => {});
+      await pool.query(`DROP ROLE IF EXISTS "${runtimeRole}"`).catch(() => {});
       await pool.end();
     }
   },
