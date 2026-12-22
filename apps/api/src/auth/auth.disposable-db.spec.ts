@@ -1059,6 +1059,47 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(platSession.body.actor.role).toBe("PLATFORM_SUPER_ADMIN");
     expect(platSession.body.actor.scopeType).toBe("PLATFORM");
 
+    // 1b. Active PlatformOperator password login requires TOTP challenge before session access (MFA-T-04)
+    const platLogin = await apiCall("POST", "/auth/platform/login", {
+      body: { email: "root.ops@nuweraa.platform", password: STRONG_PW_3 },
+    });
+    expect(platLogin.status).toBe(200);
+    expect(platLogin.body.nextStep).toBe("MFA_CHALLENGE");
+    expect(platLogin.setCookie).toBeNull();
+
+    const preMfaPlatSession = await apiCall("GET", "/auth/platform/session", {
+      bearer: platLogin.body.challengeToken,
+    });
+    expect(preMfaPlatSession.status).toBe(403);
+    expect(preMfaPlatSession.body.error.code).toBe("MFA_CHALLENGE_REQUIRED");
+
+    const platChallenge = await apiCall(
+      "POST",
+      "/auth/platform/mfa/challenge",
+      {
+        body: {
+          challengeToken: platLogin.body.challengeToken,
+          totpCode: generateTotpCode(
+            platEnroll.body.manualEntryKey,
+            Date.now() + 30_000,
+          ),
+        },
+      },
+    );
+    expect(platChallenge.status).toBe(200);
+    expect(platChallenge.body.usedRecoveryCode).toBe(false);
+    const platChallengedCookie = extractCookiePair(
+      platChallenge.setCookie,
+      "nwr_plat_sid",
+    );
+    const platChallengedSession = await apiCall(
+      "GET",
+      "/auth/platform/session",
+      { cookie: platChallengedCookie },
+    );
+    expect(platChallengedSession.status).toBe(200);
+    expect(platChallengedSession.body.actor.role).toBe("PLATFORM_SUPER_ADMIN");
+
     // 2. Cross-Domain Credential & Session Confusion Rejection (DEMO_02 §9, DEMO_03 §9)
     const custCredsOnPlatLogin = await apiCall("POST", "/auth/platform/login", {
       body: { email: "superadmin@retail-lk.test", password: STRONG_PW_1 },
@@ -1406,6 +1447,53 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(afterPlatLogout.status).toBe(401);
     expect(afterPlatLogout.body.error.code).toBe("SESSION_REVOKED");
 
+    // Platform recovery-code challenge is single-use and issues an active session (MFA-T-06)
+    const postLogoutLogin = await apiCall("POST", "/auth/platform/login", {
+      body: { email: "root.ops@nuweraa.platform", password: STRONG_PW_3 },
+    });
+    expect(postLogoutLogin.status).toBe(200);
+    expect(postLogoutLogin.body.nextStep).toBe("MFA_CHALLENGE");
+
+    const recoveryCodeChallenge = await apiCall(
+      "POST",
+      "/auth/platform/mfa/challenge",
+      {
+        body: {
+          challengeToken: postLogoutLogin.body.challengeToken,
+          recoveryCode: platVerify.body.recoveryCodes[0],
+        },
+      },
+    );
+    expect(recoveryCodeChallenge.status).toBe(200);
+    expect(recoveryCodeChallenge.body.usedRecoveryCode).toBe(true);
+    const recoveryChallengedCookie = extractCookiePair(
+      recoveryCodeChallenge.setCookie,
+      "nwr_plat_sid",
+    );
+    const sessionAfterRecoveryCode = await apiCall(
+      "GET",
+      "/auth/platform/session",
+      { cookie: recoveryChallengedCookie },
+    );
+    expect(sessionAfterRecoveryCode.status).toBe(200);
+
+    const replayLogin = await apiCall("POST", "/auth/platform/login", {
+      body: { email: "root.ops@nuweraa.platform", password: STRONG_PW_3 },
+    });
+    expect(replayLogin.status).toBe(200);
+    const replayRecoveryChallenge = await apiCall(
+      "POST",
+      "/auth/platform/mfa/challenge",
+      {
+        body: {
+          challengeToken: replayLogin.body.challengeToken,
+          recoveryCode: platVerify.body.recoveryCodes[0],
+        },
+      },
+    );
+    expect(replayRecoveryChallenge.status).toBe(401);
+    expect(replayRecoveryChallenge.body.error.code).toBe("MFA_CODE_INVALID");
+
     await prisma.tenant.update({
       where: { id: tenantA.id },
       data: { lifecycleState: "DEACTIVATED", deactivatedAt: new Date() },
@@ -1433,6 +1521,28 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
 
     const domainsSeen = new Set(allAudits.map((a: any) => a.actorDomain));
     expect(domainsSeen).toEqual(new Set(["CUSTOMER", "PLATFORM", "SYSTEM"]));
+
+    // DEMO_03 sensitive PlatformOperator actions are audited with platform actor facts
+    const platformAuditActions = new Set(
+      allAudits
+        .filter((a: any) => a.actorDomain === "PLATFORM")
+        .map((a: any) => a.action),
+    );
+    for (const expectedAction of [
+      "auth.platform.bootstrap.completed",
+      "auth.platform.login.password_verified",
+      "auth.platform.mfa.enrollment_started",
+      "auth.platform.mfa.verified",
+      "auth.platform.mfa.challenge_succeeded",
+      "auth.platform.invitation.created",
+      "auth.platform.invitation.redeemed",
+      "auth.platform.recovery.approved",
+      "auth.platform.recovery.redeemed",
+      "auth.platform.session.revoked",
+      "auth.platform.permission_denied",
+    ]) {
+      expect(platformAuditActions.has(expectedAction)).toBe(true);
+    }
 
     // Append-only immutability check at PrismaService layer
     await expect(
