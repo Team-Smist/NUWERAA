@@ -5,12 +5,14 @@ import { KpiEngineService } from './kpi-engine.service';
 import { KpiPaymentMockService } from './kpi-payment-mock.service';
 import { KpiBreachService } from './kpi-breach.service';
 import { KpiEvaluationLifecycleService } from './kpi-evaluation-lifecycle.service';
+import { KpiOwnershipValidator } from './kpi-ownership.validator';
 
 @Module({
   imports: [PrismaModule],
   providers: [
     KpiDslParser,
     KpiEngineService,
+    KpiOwnershipValidator,
     {
       provide: KpiPaymentMockService,
       useFactory: () => {
@@ -28,6 +30,7 @@ import { KpiEvaluationLifecycleService } from './kpi-evaluation-lifecycle.servic
   exports: [
     KpiDslParser,
     KpiEngineService,
+    KpiOwnershipValidator,
     KpiPaymentMockService,
     KpiBreachService,
     KpiEvaluationLifecycleService,

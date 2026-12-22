@@ -1,6 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
+import { KpiOwnershipValidator } from './kpi-ownership.validator';
 import {
   KpiStatusCode,
   KPITarget,
@@ -12,7 +13,11 @@ import {
 export class KpiBreachService {
   private readonly logger = new Logger(KpiBreachService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    private readonly ownershipValidator: KpiOwnershipValidator = new KpiOwnershipValidator()
+  ) {}
 
   /**
    * Deterministically identifies whether a status represents a threshold breach.
@@ -67,6 +72,9 @@ export class KpiBreachService {
     status: KpiStatusCode;
     calculatedValue: number | null;
     configVersion?: string;
+    /** Optional explicit breach targetId override (defaults to target.id); validated against observation.targetId under NWR-OWN-019. */
+    breachTargetId?: string;
+    expectedOrganizationId?: string;
     tx?: any;
   }): Promise<BreachLifecycleResult> {
     const {
@@ -109,6 +117,16 @@ export class KpiBreachService {
     }
 
     const breachType = breachDetection.breachType;
+    const breachTargetId = params.breachTargetId ?? target.id;
+
+    // NWR-OWN-019: Enforce KPIBreach.targetId === KPIObservation.targetId equality before any read/create
+    this.ownershipValidator.validateBreachTargetCoherence({
+      breachTargetId,
+      target,
+      observation,
+      assignmentId: params.assignmentId,
+      expectedOrganizationId: params.expectedOrganizationId,
+    });
 
     // F-02 & Issue #46: Every distinct breach creates an immutable KPIBreach record.
     // On idempotent replay of the exact same (observationId, targetId, breachType), preserve
@@ -118,13 +136,21 @@ export class KpiBreachService {
       ? await db.kPIBreach.findFirst({
           where: {
             observationId: observation.id,
-            targetId: target.id,
+            targetId: breachTargetId,
             breachType,
           },
         })
       : null;
 
     if (existingBreach) {
+      this.ownershipValidator.validateBreachTargetCoherence({
+        breachTargetId,
+        target,
+        observation,
+        assignmentId: params.assignmentId,
+        expectedOrganizationId: params.expectedOrganizationId,
+        existingBreach,
+      });
       return {
         breach: {
           id: existingBreach.id,
@@ -145,7 +171,7 @@ export class KpiBreachService {
       data: {
         id: newBreachId,
         observationId: observation.id,
-        targetId: target.id,
+        targetId: breachTargetId,
         breachType,
         detectedAt: new Date(),
         configVersion,

@@ -1,0 +1,40 @@
+{
+  "prNumber": 79,
+  "branch": "feat/m03-issue-46-ownership-validators",
+  "commitSha": "d8498a67776b00dce2ffe36fe587511b2a8cc591",
+  "attestedSourceTreeSha": "158deccf1ba16c99bcc73f7b7b55ba4a3e646b26b7b703237c26ee3aa14e82c3",
+  "accountableMember": "Member 03",
+  "authorAgents": [
+    "agent-11-kpi-analytics"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "26518073-6da2-46b3-841d-97c4ec75dfb8",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:28:27Z",
+      "summary": "Approved PR #79 (d8498a6, tree 158deccf): touches only 7 files under apps/api/src/kpi/* with zero Ring-0/schema drift; wires KpiOwnershipValidator into KpiModule, KpiEvaluationLifecycleService, and KpiBreachService."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "369001e3-fad2-4cde-80ab-c5635316ca9a",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:29:16Z",
+      "summary": "Approved PR #79 (d8498a6, tree 158deccf): integrates cleanly with PR #78 D-05/D-06 contracts with zero DTO conflicts; workspace-wide typecheck and 76/76 KPI tests pass."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "9254abbc-2958-48a0-8929-1f53586da425",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:29:00Z",
+      "summary": "Approved PR #79 (d8498a6, tree 158deccf): enforces cross-tenant/cross-org parent-chain integrity across NWR-OWN-017/018/019/030/032/033 and passes verify-security-policy.mjs (109 files, 6 controllers)."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "2933c606-983f-4865-b560-e5112130269a",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T14:28:23Z",
+      "summary": "Approved PR #79 (d8498a6, tree 158deccf): 4/4 KPI test suites (76/76 tests, 0 skipped) and @nuweraa/api typecheck pass."
+    }
+  ]
+}

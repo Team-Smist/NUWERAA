@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import {
   ResolvedCustomerActorContext,
   SemanticVariableValueBatch,
@@ -7,6 +7,7 @@ import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { KpiEngineService } from './kpi-engine.service';
 import { KpiBreachService } from './kpi-breach.service';
+import { KpiOwnershipValidator } from './kpi-ownership.validator';
 import {
   buildKpiBreachDetectedFact,
   resolveM02SemanticBatchesToKpiInputs,
@@ -15,6 +16,7 @@ import {
 import {
   KpiPeriodType,
   KpiCalculationOutcome,
+  KpiOwnershipIntegrityError,
   KpiStatusCode,
   KPIObservationInput,
   KPIObservation,
@@ -72,6 +74,19 @@ export interface EvaluateTenantParams {
   context: EvaluationExecutionContext;
 }
 
+export interface UpsertVerifiedKpiStatusParams {
+  assignmentId: string;
+  targetId: string;
+  /** Nullable per OWN-033 (e.g. NO_DATA / STALE / PROCESSING_ERROR without an observation link). */
+  observationId?: string | null;
+  periodStart: Date;
+  periodEnd: Date;
+  periodType?: KpiPeriodType;
+  status: KpiStatusCode;
+  configVersion?: string;
+  context: EvaluationExecutionContext;
+}
+
 @Injectable()
 export class KpiEvaluationLifecycleService {
   private readonly logger = new Logger(KpiEvaluationLifecycleService.name);
@@ -79,7 +94,9 @@ export class KpiEvaluationLifecycleService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly engine: KpiEngineService,
-    private readonly breachService: KpiBreachService
+    private readonly breachService: KpiBreachService,
+    @Optional()
+    private readonly ownershipValidator: KpiOwnershipValidator = new KpiOwnershipValidator()
   ) {}
 
   private isSystemExecutionContext(
@@ -229,6 +246,10 @@ export class KpiEvaluationLifecycleService {
       },
       include: {
         kpiDefinitionByKpiDefinitionId: true,
+        organizationUnitByTargetOrganizationUnitId: true,
+        teamByTargetTeamId: true,
+        userByTargetMemberUserId: true,
+        userByTargetTeamLeaderUserId: true,
         kpiTargetByAssignmentId: true,
       },
     });
@@ -238,6 +259,13 @@ export class KpiEvaluationLifecycleService {
         `Assignment "${assignmentId}" not found for tenant "${tenantId}"`
       );
     }
+
+    // NWR-OWN-017: Validate KPIAssignment target-shape exclusivity (XOR) and target Organization match
+    await this.ownershipValidator.validateAssignmentTargetShapeAndOwnership({
+      assignment: assignmentRecord,
+      expectedOrganizationId: organization.id,
+      db: this.prisma,
+    });
 
     if (
       !this.isSystemExecutionContext(context) &&
@@ -289,7 +317,12 @@ export class KpiEvaluationLifecycleService {
             status: 'ACTIVE',
           },
           include: {
-            kpiFormulaVariableByDefinitionVersionId: true,
+            kpiDefinitionByKpiDefinitionId: true,
+            kpiFormulaVariableByDefinitionVersionId: {
+              include: {
+                semanticVariableBySemanticVariableId: true,
+              },
+            },
           },
         })
       : [
@@ -299,7 +332,12 @@ export class KpiEvaluationLifecycleService {
               status: 'ACTIVE',
             },
             include: {
-              kpiFormulaVariableByDefinitionVersionId: true,
+              kpiDefinitionByKpiDefinitionId: true,
+              kpiFormulaVariableByDefinitionVersionId: {
+                include: {
+                  semanticVariableBySemanticVariableId: true,
+                },
+              },
             },
           }),
         ].filter(Boolean);
@@ -336,6 +374,16 @@ export class KpiEvaluationLifecycleService {
     }
 
     const definitionVersionRecord = fullCoverageVersions[0];
+
+    // OWN-030: Validate KPIFormulaVariable -> SemanticVariable Organization coherence with KPIDefinition
+    await this.ownershipValidator.validateFormulaVariablesOrganizationCoherence({
+      definitionVersion: definitionVersionRecord,
+      formulaVariables:
+        definitionVersionRecord.kpiFormulaVariableByDefinitionVersionId ?? [],
+      expectedOrganizationId: organization.id,
+      kpiDefinition: assignmentRecord.kpiDefinitionByKpiDefinitionId,
+      db: this.prisma,
+    });
 
     // F-05 & Issue #46: Strict Half-Open [effectiveFrom, effectiveTo) Coverage for KPITarget
     const targets = assignmentRecord.kpiTargetByAssignmentId ?? [];
@@ -529,6 +577,21 @@ export class KpiEvaluationLifecycleService {
       breachResult,
       isIdempotentReplay,
     } = await this.prisma.$transaction(async (tx: any) => {
+      // Transactional re-verification of NWR-OWN-017 and OWN-030 inside $transaction
+      await this.ownershipValidator.validateAssignmentTargetShapeAndOwnership({
+        assignment: assignmentRecord,
+        expectedOrganizationId: organization.id,
+        db: tx,
+      });
+      await this.ownershipValidator.validateFormulaVariablesOrganizationCoherence({
+        definitionVersion: definitionVersionRecord,
+        formulaVariables:
+          definitionVersionRecord.kpiFormulaVariableByDefinitionVersionId ?? [],
+        expectedOrganizationId: organization.id,
+        kpiDefinition: assignmentRecord.kpiDefinitionByKpiDefinitionId,
+        db: tx,
+      });
+
       // A. Check for an existing identical KPIObservation for this exact evaluation identity (retry idempotency)
       const existingObservationRecord = tx.kPIObservation?.findFirst
         ? await tx.kPIObservation.findFirst({
@@ -566,6 +629,27 @@ export class KpiEvaluationLifecycleService {
         existingObservationRecord.dataFreshness ===
           evalResponse.observation.dataFreshness &&
         valuesMatch;
+
+      // NWR-OWN-018 (OWN-032): Multi-parent KPIObservation coherence check before persistence
+      await this.ownershipValidator.validateObservationMultiParentCoherence({
+        observationCandidate: {
+          id: replayDetected ? existingObservationRecord.id : observationId,
+          assignmentId: assignment.id,
+          definitionVersionId: definitionVersion.id,
+          targetId: target.id,
+          periodType,
+          periodStart,
+          periodEnd,
+          calculationOutcome: evalResponse.outcome,
+          configVersion,
+        },
+        assignment: assignmentRecord,
+        definitionVersion: definitionVersionRecord,
+        target: effectiveTargetRecord,
+        expectedOrganizationId: organization.id,
+        existingObservation: replayDetected ? existingObservationRecord : null,
+        db: tx,
+      });
 
       const observationRecord = replayDetected
         ? existingObservationRecord
@@ -607,6 +691,26 @@ export class KpiEvaluationLifecycleService {
         calculatedAt: observationRecord.calculatedAt,
         configVersion: observationRecord.configVersion,
       };
+
+      // OWN-033: Multi-parent KPIStatus coherence check before upsert
+      await this.ownershipValidator.validateStatusMultiParentCoherence({
+        statusCandidate: {
+          id: evalResponse.status.id,
+          assignmentId: assignment.id,
+          observationId: observationRecord.id,
+          targetId: target.id,
+          periodType,
+          periodStart,
+          periodEnd,
+          status: evalResponse.statusCode,
+          configVersion,
+        },
+        assignment: assignmentRecord,
+        target: effectiveTargetRecord,
+        observation: observationData,
+        expectedOrganizationId: organization.id,
+        db: tx,
+      });
 
       // B. Persist KPIStatus (Upsert per assignment & period unique constraint)
       const statusRecord = await tx.kPIStatus.upsert({
@@ -652,7 +756,7 @@ export class KpiEvaluationLifecycleService {
         evaluatedAt: statusRecord.evaluatedAt,
       };
 
-      // C. Handle Target Breach Lifecycle (immutable creation; deduplicated on idempotent replay)
+      // C. Handle Target Breach Lifecycle (immutable creation; deduplicated on idempotent replay; NWR-OWN-019 target coherence)
       const breachRes = await this.breachService.handleBreachLifecycle({
         tenantId,
         assignmentId: assignment.id,
@@ -661,6 +765,7 @@ export class KpiEvaluationLifecycleService {
         status: evalResponse.statusCode,
         calculatedValue: evalResponse.calculatedValue,
         configVersion,
+        expectedOrganizationId: organization.id,
         tx,
       });
 
@@ -744,7 +849,9 @@ export class KpiEvaluationLifecycleService {
       tenantId,
       organizationId: organization.id,
       organizationUnitId:
-        assignmentRecord.targetOrganizationUnitId ?? organization.id,
+        assignmentRecord.targetOrganizationUnitId ??
+        assignmentRecord.teamByTargetTeamId?.organizationUnitId ??
+        organization.id,
       assignment,
       kpiCode,
       target,
@@ -752,6 +859,218 @@ export class KpiEvaluationLifecycleService {
     });
 
     return rawResult;
+  }
+
+  /**
+   * OWN-033: Transactional KPIStatus persistence supporting BOTH `observationId = NULL`
+   * (e.g., `NO_DATA` / `STALE` / `PROCESSING_ERROR` where no observation row is linked)
+   * AND populated `observationId` (verified against `KPIAssignment`, `KPITarget`, `Organization`,
+   * and `(periodType, periodStart, periodEnd)`).
+   */
+  public async upsertVerifiedKpiStatus(
+    params: UpsertVerifiedKpiStatusParams
+  ): Promise<KPIStatus> {
+    const {
+      assignmentId,
+      targetId,
+      observationId = null,
+      periodStart,
+      periodEnd,
+      periodType = KpiPeriodType.MONTHLY,
+      status,
+      configVersion = 'v1.0.0',
+      context,
+    } = params;
+
+    if (!context || !context.tenantId) {
+      throw new TenantIsolationViolationError(
+        'Execution context with tenantId is mandatory for KPIStatus persistence'
+      );
+    }
+
+    const tenantId = context.tenantId;
+    const organization = await this.prisma.organization.findUnique({
+      where: { tenantId },
+    });
+
+    if (!organization) {
+      throw new TenantIsolationViolationError(
+        `Tenant "${tenantId}" not found or lacks an associated organization`
+      );
+    }
+
+    let actorDomain: 'SYSTEM' | 'CUSTOMER';
+    let systemActorKey: string | null;
+    let resolvedActorUserId: string | null;
+
+    if (this.isSystemExecutionContext(context)) {
+      actorDomain = 'SYSTEM';
+      systemActorKey = context.systemActorKey;
+      resolvedActorUserId = null;
+    } else {
+      await this.validateCustomerContext(context, organization.id, 'ADMINISTER');
+      actorDomain = 'CUSTOMER';
+      systemActorKey = null;
+      resolvedActorUserId = context.actorId;
+    }
+
+    return this.prisma.$transaction(async (tx: any) => {
+      const assignmentRecord = await tx.kPIAssignment.findFirst({
+        where: {
+          id: assignmentId,
+          organizationId: organization.id,
+        },
+        include: {
+          kpiDefinitionByKpiDefinitionId: true,
+          organizationUnitByTargetOrganizationUnitId: true,
+          teamByTargetTeamId: true,
+          userByTargetMemberUserId: true,
+          userByTargetTeamLeaderUserId: true,
+          kpiTargetByAssignmentId: true,
+        },
+      });
+
+      if (!assignmentRecord) {
+        throw new TenantIsolationViolationError(
+          `Assignment "${assignmentId}" not found for tenant "${tenantId}"`
+        );
+      }
+
+      if (
+        !this.isSystemExecutionContext(context) &&
+        !this.isAssignmentWithinScope(context, assignmentRecord)
+      ) {
+        throw new TenantIsolationViolationError(
+          `Actor is not authorized to persist KPIStatus for assignment "${assignmentId}" within resolved scope`
+        );
+      }
+
+      await this.ownershipValidator.validateAssignmentTargetShapeAndOwnership({
+        assignment: assignmentRecord,
+        expectedOrganizationId: organization.id,
+        db: tx,
+      });
+
+      const attachedTarget = (assignmentRecord.kpiTargetByAssignmentId ?? []).find(
+        (t: any) => t.id === targetId
+      );
+      const targetRecord =
+        attachedTarget ??
+        (typeof tx.kPITarget?.findFirst === 'function'
+          ? await tx.kPITarget.findFirst({ where: { id: targetId } })
+          : typeof tx.kPITarget?.findUnique === 'function'
+            ? await tx.kPITarget.findUnique({ where: { id: targetId } })
+            : null);
+
+      if (!targetRecord) {
+        throw new KpiOwnershipIntegrityError(
+          'OWN-033',
+          `KPITarget "${targetId}" not found or does not belong to KPIAssignment "${assignmentId}"`
+        );
+      }
+
+      const existingStatus =
+        typeof tx.kPIStatus?.findFirst === 'function'
+          ? await tx.kPIStatus.findFirst({
+              where: {
+                assignmentId,
+                periodType,
+                periodStart,
+                periodEnd,
+              },
+            })
+          : null;
+
+      await this.ownershipValidator.validateStatusMultiParentCoherence({
+        statusCandidate: {
+          assignmentId,
+          observationId,
+          targetId,
+          periodType,
+          periodStart,
+          periodEnd,
+          status,
+          configVersion,
+        },
+        assignment: assignmentRecord,
+        target: targetRecord,
+        expectedOrganizationId: organization.id,
+        existingStatus,
+        db: tx,
+      });
+
+      const now = new Date();
+      const statusRecord = await tx.kPIStatus.upsert({
+        where: {
+          assignmentId_periodType_periodStart_periodEnd: {
+            assignmentId,
+            periodType,
+            periodStart,
+            periodEnd,
+          },
+        },
+        create: {
+          id: randomUUID(),
+          assignmentId,
+          observationId,
+          targetId,
+          periodType,
+          periodStart,
+          periodEnd,
+          status,
+          configVersion,
+          evaluatedAt: now,
+        },
+        update: {
+          observationId,
+          targetId,
+          status,
+          configVersion,
+          evaluatedAt: now,
+        },
+      });
+
+      await tx.auditEvent.create({
+        data: {
+          id: randomUUID(),
+          actorDomain,
+          systemActorKey,
+          tenantId,
+          organizationId: organization.id,
+          actorUserId: resolvedActorUserId,
+          action: 'KPI_STATUS_UPSERT',
+          resourceType: 'KPIStatus',
+          resourceId: statusRecord.id,
+          outcome: 'SUCCESS',
+          reason: null,
+          correlationId: randomUUID(),
+          metadata: {
+            assignmentId,
+            targetId,
+            observationId,
+            status,
+            periodType,
+            periodStart: periodStart.toISOString(),
+            periodEnd: periodEnd.toISOString(),
+            configVersion,
+          },
+          occurredAt: now,
+        },
+      });
+
+      return {
+        id: statusRecord.id,
+        assignmentId: statusRecord.assignmentId,
+        observationId: statusRecord.observationId ?? null,
+        targetId: statusRecord.targetId,
+        periodType: statusRecord.periodType as KpiPeriodType,
+        periodStart: statusRecord.periodStart,
+        periodEnd: statusRecord.periodEnd,
+        status: statusRecord.status as KpiStatusCode,
+        configVersion: statusRecord.configVersion,
+        evaluatedAt: statusRecord.evaluatedAt,
+      };
+    });
   }
 
   /**
