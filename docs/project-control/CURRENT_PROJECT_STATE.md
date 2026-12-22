@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 404a9d52f623ae84b9e308b46644ef69e14db67f7f8e5510ef4d312e303829e8 -->
-<!-- generated-at: 2026-12-22T19:34:30.347Z -->
+<!-- data-fingerprint: bd33021073030675b413eda3c599ac8d7fe598f5523ea7d0d8926693e8030f02 -->
+<!-- generated-at: 2026-12-22T20:16:30.217Z -->
 <!-- source-main-commit: bd0219eeba34e82362eb8cd71358b74b2cd44f7b -->
 
-- **Generated at:** 2026-12-22T19:34:30.347Z
+- **Generated at:** 2026-12-22T20:16:30.217Z
 - **Source main commit:** [bd0219eeba34e82362eb8cd71358b74b2cd44f7b](https://github.com/Team-Smist/NUWERAA/commit/bd0219eeba34e82362eb8cd71358b74b2cd44f7b)
 - **Source commit date:** 2026-12-22 19:32:40 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | OPEN (draft) | No | 2026-12-22 20:16:09 UTC | [77d7e0a5e49a](https://github.com/Team-Smist/NUWERAA/commit/77d7e0a5e49a0b4b3b6186b15da40994c1f279cc) |
 | [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | CLOSED | Yes — 2026-12-22 19:32:41 UTC | 2026-12-22 19:32:50 UTC | [bd0219eeba34](https://github.com/Team-Smist/NUWERAA/commit/bd0219eeba34e82362eb8cd71358b74b2cd44f7b) |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | No | 2026-12-22 19:05:18 UTC | — |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | CLOSED | Yes — 2026-12-22 19:00:15 UTC | 2026-12-22 19:00:24 UTC | [b02dc1ad17c2](https://github.com/Team-Smist/NUWERAA/commit/b02dc1ad17c255719bdddd22d900ae9105c5df35) |
@@ -56,7 +57,6 @@
 | [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | CLOSED | Yes — 2026-12-22 17:35:50 UTC | 2026-12-22 17:39:56 UTC | [3d8b69794e64](https://github.com/Team-Smist/NUWERAA/commit/3d8b69794e646d85906e96ca36d4561136d8af9c) |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | CLOSED | Yes — 2026-12-22 16:32:54 UTC | 2026-12-22 17:37:27 UTC | [8df65112fda4](https://github.com/Team-Smist/NUWERAA/commit/8df65112fda43b644b85055699644e4f708edd74) |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | CLOSED | Yes — 2026-12-22 15:43:39 UTC | 2026-12-22 15:43:48 UTC | [2a2f576b79dc](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575) |
-| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | CLOSED | Yes — 2026-12-22 14:54:52 UTC | 2026-12-22 14:54:58 UTC | [7a7823ca7490](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9) |
 
 ## Interpretation rules
 
