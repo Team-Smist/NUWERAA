@@ -1,0 +1,33 @@
+{
+  "prNumber": 104,
+  "branch": "feat/m03-control-console-billing-ui",
+  "commitSha": "1dcdd2bf78a2c228f23dce9525efa48557e8f891",
+  "attestedSourceTreeSha": "616fcd2b9d666d10938a83b5c9e9056cbab22fe8f4203b97e1d59d75e3116a3c",
+  "accountableMember": "Member 03",
+  "authorAgents": [
+    "agent-05-frontend-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "verdict": "APPROVE",
+      "conversationId": "3ba96f0a-bbbf-4f6b-91fb-df1c2eb0bb38",
+      "attestedAt": "2026-12-22T16:06:27Z",
+      "summary": "Approved PR #104: strictly scoped to apps/control-console/src/App.tsx and apps/control-console/src/components/BillingEligibilityPanel.tsx with zero edits to apps/api/**, prisma/, SQL, @nuweraa/shared, or Ring-0 files; removes SubscriptionPlaceholder, reuses existing api.ts helpers and shared DTOs, and maintains D-10 read-only eligibility, D-040 dynamic pricing, and D-057 offline PayHere fallback compliance."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "verdict": "APPROVE",
+      "conversationId": "726cfe6c-5239-475c-89f5-a5d1a8546690",
+      "attestedAt": "2026-12-22T16:06:33Z",
+      "summary": "Approved security review: BillingEligibilityPanel.tsx and App.tsx contain no dangerouslySetInnerHTML, eval/new Function, hardcoded secrets/pricing, or fabricated subscription data, enforce read-only authenticated GET calls with credentials: \"include\", route isSessionInvalidationErrorCode errors to onSessionInvalidated, and expose zero Tenant.lifecycleState mutations."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "verdict": "APPROVE",
+      "conversationId": "b978600b-0909-496a-8dac-3141a0eb3195",
+      "attestedAt": "2026-12-22T16:07:38Z",
+      "summary": "Approved QA review: BillingEligibilityPanel.tsx and App.tsx implement loading, empty (no plans/no tenants), baseError/eligibilityError banners, session-expired handling, baseSeqRef/eligibilitySeqRef stale-request guards, and accurate rendering of PlanVersionSummaryDto, TenantSummaryDto, and TenantSubscriptionEligibilityResponseDto (including D-057 offline fallback); control-console typecheck/build and 4-workspace typecheck passed."
+    }
+  ]
+}

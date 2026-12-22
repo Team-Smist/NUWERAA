@@ -10,6 +10,7 @@ import {
   type PlatformSessionView,
   type RuntimeHealthSnapshot,
 } from "./api";
+import { BillingEligibilityPanel } from "./components/BillingEligibilityPanel";
 import { Icon } from "./components/Icons";
 import { PlatformAuthPanel } from "./components/PlatformAuthPanel";
 import { PlatformOperationsPanel } from "./components/PlatformOperationsPanel";
@@ -376,7 +377,10 @@ export function App(): JSX.Element {
           )}
 
           {resolvedSection === "subscriptions" && actor && (
-            <SubscriptionPlaceholder />
+            <BillingEligibilityPanel
+              actor={actor}
+              onSessionInvalidated={handleSessionInvalidated}
+            />
           )}
 
           {resolvedSection === "organizations" && actor && (
@@ -727,111 +731,6 @@ function Overview({
           </p>
         </section>
       </div>
-    </>
-  );
-}
-
-function SubscriptionPlaceholder(): JSX.Element {
-  return (
-    <>
-      <div className="subscription-summary-grid">
-        <article className="metric-card">
-          <div className="metric-top">
-            <span>TENANT SUBSCRIPTIONS</span>
-            <span className="metric-icon">
-              <Icon name="subscriptions" />
-            </span>
-          </div>
-          <strong className="metric-text">Unavailable</strong>
-          <p>Live subscription records require the Member 03 API contract.</p>
-        </article>
-        <article className="metric-card">
-          <div className="metric-top">
-            <span>CONFIGURED PLANS</span>
-            <span className="metric-icon">
-              <Icon name="overview" />
-            </span>
-          </div>
-          <strong className="metric-text">Unavailable</strong>
-          <p>Plan catalogue and feature limits are not connected.</p>
-        </article>
-        <article className="metric-card">
-          <div className="metric-top">
-            <span>PAYMENT PROVIDER</span>
-            <span className="metric-icon">
-              <Icon name="shield" />
-            </span>
-          </div>
-          <strong className="metric-text">PayHere</strong>
-          <p>
-            Provider selected in the Control Layer baseline; runtime integration
-            is unverified.
-          </p>
-        </article>
-      </div>
-      <section className="surface subscription-surface">
-        <div className="surface-toolbar">
-          <div>
-            <h2>Tenant subscriptions</h2>
-            <p>Effective-dated commercial terms and access eligibility</p>
-          </div>
-          <span className="count-label">LIVE DATA UNAVAILABLE</span>
-        </div>
-        <div className="subscription-guidance">
-          <strong>Platform subscription operations</strong>
-          <p>
-            Authorized operators will be able to review a tenant&apos;s plan,
-            billing frequency, trial/payment state, current billing period and
-            subscription history. Changes must be recorded as effective-dated
-            actions; historical terms must not be overwritten.
-          </p>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>TENANT</th>
-                <th>PLAN</th>
-                <th>BILLING</th>
-                <th>SUBSCRIPTION STATE</th>
-                <th>NEXT PERIOD EVENT</th>
-                <th aria-label="Actions" />
-              </tr>
-            </thead>
-          </table>
-          <div className="empty-state">
-            <div className="empty-icon">
-              <Icon name="subscriptions" />
-            </div>
-            <h3>No subscription records available</h3>
-            <p>
-              Subscription records, trial status, verified payment status and
-              billing dates will appear when the authorized Member 03
-              subscription API is integrated.
-            </p>
-            <span>No sample subscriptions or payment statuses are fabricated.</span>
-          </div>
-        </div>
-      </section>
-      <section className="surface plan-config-surface">
-        <div className="surface-toolbar">
-          <div>
-            <h2>Plan configuration</h2>
-            <p>Platform Super Admin · plans, feature limits and usage limits</p>
-          </div>
-          <span className="pending-pill">CONTRACT PENDING</span>
-        </div>
-        <div className="plan-config-copy">
-          <p>
-            Plan creation, updates and effective-dated pricing require an
-            approved plan-management contract. Pricing amounts, tax, refund and
-            chargeback rules are intentionally not assumed.
-          </p>
-          <button type="button" className="secondary-button" disabled>
-            Configure plans · Not connected
-          </button>
-        </div>
-      </section>
     </>
   );
 }
