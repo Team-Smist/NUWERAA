@@ -1,3 +1,5 @@
+import type { KpiBreachDetectedFact } from '@nuweraa/shared';
+
 /**
  * KPI Domain Models and Evaluation Types
  * Aligned with schema.prisma
@@ -203,6 +205,8 @@ export interface KPIEvaluationRunResult {
   observation: KPIObservation;
   status: KPIStatus;
   breachResult: BreachLifecycleResult;
+  breachDetectedFact?: KpiBreachDetectedFact | null;
+  isIdempotentReplay?: boolean;
   calculatedValue: number | null;
   outcome: KpiCalculationOutcome;
   statusCode: KpiStatusCode;
