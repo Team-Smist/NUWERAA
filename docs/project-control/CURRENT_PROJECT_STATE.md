@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: d0fc0f2c3e010f14a28f4b7a9f5684c7e5f71efdb4d4444a7a0226ea2c9a04dc -->
-<!-- generated-at: 2026-12-22T13:52:13.669Z -->
+<!-- data-fingerprint: 58c0fdeba240c395293eac1001bd07acb1eb089e5971d62c6bfcb4c728247700 -->
+<!-- generated-at: 2026-12-22T13:52:57.634Z -->
 <!-- source-main-commit: a4ba5a30326315f8221fcc14a68fc917d8786119 -->
 
-- **Generated at:** 2026-12-22T13:52:13.669Z
+- **Generated at:** 2026-12-22T13:52:57.634Z
 - **Source main commit:** [a4ba5a30326315f8221fcc14a68fc917d8786119](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119)
 - **Source commit date:** 2026-12-22 13:51:28 UTC
 - **Member tracking issues open:** 4 of 6
@@ -15,10 +15,10 @@
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — in_progress / no conclusion
+- **Workflow:** CI — completed / success
 - **Run:** [#300 (51074385760)](https://github.com/Team-Smist/NUWERAA/actions/runs/51074385760)
 - **Commit:** [a4ba5a30326315f8221fcc14a68fc917d8786119](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119)
-- **Updated:** 2026-12-22 13:51:41 UTC
+- **Updated:** 2026-12-22 13:52:55 UTC
 
 ## Release gates
 
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED (draft) | No | 2026-12-22 13:52:37 UTC | — |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-22 13:52:07 UTC | [883983b8f7c7](https://github.com/Team-Smist/NUWERAA/commit/883983b8f7c7602ea80f465f22943e52967dba81) |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | CLOSED | Yes — 2026-12-22 13:51:29 UTC | 2026-12-22 13:51:39 UTC | [a4ba5a303263](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-22 12:14:37 UTC | [97dac887896f](https://github.com/Team-Smist/NUWERAA/commit/97dac887896f194d50471a3c6fbe4de8e305efe2) |
@@ -56,7 +57,6 @@
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | No | 2026-12-21 16:54:13 UTC | [d2d5b32b2302](https://github.com/Team-Smist/NUWERAA/commit/d2d5b32b23027a385ed75822db5ecfc74ed6e939) |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | No | 2026-12-21 06:58:19 UTC | [ac8aa89fcf1e](https://github.com/Team-Smist/NUWERAA/commit/ac8aa89fcf1eef56ece0497c2fa2d4ec634429e4) |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN (draft) | No | 2026-12-19 04:25:12 UTC | [949b69250a47](https://github.com/Team-Smist/NUWERAA/commit/949b69250a4778a219c9a3792f169da36b4239bc) |
-| [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | CLOSED | Yes — 2026-12-16 20:54:20 UTC | 2026-12-16 20:54:23 UTC | [efcd94cc0ecb](https://github.com/Team-Smist/NUWERAA/commit/efcd94cc0ecb3a27420f011a5f814fd6874c40d6) |
 
 ## Interpretation rules
 
