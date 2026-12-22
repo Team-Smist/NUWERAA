@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: ac20ba755f346e60b620ef970c1baf4f8ec6ba2b403809d339bfe54e82cc2210 -->
-<!-- generated-at: 2026-12-22T15:45:51.986Z -->
+<!-- data-fingerprint: 8fa5aacaed62583b92c700671fabdeb033d9bbc8e41ca0b1e330cda4b29a6320 -->
+<!-- generated-at: 2026-12-22T16:01:19.824Z -->
 <!-- source-main-commit: 2a2f576b79dc01536d4d8bbabbf3f93f4a27c575 -->
 
-- **Generated at:** 2026-12-22T15:45:51.986Z
+- **Generated at:** 2026-12-22T16:01:19.824Z
 - **Source main commit:** [2a2f576b79dc01536d4d8bbabbf3f93f4a27c575](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | feat/m03-control-console-billing-ui | 2026-12-22 16:00:53 UTC |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | MERGED | feat/m03-payhere-webhook | 2026-12-22 15:43:48 UTC |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | OPEN | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 15:14:45 UTC |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | MERGED | feat/member-04-alert-api-foundation | 2026-12-22 14:54:58 UTC |
@@ -41,7 +42,6 @@
 | [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | MERGED | feat/m01-dev-seed-nuweraa-dev | 2026-12-22 11:51:26 UTC |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 10:16:35 UTC |
 | [#96 feat(billing): add Demo 04 plans and subscription eligibility API (D-10, D-040, D-057)](https://github.com/Team-Smist/NUWERAA/pull/96) | MERGED | feat/m03-demo-04-billing-module | 2026-12-22 06:31:13 UTC |
-| [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | MERGED | chore/m01-refresh-handover-and-execution-state | 2026-12-16 20:54:23 UTC |
 
 ## Owner update protocol
 
