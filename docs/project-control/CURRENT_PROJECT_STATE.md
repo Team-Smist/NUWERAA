@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 8fa5aacaed62583b92c700671fabdeb033d9bbc8e41ca0b1e330cda4b29a6320 -->
-<!-- generated-at: 2026-12-22T16:01:19.824Z -->
+<!-- data-fingerprint: d20ee3b0c3727580192e0c3878984a02dc5852bccdb9726c088d4704b2cd0445 -->
+<!-- generated-at: 2026-12-22T16:11:26.071Z -->
 <!-- source-main-commit: 2a2f576b79dc01536d4d8bbabbf3f93f4a27c575 -->
 
-- **Generated at:** 2026-12-22T16:01:19.824Z
+- **Generated at:** 2026-12-22T16:11:26.071Z
 - **Source main commit:** [2a2f576b79dc01536d4d8bbabbf3f93f4a27c575](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575)
 - **Source commit date:** 2026-12-22 15:43:39 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | No | 2026-12-22 16:00:53 UTC | [3c02983a4291](https://github.com/Team-Smist/NUWERAA/commit/3c02983a4291d6030b9e26c9f3795060edabe985) |
+| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | No | 2026-12-22 16:11:05 UTC | [1696a1b9a792](https://github.com/Team-Smist/NUWERAA/commit/1696a1b9a7922b55019647eadd46528834899db5) |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | CLOSED | Yes — 2026-12-22 15:43:39 UTC | 2026-12-22 15:43:48 UTC | [2a2f576b79dc](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575) |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | OPEN | No | 2026-12-22 15:14:45 UTC | [4731bf8d293c](https://github.com/Team-Smist/NUWERAA/commit/4731bf8d293c70d842efbc944ff124e0b21f91aa) |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | CLOSED | Yes — 2026-12-22 14:54:52 UTC | 2026-12-22 14:54:58 UTC | [7a7823ca7490](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9) |
