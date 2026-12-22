@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: ceff7fa3fb940f48c5777f99b79384e213cd8185c448bfed23243efbce2ce9aa -->
-<!-- generated-at: 2026-12-22T18:52:44.320Z -->
-<!-- source-main-commit: e6f3943efcb1a8aad7ec2717a5ac583325214ad4 -->
+<!-- data-fingerprint: 4b74ce431bd62d6897fbdd38261c16ccafb3b795190ab002726674e0bfc36855 -->
+<!-- generated-at: 2026-12-22T18:55:23.902Z -->
+<!-- source-main-commit: 8dc3d4d9143feaa1ea8247111682f0fcc004bb20 -->
 
-- **Generated at:** 2026-12-22T18:52:44.320Z
-- **Source main commit:** [e6f3943efcb1a8aad7ec2717a5ac583325214ad4](https://github.com/Team-Smist/NUWERAA/commit/e6f3943efcb1a8aad7ec2717a5ac583325214ad4)
+- **Generated at:** 2026-12-22T18:55:23.902Z
+- **Source main commit:** [8dc3d4d9143feaa1ea8247111682f0fcc004bb20](https://github.com/Team-Smist/NUWERAA/commit/8dc3d4d9143feaa1ea8247111682f0fcc004bb20)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | OPEN | feat/m05-incident-operations-api | 2026-12-22 18:52:23 UTC |
+| [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | MERGED | feat/m05-incident-operations-api | 2026-12-22 18:55:18 UTC |
+| [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | OPEN | feat/m05-control-console-incidents-ui | 2026-12-22 18:55:02 UTC |
 | [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | MERGED | feat/member-04-remaining-slices | 2026-12-22 18:12:19 UTC |
 | [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | MERGED | feat/m03-control-console-billing-ui | 2026-12-22 18:12:13 UTC |
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | CLOSED | feature/member-04-alert-api | 2026-12-22 18:12:11 UTC |
@@ -41,7 +42,6 @@
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | MERGED | feat/m01-customer-super-admin-org-ui | 2026-12-22 14:04:19 UTC |
 | [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | MERGED | test/m01-customer-super-admin-component-tests | 2026-12-22 13:58:59 UTC |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED | chore/postgresql-18-standardization | 2026-12-22 13:52:37 UTC |
-| [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | MERGED | feat/m01-customer-invitations-ui | 2026-12-22 13:51:39 UTC |
 
 ## Owner update protocol
 
