@@ -522,6 +522,237 @@ export function logoutCustomer(): Promise<LogoutResponseDto> {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Member 04 Alerts, Follow-Up, Root Cause, Audit & Exports                   */
+/* -------------------------------------------------------------------------- */
+
+export type AlertLifecycleState = "OPEN" | "ACKNOWLEDGED" | "RESOLVED";
+export type FollowUpStatus =
+  | "NOT_STARTED"
+  | "IN_PROGRESS"
+  | "BLOCKED"
+  | "COMPLETED";
+
+export interface AlertItemView {
+  readonly id: string;
+  readonly lifecycleState: AlertLifecycleState;
+  readonly createdAt: string;
+  readonly acknowledgedAt: string | null;
+  readonly resolvedAt: string | null;
+  readonly resolutionReason: string | null;
+  readonly escalationLevel: number;
+  readonly followUpRequired: boolean;
+  readonly breach: {
+    readonly id: string;
+    readonly type: string;
+    readonly detectedAt: string;
+    readonly configVersion: string;
+  } | null;
+  readonly assignment: {
+    readonly id: string;
+    readonly targetType: string;
+    readonly organizationUnitId: string | null;
+    readonly teamId: string | null;
+    readonly memberUserId: string | null;
+  };
+  readonly followUp: {
+    readonly id: string;
+    readonly status: FollowUpStatus;
+    readonly summary: string | null;
+    readonly requiredForResolution: boolean;
+    readonly updatedAt: string;
+  } | null;
+  readonly rootCause: {
+    readonly id: string;
+    readonly category: string | null;
+    readonly note: string;
+    readonly updatedAt: string | null;
+  } | null;
+}
+
+export interface RootCauseCategoryView {
+  readonly id: string | null;
+  readonly name: string;
+  readonly isDefault: boolean;
+}
+
+export interface AlertAuditEventView {
+  readonly id: string;
+  readonly actorDomain: string;
+  readonly actorUserId: string | null;
+  readonly systemActorKey: string | null;
+  readonly action: string;
+  readonly resourceType: string;
+  readonly resourceId: string;
+  readonly outcome: string;
+  readonly reason: string | null;
+  readonly correlationId: string;
+  readonly metadata: Record<string, unknown>;
+  readonly occurredAt: string;
+}
+
+export interface CustomerNotificationView {
+  readonly id: string;
+  readonly notificationType: string;
+  readonly title: string;
+  readonly bodySummary: string | null;
+  readonly createdAt: string;
+  readonly readAt: string | null;
+}
+
+export interface AlertExportResult {
+  readonly jobId: string;
+  readonly format?: "CSV" | "PDF";
+  readonly mode: "SYNC" | "ASYNC";
+  readonly status: string;
+  readonly rowCount: number;
+  readonly expiresAt: string;
+  readonly filename?: string;
+  readonly contentType?: string;
+  readonly csvContent?: string;
+  readonly pdfBase64?: string;
+}
+
+export interface AlertListPageView {
+  readonly items: AlertItemView[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+}
+
+export interface AlertSummaryView {
+  readonly total: number;
+  readonly open: number;
+  readonly acknowledged: number;
+  readonly resolved: number;
+  readonly escalated: number;
+  readonly unreadNotifications: number;
+}
+
+export function fetchCustomerAlertSummary(): Promise<AlertSummaryView> {
+  return requestJson<AlertSummaryView>(
+    `/api/${API_VERSION}/customer/alerts/summary`,
+    { method: "GET" },
+    "Unable to load alert summary statistics.",
+  );
+}
+
+export function fetchCustomerAlerts(params?: {
+  readonly state?: string;
+  readonly breachType?: string;
+  readonly page?: number;
+  readonly pageSize?: number;
+}): Promise<AlertListPageView> {
+  const qs = new URLSearchParams();
+  if (params?.state) qs.set("state", params.state);
+  if (params?.breachType) qs.set("breachType", params.breachType);
+  if (params?.page) qs.set("page", String(params.page));
+  if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return requestJson<AlertListPageView>(
+    `/api/${API_VERSION}/customer/alerts${suffix}`,
+    { method: "GET" },
+    "Unable to load alerts.",
+  );
+}
+
+export function fetchRootCauseCategories(): Promise<RootCauseCategoryView[]> {
+  return requestJson<RootCauseCategoryView[]>(
+    `/api/${API_VERSION}/customer/alerts/root-cause-categories`,
+    { method: "GET" },
+    "Unable to load root cause categories.",
+  );
+}
+
+export function acknowledgeCustomerAlert(alertId: string): Promise<AlertItemView> {
+  return requestJson<AlertItemView>(
+    `/api/${API_VERSION}/customer/alerts/${encodeURIComponent(alertId)}/acknowledge`,
+    { method: "POST", body: JSON.stringify({}) },
+    "Unable to acknowledge alert.",
+  );
+}
+
+export function upsertCustomerAlertFollowUp(
+  alertId: string,
+  payload: {
+    readonly status: FollowUpStatus;
+    readonly summary?: string;
+    readonly requiredForResolution?: boolean;
+  },
+): Promise<AlertItemView> {
+  return requestJson<AlertItemView>(
+    `/api/${API_VERSION}/customer/alerts/${encodeURIComponent(alertId)}/follow-up`,
+    { method: "PUT", body: JSON.stringify(payload) },
+    "Unable to save follow-up.",
+  );
+}
+
+export function upsertCustomerAlertRootCause(
+  alertId: string,
+  payload: {
+    readonly categoryId?: string | null;
+    readonly categoryName?: string | null;
+    readonly note: string;
+  },
+): Promise<AlertItemView> {
+  return requestJson<AlertItemView>(
+    `/api/${API_VERSION}/customer/alerts/${encodeURIComponent(alertId)}/root-cause`,
+    { method: "PUT", body: JSON.stringify(payload) },
+    "Unable to save root cause.",
+  );
+}
+
+export function resolveCustomerAlert(
+  alertId: string,
+  resolutionReason: string,
+): Promise<AlertItemView> {
+  return requestJson<AlertItemView>(
+    `/api/${API_VERSION}/customer/alerts/${encodeURIComponent(alertId)}/resolve`,
+    { method: "POST", body: JSON.stringify({ resolutionReason }) },
+    "Unable to resolve alert.",
+  );
+}
+
+export function fetchAlertAuditEvents(
+  alertId: string,
+): Promise<AlertAuditEventView[]> {
+  return requestJson<AlertAuditEventView[]>(
+    `/api/${API_VERSION}/customer/alerts/${encodeURIComponent(alertId)}/audit`,
+    { method: "GET" },
+    "Unable to load alert audit events.",
+  );
+}
+
+export function fetchCustomerNotifications(): Promise<CustomerNotificationView[]> {
+  return requestJson<CustomerNotificationView[]>(
+    `/api/${API_VERSION}/customer/alerts/notifications`,
+    { method: "GET" },
+    "Unable to load notifications.",
+  );
+}
+
+export function markCustomerNotificationRead(
+  notificationId: string,
+): Promise<{ readonly id: string; readonly readAt: string }> {
+  return requestJson<{ readonly id: string; readonly readAt: string }>(
+    `/api/${API_VERSION}/customer/alerts/notifications/${encodeURIComponent(notificationId)}/read`,
+    { method: "POST", body: JSON.stringify({}) },
+    "Unable to mark notification as read.",
+  );
+}
+
+export function exportCustomerAlerts(
+  format: "CSV" | "PDF" = "CSV",
+): Promise<AlertExportResult> {
+  return requestJson<AlertExportResult>(
+    `/api/${API_VERSION}/customer/alerts/exports`,
+    { method: "POST", body: JSON.stringify({ format }) },
+    `Unable to export alerts (${format}).`,
+  );
+}
+
+export const exportCustomerAlertsCsv = () => exportCustomerAlerts("CSV");
+
+/* -------------------------------------------------------------------------- */
 /* Demo 09 & Demo 10 Role/Scope-Aware KPI API (`/api/v1/customer/*`)          */
 /* -------------------------------------------------------------------------- */
 
@@ -620,7 +851,6 @@ export function triggerKpiEvaluation(
     "Failed to execute deterministic KPI evaluation.",
   );
 }
-
 export interface CustomerOrganizationContextResponseDto {
   readonly organization: OrganizationContextDto;
   readonly organizationUnits: readonly OrganizationUnitNodeDto[];

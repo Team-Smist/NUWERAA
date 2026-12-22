@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AiModule } from '../ai/ai.module';
+import { AlertsModule } from '../alerts/alerts.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { KpiController } from './kpi.controller';
 import { KpiDslParser } from './kpi-dsl.parser';
@@ -12,7 +13,7 @@ import { KpiOwnershipValidator } from './kpi-ownership.validator';
 import { KpiScopeService } from './kpi-scope.service';
 
 @Module({
-  imports: [PrismaModule, AiModule],
+  imports: [PrismaModule, AiModule, AlertsModule],
   controllers: [KpiController],
   providers: [
     KpiDslParser,

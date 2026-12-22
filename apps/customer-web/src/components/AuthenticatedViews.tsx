@@ -7,6 +7,7 @@ import {
   type CustomerNavItem,
   type CustomerSectionId,
 } from "../navigation";
+import { AlertsWorkspacePanel } from "./AlertsWorkspacePanel";
 import { CustomerInvitationsPanel } from "./CustomerInvitationsPanel";
 import { Icon } from "./Icons";
 import { KpiDashboardPanel } from "./KpiDashboardPanel";
@@ -212,7 +213,9 @@ export function AuthenticatedViews({
                       ? "Live · Demo 01"
                       : item.phaseStatus === "LIVE_DEMO_09_10"
                         ? "Live · Demo 09/10"
-                        : "Phase B Gated"}
+                        : item.phaseStatus === "LIVE_DEMOS_11_13"
+                          ? "Live · Demos 11–13"
+                          : "Phase B Gated"}
                   </span>
                 </div>
                 <strong>{item.label}</strong>
@@ -225,6 +228,15 @@ export function AuthenticatedViews({
             ))}
           </div>
         </section>
+      </div>
+    );
+  }
+
+  if (activeSection === "alerts") {
+    return (
+      <div className="content-stack">
+        {suspended && <SuspendedTenantBanner />}
+        <AlertsWorkspacePanel session={session} />
       </div>
     );
   }

@@ -16,7 +16,11 @@ export interface CustomerNavItem {
   readonly title: string;
   readonly description: string;
   readonly requiredCapabilityHint: string;
-  readonly phaseStatus: "LIVE_IN_DEMO_01" | "LIVE_DEMO_09_10" | "PHASE_B_GATED";
+  readonly phaseStatus:
+    | "LIVE_IN_DEMO_01"
+    | "LIVE_DEMO_09_10"
+    | "LIVE_DEMOS_11_13"
+    | "PHASE_B_GATED";
 }
 
 const ALL_CUSTOMER_NAV_ITEMS: readonly CustomerNavItem[] = [
@@ -71,9 +75,9 @@ const ALL_CUSTOMER_NAV_ITEMS: readonly CustomerNavItem[] = [
     eyebrow: "OPERATIONS / ALERTS & REPORTS",
     title: "Alerts, follow-up & reports",
     description:
-      "Alert lifecycle management, mandatory follow-up workflows, notifications, and governed PDF/CSV exports.",
+      "Alert lifecycle management, mandatory follow-up workflows, notifications, and governed CSV/PDF exports.",
     requiredCapabilityHint: "VIEW or EXPORT permission",
-    phaseStatus: "PHASE_B_GATED",
+    phaseStatus: "LIVE_DEMOS_11_13",
   },
 ];
 

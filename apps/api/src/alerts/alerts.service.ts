@@ -1,0 +1,1327 @@
+import { Injectable, Optional } from "@nestjs/common";
+import { randomUUID, createHash } from "node:crypto";
+import {
+  AlertLifecycleError,
+  FOLLOW_UP_STATUSES,
+  SEEDED_ROOT_CAUSE_CATEGORIES,
+  transitionAlert,
+  type AlertAction,
+  type AlertLifecycleRecord,
+  type FollowUpStatus,
+  type ResolvedCustomerActorContext,
+} from "@nuweraa/shared";
+import { AuthAuditService } from "../auth/auth-audit.service";
+import { AuthHttpException, isValidUuid } from "../auth/auth.exception";
+import { PrismaService } from "../prisma/prisma.service";
+import { AlertEscalationService } from "./alert-escalation.service";
+
+const ALERT_INCLUDE = {
+  kpiAssignmentByAssignmentId: {
+    include: {
+      organizationByOrganizationId: {
+        include: { tenantByTenantId: true },
+      },
+      organizationUnitByTargetOrganizationUnitId: true,
+      teamByTargetTeamId: true,
+    },
+  },
+  kpiBreachByKpiBreachId: true,
+  followUpRecordByAlertId: true,
+  rootCauseRecordByAlertId: {
+    include: { rootCauseCategoryByCategoryId: true },
+  },
+} as const;
+
+@Injectable()
+export class AlertsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuthAuditService,
+    @Optional() private readonly escalation?: AlertEscalationService,
+  ) {}
+
+  private assignmentScopeWhere(actor: ResolvedCustomerActorContext): Record<string, unknown> | null {
+    switch (actor.role) {
+      case "SUPER_ADMIN":
+        return {};
+      case "ADMIN": {
+        const scopes = actor.organizationUnitScopeIds ?? [];
+        const teams = actor.teamScopeIds ?? [];
+        const alternatives: Record<string, unknown>[] = [];
+        if (scopes.length > 0) {
+          alternatives.push({ targetOrganizationUnitId: { in: [...scopes] } });
+        }
+        if (teams.length > 0) {
+          alternatives.push({ targetTeamId: { in: [...teams] } });
+        }
+        return alternatives.length > 0 ? { OR: alternatives } : null;
+      }
+      case "TEAM_LEADER":
+        return actor.teamScopeIds.length > 0
+          ? { targetTeamId: { in: [...actor.teamScopeIds] } }
+          : null;
+      case "MEMBER":
+        return { targetMemberUserId: actor.actorId };
+      default:
+        return null;
+    }
+  }
+
+  private scopedAlertWhere(
+    alertId: string | undefined,
+    actor: ResolvedCustomerActorContext,
+  ): Record<string, unknown> | null {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      return null;
+    }
+
+    const scope = this.assignmentScopeWhere(actor);
+    if (scope === null) return null;
+
+    const assignmentFilter = {
+      organizationId: actor.organizationId,
+      organizationByOrganizationId: {
+        is: { tenantId: actor.tenantId },
+      },
+      ...scope,
+    };
+
+    return {
+      ...(alertId ? { id: alertId } : {}),
+      kpiAssignmentByAssignmentId: { is: assignmentFilter },
+    };
+  }
+
+  private includeForRead() {
+    return ALERT_INCLUDE;
+  }
+
+  public async getSummaryForActor(actor: ResolvedCustomerActorContext) {
+    const baseWhere = this.scopedAlertWhere(undefined, actor);
+    if (!baseWhere) {
+      return {
+        total: 0,
+        open: 0,
+        acknowledged: 0,
+        resolved: 0,
+        escalated: 0,
+        unreadNotifications: 0,
+      };
+    }
+
+    const [total, open, acknowledged, resolved, escalated, unreadNotifications] =
+      await Promise.all([
+        this.prisma.alert.count({ where: baseWhere }),
+        this.prisma.alert.count({ where: { ...baseWhere, lifecycleState: "OPEN" } }),
+        this.prisma.alert.count({
+          where: { ...baseWhere, lifecycleState: "ACKNOWLEDGED" },
+        }),
+        this.prisma.alert.count({
+          where: { ...baseWhere, lifecycleState: "RESOLVED" },
+        }),
+        this.prisma.alert.count({
+          where: { ...baseWhere, escalationLevel: { gt: 0 } },
+        }),
+        actor.actorId
+          ? this.prisma.notification.count({
+              where: { recipientUserId: actor.actorId, readAt: null },
+            })
+          : Promise.resolve(0),
+      ]);
+
+    return {
+      total,
+      open,
+      acknowledged,
+      resolved,
+      escalated,
+      unreadNotifications,
+    };
+  }
+
+  public async listForActor(actor: ResolvedCustomerActorContext) {
+    const where = this.scopedAlertWhere(undefined, actor);
+    if (!where) return [];
+
+    const rows = await this.prisma.alert.findMany({
+      where,
+      include: this.includeForRead(),
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    });
+    return rows.map((row: any) => this.toAlertResponse(row));
+  }
+
+  public async listPaginatedForActor(
+    actor: ResolvedCustomerActorContext,
+    query: {
+      readonly state?: string;
+      readonly breachType?: string;
+      readonly page?: number | string;
+      readonly pageSize?: number | string;
+    } = {},
+  ) {
+    const pageNum = Math.max(1, Number.parseInt(String(query.page ?? "1"), 10) || 1);
+    const pageSizeNum = Math.min(
+      100,
+      Math.max(1, Number.parseInt(String(query.pageSize ?? "20"), 10) || 20),
+    );
+
+    const baseWhere = this.scopedAlertWhere(undefined, actor);
+    if (!baseWhere) {
+      return { items: [], total: 0, page: pageNum, pageSize: pageSizeNum };
+    }
+
+    const where: Record<string, unknown> = { ...baseWhere };
+    if (
+      query.state === "OPEN" ||
+      query.state === "ACKNOWLEDGED" ||
+      query.state === "RESOLVED"
+    ) {
+      where.lifecycleState = query.state;
+    }
+    if (query.breachType === "WARNING" || query.breachType === "CRITICAL") {
+      where.kpiBreachByKpiBreachId = {
+        is: { breachType: query.breachType },
+      };
+    }
+
+    const [total, rows] = await Promise.all([
+      this.prisma.alert.count({ where }),
+      this.prisma.alert.findMany({
+        where,
+        include: this.includeForRead(),
+        orderBy: { createdAt: "desc" },
+        skip: (pageNum - 1) * pageSizeNum,
+        take: pageSizeNum,
+      }),
+    ]);
+
+    return {
+      items: rows.map((row: any) => this.toAlertResponse(row)),
+      total,
+      page: pageNum,
+      pageSize: pageSizeNum,
+    };
+  }
+
+  public async getForActor(alertId: string, actor: ResolvedCustomerActorContext) {
+    if (!isValidUuid(alertId)) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+    const where = this.scopedAlertWhere(alertId, actor);
+    if (!where) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+    const row = await this.prisma.alert.findFirst({
+      where,
+      include: this.includeForRead(),
+    });
+    if (!row) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+    return this.toAlertResponse(row);
+  }
+
+  public acknowledge(
+    alertId: string,
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+  ) {
+    return this.transition(alertId, "ACKNOWLEDGE", actor, {}, correlationId);
+  }
+
+  public resolve(
+    alertId: string,
+    resolutionReason: string | undefined,
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+  ) {
+    return this.transition(
+      alertId,
+      "RESOLVE",
+      actor,
+      { resolutionReason },
+      correlationId,
+    );
+  }
+
+  /**
+   * Idempotently creates a canonical Alert from a persisted KPIBreach inside the caller's
+   * transaction, preserving KPIBreach as detection (M03) and Alert as operational lifecycle (M04).
+   */
+  public async createAlertFromBreach(params: {
+    readonly tenantId: string;
+    readonly organizationId: string;
+    readonly assignmentId: string;
+    readonly observationId: string;
+    readonly breach: {
+      readonly id: string;
+      readonly breachType: string;
+      readonly detectedAt: Date;
+      readonly configVersion: string;
+    };
+    readonly targetTeamId?: string | null;
+    readonly targetMemberUserId?: string | null;
+    readonly correlationId?: string;
+    readonly tx?: any;
+  }): Promise<{ created: boolean; alertId: string }> {
+    const db = params.tx ?? this.prisma;
+    const existing = await db.alert.findUnique({
+      where: { kpiBreachId: params.breach.id },
+      select: { id: true },
+    });
+    if (existing) {
+      return { created: false, alertId: existing.id };
+    }
+
+    const alertId = randomUUID();
+    const createdAt = params.breach.detectedAt ?? new Date();
+
+    await db.alert.create({
+      data: {
+        id: alertId,
+        assignmentId: params.assignmentId,
+        observationId: params.observationId,
+        kpiBreachId: params.breach.id,
+        lifecycleState: "OPEN",
+        createdAt,
+        escalationLevel: 0,
+        followUpRequired: true,
+      },
+    });
+
+    await this.audit.record(
+      {
+        actorDomain: "SYSTEM",
+        systemActorKey: "alert-breach-ingestion",
+        tenantId: params.tenantId,
+        organizationId: params.organizationId,
+        action: "ALERT_CREATED",
+        resourceType: "Alert",
+        resourceId: alertId,
+        outcome: "SUCCESS",
+        correlationId: params.correlationId,
+        metadata: {
+          kpiBreachId: params.breach.id,
+          breachType: params.breach.breachType,
+          assignmentId: params.assignmentId,
+          observationId: params.observationId,
+        },
+      },
+      db,
+    );
+
+    if (this.escalation) {
+      await this.escalation.notifyInitialTeamLeader(
+        {
+          alertId,
+          organizationId: params.organizationId,
+          targetTeamId: params.targetTeamId,
+          targetMemberUserId: params.targetMemberUserId,
+          breachType: params.breach.breachType,
+          createdAt,
+        },
+        db,
+      );
+    }
+
+    return { created: true, alertId };
+  }
+
+  public async listRootCauseCategories(actor: ResolvedCustomerActorContext) {
+    if (actor.domain !== "CUSTOMER" || !actor.organizationId) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+    const rows = await this.prisma.rootCauseCategory.findMany({
+      where: {
+        organizationId: actor.organizationId,
+        status: "ACTIVE",
+      },
+      orderBy: { name: "asc" },
+    });
+    if (rows.length > 0) {
+      return rows.map((row: any) => ({
+        id: row.id,
+        name: row.name,
+        isDefault: row.isDefault,
+      }));
+    }
+    return SEEDED_ROOT_CAUSE_CATEGORIES.map((name) => ({
+      id: null,
+      name,
+      isDefault: true,
+    }));
+  }
+
+  public async upsertFollowUp(
+    alertId: string,
+    input: {
+      readonly status: FollowUpStatus;
+      readonly summary?: string;
+      readonly requiredForResolution?: boolean;
+    },
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+  ) {
+    if (!isValidUuid(alertId)) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+    if (!FOLLOW_UP_STATUSES.includes(input?.status)) {
+      throw new AuthHttpException(
+        "INVALID_FOLLOW_UP_STATUS",
+        "Follow-up status must be NOT_STARTED, IN_PROGRESS, BLOCKED, or COMPLETED.",
+        { status: 422 },
+      );
+    }
+    const where = this.scopedAlertWhere(alertId, actor);
+    if (!where) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+
+    return await this.prisma.$transaction(async (tx: any) => {
+      const alert = await tx.alert.findFirst({
+        where,
+        include: this.includeForRead(),
+      });
+      if (!alert) {
+        throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+          status: 404,
+        });
+      }
+
+      this.assertActiveTenantForMutation(alert, actor);
+
+      if (alert.lifecycleState === "RESOLVED") {
+        throw new AuthHttpException(
+          "INVALID_TRANSITION",
+          "Cannot modify follow-up for a RESOLVED alert.",
+          { status: 409 },
+        );
+      }
+
+      const now = new Date();
+      const summary =
+        typeof input.summary === "string" && input.summary.trim().length > 0
+          ? input.summary.trim()
+          : null;
+      const requiredForResolution =
+        typeof input.requiredForResolution === "boolean"
+          ? input.requiredForResolution
+          : Boolean(alert.followUpRequired);
+
+      await tx.followUpRecord.upsert({
+        where: { alertId: alert.id },
+        create: {
+          id: randomUUID(),
+          alertId: alert.id,
+          updatedByUserId: actor.actorId,
+          status: input.status,
+          summary,
+          requiredForResolution,
+          updatedAt: now,
+        },
+        update: {
+          updatedByUserId: actor.actorId,
+          status: input.status,
+          summary,
+          requiredForResolution,
+          updatedAt: now,
+        },
+      });
+
+      await this.audit.record(
+        {
+          actorDomain: "CUSTOMER",
+          actorUserId: actor.actorId,
+          tenantId: actor.tenantId,
+          organizationId: actor.organizationId,
+          action: "ALERT_FOLLOW_UP_UPDATED",
+          resourceType: "Alert",
+          resourceId: alert.id,
+          outcome: "SUCCESS",
+          correlationId,
+          metadata: {
+            followUpStatus: input.status,
+            requiredForResolution,
+          },
+        },
+        tx,
+      );
+
+      const updated = await tx.alert.findFirst({
+        where: { id: alert.id },
+        include: this.includeForRead(),
+      });
+      if (!updated) {
+        throw new Error("Updated Alert could not be reloaded inside its transaction.");
+      }
+      return this.toAlertResponse(updated);
+    });
+  }
+
+  public async upsertRootCause(
+    alertId: string,
+    input: {
+      readonly categoryId?: string | null;
+      readonly categoryName?: string | null;
+      readonly note: string;
+    },
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+  ) {
+    if (!isValidUuid(alertId)) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+    const note = typeof input?.note === "string" ? input.note.trim() : "";
+    if (!note) {
+      throw new AuthHttpException(
+        "ROOT_CAUSE_NOTE_REQUIRED",
+        "A non-empty root cause note is required.",
+        { status: 422 },
+      );
+    }
+    const where = this.scopedAlertWhere(alertId, actor);
+    if (!where) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+
+    return await this.prisma.$transaction(async (tx: any) => {
+      const alert = await tx.alert.findFirst({
+        where,
+        include: this.includeForRead(),
+      });
+      if (!alert) {
+        throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+          status: 404,
+        });
+      }
+
+      this.assertActiveTenantForMutation(alert, actor);
+
+      const categoryId = await this.resolveRootCauseCategoryId(
+        tx,
+        actor.organizationId,
+        actor.actorId,
+        input.categoryId,
+        input.categoryName,
+      );
+
+      const now = new Date();
+      await tx.rootCauseRecord.upsert({
+        where: { alertId: alert.id },
+        create: {
+          id: randomUUID(),
+          alertId: alert.id,
+          categoryId,
+          createdByUserId: actor.actorId,
+          updatedByUserId: actor.actorId,
+          note,
+          createdAt: now,
+          updatedAt: now,
+        },
+        update: {
+          categoryId,
+          updatedByUserId: actor.actorId,
+          note,
+          updatedAt: now,
+        },
+      });
+
+      await this.audit.record(
+        {
+          actorDomain: "CUSTOMER",
+          actorUserId: actor.actorId,
+          tenantId: actor.tenantId,
+          organizationId: actor.organizationId,
+          action: "ALERT_ROOT_CAUSE_UPDATED",
+          resourceType: "Alert",
+          resourceId: alert.id,
+          outcome: "SUCCESS",
+          correlationId,
+          metadata: {
+            categoryId,
+          },
+        },
+        tx,
+      );
+
+      const updated = await tx.alert.findFirst({
+        where: { id: alert.id },
+        include: this.includeForRead(),
+      });
+      if (!updated) {
+        throw new Error("Updated Alert could not be reloaded inside its transaction.");
+      }
+      return this.toAlertResponse(updated);
+    });
+  }
+
+  public async listAuditEventsForAlert(
+    alertId: string,
+    actor: ResolvedCustomerActorContext,
+  ) {
+    // Verify the alert is within the actor's scope before exposing its audit trail.
+    await this.getForActor(alertId, actor);
+
+    const events = await this.prisma.auditEvent.findMany({
+      where: {
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+        resourceType: "Alert",
+        resourceId: alertId,
+      },
+      orderBy: { occurredAt: "desc" },
+      take: 100,
+    });
+
+    return events.map((ev: any) => ({
+      id: ev.id,
+      actorDomain: ev.actorDomain,
+      actorUserId: ev.actorUserId,
+      systemActorKey: ev.systemActorKey,
+      action: ev.action,
+      resourceType: ev.resourceType,
+      resourceId: ev.resourceId,
+      outcome: ev.outcome,
+      reason: ev.reason,
+      correlationId: ev.correlationId,
+      metadata: ev.metadata,
+      occurredAt: ev.occurredAt,
+    }));
+  }
+
+  public async listNotificationsForActor(actor: ResolvedCustomerActorContext) {
+    if (actor.domain !== "CUSTOMER" || !actor.actorId) {
+      return [];
+    }
+    const rows = await this.prisma.notification.findMany({
+      where: { recipientUserId: actor.actorId },
+      include: {
+        notificationDeliveryAttemptByNotificationId: {
+          orderBy: { attemptNo: "asc" },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+    return rows.map((row: any) => ({
+      id: row.id,
+      notificationType: row.notificationType,
+      title: row.title,
+      bodySummary: row.bodySummary,
+      createdAt: row.createdAt,
+      readAt: row.readAt,
+      deliveryAttempts: (row.notificationDeliveryAttemptByNotificationId ?? []).map(
+        (att: any) => ({
+          channel: att.channel,
+          attemptNo: att.attemptNo,
+          status: att.status,
+          attemptedAt: att.attemptedAt,
+        }),
+      ),
+    }));
+  }
+
+  public async markNotificationRead(
+    notificationId: string,
+    actor: ResolvedCustomerActorContext,
+  ) {
+    if (!isValidUuid(notificationId) || actor.domain !== "CUSTOMER" || !actor.actorId) {
+      throw new AuthHttpException("NOTIFICATION_NOT_FOUND", "Notification was not found.", {
+        status: 404,
+      });
+    }
+    const existing = await this.prisma.notification.findFirst({
+      where: { id: notificationId, recipientUserId: actor.actorId },
+    });
+    if (!existing) {
+      throw new AuthHttpException("NOTIFICATION_NOT_FOUND", "Notification was not found.", {
+        status: 404,
+      });
+    }
+    const updated = await this.prisma.notification.update({
+      where: { id: existing.id },
+      data: { readAt: existing.readAt ?? new Date() },
+    });
+    return {
+      id: updated.id,
+      readAt: updated.readAt,
+    };
+  }
+
+  public async exportAlertsCsv(
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+    format: "CSV" | "PDF" = "CSV",
+  ) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+    if (actor.tenantLifecycleState === "SUSPENDED") {
+      throw new AuthHttpException(
+        "TENANT_SUSPENDED",
+        "Alert exports are blocked while the tenant is SUSPENDED (D-033).",
+        { status: 403 },
+      );
+    }
+    if (actor.tenantLifecycleState === "DEACTIVATED") {
+      throw new AuthHttpException(
+        "TENANT_DEACTIVATED",
+        "Alert exports are blocked because the tenant is DEACTIVATED (D-042).",
+        { status: 403 },
+      );
+    }
+
+    const exportFormat = format === "PDF" ? "PDF" : "CSV";
+    const where = this.scopedAlertWhere(undefined, actor);
+    const totalCount = where ? await this.prisma.alert.count({ where }) : 0;
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + 15 * 60_000);
+    const jobId = randomUUID();
+    const downloadTokenHash = createHash("sha256")
+      .update(`${jobId}:${actor.actorId}:${now.toISOString()}`)
+      .digest("hex");
+
+    const SYNC_LIMIT = 10_000;
+    if (totalCount > SYNC_LIMIT) {
+      await this.prisma.exportJob.create({
+        data: {
+          id: jobId,
+          organizationId: actor.organizationId,
+          requestedByUserId: actor.actorId,
+          format: exportFormat,
+          status: "QUEUED",
+          requestedRowLimit: SYNC_LIMIT,
+          actualRowCount: BigInt(totalCount),
+          scopeSnapshot: {
+            role: actor.role,
+            organizationUnitScopeIds: actor.organizationUnitScopeIds,
+            teamScopeIds: actor.teamScopeIds,
+          },
+          downloadTokenHash,
+          createdAt: now,
+          expiresAt,
+        },
+      });
+      await this.audit.record({
+        actorDomain: "CUSTOMER",
+        actorUserId: actor.actorId,
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+        action: "ALERT_EXPORT_QUEUED",
+        resourceType: "ExportJob",
+        resourceId: jobId,
+        outcome: "SUCCESS",
+        correlationId,
+        metadata: { rowCount: totalCount, mode: "ASYNC", format: exportFormat },
+      });
+      return {
+        jobId,
+        format: exportFormat,
+        mode: "ASYNC" as const,
+        status: "QUEUED",
+        rowCount: totalCount,
+        expiresAt: expiresAt.toISOString(),
+      };
+    }
+
+    const rows = where
+      ? await this.prisma.alert.findMany({
+          where,
+          include: this.includeForRead(),
+          orderBy: { createdAt: "desc" },
+          take: SYNC_LIMIT,
+        })
+      : [];
+
+    await this.prisma.exportJob.create({
+      data: {
+        id: jobId,
+        organizationId: actor.organizationId,
+        requestedByUserId: actor.actorId,
+        format: exportFormat,
+        status: "COMPLETED",
+        requestedRowLimit: SYNC_LIMIT,
+        actualRowCount: BigInt(rows.length),
+        scopeSnapshot: {
+          role: actor.role,
+          organizationUnitScopeIds: actor.organizationUnitScopeIds,
+          teamScopeIds: actor.teamScopeIds,
+        },
+        downloadTokenHash,
+        createdAt: now,
+        completedAt: now,
+        expiresAt,
+      },
+    });
+
+    await this.audit.record({
+      actorDomain: "CUSTOMER",
+      actorUserId: actor.actorId,
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+      action: "ALERT_EXPORT_GENERATED",
+      resourceType: "ExportJob",
+      resourceId: jobId,
+      outcome: "SUCCESS",
+      correlationId,
+      metadata: { rowCount: rows.length, mode: "SYNC", format: exportFormat },
+    });
+
+    if (exportFormat === "PDF") {
+      const pdfLines = [
+        `NUWERAA Scoped Alert Report (${now.toISOString()})`,
+        `Role: ${actor.role} | Rows: ${rows.length} | Expires: ${expiresAt.toISOString()}`,
+        "------------------------------------------------------------------------",
+        ...rows.map((row: any, idx: number) =>
+          `${idx + 1}. ${row.id.slice(0, 8)} | ${row.lifecycleState} | ${row.kpiBreachByKpiBreachId?.breachType ?? "BREACH"} | L${row.escalationLevel ?? 0} | FollowUp: ${row.followUpRecordByAlertId?.status ?? "NOT_STARTED"}`,
+        ),
+      ];
+      const pdfBase64 = this.buildSimplePdfBase64(pdfLines);
+      return {
+        jobId,
+        format: "PDF" as const,
+        mode: "SYNC" as const,
+        status: "COMPLETED",
+        rowCount: rows.length,
+        expiresAt: expiresAt.toISOString(),
+        filename: `nuweraa-alerts-${now.toISOString().slice(0, 10)}.pdf`,
+        contentType: "application/pdf",
+        pdfBase64,
+      };
+    }
+
+    const header = [
+      "Alert ID",
+      "Lifecycle State",
+      "Breach Type",
+      "Escalation Level",
+      "Follow-Up Status",
+      "Root Cause Category",
+      "Created At (UTC)",
+      "Acknowledged At (UTC)",
+      "Resolved At (UTC)",
+      "Resolution Reason",
+    ].join(",");
+
+    const lines = rows.map((row: any) =>
+      [
+        row.id,
+        row.lifecycleState,
+        row.kpiBreachByKpiBreachId?.breachType ?? "",
+        String(row.escalationLevel ?? 0),
+        row.followUpRecordByAlertId?.status ?? "NOT_STARTED",
+        row.rootCauseRecordByAlertId?.rootCauseCategoryByCategoryId?.name ?? "",
+        new Date(row.createdAt).toISOString(),
+        row.acknowledgedAt ? new Date(row.acknowledgedAt).toISOString() : "",
+        row.resolvedAt ? new Date(row.resolvedAt).toISOString() : "",
+        row.resolutionReason ?? "",
+      ]
+        .map((cell) => this.escapeCsvCell(String(cell)))
+        .join(","),
+    );
+
+    const csvContent = [header, ...lines].join("\r\n");
+
+    return {
+      jobId,
+      format: "CSV" as const,
+      mode: "SYNC" as const,
+      status: "COMPLETED",
+      rowCount: rows.length,
+      expiresAt: expiresAt.toISOString(),
+      filename: `nuweraa-alerts-${now.toISOString().slice(0, 10)}.csv`,
+      contentType: "text/csv",
+      csvContent,
+    };
+  }
+
+  /**
+   * Enforces tenant lifecycle (D-033/D-042), organization/actor authorization, and
+   * 15-minute link expiry at download time (`Demo 13`).
+   */
+  public async downloadExport(
+    jobId: string,
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+    now: Date = new Date(),
+  ) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+    if (actor.tenantLifecycleState === "SUSPENDED") {
+      throw new AuthHttpException(
+        "TENANT_SUSPENDED",
+        "Export downloads are blocked while the tenant is SUSPENDED (D-033).",
+        { status: 403 },
+      );
+    }
+    if (actor.tenantLifecycleState === "DEACTIVATED") {
+      throw new AuthHttpException(
+        "TENANT_DEACTIVATED",
+        "Export downloads are blocked because the tenant is DEACTIVATED (D-042).",
+        { status: 403 },
+      );
+    }
+    if (!isValidUuid(jobId)) {
+      throw new AuthHttpException("EXPORT_NOT_FOUND", "Export job was not found.", {
+        status: 404,
+      });
+    }
+
+    const job = await this.prisma.exportJob.findFirst({
+      where: {
+        id: jobId,
+        organizationId: actor.organizationId,
+      },
+    });
+    if (!job) {
+      throw new AuthHttpException("EXPORT_NOT_FOUND", "Export job was not found.", {
+        status: 404,
+      });
+    }
+
+    if (job.requestedByUserId !== actor.actorId && actor.role !== "SUPER_ADMIN") {
+      await this.audit.record({
+        actorDomain: "CUSTOMER",
+        actorUserId: actor.actorId,
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+        action: "ALERT_EXPORT_DOWNLOAD_DENIED",
+        resourceType: "ExportJob",
+        resourceId: job.id,
+        outcome: "DENIED",
+        reason: "SCOPE_DENIED",
+        correlationId,
+        metadata: { requestedByUserId: job.requestedByUserId },
+      });
+      throw new AuthHttpException(
+        "SCOPE_DENIED",
+        "You are not authorized to download another user's export job.",
+        { status: 403 },
+      );
+    }
+
+    if (!job.expiresAt || new Date(job.expiresAt).getTime() <= now.getTime()) {
+      await this.audit.record({
+        actorDomain: "CUSTOMER",
+        actorUserId: actor.actorId,
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+        action: "ALERT_EXPORT_DOWNLOAD_DENIED",
+        resourceType: "ExportJob",
+        resourceId: job.id,
+        outcome: "DENIED",
+        reason: "EXPORT_LINK_EXPIRED",
+        correlationId,
+        metadata: { expiresAt: job.expiresAt },
+      });
+      throw new AuthHttpException(
+        "EXPORT_LINK_EXPIRED",
+        "This export download link has expired (15-minute limit).",
+        { status: 410 },
+      );
+    }
+
+    await this.audit.record({
+      actorDomain: "CUSTOMER",
+      actorUserId: actor.actorId,
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+      action: "ALERT_EXPORT_DOWNLOADED",
+      resourceType: "ExportJob",
+      resourceId: job.id,
+      outcome: "SUCCESS",
+      correlationId,
+      metadata: { format: job.format },
+    });
+
+    return {
+      jobId: job.id,
+      format: job.format,
+      status: job.status,
+      rowCount: Number(job.actualRowCount ?? 0),
+      expiresAt: new Date(job.expiresAt).toISOString(),
+    };
+  }
+
+  private buildSimplePdfBase64(lines: readonly string[]): string {
+    const escaped = lines.slice(0, 45).map((line) =>
+      line.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"),
+    );
+    const streamCommands = [
+      "BT",
+      "/F1 10 Tf",
+      "40 760 Td",
+      ...escaped.flatMap((line, i) => (i === 0 ? [`(${line}) Tj`] : ["0 -15 Td", `(${line}) Tj`])),
+      "ET",
+    ].join("\n");
+
+    const objects = [
+      "1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n",
+      "2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n",
+      "3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >> endobj\n",
+      `4 0 obj << /Length ${Buffer.byteLength(streamCommands, "utf8")} >> stream\n${streamCommands}\nendstream endobj\n`,
+      "5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj\n",
+    ];
+
+    let body = "%PDF-1.4\n";
+    const offsets: number[] = [0];
+    for (const obj of objects) {
+      offsets.push(Buffer.byteLength(body, "utf8"));
+      body += obj;
+    }
+    const xrefOffset = Buffer.byteLength(body, "utf8");
+    body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+      body += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+    }
+    body += `trailer << /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+    return Buffer.from(body, "utf8").toString("base64");
+  }
+
+  private assertActiveTenantForMutation(
+    alert: any,
+    actor: ResolvedCustomerActorContext,
+  ): void {
+    const tenantState =
+      alert?.kpiAssignmentByAssignmentId?.organizationByOrganizationId
+        ?.tenantByTenantId?.lifecycleState ?? actor.tenantLifecycleState ?? "ACTIVE";
+    if (tenantState === "SUSPENDED") {
+      throw new AuthHttpException(
+        "TENANT_SUSPENDED",
+        "Alert mutations are blocked while the tenant is SUSPENDED (D-033).",
+        { status: 403 },
+      );
+    }
+    if (tenantState === "DEACTIVATED") {
+      throw new AuthHttpException(
+        "TENANT_DEACTIVATED",
+        "Alert mutations are blocked because the tenant is DEACTIVATED (D-042).",
+        { status: 403 },
+      );
+    }
+  }
+
+  private async resolveRootCauseCategoryId(
+    tx: any,
+    organizationId: string,
+    actorId: string,
+    categoryId?: string | null,
+    categoryName?: string | null,
+  ): Promise<string> {
+    if (categoryId && isValidUuid(categoryId)) {
+      const found = await tx.rootCauseCategory.findFirst({
+        where: { id: categoryId, organizationId, status: "ACTIVE" },
+        select: { id: true },
+      });
+      if (found) return found.id;
+    }
+
+    const normalizedName =
+      typeof categoryName === "string" && categoryName.trim().length > 0
+        ? categoryName.trim()
+        : null;
+
+    if (normalizedName) {
+      const byName = await tx.rootCauseCategory.findFirst({
+        where: { organizationId, name: normalizedName, status: "ACTIVE" },
+        select: { id: true },
+      });
+      if (byName) return byName.id;
+
+      if (
+        (SEEDED_ROOT_CAUSE_CATEGORIES as readonly string[]).includes(normalizedName)
+      ) {
+        const created = await tx.rootCauseCategory.create({
+          data: {
+            id: randomUUID(),
+            organizationId,
+            createdByUserId: actorId,
+            name: normalizedName,
+            isDefault: true,
+            status: "ACTIVE",
+            createdAt: new Date(),
+          },
+          select: { id: true },
+        });
+        return created.id;
+      }
+    }
+
+    throw new AuthHttpException(
+      "ROOT_CAUSE_CATEGORY_NOT_FOUND",
+      "A valid active root cause category is required.",
+      { status: 422 },
+    );
+  }
+
+  private escapeCsvCell(value: string): string {
+    const neutralized = /^[=+\-@]/.test(value) ? `'${value}` : value;
+    if (/[",\r\n]/.test(neutralized)) {
+      return `"${neutralized.replace(/"/g, '""')}"`;
+    }
+    return neutralized;
+  }
+
+  private async transition(
+    alertId: string,
+    action: AlertAction,
+    actor: ResolvedCustomerActorContext,
+    details: { resolutionReason?: string },
+    correlationId?: string,
+  ) {
+    const actionName =
+      action === "ACKNOWLEDGE" ? "ALERT_ACKNOWLEDGED" : "ALERT_RESOLVED";
+
+    try {
+      if (!isValidUuid(alertId)) {
+        throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+          status: 404,
+        });
+      }
+      const where = this.scopedAlertWhere(alertId, actor);
+      if (!where) {
+        throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+          status: 404,
+        });
+      }
+
+      return await this.prisma.$transaction(async (tx: any) => {
+        const alert = await tx.alert.findFirst({
+          where,
+          include: this.includeForRead(),
+        });
+        if (!alert) {
+          throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+            status: 404,
+          });
+        }
+
+        const lifecycleRecord = this.toLifecycleRecord(alert);
+        const result = transitionAlert(
+          lifecycleRecord,
+          action,
+          actor,
+          {
+            ...details,
+            followUpRecord: lifecycleRecord.followUpRecord,
+            tenantLifecycleState: lifecycleRecord.tenantLifecycleState,
+          },
+          new Date(),
+        );
+
+        const data =
+          action === "ACKNOWLEDGE"
+            ? {
+                lifecycleState: result.state,
+                acknowledgedByUserId: result.acknowledgedByUserId,
+                acknowledgedAt: result.acknowledgedAt,
+              }
+            : {
+                lifecycleState: result.state,
+                resolvedByUserId: result.resolvedByUserId,
+                resolvedAt: result.resolvedAt,
+                resolutionReason: result.resolutionReason,
+              };
+
+        const changed = await tx.alert.updateMany({
+          where: {
+            id: alert.id,
+            lifecycleState: alert.lifecycleState,
+          },
+          data,
+        });
+        if (changed.count !== 1) {
+          throw new AuthHttpException(
+            "ALERT_CONCURRENT_MODIFICATION",
+            "The alert changed during this operation. Reload it and try again.",
+            { status: 409 },
+          );
+        }
+
+        await this.audit.record(
+          {
+            actorDomain: "CUSTOMER",
+            actorUserId: actor.actorId,
+            tenantId: actor.tenantId,
+            organizationId: actor.organizationId,
+            action: actionName,
+            resourceType: "Alert",
+            resourceId: alert.id,
+            outcome: "SUCCESS",
+            correlationId,
+            metadata: {
+              previousState: alert.lifecycleState,
+              nextState: result.state,
+            },
+          },
+          tx,
+        );
+
+        const updated = await tx.alert.findFirst({
+          where: { id: alert.id },
+          include: this.includeForRead(),
+        });
+        if (!updated) {
+          throw new Error("Updated Alert could not be reloaded inside its transaction.");
+        }
+        return this.toAlertResponse(updated);
+      });
+    } catch (error) {
+      if (!(error instanceof AuthHttpException) && !(error instanceof AlertLifecycleError)) {
+        throw error;
+      }
+
+      const code =
+        error instanceof AlertLifecycleError ? error.code : error.errorCode;
+      const message = error.message;
+      // Never manufacture an AuditEvent with missing trusted customer ownership.
+      // The global auth guard normally guarantees these fields; this service also
+      // fails closed when called directly with an incomplete context.
+      if (actor.actorId && actor.tenantId && actor.organizationId) {
+        await this.audit.record({
+          actorDomain: "CUSTOMER",
+          actorUserId: actor.actorId,
+          tenantId: actor.tenantId,
+          organizationId: actor.organizationId,
+          action: action === "ACKNOWLEDGE"
+            ? "ALERT_ACKNOWLEDGEMENT_DENIED"
+            : "ALERT_RESOLUTION_DENIED",
+          resourceType: "Alert",
+          resourceId: isValidUuid(alertId) ? alertId : undefined,
+          outcome: code === "ALERT_CONCURRENT_MODIFICATION" ? "FAILED" : "DENIED",
+          reason: code,
+          correlationId,
+          metadata: { attemptedAction: action },
+        });
+      }
+
+      if (error instanceof AuthHttpException) throw error;
+      const status = error.code === "FORBIDDEN"
+        ? 403
+        : error.code === "INVALID_TRANSITION"
+          ? 409
+          : 422;
+      const mappedCode = error.code === "FORBIDDEN" ? "SCOPE_DENIED" : error.code;
+      throw new AuthHttpException(mappedCode, message, { status });
+    }
+  }
+
+  private toLifecycleRecord(alert: any): AlertLifecycleRecord {
+    const assignment = alert.kpiAssignmentByAssignmentId;
+    const organization = assignment.organizationByOrganizationId;
+    const team = assignment.teamByTargetTeamId;
+    const followUp = alert.followUpRecordByAlertId;
+
+    return {
+      id: alert.id,
+      tenantId: organization.tenantId,
+      organizationId: assignment.organizationId,
+      organizationUnitId:
+        assignment.targetOrganizationUnitId ?? team?.organizationUnitId ?? "",
+      teamId: assignment.targetTeamId ?? "",
+      assignedMemberUserId: assignment.targetMemberUserId ?? null,
+      lifecycleState: alert.lifecycleState,
+      followUpRequired: alert.followUpRequired,
+      followUpRecord: followUp
+        ? {
+            id: followUp.id,
+            alertId: followUp.alertId,
+            status: followUp.status,
+            updatedByUserId: followUp.updatedByUserId,
+            completedAt:
+              followUp.status === "COMPLETED" ? followUp.updatedAt : null,
+          }
+        : null,
+      followUpStatus: followUp?.status ?? null,
+      tenantLifecycleState: organization.tenantByTenantId.lifecycleState,
+    };
+  }
+
+  private toAlertResponse(alert: any) {
+    const assignment = alert.kpiAssignmentByAssignmentId;
+    const breach = alert.kpiBreachByKpiBreachId;
+    const followUp = alert.followUpRecordByAlertId;
+    const rootCause = alert.rootCauseRecordByAlertId;
+
+    return {
+      id: alert.id,
+      lifecycleState: alert.lifecycleState,
+      createdAt: alert.createdAt,
+      acknowledgedAt: alert.acknowledgedAt,
+      resolvedAt: alert.resolvedAt,
+      resolutionReason: alert.resolutionReason,
+      escalationLevel: alert.escalationLevel,
+      followUpRequired: alert.followUpRequired,
+      breach: breach
+        ? {
+            id: breach.id,
+            type: breach.breachType,
+            detectedAt: breach.detectedAt,
+            configVersion: breach.configVersion,
+          }
+        : null,
+      assignment: {
+        id: assignment.id,
+        targetType: assignment.targetType,
+        organizationUnitId: assignment.targetOrganizationUnitId,
+        teamId: assignment.targetTeamId,
+        memberUserId: assignment.targetMemberUserId,
+      },
+      followUp: followUp
+        ? {
+            id: followUp.id,
+            status: followUp.status,
+            summary: followUp.summary,
+            requiredForResolution: followUp.requiredForResolution,
+            updatedAt: followUp.updatedAt,
+          }
+        : null,
+      rootCause: rootCause
+        ? {
+            id: rootCause.id,
+            category: rootCause.rootCauseCategoryByCategoryId?.name ?? null,
+            note: rootCause.note,
+            updatedAt: rootCause.updatedAt,
+          }
+        : null,
+    };
+  }
+}
