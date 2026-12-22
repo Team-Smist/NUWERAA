@@ -1,8 +1,8 @@
 {
   "prNumber": 82,
   "branch": "feat/m01-customer-super-admin-org-ui",
-  "commitSha": "2eefa0f685f008a84dd717b01f31c84631907a89",
-  "attestedSourceTreeSha": "459404c27b5a16cdb50afcb6f40184c0408f61f6cfcae18f1f42087806c1712f",
+  "commitSha": "29f339ab222959656614d4329932325f8d04a89d",
+  "attestedSourceTreeSha": "d5f94b51a28b286e182189e640493030d7143c7d2ce1221589a1a0edf0c28ed9",
   "accountableMember": "Member 01",
   "authorAgents": [
     "agent-05-frontend-engineer"
@@ -10,31 +10,31 @@
   "reviewers": [
     {
       "agentId": "agent-02-solution-architect",
-      "conversationId": "5329c1e4-4c2f-4090-83b2-024a57a6e768",
+      "conversationId": "ad0e7888-7f20-487e-9f8f-f779247bd486",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T17:02:12Z",
-      "summary": "Commit 2eefa0f (tree 459404c2) implements loadedOrgIdRef/expectedOrgId org-binding checks with draft clearing on load and before OU/Team creation, displays Preview · Pending Gate Acceptance badge, distinguishes ApiRequestError from unconfirmed transport failures, and preserves customer/platform identity separation."
+      "attestedAt": "2026-12-22T13:58:31Z",
+      "summary": "Approved PR #82 after main sync (29f339a, tree d5f94b51): touches only apps/customer-web and PR-82.json with zero Ring-0/schema drift, preserves Customer/Platform identity separation, and mounts both OrganizationGovernancePanel and CustomerInvitationsPanel."
     },
     {
       "agentId": "agent-03-technical-integration-lead",
-      "conversationId": "5b97b110-4ec6-4e4e-8edc-18484420cab3",
+      "conversationId": "0c2997ae-8fc5-4020-bdd7-fbace26c9087",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T17:02:19Z",
-      "summary": "Commit 2eefa0f (tree 459404c2) aligns cleanly with @nuweraa/shared DTOs (OrganizationContextDto, OrganizationUnitNodeDto, TeamScopeDto) with no duplicate auth logic, enforces cross-tab/active-organization binding guards on loads, drafts, and writes, displays the Preview · Pending Gate Acceptance pill, and handles API vs unconfirmed transport errors safely."
+      "attestedAt": "2026-12-22T13:59:49Z",
+      "summary": "Approved PR #82 after main sync (29f339a, tree d5f94b51): aligns cleanly with @nuweraa/shared DTOs and CustomerOrganizationController endpoints while preserving CustomerInvitationsPanel aliases; workspace-wide typecheck and build pass."
     },
     {
       "agentId": "agent-09-application-security",
-      "conversationId": "1802357a-18a8-47fe-80e8-d2809e3ebae8",
+      "conversationId": "368a0b6f-503a-4907-87e1-ff411dffe091",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T17:02:21Z",
-      "summary": "At commit 2eefa0f (tree 459404c2), OrganizationGovernancePanel.tsx enforces D-033 suspended read-only restrictions, distinct canCreateOu vs canCreateTeam gating, cross-tab/session org mismatch rejection with draft clearing on load and pre-write paths, safe error handling with no secret leakage, and server-derived auth posture."
+      "attestedAt": "2026-12-22T13:59:04Z",
+      "summary": "Approved PR #82 after main sync (29f339a, tree d5f94b51): enforces D-033 suspended read-only restrictions, distinct canCreateOu vs canCreateTeam gating, loadedOrgIdRef/loadSeqRef org-switch guards, and verify-security-policy.mjs pass (104 files, 6 controllers)."
     },
     {
       "agentId": "agent-15-qa-test-automation",
-      "conversationId": "e21e7a80-32d2-4ceb-af81-3f14573f74f6",
+      "conversationId": "d7bb3a83-8424-4198-92f7-c8fab695890e",
       "verdict": "APPROVE",
-      "attestedAt": "2026-12-15T17:02:05Z",
-      "summary": "OrganizationGovernancePanel.tsx at commit 2eefa0f (tree 459404c2) implements loading, empty, error, 404 gate-pending, and D-033 suspended states, loadSeqRef race guarding, loadedOrgIdRef org-switch guarding, draft resets on org change, preview status pill, and transport-error messaging, with customer-web typecheck/build (984ms) and verify-security-policy.mjs PASS."
+      "attestedAt": "2026-12-22T13:58:57Z",
+      "summary": "Approved PR #82 after main sync (29f339a, tree d5f94b51): workspace-wide typecheck and customer-web Vite build (74 modules) pass; OrganizationGovernancePanel and CustomerInvitationsPanel render together with all UI states intact."
     }
   ]
 }
