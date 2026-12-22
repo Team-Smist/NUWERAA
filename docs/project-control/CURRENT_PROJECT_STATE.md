@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 15a55b271d782f30ba817729b13bc0cfd63a802762d4072f719f163d10e3ead4 -->
-<!-- generated-at: 2026-12-22T11:41:24.222Z -->
+<!-- data-fingerprint: 1ef544f7d2365aabd98cda3d3a7fb68cd3bdfdd32dc1fb8c1ad1b2e19e196e3a -->
+<!-- generated-at: 2026-12-22T11:48:59.568Z -->
 <!-- source-main-commit: accf3b1f10265c8305681156d2f68da158c656c5 -->
 
-- **Generated at:** 2026-12-22T11:41:24.222Z
+- **Generated at:** 2026-12-22T11:48:59.568Z
 - **Source main commit:** [accf3b1f10265c8305681156d2f68da158c656c5](https://github.com/Team-Smist/NUWERAA/commit/accf3b1f10265c8305681156d2f68da158c656c5)
 - **Source commit date:** 2026-12-22 11:31:15 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,8 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | OPEN | No | 2026-12-22 11:41:05 UTC | [a94748fa8177](https://github.com/Team-Smist/NUWERAA/commit/a94748fa817709a71353a1fa83c9a5da824f0ba5) |
-| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-22 11:28:13 UTC | [56589301bde1](https://github.com/Team-Smist/NUWERAA/commit/56589301bde1a05564aae00fd68d873b4db5bedd) |
+| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-22 11:48:37 UTC | [ff1a302a66f9](https://github.com/Team-Smist/NUWERAA/commit/ff1a302a66f93dcbbbfa401cd28ad1cb6df3d08a) |
+| [#98 feat(member-01): guarded nuweraa_dev seed, least-privilege role & PG18 restore verification](https://github.com/Team-Smist/NUWERAA/pull/98) | OPEN | No | 2026-12-22 11:47:20 UTC | [0cf6cb753126](https://github.com/Team-Smist/NUWERAA/commit/0cf6cb753126f7c82368ec16d4c34d273585878d) |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | OPEN | No | 2026-12-22 11:17:55 UTC | [d0f82dd03df3](https://github.com/Team-Smist/NUWERAA/commit/d0f82dd03df33e1e7b3fea2d724d1cb977e3e0b9) |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | No | 2026-12-22 10:16:35 UTC | — |
 | [#96 feat(billing): add Demo 04 plans and subscription eligibility API (D-10, D-040, D-057)](https://github.com/Team-Smist/NUWERAA/pull/96) | CLOSED | Yes — 2026-12-22 06:31:13 UTC | 2026-12-22 06:31:13 UTC | [19f29d76cfb2](https://github.com/Team-Smist/NUWERAA/commit/19f29d76cfb2004900f7a984093902fd76ed1f4c) |
