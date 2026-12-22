@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 91d15306ef80c973c68591e4369528ece4f7d5ad3333618aa3282657baf5871f -->
-<!-- generated-at: 2026-12-22T14:33:00.058Z -->
+<!-- data-fingerprint: 6263c1cee45bf03c347316dcaca93d2a096d7e91d78bcd36076690f6bb82ebc1 -->
+<!-- generated-at: 2026-12-22T14:33:24.804Z -->
 <!-- source-main-commit: a8292852322f9c1d71de4e13cec60a14d0413020 -->
 
-- **Generated at:** 2026-12-22T14:33:00.058Z
+- **Generated at:** 2026-12-22T14:33:24.804Z
 - **Source main commit:** [a8292852322f9c1d71de4e13cec60a14d0413020](https://github.com/Team-Smist/NUWERAA/commit/a8292852322f9c1d71de4e13cec60a14d0413020)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:32:55 UTC |
+| [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | OPEN | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:33:10 UTC |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | MERGED | feat/m03-issue-46-ownership-validators | 2026-12-22 14:32:50 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | MERGED | feat/member-02-data-connectors-validation | 2026-12-22 14:32:36 UTC |
 | [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | MERGED | feat/m03-issue-46-step1-2-contracts-tests | 2026-12-22 14:24:20 UTC |
