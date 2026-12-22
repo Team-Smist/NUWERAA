@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 97bb472c57f6e4597890bfc48ca122e9f54cbc06493bf1bfe92f0d9fee4f2a06 -->
-<!-- generated-at: 2026-12-22T19:26:53.463Z -->
+<!-- data-fingerprint: 52bc7959614bfa4ce08ced08adf9bc72588082ad1a60c3b91e4f9ba6cb80c478 -->
+<!-- generated-at: 2026-12-22T19:30:46.126Z -->
 <!-- source-main-commit: 3f732e44b7e0a3f062761acd2ca8c3bc6809a454 -->
 
-- **Generated at:** 2026-12-22T19:26:53.463Z
+- **Generated at:** 2026-12-22T19:30:46.126Z
 - **Source main commit:** [3f732e44b7e0a3f062761acd2ca8c3bc6809a454](https://github.com/Team-Smist/NUWERAA/commit/3f732e44b7e0a3f062761acd2ca8c3bc6809a454)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | OPEN | feat/m05-control-console-auth-entry-recovery | 2026-12-22 19:26:30 UTC |
+| [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | OPEN | feat/m05-control-console-auth-entry-recovery | 2026-12-22 19:30:23 UTC |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 19:05:18 UTC |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | MERGED | feat/m05-control-console-incidents-ui | 2026-12-22 19:00:24 UTC |
 | [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | MERGED | feat/m05-incident-operations-api | 2026-12-22 18:55:20 UTC |
