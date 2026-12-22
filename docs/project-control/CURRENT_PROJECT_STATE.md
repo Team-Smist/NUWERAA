@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: e639a920a192cef7e8ff3275617f220c43ac22c536ef5334884a36ebb4efef24 -->
-<!-- generated-at: 2026-12-22T16:18:20.687Z -->
+<!-- data-fingerprint: 5028bc5db39340b4f4035ef7bbf7506115e00f7a30ca8099cae776bda6c45a2e -->
+<!-- generated-at: 2026-12-22T16:21:26.145Z -->
 <!-- source-main-commit: 2a2f576b79dc01536d4d8bbabbf3f93f4a27c575 -->
 
-- **Generated at:** 2026-12-22T16:18:20.687Z
+- **Generated at:** 2026-12-22T16:21:26.145Z
 - **Source main commit:** [2a2f576b79dc01536d4d8bbabbf3f93f4a27c575](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575)
 - **Source commit date:** 2026-12-22 15:43:39 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | OPEN | No | 2026-12-22 16:17:59 UTC | [e68e17408d68](https://github.com/Team-Smist/NUWERAA/commit/e68e17408d685aceee6733a625113a40327b0c81) |
+| [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | OPEN | No | 2026-12-22 16:21:04 UTC | [c542d364493b](https://github.com/Team-Smist/NUWERAA/commit/c542d364493bb1b59572a579559a62fa3894e91b) |
 | [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | OPEN | No | 2026-12-22 16:11:05 UTC | [1696a1b9a792](https://github.com/Team-Smist/NUWERAA/commit/1696a1b9a7922b55019647eadd46528834899db5) |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | CLOSED | Yes — 2026-12-22 15:43:39 UTC | 2026-12-22 15:43:48 UTC | [2a2f576b79dc](https://github.com/Team-Smist/NUWERAA/commit/2a2f576b79dc01536d4d8bbabbf3f93f4a27c575) |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | OPEN | No | 2026-12-22 15:14:45 UTC | [4731bf8d293c](https://github.com/Team-Smist/NUWERAA/commit/4731bf8d293c70d842efbc944ff124e0b21f91aa) |
