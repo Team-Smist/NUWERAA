@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 4abf460d8c11f271e74729210df465ce5a87b497ca21fcb0975e0ea3c21ec5ab -->
-<!-- generated-at: 2026-12-22T19:09:58.086Z -->
+<!-- data-fingerprint: 97bb472c57f6e4597890bfc48ca122e9f54cbc06493bf1bfe92f0d9fee4f2a06 -->
+<!-- generated-at: 2026-12-22T19:26:53.463Z -->
 <!-- source-main-commit: 3f732e44b7e0a3f062761acd2ca8c3bc6809a454 -->
 
-- **Generated at:** 2026-12-22T19:09:58.086Z
+- **Generated at:** 2026-12-22T19:26:53.463Z
 - **Source main commit:** [3f732e44b7e0a3f062761acd2ca8c3bc6809a454](https://github.com/Team-Smist/NUWERAA/commit/3f732e44b7e0a3f062761acd2ca8c3bc6809a454)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | OPEN | feat/m05-control-console-auth-entry-recovery | 2026-12-22 19:26:30 UTC |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 19:05:18 UTC |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | MERGED | feat/m05-control-console-incidents-ui | 2026-12-22 19:00:24 UTC |
 | [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | MERGED | feat/m05-incident-operations-api | 2026-12-22 18:55:20 UTC |
@@ -41,7 +42,6 @@
 | [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | MERGED | chore/m01-promote-security-and-tenancy-gate | 2026-12-22 14:16:24 UTC |
 | [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | MERGED | feat/m01-control-console-tenant-provisioning | 2026-12-22 14:13:02 UTC |
 | [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | MERGED | feat/m01-customer-super-admin-org-ui | 2026-12-22 14:04:19 UTC |
-| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | MERGED | test/m01-customer-super-admin-component-tests | 2026-12-22 13:58:59 UTC |
 
 ## Owner update protocol
 
