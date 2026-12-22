@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 52bc7959614bfa4ce08ced08adf9bc72588082ad1a60c3b91e4f9ba6cb80c478 -->
-<!-- generated-at: 2026-12-22T19:30:46.126Z -->
-<!-- source-main-commit: 3f732e44b7e0a3f062761acd2ca8c3bc6809a454 -->
+<!-- data-fingerprint: fe5b1068f4c4191be33130cb71f34df8a4fafc5a970f4da6956c418328a549bb -->
+<!-- generated-at: 2026-12-22T19:33:19.617Z -->
+<!-- source-main-commit: bd0219eeba34e82362eb8cd71358b74b2cd44f7b -->
 
-- **Generated at:** 2026-12-22T19:30:46.126Z
-- **Source main commit:** [3f732e44b7e0a3f062761acd2ca8c3bc6809a454](https://github.com/Team-Smist/NUWERAA/commit/3f732e44b7e0a3f062761acd2ca8c3bc6809a454)
-- **Source commit date:** 2026-12-22 19:07:39 UTC
+- **Generated at:** 2026-12-22T19:33:19.617Z
+- **Source main commit:** [bd0219eeba34e82362eb8cd71358b74b2cd44f7b](https://github.com/Team-Smist/NUWERAA/commit/bd0219eeba34e82362eb8cd71358b74b2cd44f7b)
+- **Source commit date:** 2026-12-22 19:32:40 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 3 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#347 (51144778429)](https://github.com/Team-Smist/NUWERAA/actions/runs/51144778429)
-- **Commit:** [3f732e44b7e0a3f062761acd2ca8c3bc6809a454](https://github.com/Team-Smist/NUWERAA/commit/3f732e44b7e0a3f062761acd2ca8c3bc6809a454)
-- **Updated:** 2026-12-22 19:09:34 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#350 (51150155751)](https://github.com/Team-Smist/NUWERAA/actions/runs/51150155751)
+- **Commit:** [bd0219eeba34e82362eb8cd71358b74b2cd44f7b](https://github.com/Team-Smist/NUWERAA/commit/bd0219eeba34e82362eb8cd71358b74b2cd44f7b)
+- **Updated:** 2026-12-22 19:33:06 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | OPEN | No | 2026-12-22 19:30:23 UTC | [aaa25e51fe92](https://github.com/Team-Smist/NUWERAA/commit/aaa25e51fe92af6969e9d9040848ab76d49d26f2) |
+| [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | CLOSED | Yes — 2026-12-22 19:32:41 UTC | 2026-12-22 19:32:50 UTC | [bd0219eeba34](https://github.com/Team-Smist/NUWERAA/commit/bd0219eeba34e82362eb8cd71358b74b2cd44f7b) |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | No | 2026-12-22 19:05:18 UTC | — |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | CLOSED | Yes — 2026-12-22 19:00:15 UTC | 2026-12-22 19:00:24 UTC | [b02dc1ad17c2](https://github.com/Team-Smist/NUWERAA/commit/b02dc1ad17c255719bdddd22d900ae9105c5df35) |
 | [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | CLOSED | Yes — 2026-12-22 18:55:15 UTC | 2026-12-22 18:55:20 UTC | [8dc3d4d9143f](https://github.com/Team-Smist/NUWERAA/commit/8dc3d4d9143feaa1ea8247111682f0fcc004bb20) |
