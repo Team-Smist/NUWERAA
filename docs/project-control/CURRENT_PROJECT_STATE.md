@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 7df0fe5d1d559a3349b06715e88462f4d9b6c8edf6b20cef1bc048d308620b1a -->
-<!-- generated-at: 2026-12-22T13:56:52.338Z -->
-<!-- source-main-commit: a4ba5a30326315f8221fcc14a68fc917d8786119 -->
+<!-- data-fingerprint: 578d9a6a9190ada0005a3738b6b94800ba0d9c173fb35e6cfb7a3acb2ac68236 -->
+<!-- generated-at: 2026-12-22T13:59:11.431Z -->
+<!-- source-main-commit: 45a530d1630f7697aa6059d41154569eb485d195 -->
 
-- **Generated at:** 2026-12-22T13:56:52.338Z
-- **Source main commit:** [a4ba5a30326315f8221fcc14a68fc917d8786119](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119)
-- **Source commit date:** 2026-12-22 13:51:28 UTC
+- **Generated at:** 2026-12-22T13:59:11.431Z
+- **Source main commit:** [45a530d1630f7697aa6059d41154569eb485d195](https://github.com/Team-Smist/NUWERAA/commit/45a530d1630f7697aa6059d41154569eb485d195)
+- **Source commit date:** 2026-12-22 13:58:53 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 2 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#300 (51074385760)](https://github.com/Team-Smist/NUWERAA/actions/runs/51074385760)
-- **Commit:** [a4ba5a30326315f8221fcc14a68fc917d8786119](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119)
-- **Updated:** 2026-12-22 13:52:55 UTC
+- **Workflow:** CI — queued / no conclusion
+- **Run:** [#302 (51075932285)](https://github.com/Team-Smist/NUWERAA/actions/runs/51075932285)
+- **Commit:** [45a530d1630f7697aa6059d41154569eb485d195](https://github.com/Team-Smist/NUWERAA/commit/45a530d1630f7697aa6059d41154569eb485d195)
+- **Updated:** 2026-12-22 13:58:57 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-22 13:56:31 UTC | [f4ad00929247](https://github.com/Team-Smist/NUWERAA/commit/f4ad009292470fe7b0425b6e8ab507668cc9119d) |
+| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | CLOSED | Yes — 2026-12-22 13:58:53 UTC | 2026-12-22 13:58:59 UTC | [45a530d1630f](https://github.com/Team-Smist/NUWERAA/commit/45a530d1630f7697aa6059d41154569eb485d195) |
 | [#93 chore(database): standardize local development on PostgreSQL 18](https://github.com/Team-Smist/NUWERAA/pull/93) | CLOSED (draft) | No | 2026-12-22 13:52:37 UTC | — |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | CLOSED | Yes — 2026-12-22 13:51:29 UTC | 2026-12-22 13:51:39 UTC | [a4ba5a303263](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-22 12:14:37 UTC | [97dac887896f](https://github.com/Team-Smist/NUWERAA/commit/97dac887896f194d50471a3c6fbe4de8e305efe2) |
