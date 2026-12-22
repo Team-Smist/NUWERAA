@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: fb5a09fda3897cd773f1ee92300e208cd3ad624e4d12a072603cdd2c0631d886 -->
-<!-- generated-at: 2026-12-22T15:15:10.324Z -->
+<!-- data-fingerprint: 9e65a0fc7b728c3dfc3c26b5699041d76c01487a07a6f8d35d283b7cfb6d7173 -->
+<!-- generated-at: 2026-12-22T15:23:16.095Z -->
 <!-- source-main-commit: 7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9 -->
 
-- **Generated at:** 2026-12-22T15:15:10.324Z
+- **Generated at:** 2026-12-22T15:23:16.095Z
 - **Source main commit:** [7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9](https://github.com/Team-Smist/NUWERAA/commit/7a7823ca7490ad34b0bf36cb82ac2e16bb05d8a9)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | OPEN | feat/m03-payhere-webhook | 2026-12-22 15:22:51 UTC |
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | OPEN | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 15:14:45 UTC |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | MERGED | feat/member-04-alert-api-foundation | 2026-12-22 14:54:58 UTC |
 | [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | MERGED | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:43:13 UTC |
@@ -41,7 +42,6 @@
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 10:16:35 UTC |
 | [#96 feat(billing): add Demo 04 plans and subscription eligibility API (D-10, D-040, D-057)](https://github.com/Team-Smist/NUWERAA/pull/96) | MERGED | feat/m03-demo-04-billing-module | 2026-12-22 06:31:13 UTC |
 | [#89 docs(member-01): refresh EXECUTION_STATE and DB handover gate evidence (2026-12-15)](https://github.com/Team-Smist/NUWERAA/pull/89) | MERGED | chore/m01-refresh-handover-and-execution-state | 2026-12-16 20:54:23 UTC |
-| [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | MERGED | feat/m01-d051-shared-db-fixtures | 2026-12-16 20:09:03 UTC |
 
 ## Owner update protocol
 
