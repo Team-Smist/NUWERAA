@@ -9,6 +9,7 @@ import {
 } from "../navigation";
 import { CustomerInvitationsPanel } from "./CustomerInvitationsPanel";
 import { Icon } from "./Icons";
+import { OrganizationGovernancePanel } from "./OrganizationGovernancePanel";
 import { RuntimeHealthPanel } from "./RuntimeHealthPanel";
 
 function formatExpiry(iso: string): string {
@@ -229,36 +230,8 @@ export function AuthenticatedViews({
     return (
       <div className="content-stack">
         {suspended && <SuspendedTenantBanner />}
+        <OrganizationGovernancePanel actor={actor} />
         <CustomerInvitationsPanel actor={actor} />
-        <section
-          className="surface gated-module-surface"
-          aria-labelledby="gated-module-heading"
-          data-testid={`gated-section-${activeSection}`}
-        >
-          <div className="surface-toolbar">
-            <div className="toolbar-title-group">
-              <span className="section-icon-box">
-                <Icon name={activeSection} />
-              </span>
-              <div>
-                <h2 id="gated-module-heading">{currentMeta.title}</h2>
-                <p>{currentMeta.description}</p>
-              </div>
-            </div>
-            <span className="status-pill tone-neutral">Org Hierarchy Pending PR #80/#82</span>
-          </div>
-          <div className="gated-notice-box">
-            <Icon name="clock" />
-            <div>
-              <strong>Organization hierarchy endpoints pending PR #80 &amp; PR #82</strong>
-              <p>
-                Customer invitations above are wired directly to Member 02&apos;s live auth
-                contract. OrganizationUnit and Team governance connects once PR #80 and PR #82
-                merge.
-              </p>
-            </div>
-          </div>
-        </section>
       </div>
     );
   }

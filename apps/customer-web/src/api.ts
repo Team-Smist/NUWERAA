@@ -17,6 +17,7 @@ import {
   type MfaEnrollResponseDto,
   type MfaVerifyEnrollmentRequestDto,
   type MfaVerifyEnrollmentResponseDto,
+  type OrganizationContextDto,
   type OrganizationUnitNodeDto,
   type ResolvedCustomerActorContext,
   type TeamScopeDto,
@@ -515,6 +516,20 @@ export function logoutCustomer(): Promise<LogoutResponseDto> {
   );
 }
 
+export interface CustomerOrganizationContextResponseDto {
+  readonly organization: OrganizationContextDto;
+  readonly organizationUnits: readonly OrganizationUnitNodeDto[];
+  readonly teams: readonly TeamScopeDto[];
+}
+
+export function getCustomerOrganizationContext(): Promise<CustomerOrganizationContextResponseDto> {
+  return requestJson<CustomerOrganizationContextResponseDto>(
+    `/api/${API_VERSION}/customer/organization`,
+    { method: "GET" },
+    "Unable to load organization context.",
+  );
+}
+
 export function createCustomerInvitation(
   dto: CreateCustomerInvitationRequestDto,
 ): Promise<InvitationCreatedResponseDto> {
@@ -528,7 +543,7 @@ export function createCustomerInvitation(
   );
 }
 
-export function fetchCustomerOrganizationUnits(): Promise<OrganizationUnitNodeDto[]> {
+export function listCustomerOrganizationUnits(): Promise<OrganizationUnitNodeDto[]> {
   return requestJson<OrganizationUnitNodeDto[]>(
     `/api/${API_VERSION}/customer/organization/units`,
     { method: "GET" },
@@ -536,10 +551,47 @@ export function fetchCustomerOrganizationUnits(): Promise<OrganizationUnitNodeDt
   );
 }
 
-export function fetchCustomerTeams(): Promise<TeamScopeDto[]> {
+export function fetchCustomerOrganizationUnits(): Promise<OrganizationUnitNodeDto[]> {
+  return listCustomerOrganizationUnits();
+}
+
+export function createCustomerOrganizationUnit(dto: {
+  readonly name: string;
+  readonly unitType?: string;
+  readonly parentUnitId?: string | null;
+}): Promise<OrganizationUnitNodeDto> {
+  return requestJson<OrganizationUnitNodeDto>(
+    `/api/${API_VERSION}/customer/organization/units`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create organization unit.",
+  );
+}
+
+export function listCustomerTeams(): Promise<TeamScopeDto[]> {
   return requestJson<TeamScopeDto[]>(
     `/api/${API_VERSION}/customer/organization/teams`,
     { method: "GET" },
     "Unable to load teams.",
+  );
+}
+
+export function fetchCustomerTeams(): Promise<TeamScopeDto[]> {
+  return listCustomerTeams();
+}
+
+export function createCustomerTeam(dto: {
+  readonly name: string;
+  readonly organizationUnitId: string;
+}): Promise<TeamScopeDto> {
+  return requestJson<TeamScopeDto>(
+    `/api/${API_VERSION}/customer/organization/teams`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create team.",
   );
 }
