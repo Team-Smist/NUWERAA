@@ -13,8 +13,13 @@ import {
   AiCapabilityType,
   AiInsightRequestDto,
   AiInsightResponseDto,
+  OperationalIncidentAdvisoryResponseDto,
+  OperationalIncidentService,
+  OperationalIncidentSeverity,
+  OperationalIncidentStatus,
   redactSensitiveString,
   ResolvedCustomerActorContext,
+  ResolvedPlatformActorContext,
   sanitizeAiContextPayload,
   validateAdvisoryAiResponse,
 } from "@nuweraa/shared";
@@ -55,6 +60,31 @@ const CAPABILITY_FALLBACK_LABELS: Readonly<Record<AiCapabilityType, string>> = {
   ROOT_CAUSE_HYPOTHESIS: "Root-Cause Hypothesis Review",
   ANOMALY_EXPLANATION: "Statistical Anomaly Cue Explanation",
   HIERARCHY_DRAFT: "Organization Structure Draft Review",
+};
+
+const SERVICE_INCIDENT_CHECKS: Readonly<
+  Record<OperationalIncidentService, readonly string[]>
+> = {
+  api: [
+    "Inspect /api/v1/health/live and API structured latency logs.",
+    "Verify upstream proxy connectivity and NestJS exception logs.",
+  ],
+  database: [
+    "Verify PostgreSQL connectivity via /api/v1/health/ready and check connection pool saturation.",
+    "Confirm active migration baseline and lock contention without executing destructive DDL.",
+  ],
+  worker: [
+    "Check Worker Queue backlog depth and failedTaskCount in runtime telemetry.",
+    "Use allowlisted TRIGGER_WORKER_TICK or RESTART_WORKER only after confirming root cause.",
+  ],
+  scheduler: [
+    "Inspect Scheduler Tick age against heartbeatStaleThresholdMs and per-job lastError fields.",
+    "Confirm M03/M04 D-09 coordinator jobs are not stuck inFlight before triggering a tick.",
+  ],
+  "ai-adapter": [
+    "Check OPENAI_TIMEOUT_MS responsiveness and confirm deterministic fallback remains active.",
+    "Confirm zero sensitive context payloads were logged or sent upstream.",
+  ],
 };
 
 function parsePositiveInt(value: string | undefined, fallback: number): number {
@@ -195,6 +225,163 @@ export class AiAdvisoryService {
       organizationId: actor.organizationId,
       actorUserId: actor.actorId,
     });
+  }
+
+  /**
+   * Generates a strictly advisory (`D-049`) incident triage summary for authorized platform operators.
+   * Uses minimal sanitized incident fields and falls back deterministically when OpenAI is unconfigured or errors.
+   */
+  public async generatePlatformIncidentAdvisory(
+    actor: ResolvedPlatformActorContext,
+    input: {
+      readonly incidentId: string;
+      readonly serviceName: OperationalIncidentService;
+      readonly severity: OperationalIncidentSeverity;
+      readonly status: OperationalIncidentStatus;
+      readonly title: string;
+      readonly recentNotes: readonly string[];
+      readonly correlationId: string;
+    },
+  ): Promise<OperationalIncidentAdvisoryResponseDto> {
+    if (!actor || actor.domain !== "PLATFORM") {
+      throw new ForbiddenException(
+        "Only authenticated platform operators may request platform incident advisories.",
+      );
+    }
+    if (!actor.permissionCodes.includes("VIEW")) {
+      throw new ForbiddenException(
+        "Missing VIEW permission required for platform incident advisory.",
+      );
+    }
+
+    const scrubbedTitle = redactSensitiveString(input.title).slice(0, 200);
+    const scrubbedNotes = input.recentNotes
+      .slice(-5)
+      .map((note) => redactSensitiveString(note).slice(0, 240));
+    const scrubbedContext = sanitizeAiContextPayload({
+      serviceName: input.serviceName,
+      severity: input.severity,
+      status: input.status,
+      title: scrubbedTitle,
+      recentNotes: scrubbedNotes,
+    });
+
+    const provider = this.resolveProvider();
+    const configuredModel = this.resolveModel();
+    const timeoutMs = this.resolveTimeoutMs();
+    const defaultChecks =
+      SERVICE_INCIDENT_CHECKS[input.serviceName] ?? SERVICE_INCIDENT_CHECKS.api;
+
+    if (!provider.isConfigured()) {
+      return this.buildIncidentFallback({
+        incidentId: input.incidentId,
+        serviceName: input.serviceName,
+        severity: input.severity,
+        status: input.status,
+        title: scrubbedTitle,
+        noteCount: scrubbedNotes.length,
+        defaultChecks,
+        limitationReason:
+          "External AI provider credentials (OPENAI_API_KEY) are not configured; returning deterministic advisory triage.",
+      });
+    }
+
+    const result = await provider.complete({
+      tenantId: "PLATFORM",
+      organizationId: "PLATFORM_OPERATIONS",
+      capability: "ROOT_CAUSE_HYPOTHESIS",
+      scopedResourceIds: [input.incidentId],
+      scrubbedContext,
+      model: configuredModel,
+      timeoutMs,
+      correlationId: input.correlationId,
+    });
+
+    if (!result.ok) {
+      return this.buildIncidentFallback({
+        incidentId: input.incidentId,
+        serviceName: input.serviceName,
+        severity: input.severity,
+        status: input.status,
+        title: scrubbedTitle,
+        noteCount: scrubbedNotes.length,
+        defaultChecks,
+        limitationReason: result.limitationReason,
+      });
+    }
+
+    try {
+      const envelope = JSON.parse(result.rawBodyText) as RawOpenAiChatCompletion;
+      const contentText = envelope?.choices?.[0]?.message?.content;
+      const parsed =
+        typeof contentText === "string"
+          ? (JSON.parse(contentText) as Record<string, unknown>)
+          : (envelope as unknown as Record<string, unknown>);
+      const rawSummary =
+        typeof parsed?.summary === "string"
+          ? redactSensitiveString(parsed.summary.trim())
+          : "";
+      if (!rawSummary) {
+        throw new Error("Missing advisory summary field.");
+      }
+      const rawHighlights = parsed?.highlights;
+      const nextChecks =
+        Array.isArray(rawHighlights) &&
+        rawHighlights.length > 0 &&
+        rawHighlights.every((item) => typeof item === "string")
+          ? rawHighlights.map((item) => redactSensitiveString(item))
+          : defaultChecks;
+
+      return {
+        incidentId: input.incidentId,
+        advisoryOnly: true,
+        isFallback: false,
+        summary: rawSummary,
+        recommendedNextChecks: nextChecks,
+        limitations: [
+          "Advisory AI triage only (D-049): operator confirmation and allowlisted actions are required for all state changes.",
+        ],
+        providerModel: result.model ?? configuredModel,
+        generatedAt: new Date().toISOString(),
+      };
+    } catch {
+      return this.buildIncidentFallback({
+        incidentId: input.incidentId,
+        serviceName: input.serviceName,
+        severity: input.severity,
+        status: input.status,
+        title: scrubbedTitle,
+        noteCount: scrubbedNotes.length,
+        defaultChecks,
+        limitationReason:
+          "External AI provider returned invalid structured payload; returning deterministic advisory triage.",
+      });
+    }
+  }
+
+  private buildIncidentFallback(params: {
+    readonly incidentId: string;
+    readonly serviceName: OperationalIncidentService;
+    readonly severity: OperationalIncidentSeverity;
+    readonly status: OperationalIncidentStatus;
+    readonly title: string;
+    readonly noteCount: number;
+    readonly defaultChecks: readonly string[];
+    readonly limitationReason: string;
+  }): OperationalIncidentAdvisoryResponseDto {
+    return {
+      incidentId: params.incidentId,
+      advisoryOnly: true,
+      isFallback: true,
+      summary: `Advisory triage (${params.severity} ${params.serviceName}, status ${params.status}): "${params.title}" with ${params.noteCount} recent update note(s). Verify live /api/v1/health/ready telemetry before executing an allowlisted remediation.`,
+      recommendedNextChecks: [...params.defaultChecks],
+      limitations: [
+        params.limitationReason,
+        "Advisory AI output only (D-049): never alters incident state, permissions, or tenant lifecycle.",
+      ],
+      providerModel: "deterministic-fallback-v1",
+      generatedAt: new Date().toISOString(),
+    };
   }
 
   async generateInsight(
