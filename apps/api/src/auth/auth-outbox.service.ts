@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import nodemailer from "nodemailer";
 
 export interface DispatchedAuthTokenRecord {
   readonly kind:
@@ -23,13 +24,55 @@ export class AuthOutboxService {
   private readonly records: DispatchedAuthTokenRecord[] = [];
 
   public enqueue(record: DispatchedAuthTokenRecord): void {
-    if (process.env.NODE_ENV === "production") {
+    if (process.env.NODE_ENV !== "production") {
+      this.records.push(record);
+      if (this.records.length > 500) {
+        this.records.shift();
+      }
+    }
+
+    const host = process.env.SMTP_HOST?.trim();
+    const username = process.env.SMTP_USERNAME?.trim();
+    const password = process.env.SMTP_PASSWORD;
+    const from = process.env.SMTP_FROM?.trim();
+    const port = Number(process.env.SMTP_PORT ?? 587);
+    if (!host || !username || !password || !from || !Number.isInteger(port)) {
       return;
     }
-    this.records.push(record);
-    if (this.records.length > 500) {
-      this.records.shift();
-    }
+
+    const isInvitation = record.kind.endsWith("INVITATION");
+    const appOrigin = isInvitation
+      ? record.kind === "PLATFORM_INVITATION"
+        ? process.env.CONTROL_WEB_ORIGIN ?? "http://127.0.0.1:5174"
+        : process.env.CUSTOMER_WEB_ORIGIN ?? "http://127.0.0.1:5173"
+      : process.env.CONTROL_WEB_ORIGIN ?? "http://127.0.0.1:5174";
+    const subject = isInvitation
+      ? "Your NUWERAA invitation"
+      : "Your NUWERAA account recovery token";
+    const action = isInvitation ? "activate your account" : "recover your account";
+    const message = [
+      `Use the token below to ${action}:`,
+      "",
+      record.rawToken,
+      "",
+      `Open NUWERAA: ${appOrigin}`,
+      `This token expires at ${record.expiresAt} and can only be used once.`,
+      "If you did not expect this message, contact your NUWERAA administrator.",
+    ].join("\n");
+
+    const transport = nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      auth: { user: username, pass: password },
+    });
+    void transport
+      .sendMail({ from, to: record.recipientEmail, subject, text: message })
+      .catch(() => {
+        // Never log SMTP credentials, recipient tokens, or the message body.
+        console.error("Auth email delivery failed.");
+      })
+      .finally(() => transport.close());
   }
 
   public consumeLatestForReference(

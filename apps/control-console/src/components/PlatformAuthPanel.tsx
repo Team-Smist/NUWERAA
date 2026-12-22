@@ -343,7 +343,7 @@ export function PlatformAuthPanel({
             onClick={() => switchEntryMode("INVITE_REDEEM")}
             data-testid="auth-tab-invite-redeem"
           >
-            Activate Invitation
+            Sign Up
           </button>
           <button
             type="button"
