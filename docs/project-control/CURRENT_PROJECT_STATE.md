@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: d7b7f872dac324deeac350c9c0bb920db56b98dd79da5da97de879596737e837 -->
-<!-- generated-at: 2026-12-22T13:51:51.254Z -->
+<!-- data-fingerprint: d0fc0f2c3e010f14a28f4b7a9f5684c7e5f71efdb4d4444a7a0226ea2c9a04dc -->
+<!-- generated-at: 2026-12-22T13:52:13.669Z -->
 <!-- source-main-commit: a4ba5a30326315f8221fcc14a68fc917d8786119 -->
 
-- **Generated at:** 2026-12-22T13:51:51.254Z
+- **Generated at:** 2026-12-22T13:52:13.669Z
 - **Source main commit:** [a4ba5a30326315f8221fcc14a68fc917d8786119](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119)
 - **Source commit date:** 2026-12-22 13:51:28 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-22 13:51:44 UTC | [883983b8f7c7](https://github.com/Team-Smist/NUWERAA/commit/883983b8f7c7602ea80f465f22943e52967dba81) |
+| [#90 test(customer-web): add SSR component and RBAC tests for CustomerInvitationsPanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/90) | OPEN | No | 2026-12-22 13:52:07 UTC | [883983b8f7c7](https://github.com/Team-Smist/NUWERAA/commit/883983b8f7c7602ea80f465f22943e52967dba81) |
 | [#88 feat(customer-web): add CustomerInvitationsPanel wired to live M02 customer invitations API (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/88) | CLOSED | Yes — 2026-12-22 13:51:29 UTC | 2026-12-22 13:51:39 UTC | [a4ba5a303263](https://github.com/Team-Smist/NUWERAA/commit/a4ba5a30326315f8221fcc14a68fc917d8786119) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | No | 2026-12-22 12:14:37 UTC | [97dac887896f](https://github.com/Team-Smist/NUWERAA/commit/97dac887896f194d50471a3c6fbe4de8e305efe2) |
 | [#99 chore(release-gate): promote database-foundation to VERIFIED (PR #98)](https://github.com/Team-Smist/NUWERAA/pull/99) | CLOSED | Yes — 2026-12-22 12:10:32 UTC | 2026-12-22 12:10:39 UTC | [ee3aa55d5e95](https://github.com/Team-Smist/NUWERAA/commit/ee3aa55d5e9573962a13e3b87a28c8697710facd) |
