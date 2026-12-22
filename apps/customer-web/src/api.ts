@@ -3,11 +3,13 @@ import {
   evaluateReadinessStatus,
   type ApiErrorBody,
   type AuthLoginResponseDto,
+  type CreateCustomerInvitationRequestDto,
   type CustomerLoginRequestDto,
   type CustomerSessionResponseDto,
   type DependencyHealthState,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
+  type InvitationCreatedResponseDto,
   type LogoutResponseDto,
   type MfaChallengeRequestDto,
   type MfaChallengeResponseDto,
@@ -15,7 +17,9 @@ import {
   type MfaEnrollResponseDto,
   type MfaVerifyEnrollmentRequestDto,
   type MfaVerifyEnrollmentResponseDto,
+  type OrganizationUnitNodeDto,
   type ResolvedCustomerActorContext,
+  type TeamScopeDto,
 } from "@nuweraa/shared";
 
 const RAW_API_BASE = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -508,5 +512,34 @@ export function logoutCustomer(): Promise<LogoutResponseDto> {
       body: JSON.stringify({}),
     },
     "Sign-out failed.",
+  );
+}
+
+export function createCustomerInvitation(
+  dto: CreateCustomerInvitationRequestDto,
+): Promise<InvitationCreatedResponseDto> {
+  return requestJson<InvitationCreatedResponseDto>(
+    `/api/${API_VERSION}/auth/customer/invitations`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to create customer invitation.",
+  );
+}
+
+export function fetchCustomerOrganizationUnits(): Promise<OrganizationUnitNodeDto[]> {
+  return requestJson<OrganizationUnitNodeDto[]>(
+    `/api/${API_VERSION}/customer/organization/units`,
+    { method: "GET" },
+    "Unable to load organization units.",
+  );
+}
+
+export function fetchCustomerTeams(): Promise<TeamScopeDto[]> {
+  return requestJson<TeamScopeDto[]>(
+    `/api/${API_VERSION}/customer/organization/teams`,
+    { method: "GET" },
+    "Unable to load teams.",
   );
 }
