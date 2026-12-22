@@ -174,6 +174,30 @@ export class AlertsController {
   }
 
   @RequireCustomerPermission("UPDATE")
+  @Post(":alertId/comments")
+  @HttpCode(HttpStatus.CREATED)
+  public addComment(
+    @Param("alertId") alertId: string,
+    @Body() body: { readonly body: string; readonly commentType?: "COMMENT" | "MEMBER_CONTEXT" },
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ) {
+    return this.alerts.addComment(alertId, body, actor, correlationId);
+  }
+
+  @RequireCustomerPermission("UPDATE")
+  @Post(":alertId/evidence")
+  @HttpCode(HttpStatus.CREATED)
+  public addEvidence(
+    @Param("alertId") alertId: string,
+    @Body() body: { readonly fileName: string; readonly mediaType: string; readonly summary?: string },
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ) {
+    return this.alerts.addEvidence(alertId, body, actor, correlationId);
+  }
+
+  @RequireCustomerPermission("UPDATE")
   @Post(":alertId/resolve")
   @HttpCode(HttpStatus.OK)
   public resolve(

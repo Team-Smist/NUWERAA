@@ -312,13 +312,15 @@ describeDisposable(
       });
 
       // 2. Evaluate KPI -> creates KPIBreach + canonical Alert in single transaction
+      const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+      const dayEnd = new Date(dayStart.getTime() + 86_400_000);
       const evalResult = await kpiLifecycle.evaluateAssignment({
         assignmentId: assignId,
-        periodStart: new Date(now.getTime() - 86_400_000),
-        periodEnd: new Date(now.getTime() + 60_000),
+        periodStart: dayStart,
+        periodEnd: dayEnd,
         periodType: KpiPeriodType.DAILY,
         observations: [
-          { variableAlias: "stockouts", value: 10, recordedAt: now },
+          { variableAlias: "stockouts", value: 10, recordedAt: new Date(dayStart.getTime() + 3_600_000) },
         ],
         context: {
           isSystemJob: true,
@@ -413,6 +415,22 @@ describeDisposable(
         { categoryName: "Process delay", note: "Supplier truck delayed" },
         actorTeamLeaderA,
       );
+
+      // 6b. Comment & Evidence persistence on PostgreSQL (storageKey must not leak)
+      const commented = await alertsService.addComment(
+        alertId,
+        { body: "Restock confirmed with store supervisor" },
+        actorTeamLeaderA,
+      );
+      expect(commented.comments).toHaveLength(1);
+
+      const evidenced = await alertsService.addEvidence(
+        alertId,
+        { fileName: "replenishment.pdf", mediaType: "application/pdf", summary: "Signed log" },
+        actorTeamLeaderA,
+      );
+      expect(evidenced.evidence).toHaveLength(1);
+      expect((evidenced.evidence[0] as any).storageKey).toBeUndefined();
 
       // Member cannot see or resolve a TEAM-level alert (outside Member personal assignment scope)
       await expect(

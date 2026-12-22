@@ -1,7 +1,14 @@
-import { Injectable, Logger } from "@nestjs/common";
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+  Optional,
+} from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { AuthAuditService } from "../auth/auth-audit.service";
 import { PrismaService } from "../prisma/prisma.service";
+import { WorkerRuntimeService } from "../worker/worker-runtime.service";
 
 export const ESCALATION_THRESHOLDS_MINUTES = {
   LEVEL_1_ADMIN: 60,
@@ -19,13 +26,31 @@ export interface NotificationChannelSender {
 }
 
 @Injectable()
-export class AlertEscalationService {
+export class AlertEscalationService implements OnModuleInit, OnModuleDestroy {
+  public static readonly ESCALATION_JOB_ID = "member-04-alert-escalation" as const;
   private readonly logger = new Logger(AlertEscalationService.name);
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuthAuditService,
+    @Optional() private readonly workerRuntime?: WorkerRuntimeService,
   ) {}
+
+  public onModuleInit(): void {
+    if (!this.workerRuntime) return;
+    this.workerRuntime.registerJob({
+      id: AlertEscalationService.ESCALATION_JOB_ID,
+      name: "Alert UTC Escalation Sweep",
+      intervalMs: 60_000,
+      handler: async () => {
+        await this.evaluatePendingEscalations(new Date());
+      },
+    });
+  }
+
+  public onModuleDestroy(): void {
+    this.workerRuntime?.unregisterJob(AlertEscalationService.ESCALATION_JOB_ID);
+  }
 
   /**
    * Computes the target escalation level from UTC elapsed minutes since alert creation.

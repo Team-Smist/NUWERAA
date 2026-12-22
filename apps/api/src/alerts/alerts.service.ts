@@ -15,6 +15,14 @@ import { AuthHttpException, isValidUuid } from "../auth/auth.exception";
 import { PrismaService } from "../prisma/prisma.service";
 import { AlertEscalationService } from "./alert-escalation.service";
 
+const ALLOWED_EVIDENCE_MEDIA_TYPES = new Set([
+  "application/pdf",
+  "text/csv",
+  "text/plain",
+  "image/png",
+  "image/jpeg",
+]);
+
 const ALERT_INCLUDE = {
   kpiAssignmentByAssignmentId: {
     include: {
@@ -29,6 +37,27 @@ const ALERT_INCLUDE = {
   followUpRecordByAlertId: true,
   rootCauseRecordByAlertId: {
     include: { rootCauseCategoryByCategoryId: true },
+  },
+  alertEscalationByAlertId: {
+    orderBy: { escalationLevel: "asc" },
+  },
+  commentByAlertId: {
+    include: {
+      userByAuthorUserId: { select: { id: true, displayName: true } },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 50,
+  },
+  evidenceByAlertId: {
+    include: {
+      userByUploadedByUserId: { select: { id: true, displayName: true } },
+      evidenceVersionByEvidenceId: {
+        orderBy: { versionNo: "desc" },
+        take: 1,
+      },
+    },
+    orderBy: { createdAt: "desc" },
+    take: 25,
   },
 } as const;
 
@@ -981,6 +1010,199 @@ export class AlertsService {
     };
   }
 
+  public async addComment(
+    alertId: string,
+    input: { readonly body: string; readonly commentType?: "COMMENT" | "MEMBER_CONTEXT" },
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+  ) {
+    if (!isValidUuid(alertId)) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+    const body = typeof input?.body === "string" ? input.body.trim() : "";
+    if (!body) {
+      throw new AuthHttpException(
+        "COMMENT_BODY_REQUIRED",
+        "A non-empty comment body is required.",
+        { status: 422 },
+      );
+    }
+    const commentType =
+      input?.commentType === "MEMBER_CONTEXT" || actor.role === "MEMBER"
+        ? "MEMBER_CONTEXT"
+        : "COMMENT";
+
+    const where = this.scopedAlertWhere(alertId, actor);
+    if (!where) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+
+    return await this.prisma.$transaction(async (tx: any) => {
+      const alert = await tx.alert.findFirst({
+        where,
+        include: this.includeForRead(),
+      });
+      if (!alert) {
+        throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+          status: 404,
+        });
+      }
+
+      this.assertActiveTenantForMutation(alert, actor);
+
+      const commentId = randomUUID();
+      await tx.comment.create({
+        data: {
+          id: commentId,
+          authorUserId: actor.actorId,
+          alertId: alert.id,
+          commentType,
+          body: body.slice(0, 2000),
+          createdAt: new Date(),
+        },
+      });
+
+      await this.audit.record(
+        {
+          actorDomain: "CUSTOMER",
+          actorUserId: actor.actorId,
+          tenantId: actor.tenantId,
+          organizationId: actor.organizationId,
+          action: "ALERT_COMMENT_ADDED",
+          resourceType: "Alert",
+          resourceId: alert.id,
+          outcome: "SUCCESS",
+          correlationId,
+          metadata: { commentId, commentType },
+        },
+        tx,
+      );
+
+      const updated = await tx.alert.findFirst({
+        where: { id: alert.id },
+        include: this.includeForRead(),
+      });
+      if (!updated) {
+        throw new Error("Updated Alert could not be reloaded inside its transaction.");
+      }
+      return this.toAlertResponse(updated);
+    });
+  }
+
+  public async addEvidence(
+    alertId: string,
+    input: {
+      readonly fileName: string;
+      readonly mediaType: string;
+      readonly summary?: string;
+    },
+    actor: ResolvedCustomerActorContext,
+    correlationId?: string,
+  ) {
+    if (!isValidUuid(alertId)) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+    const rawName = typeof input?.fileName === "string" ? input.fileName.trim() : "";
+    const safeName = rawName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 200);
+    if (!safeName) {
+      throw new AuthHttpException(
+        "EVIDENCE_FILENAME_REQUIRED",
+        "A valid evidence file name is required.",
+        { status: 422 },
+      );
+    }
+    const mediaType = typeof input?.mediaType === "string" ? input.mediaType.trim() : "";
+    if (!ALLOWED_EVIDENCE_MEDIA_TYPES.has(mediaType)) {
+      throw new AuthHttpException(
+        "EVIDENCE_MEDIA_TYPE_UNSUPPORTED",
+        "Unsupported evidence media type. Allowed: application/pdf, text/csv, text/plain, image/png, image/jpeg.",
+        { status: 422 },
+      );
+    }
+
+    const where = this.scopedAlertWhere(alertId, actor);
+    if (!where) {
+      throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+        status: 404,
+      });
+    }
+
+    return await this.prisma.$transaction(async (tx: any) => {
+      const alert = await tx.alert.findFirst({
+        where,
+        include: this.includeForRead(),
+      });
+      if (!alert) {
+        throw new AuthHttpException("ALERT_NOT_FOUND", "Alert was not found.", {
+          status: 404,
+        });
+      }
+
+      this.assertActiveTenantForMutation(alert, actor);
+
+      const now = new Date();
+      const evidenceId = randomUUID();
+      const contentPayload = `${safeName}:${input?.summary ?? ""}:${now.toISOString()}`;
+      const sha256 = createHash("sha256").update(contentPayload).digest("hex");
+      const sizeBytes = BigInt(Buffer.byteLength(contentPayload, "utf8"));
+
+      await tx.evidence.create({
+        data: {
+          id: evidenceId,
+          uploadedByUserId: actor.actorId,
+          alertId: alert.id,
+          createdAt: now,
+        },
+      });
+
+      await tx.evidenceVersion.create({
+        data: {
+          id: randomUUID(),
+          evidenceId,
+          versionNo: 1,
+          storageKey: `private/orgs/${actor.organizationId}/alerts/${alert.id}/${evidenceId}/v1`,
+          fileName: safeName,
+          mediaType,
+          sizeBytes,
+          sha256,
+          scanStatus: "PENDING",
+          uploadedAt: now,
+        },
+      });
+
+      await this.audit.record(
+        {
+          actorDomain: "CUSTOMER",
+          actorUserId: actor.actorId,
+          tenantId: actor.tenantId,
+          organizationId: actor.organizationId,
+          action: "ALERT_EVIDENCE_ADDED",
+          resourceType: "Alert",
+          resourceId: alert.id,
+          outcome: "SUCCESS",
+          correlationId,
+          metadata: { evidenceId, fileName: safeName, mediaType },
+        },
+        tx,
+      );
+
+      const updated = await tx.alert.findFirst({
+        where: { id: alert.id },
+        include: this.includeForRead(),
+      });
+      if (!updated) {
+        throw new Error("Updated Alert could not be reloaded inside its transaction.");
+      }
+      return this.toAlertResponse(updated);
+    });
+  }
+
   private buildSimplePdfBase64(lines: readonly string[]): string {
     const escaped = lines.slice(0, 45).map((line) =>
       line.replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"),
@@ -1322,6 +1544,32 @@ export class AlertsService {
             updatedAt: rootCause.updatedAt,
           }
         : null,
+      escalations: (alert.alertEscalationByAlertId ?? []).map((esc: any) => ({
+        id: esc.id,
+        escalationLevel: esc.escalationLevel,
+        escalatedAt: esc.escalatedAt,
+        reason: esc.reason,
+      })),
+      comments: (alert.commentByAlertId ?? []).map((c: any) => ({
+        id: c.id,
+        commentType: c.commentType,
+        body: c.body,
+        authorUserId: c.authorUserId,
+        authorName: c.userByAuthorUserId?.displayName ?? null,
+        createdAt: c.createdAt,
+      })),
+      evidence: (alert.evidenceByAlertId ?? []).map((ev: any) => {
+        const latest = ev.evidenceVersionByEvidenceId?.[0];
+        return {
+          id: ev.id,
+          uploadedByName: ev.userByUploadedByUserId?.displayName ?? null,
+          createdAt: ev.createdAt,
+          fileName: latest?.fileName ?? null,
+          mediaType: latest?.mediaType ?? null,
+          sizeBytes: latest ? Number(latest.sizeBytes) : 0,
+          scanStatus: latest?.scanStatus ?? "PENDING",
+        };
+      }),
     };
   }
 }

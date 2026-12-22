@@ -630,6 +630,29 @@ export interface AlertItemView {
     readonly note: string;
     readonly updatedAt: string | null;
   } | null;
+  readonly escalations?: readonly {
+    readonly id: string;
+    readonly escalationLevel: number;
+    readonly escalatedAt: string;
+    readonly reason: string | null;
+  }[];
+  readonly comments?: readonly {
+    readonly id: string;
+    readonly commentType: "COMMENT" | "MEMBER_CONTEXT";
+    readonly body: string;
+    readonly authorUserId: string;
+    readonly authorName: string | null;
+    readonly createdAt: string;
+  }[];
+  readonly evidence?: readonly {
+    readonly id: string;
+    readonly uploadedByName: string | null;
+    readonly createdAt: string;
+    readonly fileName: string | null;
+    readonly mediaType: string | null;
+    readonly sizeBytes: number;
+    readonly scanStatus: string;
+  }[];
 }
 
 export interface RootCauseCategoryView {
@@ -772,6 +795,28 @@ export function resolveCustomerAlert(
     `/api/${API_VERSION}/customer/alerts/${encodeURIComponent(alertId)}/resolve`,
     { method: "POST", body: JSON.stringify({ resolutionReason }) },
     "Unable to resolve alert.",
+  );
+}
+
+export function addCustomerAlertComment(
+  alertId: string,
+  payload: { readonly body: string; readonly commentType?: "COMMENT" | "MEMBER_CONTEXT" },
+): Promise<AlertItemView> {
+  return requestJson<AlertItemView>(
+    `/api/${API_VERSION}/customer/alerts/${encodeURIComponent(alertId)}/comments`,
+    { method: "POST", body: JSON.stringify(payload) },
+    "Unable to add comment.",
+  );
+}
+
+export function addCustomerAlertEvidence(
+  alertId: string,
+  payload: { readonly fileName: string; readonly mediaType: string; readonly summary?: string },
+): Promise<AlertItemView> {
+  return requestJson<AlertItemView>(
+    `/api/${API_VERSION}/customer/alerts/${encodeURIComponent(alertId)}/evidence`,
+    { method: "POST", body: JSON.stringify(payload) },
+    "Unable to attach evidence.",
   );
 }
 
