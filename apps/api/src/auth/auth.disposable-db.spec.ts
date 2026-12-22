@@ -217,7 +217,14 @@ function extractCookiePair(
   return match[1]!;
 }
 
-describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03, MFA-T-01..11)", () => {
+const authIntegrationSuite = process.env.NUWERAA_TEST_DATABASE_URL
+  ? describe
+  : describe.skip;
+
+const authIntegrationSuiteName =
+  "Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03, MFA-T-01..11)";
+
+authIntegrationSuite(authIntegrationSuiteName, () => {
   jest.setTimeout(120_000);
 
   let ephemeralPgHandle: { dataDir: string } | null = null;

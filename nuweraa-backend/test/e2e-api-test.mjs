@@ -234,4 +234,13 @@ async function runTests() {
   }
 }
 
-runTests();
+if (
+  process.env.NODE_TEST_CONTEXT &&
+  process.env.NUWERAA_RUN_LEGACY_BACKEND_E2E !== '1'
+) {
+  console.log(
+    'Skipping live legacy API tests during node --test; run npm run test:e2e to execute them.',
+  );
+} else {
+  runTests();
+}

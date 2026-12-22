@@ -1,7 +1,6 @@
 import "dotenv/config";
 import pg from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../generated/prisma/client.js";
 
 const { Pool } = pg;
 
@@ -13,6 +12,7 @@ async function main() {
     throw new Error("DATABASE_URL environment variable is not defined.");
   }
 
+  const { PrismaClient } = await import("../generated/prisma/client.js");
   const pool = new Pool({ connectionString });
   const adapter = new PrismaPg(pool);
   const prisma = new PrismaClient({ adapter });
@@ -87,7 +87,16 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error("Prisma smoke test failed:", err);
-  process.exit(1);
-});
+if (
+  process.env.NODE_TEST_CONTEXT &&
+  process.env.NUWERAA_RUN_DATABASE_STARTER_SMOKE !== "1"
+) {
+  console.log(
+    "Skipping live Prisma smoke test during node --test; run npm run test:prisma to execute it.",
+  );
+} else {
+  main().catch((err) => {
+    console.error("Prisma smoke test failed:", err);
+    process.exit(1);
+  });
+}
