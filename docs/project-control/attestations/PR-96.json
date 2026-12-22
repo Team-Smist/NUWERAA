@@ -1,0 +1,33 @@
+{
+  "prNumber": 96,
+  "branch": "feat/m03-demo-04-billing-module",
+  "commitSha": "4f2544dc7947ebe865aca87e41dce9b24d9ebd23",
+  "attestedSourceTreeSha": "cc2ff2b51584af697e23924d6a790130e53bcce0efea18c4face922029ac946f",
+  "accountableMember": "Member 03",
+  "authorAgents": [
+    "agent-06-backend-api-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "verdict": "APPROVE",
+      "conversationId": "186ab7b5-4ab5-4f2a-a8ec-339826e846f7",
+      "attestedAt": "2026-12-21T08:59:30Z",
+      "summary": "Approved PR #96: exports PlanVersionSummaryDto, TenantSubscriptionEligibilityResponseDto, and re-exported SubscriptionEligibilityFactDto from @nuweraa/shared in alignment with D-10, D-040, and D-057, with zero prisma/schema.prisma, migration, SQL, or Ring-0 modifications; BillingModule cleanly registered in AppModule and enforces platform auth without mutating Tenant.lifecycleState."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "verdict": "APPROVE",
+      "conversationId": "c7e5206a-3a6c-41b2-bdb1-db69a9c9fac3",
+      "attestedAt": "2026-12-21T08:58:43Z",
+      "summary": "Approved security review: BillingController enforces @PlatformAuthenticated() and @RequirePlatformPermission(\"VIEW\") with zero @Public() routes, validates server-derived actor.tenantScopeIds before DB lookup for TENANT-scoped operators, contains no eval/new Function, hardcoded secrets, or Tenant.lifecycleState mutations (D-10), and safely returns providerConfigured: false when PayHere env vars are absent (D-057)."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "verdict": "APPROVE",
+      "conversationId": "b0529548-4e89-4482-a92d-94e7d889e05a",
+      "attestedAt": "2026-12-21T08:58:52Z",
+      "summary": "Approved QA review: billing.spec.ts (10 tests across 4 suites) covers NUMERIC(20,6) formatting, DB-configured and empty listActivePlans, TRIAL_ACTIVE/ACTIVE_PAID/PAST_DUE_GRACE/no-subscription eligibility, D-10 no tenant.update, D-057 providerConfigured true/false, TENANT scope ForbiddenException, blank/missing tenant errors, and controller delegation; typecheck and verify-security-policy.mjs passed (10/10 Jest pass from branch run)."
+    }
+  ]
+}
