@@ -9,6 +9,8 @@ import {
   Post,
   Put,
   Query,
+  Res,
+  StreamableFile,
 } from "@nestjs/common";
 import type { FollowUpStatus, ResolvedCustomerActorContext } from "@nuweraa/shared";
 import {
@@ -110,12 +112,20 @@ export class AlertsController {
   @RequireCustomerPermission("EXPORT")
   @Get("exports/:jobId/download")
   @HttpCode(HttpStatus.OK)
-  public downloadExport(
+  public async downloadExport(
     @Param("jobId") jobId: string,
     @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Res({ passthrough: true })
+    res: { setHeader(name: string, value: string): void },
     @Headers("x-correlation-id") correlationId?: string,
-  ) {
-    return this.alerts.downloadExport(jobId, actor, correlationId);
+  ): Promise<StreamableFile> {
+    const result = await this.alerts.downloadExport(jobId, actor, correlationId);
+    res.setHeader("Content-Type", result.contentType);
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${result.filename}"`,
+    );
+    return new StreamableFile(result.content);
   }
 
   @RequireCustomerPermission("VIEW")
