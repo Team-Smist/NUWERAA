@@ -1418,12 +1418,17 @@ export class PlatformAuthService {
     const traceId = resolveCorrelationUuid(options.correlationId);
     const normalizedEmail = dto?.email?.trim().toLowerCase() ?? "";
     const reason = dto?.reason?.trim() ?? "";
-    const rateKey = `${normalizedEmail}|${options.clientKey ?? "platform-recovery"}`;
+    const rateKey = `${normalizedEmail || "missing"}|${options.clientKey ?? "direct"}`;
 
     this.rateLimiter.assertAllowed(
-      "platform:recovery",
+      "platform:recovery:initiate",
       rateKey,
       traceId,
+      now.getTime(),
+    );
+    this.rateLimiter.recordFailure(
+      "platform:recovery:initiate",
+      rateKey,
       now.getTime(),
     );
 
@@ -1432,7 +1437,6 @@ export class PlatformAuthService {
     );
 
     if (!normalizedEmail || reason.length < 3) {
-      this.rateLimiter.recordFailure("platform:recovery", rateKey, now.getTime());
       throw new AuthHttpException(
         "RECOVERY_EXPIRED_OR_USED",
         "Platform recovery initiation requires a valid email and reason.",
@@ -1655,6 +1659,16 @@ export class PlatformAuthService {
     }
 
     if (params.approver.actorId === params.targetPlatformOperatorId) {
+      await this.audit.record({
+        actorDomain: "PLATFORM",
+        actorPlatformOperatorId: params.approver.actorId,
+        action: "auth.platform.recovery.approve_denied",
+        resourceType: "RecoveryCase",
+        resourceId: params.recoveryCaseId ?? NIL_UUID,
+        outcome: "DENIED",
+        reason: "SELF_APPROVAL_PROHIBITED",
+        correlationId: traceId,
+      });
       throw new AuthHttpException(
         "RECOVERY_APPROVAL_REQUIRED",
         "Platform operators cannot self-approve their own MFA recovery (D-037).",
@@ -1669,6 +1683,16 @@ export class PlatformAuthService {
       throw new AuthHttpException(
         "RECOVERY_EXPIRED_OR_USED",
         "Target platform operator does not exist.",
+        { traceId },
+      );
+    }
+    if (
+      targetOp.deactivatedAt !== null ||
+      targetOp.accountStatus === "DEACTIVATED"
+    ) {
+      throw new AuthHttpException(
+        "ACCOUNT_DEACTIVATED",
+        "Target platform operator account is deactivated.",
         { traceId },
       );
     }
@@ -1790,7 +1814,11 @@ export class PlatformAuthService {
   ): Promise<AuthLoginResponseDto> {
     const now = options.now ?? new Date();
     const traceId = resolveCorrelationUuid(options.correlationId);
-    const rateKey = options.clientKey ?? "platform-recovery-redeem";
+    const tokenPrefix =
+      typeof dto?.recoveryToken === "string"
+        ? dto.recoveryToken.trim().slice(0, 12)
+        : "invalid";
+    const rateKey = `${options.clientKey ?? "direct"}|${tokenPrefix}`;
 
     this.rateLimiter.assertAllowed(
       "platform:recovery",

@@ -1051,6 +1051,7 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
       platVerify.setCookie,
       "nwr_plat_sid",
     );
+    (globalThis as any).__nuweraaTestPlatRecoveryCode = platVerify.body.recoveryCodes[1];
 
     const platSession = await apiCall("GET", "/auth/platform/session", {
       cookie: platSuperCookie,
@@ -1467,10 +1468,6 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     );
     expect(recoveryCodeChallenge.status).toBe(200);
     expect(recoveryCodeChallenge.body.usedRecoveryCode).toBe(true);
-    (globalThis as any).__nuweraaTestPlatSuperCookie = extractCookiePair(
-      recoveryCodeChallenge.setCookie,
-      "nwr_plat_sid",
-    );
     const recoveryChallengedCookie = extractCookiePair(
       recoveryCodeChallenge.setCookie,
       "nwr_plat_sid",
@@ -1572,12 +1569,34 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
   });
 
   it("executes HTTP D-037 platform recovery workflow: initiate, non-Super-Admin/self-approval blocks, peer Super Admin approve, outbox token, password reset, session revocation, and fresh MFA", async () => {
-    const platformCookie: string = (globalThis as any).__nuweraaTestPlatSuperCookie;
+    if (!disposableDbActive) {
+      expect(requireDisposableDb).toBe(false);
+      return;
+    }
+
+    const rootEmail = "root.ops@nuweraa.platform";
+    const rootRecoveryCode: string = (globalThis as any).__nuweraaTestPlatRecoveryCode;
+    expect(rootRecoveryCode).toBeTruthy();
+
+    // Sign in independently via password + unused recovery code to obtain a fresh Root Super Admin session
+    const rootSignIn = await apiCall("POST", "/auth/platform/login", {
+      body: { email: rootEmail, password: STRONG_PW_3 },
+    });
+    expect(rootSignIn.status).toBe(200);
+    const rootMfa = await apiCall("POST", "/auth/platform/mfa/challenge", {
+      body: {
+        challengeToken: rootSignIn.body.challengeToken,
+        recoveryCode: rootRecoveryCode,
+      },
+    });
+    expect(rootMfa.status).toBe(200);
+    const platformCookie = extractCookiePair(rootMfa.setCookie, "nwr_plat_sid");
     expect(platformCookie).toBeTruthy();
 
     // 1. Invite & activate a second PLATFORM_SUPER_ADMIN (peer approver) via normal invitation flow
     const peerEmail = "peer.superadmin@nuweraa.platform";
     const peerPassword = "PeerSuper!Password2026#";
+    knownPlaintextSecrets.push(peerPassword);
     const peerInviteRes = await apiCall(
       "POST",
       "/auth/platform/invitations",
@@ -1638,11 +1657,13 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
       "PLATFORM_INVITATION",
       supportEmail,
     );
+    const supportPassword = "Support!Password2026#";
+    knownPlaintextSecrets.push(supportPassword);
     const supportRedeem = await apiCall("POST", "/auth/platform/invitations/redeem", {
       body: {
         invitationToken: supportInviteOutbox!.rawToken,
         fullName: "Support D037",
-        password: "Support!Password2026#",
+        password: supportPassword,
       },
     });
     expect(supportRedeem.status).toBe(200);
@@ -1659,8 +1680,35 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(supportVerify.status).toBe(200);
     const activeSupportCookie = extractCookiePair(supportVerify.setCookie, "nwr_plat_sid");
 
-    // 2. Root Platform Super Admin initiates recovery via public HTTP endpoint
-    const rootEmail = "root.ops@nuweraa.platform";
+    // 2. Anti-enumeration: unknown email returns 200 PENDING_APPROVAL without disclosing account existence
+    const unknownInitRes = await apiCall("POST", "/auth/platform/recovery/initiate", {
+      body: {
+        email: "nonexistent.operator@nuweraa.platform",
+        reason: "Testing anti-enumeration on platform recovery initiate",
+      },
+    });
+    expect(unknownInitRes.status).toBe(200);
+    expect(unknownInitRes.body.status).toBe("PENDING_APPROVAL");
+
+    // 2b. Rate limiting on recovery/initiate triggers 429 RATE_LIMITED after repeated requests
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await apiCall("POST", "/auth/platform/recovery/initiate", {
+        body: {
+          email: "ratelimit.probe@nuweraa.platform",
+          reason: "Testing rate limit enforcement on valid recovery initiate payloads",
+        },
+      });
+    }
+    const throttledInit = await apiCall("POST", "/auth/platform/recovery/initiate", {
+      body: {
+        email: "ratelimit.probe@nuweraa.platform",
+        reason: "Testing rate limit enforcement on valid recovery initiate payloads",
+      },
+    });
+    expect(throttledInit.status).toBe(429);
+    expect(throttledInit.body.error.code).toBe("RATE_LIMITED");
+
+    // 2c. Root Platform Super Admin initiates recovery via public HTTP endpoint
     const initRes = await apiCall("POST", "/auth/platform/recovery/initiate", {
       body: {
         email: rootEmail,
@@ -1710,6 +1758,7 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
 
     const recOutbox = outbox.consumeLatestForEmail("PLATFORM_RECOVERY", rootEmail);
     expect(recOutbox?.rawToken.startsWith("rec_")).toBe(true);
+    knownPlaintextSecrets.push(recOutbox!.rawToken);
 
     // 6. Negative: Invalid recovery token fails
     const badRedeem = await apiCall("POST", "/auth/platform/recovery/redeem", {
@@ -1723,6 +1772,7 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
 
     // 7. Positive: Redeem recovery token with new strong password
     const newRootPassword = "RecoveredRoot!Password2026#";
+    knownPlaintextSecrets.push(newRootPassword);
     const redeemRes = await apiCall("POST", "/auth/platform/recovery/redeem", {
       body: {
         recoveryToken: recOutbox!.rawToken,
@@ -1782,10 +1832,19 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     });
     expect(challengeRes.status).toBe(200);
 
-    // 12. AuditEvent recorded recovery request
+    // 12. AuditEvent recorded recovery request & zero secrets leaked across newly emitted rows
     const reqAudits = await prisma.auditEvent.findMany({
       where: { action: "auth.platform.recovery.requested" },
     });
     expect(reqAudits.length).toBeGreaterThanOrEqual(1);
+
+    const postRecoveryAudits = await prisma.auditEvent.findMany();
+    const postSerialized = JSON.stringify(postRecoveryAudits);
+    for (const secretValue of knownPlaintextSecrets) {
+      if (secretValue && secretValue.length >= 6) {
+        expect(postSerialized).not.toContain(secretValue);
+      }
+    }
+    expect(postSerialized).not.toContain("rec_");
   });
 });

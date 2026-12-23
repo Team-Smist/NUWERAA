@@ -197,12 +197,13 @@ export class PlatformAuthController {
   @HttpCode(HttpStatus.OK)
   public async initiateRecovery(
     @Body() dto: InitiateAccountRecoveryRequestDto,
+    @Req() req?: { readonly ip?: string; readonly socket?: { readonly remoteAddress?: string } },
     @Headers("x-correlation-id") correlationId?: string,
-    @Headers("x-forwarded-for") forwardedFor?: string,
   ): Promise<AccountRecoveryStatusResponseDto> {
+    const clientIp = req?.ip ?? req?.socket?.remoteAddress;
     return this.platformAuth.initiateRecovery(dto, {
       correlationId,
-      clientKey: forwardedFor,
+      clientKey: clientIp,
     });
   }
 
@@ -232,12 +233,13 @@ export class PlatformAuthController {
   @HttpCode(HttpStatus.OK)
   public async redeemRecovery(
     @Body() dto: RedeemAccountRecoveryRequestDto,
+    @Req() req?: { readonly ip?: string; readonly socket?: { readonly remoteAddress?: string } },
     @Headers("x-correlation-id") correlationId?: string,
-    @Headers("x-forwarded-for") forwardedFor?: string,
   ): Promise<AuthLoginResponseDto> {
+    const clientIp = req?.ip ?? req?.socket?.remoteAddress;
     return this.platformAuth.redeemRecovery(dto, {
       correlationId,
-      clientKey: forwardedFor,
+      clientKey: clientIp,
     });
   }
 }
