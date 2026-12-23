@@ -110,6 +110,25 @@ export class AlertsController {
   }
 
   @RequireCustomerPermission("EXPORT")
+  @Get("exports")
+  @HttpCode(HttpStatus.OK)
+  public listExports(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ) {
+    return this.alerts.listExportJobsForActor(actor);
+  }
+
+  @RequireCustomerPermission("EXPORT")
+  @Get("exports/:jobId")
+  @HttpCode(HttpStatus.OK)
+  public getExportJob(
+    @Param("jobId") jobId: string,
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ) {
+    return this.alerts.getExportJobForActor(jobId, actor);
+  }
+
+  @RequireCustomerPermission("EXPORT")
   @Get("exports/:jobId/download")
   @HttpCode(HttpStatus.OK)
   public async downloadExport(

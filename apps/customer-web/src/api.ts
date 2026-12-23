@@ -860,6 +860,85 @@ export function exportCustomerAlerts(
 
 export const exportCustomerAlertsCsv = () => exportCustomerAlerts("CSV");
 
+export interface CustomerExportJobView {
+  readonly jobId: string;
+  readonly format: "CSV" | "PDF";
+  readonly status: string;
+  readonly rowCount: number;
+  readonly createdAt: string;
+  readonly completedAt: string | null;
+  readonly expiresAt: string | null;
+}
+
+export function fetchCustomerExportJobs(): Promise<CustomerExportJobView[]> {
+  return requestJson<CustomerExportJobView[]>(
+    `/api/${API_VERSION}/customer/alerts/exports`,
+    { method: "GET" },
+    "Unable to load export jobs.",
+  );
+}
+
+export function fetchCustomerExportJob(
+  jobId: string,
+): Promise<CustomerExportJobView> {
+  return requestJson<CustomerExportJobView>(
+    `/api/${API_VERSION}/customer/alerts/exports/${encodeURIComponent(jobId)}`,
+    { method: "GET" },
+    "Unable to load export job status.",
+  );
+}
+
+export async function downloadCustomerExportJob(jobId: string): Promise<{
+  readonly blob: Blob;
+  readonly filename: string;
+  readonly contentType: string;
+}> {
+  const response = await fetch(
+    `/api/${API_VERSION}/customer/alerts/exports/${encodeURIComponent(jobId)}/download`,
+    {
+      method: "GET",
+      credentials: "include",
+    },
+  );
+  if (!response.ok) {
+    throw await parseApiError(response, "Unable to download export.");
+  }
+  const contentType = response.headers.get("content-type") ?? "application/octet-stream";
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename="([^"]+)"/i.exec(disposition);
+  const filename = match?.[1] ?? `nuweraa-export-${jobId.slice(0, 8)}`;
+  const blob = await response.blob();
+  return { blob, filename, contentType };
+}
+
+export interface CustomerAuditEventPageView {
+  readonly items: AlertAuditEventView[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+}
+
+export function fetchCustomerAuditEvents(params?: {
+  readonly action?: string;
+  readonly resourceType?: string;
+  readonly outcome?: string;
+  readonly page?: number;
+  readonly pageSize?: number;
+}): Promise<CustomerAuditEventPageView> {
+  const qs = new URLSearchParams();
+  if (params?.action) qs.set("action", params.action);
+  if (params?.resourceType) qs.set("resourceType", params.resourceType);
+  if (params?.outcome) qs.set("outcome", params.outcome);
+  if (params?.page) qs.set("page", String(params.page));
+  if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return requestJson<CustomerAuditEventPageView>(
+    `/api/${API_VERSION}/customer/audit-events${suffix}`,
+    { method: "GET" },
+    "Unable to load scoped audit events.",
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* Demo 09 & Demo 10 Role/Scope-Aware KPI API (`/api/v1/customer/*`)          */
 /* -------------------------------------------------------------------------- */

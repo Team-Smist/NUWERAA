@@ -26,6 +26,19 @@ import { WorkerRuntimeService } from "../worker/worker-runtime.service";
 import { AlertEscalationService } from "./alert-escalation.service";
 
 const EXPORT_ARTIFACT_DIR = path.join(os.tmpdir(), "nuweraa-exports");
+const SENSITIVE_AUDIT_KEYS = new Set([
+  "storagekey",
+  "downloadtokenhash",
+  "password",
+  "passwordhash",
+  "secret",
+  "totpsecret",
+  "token",
+  "email",
+  "ipaddress",
+  "rawpayload",
+]);
+
 const VALID_CUSTOMER_ROLES = new Set<CustomerRole>([
   "SUPER_ADMIN",
   "ADMIN",
@@ -116,6 +129,14 @@ export class AlertsService implements OnModuleInit, OnModuleDestroy {
         const alternatives: Record<string, unknown>[] = [];
         if (scopes.length > 0) {
           alternatives.push({ targetOrganizationUnitId: { in: [...scopes] } });
+          alternatives.push({
+            teamByTargetTeamId: {
+              is: {
+                organizationId: actor.organizationId,
+                organizationUnitId: { in: [...scopes] },
+              },
+            },
+          });
         }
         if (teams.length > 0) {
           alternatives.push({ targetTeamId: { in: [...teams] } });
@@ -662,10 +683,156 @@ export class AlertsService implements OnModuleInit, OnModuleDestroy {
       take: 100,
     });
 
-    return events.map((ev: any) => ({
+    return events.map((ev: any) => this.toMaskedAuditEvent(ev, actor));
+  }
+
+  public async listScopedAuditEvents(
+    actor: ResolvedCustomerActorContext,
+    query: {
+      readonly action?: string;
+      readonly resourceType?: string;
+      readonly outcome?: string;
+      readonly from?: string;
+      readonly to?: string;
+      readonly page?: number | string;
+      readonly pageSize?: number | string;
+    } = {},
+  ) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+
+    const pageNum = Math.max(1, Number.parseInt(String(query.page ?? "1"), 10) || 1);
+    const pageSizeNum = Math.min(
+      100,
+      Math.max(1, Number.parseInt(String(query.pageSize ?? "20"), 10) || 20),
+    );
+
+    const where: Record<string, unknown> = {
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+    };
+
+    if (actor.role !== "SUPER_ADMIN") {
+      const alertWhere = this.scopedAlertWhere(undefined, actor);
+      const scopedAlerts = alertWhere
+        ? await this.prisma.alert.findMany({
+            where: alertWhere,
+            select: { id: true },
+            take: 500,
+          })
+        : [];
+      const scopedAlertIds = scopedAlerts.map((a: any) => a.id);
+      const orClauses: Record<string, unknown>[] = [{ actorUserId: actor.actorId }];
+      if (scopedAlertIds.length > 0) {
+        orClauses.push({
+          resourceType: "Alert",
+          resourceId: { in: scopedAlertIds },
+        });
+      }
+      where.OR = orClauses;
+    }
+
+    if (typeof query.action === "string" && query.action.trim().length > 0) {
+      where.action = query.action.trim().slice(0, 120);
+    }
+    if (typeof query.resourceType === "string" && query.resourceType.trim().length > 0) {
+      where.resourceType = query.resourceType.trim().slice(0, 80);
+    }
+    if (
+      query.outcome === "SUCCESS" ||
+      query.outcome === "DENIED" ||
+      query.outcome === "FAILED"
+    ) {
+      where.outcome = query.outcome;
+    } else if (typeof query.outcome === "string" && query.outcome.trim().length > 0) {
+      throw new AuthHttpException(
+        "INVALID_AUDIT_FILTER",
+        "Audit outcome filter must be SUCCESS, DENIED, or FAILED.",
+        { status: 422 },
+      );
+    }
+
+    const occurredAtFilter: Record<string, Date> = {};
+    if (typeof query.from === "string" && query.from.trim().length > 0) {
+      const fromDate = new Date(query.from);
+      if (Number.isNaN(fromDate.getTime())) {
+        throw new AuthHttpException(
+          "INVALID_AUDIT_FILTER",
+          "Invalid 'from' timestamp filter.",
+          { status: 422 },
+        );
+      }
+      occurredAtFilter.gte = fromDate;
+    }
+    if (typeof query.to === "string" && query.to.trim().length > 0) {
+      const toDate = new Date(query.to);
+      if (Number.isNaN(toDate.getTime())) {
+        throw new AuthHttpException(
+          "INVALID_AUDIT_FILTER",
+          "Invalid 'to' timestamp filter.",
+          { status: 422 },
+        );
+      }
+      occurredAtFilter.lte = toDate;
+    }
+    if (Object.keys(occurredAtFilter).length > 0) {
+      where.occurredAt = occurredAtFilter;
+    }
+
+    const [total, events] = await Promise.all([
+      this.prisma.auditEvent.count({ where }),
+      this.prisma.auditEvent.findMany({
+        where,
+        orderBy: { occurredAt: "desc" },
+        skip: (pageNum - 1) * pageSizeNum,
+        take: pageSizeNum,
+      }),
+    ]);
+
+    return {
+      items: events.map((ev: any) => this.toMaskedAuditEvent(ev, actor)),
+      total,
+      page: pageNum,
+      pageSize: pageSizeNum,
+    };
+  }
+
+  private maskAuditMetadata(value: unknown): unknown {
+    if (value === null || value === undefined) return value;
+    if (Array.isArray(value)) {
+      return value.map((item) => this.maskAuditMetadata(item));
+    }
+    if (typeof value === "object") {
+      const masked: Record<string, unknown> = {};
+      for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+        if (SENSITIVE_AUDIT_KEYS.has(key.toLowerCase())) {
+          masked[key] = "[MASKED]";
+        } else {
+          masked[key] = this.maskAuditMetadata(val);
+        }
+      }
+      return masked;
+    }
+    return value;
+  }
+
+  private toMaskedAuditEvent(ev: any, actor: ResolvedCustomerActorContext) {
+    const isMemberViewingOther =
+      actor.role === "MEMBER" &&
+      ev.actorUserId &&
+      ev.actorUserId !== actor.actorId;
+    return {
       id: ev.id,
       actorDomain: ev.actorDomain,
-      actorUserId: ev.actorUserId,
+      actorUserId: isMemberViewingOther ? "REDACTED" : ev.actorUserId,
       systemActorKey: ev.systemActorKey,
       action: ev.action,
       resourceType: ev.resourceType,
@@ -673,9 +840,9 @@ export class AlertsService implements OnModuleInit, OnModuleDestroy {
       outcome: ev.outcome,
       reason: ev.reason,
       correlationId: ev.correlationId,
-      metadata: ev.metadata,
+      metadata: this.maskAuditMetadata(ev.metadata),
       occurredAt: ev.occurredAt,
-    }));
+    };
   }
 
   public async listNotificationsForActor(actor: ResolvedCustomerActorContext) {
@@ -1071,6 +1238,87 @@ export class AlertsService implements OnModuleInit, OnModuleDestroy {
     }
 
     return { processed, completed, failed };
+  }
+
+  public async listExportJobsForActor(actor: ResolvedCustomerActorContext) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+    const where: Record<string, unknown> = {
+      organizationId: actor.organizationId,
+    };
+    if (actor.role !== "SUPER_ADMIN") {
+      where.requestedByUserId = actor.actorId;
+    }
+    const jobs = await this.prisma.exportJob.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    });
+    return jobs.map((job: any) => ({
+      jobId: job.id,
+      format: job.format,
+      status: job.status,
+      rowCount: Number(job.actualRowCount ?? 0),
+      createdAt: new Date(job.createdAt).toISOString(),
+      completedAt: job.completedAt ? new Date(job.completedAt).toISOString() : null,
+      expiresAt: job.expiresAt ? new Date(job.expiresAt).toISOString() : null,
+    }));
+  }
+
+  public async getExportJobForActor(
+    jobId: string,
+    actor: ResolvedCustomerActorContext,
+  ) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+    if (!isValidUuid(jobId)) {
+      throw new AuthHttpException("EXPORT_NOT_FOUND", "Export job was not found.", {
+        status: 404,
+      });
+    }
+    const job = await this.prisma.exportJob.findFirst({
+      where: {
+        id: jobId,
+        organizationId: actor.organizationId,
+      },
+    });
+    if (!job) {
+      throw new AuthHttpException("EXPORT_NOT_FOUND", "Export job was not found.", {
+        status: 404,
+      });
+    }
+    if (job.requestedByUserId !== actor.actorId && actor.role !== "SUPER_ADMIN") {
+      throw new AuthHttpException(
+        "SCOPE_DENIED",
+        "You are not authorized to view another user's export job.",
+        { status: 403 },
+      );
+    }
+    return {
+      jobId: job.id,
+      format: job.format,
+      status: job.status,
+      rowCount: Number(job.actualRowCount ?? 0),
+      createdAt: new Date(job.createdAt).toISOString(),
+      completedAt: job.completedAt ? new Date(job.completedAt).toISOString() : null,
+      expiresAt: job.expiresAt ? new Date(job.expiresAt).toISOString() : null,
+    };
   }
 
   /**

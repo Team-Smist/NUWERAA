@@ -5,10 +5,11 @@ import { WorkerModule } from "../worker/worker.module";
 import { AlertEscalationService } from "./alert-escalation.service";
 import { AlertsController } from "./alerts.controller";
 import { AlertsService } from "./alerts.service";
+import { CustomerAuditController } from "./customer-audit.controller";
 
 @Module({
   imports: [AuthModule, PrismaModule, WorkerModule],
-  controllers: [AlertsController],
+  controllers: [AlertsController, CustomerAuditController],
   providers: [AlertsService, AlertEscalationService],
   exports: [AlertsService, AlertEscalationService],
 })
