@@ -1,7 +1,9 @@
 import {
   API_VERSION,
   evaluateReadinessStatus,
+  type AccountRecoveryStatusResponseDto,
   type ApiErrorBody,
+  type ApprovePlatformRecoveryRequestDto,
   type AuthLoginResponseDto,
   type CreateOperationalIncidentRequestDto,
   type CreatePlatformInvitationRequestDto,
@@ -9,7 +11,9 @@ import {
   type ExecuteOperationalIncidentActionRequestDto,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
+  type InitiateAccountRecoveryRequestDto,
   type InvitationCreatedResponseDto,
+  type ListPlatformRecoveryCasesResponseDto,
   type LogoutResponseDto,
   type MfaChallengeRequestDto,
   type MfaChallengeResponseDto,
@@ -563,6 +567,40 @@ export function redeemPlatformInvitation(
       body: JSON.stringify(dto),
     },
     "Unable to redeem platform operator invitation.",
+  );
+}
+
+export function initiatePlatformRecovery(
+  dto: InitiateAccountRecoveryRequestDto,
+): Promise<AccountRecoveryStatusResponseDto> {
+  return requestJson<AccountRecoveryStatusResponseDto>(
+    `/api/${API_VERSION}/auth/platform/recovery/initiate`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to submit platform recovery request.",
+  );
+}
+
+export function listPlatformRecoveryCases(): Promise<ListPlatformRecoveryCasesResponseDto> {
+  return requestJson<ListPlatformRecoveryCasesResponseDto>(
+    `/api/${API_VERSION}/auth/platform/recovery/cases`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load pending platform recovery requests.",
+  );
+}
+
+export function approvePlatformRecovery(
+  dto: ApprovePlatformRecoveryRequestDto,
+): Promise<AccountRecoveryStatusResponseDto> {
+  return requestJson<AccountRecoveryStatusResponseDto>(
+    `/api/${API_VERSION}/auth/platform/recovery/approve`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to approve platform recovery request.",
   );
 }
 
