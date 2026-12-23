@@ -488,7 +488,7 @@ describe("OpenAiAdvisoryProvider transport hardening", () => {
   });
 
   it("rejects redirects so credentials cannot be forwarded to a redirect target", async () => {
-    const fetchImpl: FetchLike = jest.fn(async (_url, init) => ({
+    const fetchImpl: FetchLike = jest.fn(async (_url, _init) => ({
       ok: true,
       status: 200,
       async text() {
