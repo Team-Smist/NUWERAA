@@ -203,8 +203,12 @@ export class CustomerAuthController {
     @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
     @Param("invitationId") invitationId: string,
     @Headers("x-correlation-id") correlationId?: string,
+    @Headers("x-forwarded-for") forwardedFor?: string,
   ): Promise<CustomerInvitationSummaryDto> {
-    return this.customerAuth.revokeInvitation(actor, invitationId, { correlationId });
+    return this.customerAuth.revokeInvitation(actor, invitationId, {
+      correlationId,
+      clientKey: forwardedFor,
+    });
   }
 
   @RequireCustomerPermission("ADMINISTER")
@@ -214,8 +218,12 @@ export class CustomerAuthController {
     @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
     @Param("invitationId") invitationId: string,
     @Headers("x-correlation-id") correlationId?: string,
+    @Headers("x-forwarded-for") forwardedFor?: string,
   ): Promise<InvitationCreatedResponseDto> {
-    return this.customerAuth.resendInvitation(actor, invitationId, { correlationId });
+    return this.customerAuth.resendInvitation(actor, invitationId, {
+      correlationId,
+      clientKey: forwardedFor,
+    });
   }
 
   @RequireCustomerPermission("VIEW")
