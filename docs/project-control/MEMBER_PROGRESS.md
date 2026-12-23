@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 100806dba940a239f9e5eca496863c3fd0bca84275a9cf38d53de1845bb92e1a -->
-<!-- generated-at: 2026-12-23T13:26:55.070Z -->
+<!-- data-fingerprint: 67176465d2f54ccd9c0a675b156bf0958fed534c6269ea92c08d525680b58cbf -->
+<!-- generated-at: 2026-12-23T13:51:34.663Z -->
 <!-- source-main-commit: bcbe06a708c437de34361a4cf80d1a4ee15fa15f -->
 
-- **Generated at:** 2026-12-23T13:26:55.070Z
+- **Generated at:** 2026-12-23T13:51:34.663Z
 - **Source main commit:** [bcbe06a708c437de34361a4cf80d1a4ee15fa15f](https://github.com/Team-Smist/NUWERAA/commit/bcbe06a708c437de34361a4cf80d1a4ee15fa15f)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#113 feat(alerts): add scoped audit explorer and export job polling UI (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/113) | OPEN | feat/member-04-demo13-audit-explorer-ui | 2026-12-23 13:51:11 UTC |
 | [#112 feat(alerts): complete async export job processing and downloads](https://github.com/Team-Smist/NUWERAA/pull/112) | MERGED | feat/member-04-demo13-async-exports | 2026-12-23 13:25:07 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | feature/member-05-platform-health-verification-main | 2026-12-23 12:02:59 UTC |
 | [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | MERGED | docs/d037-platform-superadmin-recovery-blocker | 2026-12-22 20:17:37 UTC |
@@ -41,7 +42,6 @@
 | [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | MERGED | feat/member-02-persistence-security | 2026-12-22 14:37:42 UTC |
 | [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | MERGED | feat/m03-issue-46-ownership-validators | 2026-12-22 14:37:16 UTC |
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | MERGED | feat/member-02-data-connectors-validation | 2026-12-22 14:36:04 UTC |
-| [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | MERGED | feat/m03-issue-46-step1-2-contracts-tests | 2026-12-22 14:24:20 UTC |
 
 ## Owner update protocol
 
