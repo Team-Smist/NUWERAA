@@ -1025,6 +1025,14 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     const eastAssignment = await prisma.roleAssignment.create({ data: { userId: eastAdmin.id, role: "ADMIN", status: "ACTIVE", effectiveFrom: new Date(Date.now() - 86400000) } });
     await prisma.roleAssignmentScope.create({ data: { roleAssignmentId: eastAssignment.id, organizationUnitId: ouEast!.id, createdAt: new Date() } });
 
+    // User with one in-scope MEMBER assignment and one out-of-scope ADMIN assignment:
+    // directory must report only in-scope role/OU metadata to west.admin.
+    const multiScope = await prisma.user.create({ data: { organizationId: orgId, displayName: "Mixed Scope User", email: "mixed.scope@retail-lk.test", passwordHash: "not-a-real-hash", accountStatus: "ACTIVE", mfaStatus: "VERIFIED", createdAt: new Date() } });
+    const multiScopeOut = await prisma.roleAssignment.create({ data: { userId: multiScope.id, role: "ADMIN", status: "ACTIVE", effectiveFrom: new Date(Date.now() - 86400000) } });
+    await prisma.roleAssignmentScope.create({ data: { roleAssignmentId: multiScopeOut.id, organizationUnitId: ouEast!.id, createdAt: new Date() } });
+    const multiScopeIn = await prisma.roleAssignment.create({ data: { userId: multiScope.id, role: "MEMBER", status: "ACTIVE", effectiveFrom: new Date(Date.now() - 86400000) } });
+    await prisma.roleAssignmentScope.create({ data: { roleAssignmentId: multiScopeIn.id, organizationUnitId: ouWest!.id, createdAt: new Date() } });
+
     // Admin issues a pending invitation (team-scoped MEMBER).
     const invite = await apiCall("POST", "/auth/customer/invitations", {
       cookie: adminCookie,
@@ -1115,6 +1123,8 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(adminVisibleEmails).toContain("cashier.member@retail-lk.test");
     expect(adminVisibleEmails).not.toContain("superadmin@retail-lk.test");
     expect(adminVisibleEmails).not.toContain("east.admin@retail-lk.test");
+    const listedMultiScope = usersRes.body.find((u: any) => u.email === "mixed.scope@retail-lk.test");
+    expect(listedMultiScope?.role).toBe("MEMBER");
     const superUsersRes = await apiCall("GET", "/auth/customer/users", { cookie: superCookie });
     expect(superUsersRes.status).toBe(200);
     const superVisibleEmails = superUsersRes.body.map((u: any) => u.email);
@@ -1138,6 +1148,13 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(adminMembershipIds).toContain(memberUser!.id);
     expect(adminMembershipIds).not.toContain(superUser!.id);
     expect(adminMembershipIds).not.toContain(eastAdmin.id);
+    const adminMultiScope = adminMemberships.body.find((m: any) => m.userId === multiScope.id);
+    expect(adminMultiScope?.role).toBe("MEMBER");
+    expect(adminMultiScope?.organizationUnitIds).toEqual([ouWest!.id]);
+    expect(adminMultiScope?.organizationUnitIds).not.toContain(ouEast!.id);
+    const superMultiScope = (await apiCall("GET", "/auth/customer/memberships", { cookie: superCookie })).body.find((m: any) => m.userId === multiScope.id);
+    expect(superMultiScope?.role).toBe("ADMIN");
+    expect(superMultiScope?.organizationUnitIds).toEqual(expect.arrayContaining([ouWest!.id, ouEast!.id]));
 
     // Cross-tenant revoke denied (do not create PlatformOperator; bootstrap test follows).
     const tenantB = await prisma.tenant.findUnique({ where: { tenantCode: "RETAIL-LK-02" } });

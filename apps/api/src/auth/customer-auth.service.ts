@@ -2003,6 +2003,88 @@ export class CustomerAuthService {
     return visible;
   }
 
+  private async filterAdminDirectoryRoleAssignments(
+    actor: ResolvedCustomerActorContext,
+    assignments: readonly any[],
+    now: Date,
+  ): Promise<{
+    assignments: any[];
+    scopeByAssignmentId: Map<string, string[]>;
+  }> {
+    const assignmentIds = assignments.map((a) => a.id as string);
+    const scopes =
+      assignmentIds.length > 0
+        ? await this.prisma.roleAssignmentScope.findMany({
+            where: { roleAssignmentId: { in: assignmentIds } },
+          })
+        : [];
+    const ouScope = new Set(actor.organizationUnitScopeIds);
+    const teamScope = new Set(actor.teamScopeIds);
+    const scopeByAssignmentId = new Map<string, string[]>();
+    for (const scope of scopes as any[]) {
+      const list = scopeByAssignmentId.get(scope.roleAssignmentId) ?? [];
+      list.push(scope.organizationUnitId);
+      scopeByAssignmentId.set(scope.roleAssignmentId, list);
+    }
+
+    const visibleTeamUserIds = new Set<string>();
+    const candidateUserIds = assignments.map((a) => a.userId as string);
+    if (candidateUserIds.length > 0) {
+      const memberships = await this.prisma.teamMembership.findMany({
+        where: { memberUserId: { in: candidateUserIds }, status: "ACTIVE" },
+      });
+      for (const membership of memberships as any[]) {
+        if (
+          teamScope.has(membership.teamId) &&
+          this.isActiveEffectiveWindow(
+            membership.startAt,
+            membership.endAt,
+            now,
+          )
+        ) {
+          visibleTeamUserIds.add(membership.memberUserId);
+        }
+      }
+      const leaders = await this.prisma.teamLeaderAssignment.findMany({
+        where: { teamLeaderUserId: { in: candidateUserIds }, status: "ACTIVE" },
+      });
+      for (const leader of leaders as any[]) {
+        if (
+          teamScope.has(leader.teamId) &&
+          this.isActiveEffectiveWindow(leader.startAt, leader.endAt, now)
+        ) {
+          visibleTeamUserIds.add(leader.teamLeaderUserId);
+        }
+      }
+    }
+
+    const filteredAssignments: any[] = [];
+    const scopedOuByAssignmentId = new Map<string, string[]>();
+    for (const assignment of assignments as any[]) {
+      const assignmentScopes = scopeByAssignmentId.get(assignment.id) ?? [];
+      if (assignmentScopes.length === 0) {
+        if (
+          !visibleTeamUserIds.has(assignment.userId) ||
+          (assignment.role !== "MEMBER" &&
+            assignment.role !== "TEAM_LEADER")
+        ) {
+          continue;
+        }
+        filteredAssignments.push(assignment);
+        continue;
+      }
+      const inScopeOus = assignmentScopes.filter((ouId) => ouScope.has(ouId));
+      if (inScopeOus.length === 0) continue;
+      filteredAssignments.push(assignment);
+      scopedOuByAssignmentId.set(assignment.id, inScopeOus);
+    }
+
+    return {
+      assignments: filteredAssignments,
+      scopeByAssignmentId: scopedOuByAssignmentId,
+    };
+  }
+
   public async listUsers(
     actor: ResolvedCustomerActorContext,
     options: { readonly now?: Date } = {},
@@ -2029,7 +2111,7 @@ export class CustomerAuthService {
         : (users as any[]).filter((u) => visibleUserIds.has(u.id));
     if (visibleUsers.length === 0) return [];
 
-    const activeAssignments = this.filterActiveRoleAssignments(
+    let activeAssignments = this.filterActiveRoleAssignments(
       await this.prisma.roleAssignment.findMany({
         where: {
           userId: { in: visibleUsers.map((u) => u.id) },
@@ -2038,6 +2120,15 @@ export class CustomerAuthService {
       }),
       now,
     );
+    if (actor.role === "ADMIN") {
+      activeAssignments = (
+        await this.filterAdminDirectoryRoleAssignments(
+          actor,
+          activeAssignments,
+          now,
+        )
+      ).assignments;
+    }
     const roleByUser = new Map<string, CustomerRole>();
     for (const ra of activeAssignments as any[]) {
       const candidateRole = ra.role as CustomerRole;
@@ -2089,26 +2180,37 @@ export class CustomerAuthService {
     }
     if (userIds.length === 0) return [];
 
-    const activeAssignments = this.filterActiveRoleAssignments(
+    let activeAssignments = this.filterActiveRoleAssignments(
       await this.prisma.roleAssignment.findMany({
         where: { userId: { in: userIds }, status: "ACTIVE" },
       }),
       now,
     );
-    const activeAssignmentIds = activeAssignments.map(
-      (ra: any) => ra.id as string,
-    );
-    const scopes =
-      activeAssignmentIds.length > 0
-        ? await this.prisma.roleAssignmentScope.findMany({
-            where: { roleAssignmentId: { in: activeAssignmentIds } },
-          })
-        : [];
-    const scopeByRa = new Map<string, string[]>();
-    for (const s of scopes as any[]) {
-      const list = scopeByRa.get(s.roleAssignmentId) ?? [];
-      list.push(s.organizationUnitId);
-      scopeByRa.set(s.roleAssignmentId, list);
+    let scopeByRa: Map<string, string[]>;
+    if (actor.role === "ADMIN") {
+      const filtered = await this.filterAdminDirectoryRoleAssignments(
+        actor,
+        activeAssignments,
+        now,
+      );
+      activeAssignments = filtered.assignments;
+      scopeByRa = filtered.scopeByAssignmentId;
+    } else {
+      const activeAssignmentIds = activeAssignments.map(
+        (ra: any) => ra.id as string,
+      );
+      const scopes =
+        activeAssignmentIds.length > 0
+          ? await this.prisma.roleAssignmentScope.findMany({
+              where: { roleAssignmentId: { in: activeAssignmentIds } },
+            })
+          : [];
+      scopeByRa = new Map<string, string[]>();
+      for (const s of scopes as any[]) {
+        const list = scopeByRa.get(s.roleAssignmentId) ?? [];
+        list.push(s.organizationUnitId);
+        scopeByRa.set(s.roleAssignmentId, list);
+      }
     }
     const roleByUser = new Map<
       string,
@@ -2135,6 +2237,10 @@ export class CustomerAuthService {
       }
     }
 
+    const adminTeamScope =
+      actor.role === "ADMIN" ? new Set(actor.teamScopeIds) : null;
+    const adminOuScope =
+      actor.role === "ADMIN" ? new Set(actor.organizationUnitScopeIds) : null;
     const teamMemberships = (
       await this.prisma.teamMembership.findMany({
         where: { memberUserId: { in: userIds }, status: "ACTIVE" },
@@ -2177,7 +2283,11 @@ export class CustomerAuthService {
         !team ||
         team.organizationId !== actor.organizationId ||
         team.status === "DEACTIVATED" ||
-        team.status === "INACTIVE"
+        team.status === "INACTIVE" ||
+        (adminTeamScope !== null &&
+          !adminTeamScope.has(team.id)) ||
+        (adminOuScope !== null &&
+          !adminOuScope.has(team.organizationUnitId))
       ) {
         continue;
       }
@@ -2195,7 +2305,11 @@ export class CustomerAuthService {
         !team ||
         team.organizationId !== actor.organizationId ||
         team.status === "DEACTIVATED" ||
-        team.status === "INACTIVE"
+        team.status === "INACTIVE" ||
+        (adminTeamScope !== null &&
+          !adminTeamScope.has(team.id)) ||
+        (adminOuScope !== null &&
+          !adminOuScope.has(team.organizationUnitId))
       ) {
         continue;
       }
