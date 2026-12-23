@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 29567f4f0b17a676995ddfb9922bf1fd6ec2be2edeab853f28623150862a6a94 -->
-<!-- generated-at: 2026-12-23T14:38:46.475Z -->
+<!-- data-fingerprint: aa24d6db2745e731639f795eebc66f63ceefbd5ed109190e29f4cc90726066c4 -->
+<!-- generated-at: 2026-12-23T15:41:49.812Z -->
 <!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
 
-- **Generated at:** 2026-12-23T14:38:46.475Z
+- **Generated at:** 2026-12-23T15:41:49.812Z
 - **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
 - **Source commit date:** 2026-12-23 14:14:41 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,10 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | No | 2026-12-23 15:41:27 UTC | — |
+| [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | CLOSED | No | 2026-12-23 15:41:24 UTC | — |
+| [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | CLOSED | No | 2026-12-23 15:41:21 UTC | — |
+| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | CLOSED (draft) | No | 2026-12-23 15:41:19 UTC | — |
 | [#113 feat(alerts): add scoped audit explorer and export job polling UI (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/113) | CLOSED | Yes — 2026-12-23 14:14:41 UTC | 2026-12-23 14:14:48 UTC | [67ee6a562efe](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7) |
 | [#112 feat(alerts): complete async export job processing and downloads](https://github.com/Team-Smist/NUWERAA/pull/112) | CLOSED | Yes — 2026-12-23 13:25:00 UTC | 2026-12-23 13:25:07 UTC | [bcbe06a708c4](https://github.com/Team-Smist/NUWERAA/commit/bcbe06a708c437de34361a4cf80d1a4ee15fa15f) |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | No | 2026-12-23 12:02:59 UTC | [99af23824bbf](https://github.com/Team-Smist/NUWERAA/commit/99af23824bbf2ecdaa41ed88e04e5e7a1fd404d0) |
@@ -53,10 +57,6 @@
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | No | 2026-12-22 19:05:18 UTC | — |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | CLOSED | Yes — 2026-12-22 19:00:15 UTC | 2026-12-22 19:00:24 UTC | [b02dc1ad17c2](https://github.com/Team-Smist/NUWERAA/commit/b02dc1ad17c255719bdddd22d900ae9105c5df35) |
 | [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | CLOSED | Yes — 2026-12-22 18:55:15 UTC | 2026-12-22 18:55:20 UTC | [8dc3d4d9143f](https://github.com/Team-Smist/NUWERAA/commit/8dc3d4d9143feaa1ea8247111682f0fcc004bb20) |
-| [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | CLOSED | Yes — 2026-12-22 18:12:12 UTC | 2026-12-22 18:12:19 UTC | [cb7fe9b82d21](https://github.com/Team-Smist/NUWERAA/commit/cb7fe9b82d2110e672374c5364a054588af0c654) |
-| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | CLOSED | Yes — 2026-12-22 18:12:06 UTC | 2026-12-22 18:12:13 UTC | [2974edcb1248](https://github.com/Team-Smist/NUWERAA/commit/2974edcb12487728d032558cd0311c6b794d7e5c) |
-| [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | CLOSED | No | 2026-12-22 18:12:11 UTC | — |
-| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | CLOSED | No | 2026-12-22 18:12:07 UTC | — |
 
 ## Interpretation rules
 

@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 29567f4f0b17a676995ddfb9922bf1fd6ec2be2edeab853f28623150862a6a94 -->
-<!-- generated-at: 2026-12-23T14:38:46.475Z -->
+<!-- data-fingerprint: aa24d6db2745e731639f795eebc66f63ceefbd5ed109190e29f4cc90726066c4 -->
+<!-- generated-at: 2026-12-23T15:41:49.812Z -->
 <!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
 
-- **Generated at:** 2026-12-23T14:38:46.475Z
+- **Generated at:** 2026-12-23T15:41:49.812Z
 - **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,10 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | feat/member-05-incident-operations | 2026-12-23 15:41:27 UTC |
+| [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | CLOSED | feature/member-05-ai-operations | 2026-12-23 15:41:24 UTC |
+| [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | CLOSED | feature/member-05-control-console-operations | 2026-12-23 15:41:21 UTC |
+| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | CLOSED | fix/member-05-pr42-main-integration | 2026-12-23 15:41:19 UTC |
 | [#113 feat(alerts): add scoped audit explorer and export job polling UI (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/113) | MERGED | feat/member-04-demo13-audit-explorer-ui | 2026-12-23 14:14:48 UTC |
 | [#112 feat(alerts): complete async export job processing and downloads](https://github.com/Team-Smist/NUWERAA/pull/112) | MERGED | feat/member-04-demo13-async-exports | 2026-12-23 13:25:07 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | feature/member-05-platform-health-verification-main | 2026-12-23 12:02:59 UTC |
@@ -38,10 +42,6 @@
 | [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | MERGED | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 17:37:27 UTC |
 | [#103 feat(billing): implement persistent idempotent PayHere webhook handler](https://github.com/Team-Smist/NUWERAA/pull/103) | MERGED | feat/m03-payhere-webhook | 2026-12-22 15:43:48 UTC |
 | [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | MERGED | feat/member-04-alert-api-foundation | 2026-12-22 14:54:58 UTC |
-| [#87 feat(kpi,customer-web): implement Demo 09/10 API, RBAC scope services, and role-aware KPI dashboard UI (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/87) | MERGED | feat/m03-issue-46-phase-b-contracts-scope | 2026-12-22 14:43:13 UTC |
-| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | MERGED | feat/member-02-persistence-security | 2026-12-22 14:37:42 UTC |
-| [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | MERGED | feat/m03-issue-46-ownership-validators | 2026-12-22 14:37:16 UTC |
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | MERGED | feat/member-02-data-connectors-validation | 2026-12-22 14:36:04 UTC |
 
 ## Owner update protocol
 
