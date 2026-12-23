@@ -468,6 +468,55 @@ describeDisposable(
         actorTeamLeaderA,
       );
       expect(dlOk.jobId).toBe(exported.jobId);
+      expect(Buffer.isBuffer(dlOk.content)).toBe(true);
+      expect(dlOk.content.toString("utf8")).toContain(alertId);
+
+      // 8a. Async QUEUED ExportJob -> 409 EXPORT_NOT_READY -> concurrent worker processing -> COMPLETED byte delivery & cross-tenant 404
+      const asyncJobId = randomUUID();
+      const asyncNow = new Date();
+      await prisma.exportJob.create({
+        data: {
+          id: asyncJobId,
+          organizationId: orgAId,
+          requestedByUserId: teamLeaderAId,
+          format: "CSV",
+          status: "QUEUED",
+          requestedRowLimit: 10_000,
+          actualRowCount: BigInt(10_001),
+          scopeSnapshot: {
+            role: actorTeamLeaderA.role,
+            organizationUnitScopeIds: actorTeamLeaderA.organizationUnitScopeIds,
+            teamScopeIds: actorTeamLeaderA.teamScopeIds,
+          },
+          createdAt: asyncNow,
+          expiresAt: new Date(asyncNow.getTime() + 15 * 60_000),
+        },
+      });
+
+      await expect(
+        alertsService.downloadExport(asyncJobId, actorTeamLeaderA),
+      ).rejects.toMatchObject({ errorCode: "EXPORT_NOT_READY" });
+
+      // Cross-tenant download must never expose Tenant A's export
+      await expect(
+        alertsService.downloadExport(asyncJobId, {
+          ...actorTenantB,
+          permissionCodes: ["VIEW", "EXPORT"],
+        }),
+      ).rejects.toMatchObject({ errorCode: "EXPORT_NOT_FOUND" });
+
+      const [workerA, workerB] = await Promise.all([
+        alertsService.processPendingExportJobs(asyncNow),
+        alertsService.processPendingExportJobs(asyncNow),
+      ]);
+      expect(workerA.completed + workerB.completed).toBe(1);
+
+      const asyncDl = await alertsService.downloadExport(
+        asyncJobId,
+        actorTeamLeaderA,
+      );
+      expect(asyncDl.status).toBe("COMPLETED");
+      expect(asyncDl.content.toString("utf8")).toContain(alertId);
 
       await expect(
         alertsService.downloadExport(
