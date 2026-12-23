@@ -1033,6 +1033,9 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     const multiScopeIn = await prisma.roleAssignment.create({ data: { userId: multiScope.id, role: "MEMBER", status: "ACTIVE", effectiveFrom: new Date(Date.now() - 86400000) } });
     await prisma.roleAssignmentScope.create({ data: { roleAssignmentId: multiScopeIn.id, organizationUnitId: ouWest!.id, createdAt: new Date() } });
 
+    const eastTeam = await prisma.team.create({ data: { organizationId: orgId, organizationUnitId: ouEast!.id, name: "Eastern QA Team", status: "ACTIVE", createdAt: new Date() } });
+    await prisma.teamMembership.create({ data: { teamId: eastTeam.id, memberUserId: multiScope.id, startAt: new Date(Date.now() - 86400000), isPrimary: false, status: "ACTIVE" } });
+
     // Admin issues a pending invitation (team-scoped MEMBER).
     const invite = await apiCall("POST", "/auth/customer/invitations", {
       cookie: adminCookie,
@@ -1152,9 +1155,11 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(adminMultiScope?.role).toBe("MEMBER");
     expect(adminMultiScope?.organizationUnitIds).toEqual([ouWest!.id]);
     expect(adminMultiScope?.organizationUnitIds).not.toContain(ouEast!.id);
+    expect(adminMultiScope?.teams.some((t: any) => t.teamId === eastTeam.id)).toBe(false);
     const superMultiScope = (await apiCall("GET", "/auth/customer/memberships", { cookie: superCookie })).body.find((m: any) => m.userId === multiScope.id);
     expect(superMultiScope?.role).toBe("ADMIN");
     expect(superMultiScope?.organizationUnitIds).toEqual(expect.arrayContaining([ouWest!.id, ouEast!.id]));
+    expect(superMultiScope?.teams.some((t: any) => t.teamId === eastTeam.id)).toBe(true);
 
     // Cross-tenant revoke denied (do not create PlatformOperator; bootstrap test follows).
     const tenantB = await prisma.tenant.findUnique({ where: { tenantCode: "RETAIL-LK-02" } });
