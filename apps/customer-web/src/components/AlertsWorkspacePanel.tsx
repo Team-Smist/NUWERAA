@@ -4,10 +4,13 @@ import {
   acknowledgeCustomerAlert,
   addCustomerAlertComment,
   addCustomerAlertEvidence,
+  downloadCustomerExportJob,
   exportCustomerAlerts,
   fetchAlertAuditEvents,
   fetchCustomerAlerts,
   fetchCustomerAlertSummary,
+  fetchCustomerAuditEvents,
+  fetchCustomerExportJobs,
   fetchCustomerNotifications,
   fetchRootCauseCategories,
   markCustomerNotificationRead,
@@ -17,6 +20,7 @@ import {
   type AlertAuditEventView,
   type AlertItemView,
   type AlertSummaryView,
+  type CustomerExportJobView,
   type CustomerNotificationView,
   type CustomerSessionView,
   type FollowUpStatus,
@@ -85,6 +89,15 @@ export function AlertsWorkspacePanel({
   const [evidenceFileName, setEvidenceFileName] = useState<string>("");
   const [evidenceMediaType, setEvidenceMediaType] = useState<string>("application/pdf");
   const [evidenceSummary, setEvidenceSummary] = useState<string>("");
+  const [exportJobs, setExportJobs] = useState<CustomerExportJobView[]>([]);
+  const [auditExplorerItems, setAuditExplorerItems] = useState<AlertAuditEventView[]>([]);
+  const [auditExplorerTotal, setAuditExplorerTotal] = useState<number>(0);
+  const [auditExplorerPage, setAuditExplorerPage] = useState<number>(1);
+  const [auditExplorerLoading, setAuditExplorerLoading] = useState<boolean>(false);
+  const [auditExplorerError, setAuditExplorerError] = useState<string | null>(null);
+  const [auditOutcomeFilter, setAuditOutcomeFilter] = useState<string>("");
+  const [auditResourceFilter, setAuditResourceFilter] = useState<string>("");
+  const [auditActionFilter, setAuditActionFilter] = useState<string>("");
 
   const selectedAlert = useMemo(
     () => alerts.find((a) => a.id === selectedId) ?? alerts[0] ?? null,
@@ -95,7 +108,7 @@ export function AlertsWorkspacePanel({
     setLoading(true);
     setErrorMsg(null);
     try {
-      const [alertPage, summaryData, categoryRows, notifRows] = await Promise.all([
+      const [alertPage, summaryData, categoryRows, notifRows, jobRows] = await Promise.all([
         fetchCustomerAlerts({
           state: stateFilter || undefined,
           breachType: breachFilter || undefined,
@@ -105,6 +118,7 @@ export function AlertsWorkspacePanel({
         fetchCustomerAlertSummary(),
         fetchRootCauseCategories(),
         fetchCustomerNotifications(),
+        canExport ? fetchCustomerExportJobs().catch(() => []) : Promise.resolve([]),
       ]);
       const alertRows = alertPage.items;
       setAlerts(alertRows);
@@ -112,6 +126,7 @@ export function AlertsWorkspacePanel({
       setTotalAlerts(alertPage.total);
       setCategories(categoryRows);
       setNotifications(notifRows);
+      setExportJobs(jobRows);
       if (alertRows.length > 0) {
         setSelectedId((prev) =>
           prev && alertRows.some((a) => a.id === prev) ? prev : alertRows[0].id,
@@ -129,6 +144,47 @@ export function AlertsWorkspacePanel({
   useEffect(() => {
     void loadWorkspace();
   }, [loadWorkspace]);
+
+  const loadAuditExplorer = useCallback(async (): Promise<void> => {
+    setAuditExplorerLoading(true);
+    setAuditExplorerError(null);
+    try {
+      const res = await fetchCustomerAuditEvents({
+        outcome: auditOutcomeFilter || undefined,
+        resourceType: auditResourceFilter || undefined,
+        action: auditActionFilter.trim() || undefined,
+        page: auditExplorerPage,
+        pageSize: 10,
+      });
+      setAuditExplorerItems(res.items);
+      setAuditExplorerTotal(res.total);
+    } catch (err: unknown) {
+      setAuditExplorerError(
+        err instanceof Error ? err.message : "Unable to load scoped audit events.",
+      );
+      setAuditExplorerItems([]);
+    } finally {
+      setAuditExplorerLoading(false);
+    }
+  }, [auditOutcomeFilter, auditResourceFilter, auditActionFilter, auditExplorerPage]);
+
+  useEffect(() => {
+    void loadAuditExplorer();
+  }, [loadAuditExplorer]);
+
+  useEffect(() => {
+    if (!canExport) return;
+    const hasPending = exportJobs.some(
+      (j) => j.status === "QUEUED" || j.status === "PROCESSING",
+    );
+    if (!hasPending) return;
+    const timer = setInterval(() => {
+      void fetchCustomerExportJobs()
+        .then((rows) => setExportJobs(rows))
+        .catch(() => undefined);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [canExport, exportJobs]);
 
   useEffect(() => {
     if (!selectedAlert) {
@@ -315,8 +371,32 @@ export function AlertsWorkspacePanel({
       } else {
         setStatusMsg(`Large ${format} export queued (${res.rowCount} rows, job ${res.jobId}).`);
       }
+      if (canExport) {
+        const refreshedJobs = await fetchCustomerExportJobs().catch(() => []);
+        setExportJobs(refreshedJobs);
+      }
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : "Export failed.");
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleDownloadExportJob(jobId: string): Promise<void> {
+    setBusyAction(`download-${jobId}`);
+    setErrorMsg(null);
+    setStatusMsg(null);
+    try {
+      const { blob, filename } = await downloadCustomerExportJob(jobId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+      setStatusMsg(`Downloaded ${filename} via governed ExportJob endpoint.`);
+    } catch (err: unknown) {
+      setErrorMsg(err instanceof Error ? err.message : "Export download failed.");
     } finally {
       setBusyAction(null);
     }
@@ -895,6 +975,191 @@ export function AlertsWorkspacePanel({
           )}
         </div>
       )}
+
+      {canExport && (
+        <section className="surface" data-testid="export-jobs-panel">
+          <div className="surface-toolbar">
+            <div>
+              <h3>Export Jobs &amp; Governed Downloads</h3>
+              <p>
+                Sync (<code>&lt;= 10,000</code> rows) and Async (<code>&gt; 10,000</code> rows)
+                exports with 15-minute link expiry enforcement.
+              </p>
+            </div>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() =>
+                void fetchCustomerExportJobs()
+                  .then((rows) => setExportJobs(rows))
+                  .catch(() => undefined)
+              }
+              data-testid="refresh-export-jobs-btn"
+            >
+              Poll Status
+            </button>
+          </div>
+          {exportJobs.length === 0 ? (
+            <small>No export jobs requested yet.</small>
+          ) : (
+            <div style={{ display: "grid", gap: "0.5rem" }}>
+              {exportJobs.map((job) => (
+                <div
+                  key={job.jobId}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "0.75rem",
+                    flexWrap: "wrap",
+                    padding: "0.5rem 0",
+                    borderBottom: "1px solid var(--border, #e5e7eb)",
+                  }}
+                  data-testid={`export-job-row-${job.jobId}`}
+                >
+                  <div>
+                    <strong>
+                      {job.format} · {job.jobId.slice(0, 8)}
+                    </strong>{" "}
+                    <span className="status-pill tone-neutral">{job.status}</span>
+                    <div>
+                      <small>
+                        Rows: {job.rowCount} · Expires:{" "}
+                        {job.expiresAt ? formatUtc(job.expiresAt) : "—"}
+                      </small>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() => void handleDownloadExportJob(job.jobId)}
+                    disabled={busyAction !== null}
+                    data-testid={`download-export-job-${job.jobId}`}
+                  >
+                    {busyAction === `download-${job.jobId}` ? "Downloading…" : "Download"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="surface" data-testid="customer-audit-explorer">
+        <div className="surface-toolbar">
+          <div>
+            <h3>Scoped Audit Explorer</h3>
+            <p>
+              Append-only <code>GET /api/v1/customer/audit-events</code> scoped to your
+              server-resolved role with sensitive metadata masked.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => void loadAuditExplorer()}
+            disabled={auditExplorerLoading}
+            data-testid="refresh-audit-explorer-btn"
+          >
+            {auditExplorerLoading ? "Loading…" : "Refresh Audit"}
+          </button>
+        </div>
+
+        <div style={{ display: "flex", gap: "0.5rem", marginBottom: "0.75rem", flexWrap: "wrap" }}>
+          <select
+            aria-label="Filter audit outcome"
+            value={auditOutcomeFilter}
+            onChange={(e) => {
+              setAuditOutcomeFilter(e.target.value);
+              setAuditExplorerPage(1);
+            }}
+            data-testid="audit-filter-outcome"
+          >
+            <option value="">All Outcomes</option>
+            <option value="SUCCESS">SUCCESS</option>
+            <option value="DENIED">DENIED</option>
+            <option value="FAILED">FAILED</option>
+          </select>
+          <select
+            aria-label="Filter audit resource type"
+            value={auditResourceFilter}
+            onChange={(e) => {
+              setAuditResourceFilter(e.target.value);
+              setAuditExplorerPage(1);
+            }}
+            data-testid="audit-filter-resource"
+          >
+            <option value="">All Resources</option>
+            <option value="Alert">Alert</option>
+            <option value="ExportJob">ExportJob</option>
+            <option value="KPIBreach">KPIBreach</option>
+          </select>
+          <input
+            type="text"
+            value={auditActionFilter}
+            onChange={(e) => {
+              setAuditActionFilter(e.target.value);
+              setAuditExplorerPage(1);
+            }}
+            placeholder="Filter by action (e.g. ALERT_EXPORT_GENERATED)"
+            data-testid="audit-filter-action"
+          />
+        </div>
+
+        {auditExplorerError && (
+          <div className="error-banner" role="alert" data-testid="audit-explorer-error">
+            {auditExplorerError}
+          </div>
+        )}
+        {!auditExplorerLoading && !auditExplorerError && auditExplorerItems.length === 0 ? (
+          <div className="empty-state" data-testid="audit-explorer-empty">
+            No scoped audit events match your current filters.
+          </div>
+        ) : (
+          <>
+            <ul style={{ paddingLeft: "1.1rem" }} data-testid="audit-explorer-list">
+              {auditExplorerItems.map((ev) => (
+                <li key={ev.id} style={{ marginBottom: "0.45rem" }}>
+                  <code>{ev.action}</code> ({ev.outcome}) · {ev.resourceType} ·{" "}
+                  <small>{ev.actorDomain}</small> · <small>{formatUtc(ev.occurredAt)}</small>
+                  {ev.metadata && (
+                    <div>
+                      <small>
+                        <code>{JSON.stringify(ev.metadata)}</code>
+                      </small>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.75rem" }}>
+              <small>
+                Page {auditExplorerPage} · {auditExplorerTotal} total
+              </small>
+              <div style={{ display: "flex", gap: "0.5rem" }}>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={auditExplorerPage <= 1 || auditExplorerLoading}
+                  onClick={() => setAuditExplorerPage((p) => Math.max(1, p - 1))}
+                  data-testid="audit-prev-page"
+                >
+                  Prev
+                </button>
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={auditExplorerPage * 10 >= auditExplorerTotal || auditExplorerLoading}
+                  onClick={() => setAuditExplorerPage((p) => p + 1)}
+                  data-testid="audit-next-page"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 }

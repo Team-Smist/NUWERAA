@@ -518,6 +518,28 @@ describeDisposable(
       expect(asyncDl.status).toBe("COMPLETED");
       expect(asyncDl.content.toString("utf8")).toContain(alertId);
 
+      // 8a-ii. ExportJob polling & Scoped Audit Explorer isolation on PostgreSQL
+      const listedJobs = await alertsService.listExportJobsForActor(actorTeamLeaderA);
+      expect(listedJobs.some((j) => j.jobId === asyncJobId && j.status === "COMPLETED")).toBe(true);
+      const polledJob = await alertsService.getExportJobForActor(asyncJobId, actorTeamLeaderA);
+      expect(polledJob.status).toBe("COMPLETED");
+
+      const tenantAAuditPage = await alertsService.listScopedAuditEvents(actorTeamLeaderA, {
+        outcome: "SUCCESS",
+        page: 1,
+        pageSize: 20,
+      });
+      expect(tenantAAuditPage.items.some((ev) => ev.action === "ALERT_EXPORT_GENERATED")).toBe(true);
+      const tenantBAuditPage = await alertsService.listScopedAuditEvents(actorTenantB, {
+        page: 1,
+        pageSize: 20,
+      });
+      expect(
+        tenantBAuditPage.items.some(
+          (ev) => ev.outcome === "SUCCESS" && ev.resourceId === alertId,
+        ),
+      ).toBe(false);
+
       await expect(
         alertsService.downloadExport(
           exported.jobId,
