@@ -790,4 +790,42 @@ describe("AlertsService", () => {
       service.getExportJobForActor(jobId, actor),
     ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
   });
+
+  it("includes teamByTargetTeamId.organizationUnitId in ADMIN assignmentScopeWhere when teamScopeIds is empty", async () => {
+    const findMany = jest.fn(async () => []);
+    const count = jest.fn(async () => 0);
+    const prisma: any = { alert: { findMany, count } };
+    const service = new AlertsService(prisma, { record: jest.fn() } as any);
+
+    await service.listPaginatedForActor({
+      ...actor,
+      role: "ADMIN",
+      organizationUnitScopeIds: ["44444444-4444-4444-8444-444444444444"],
+      teamScopeIds: [],
+    });
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          kpiAssignmentByAssignmentId: {
+            is: expect.objectContaining({
+              organizationId: actor.organizationId,
+              OR: expect.arrayContaining([
+                {
+                  teamByTargetTeamId: {
+                    is: {
+                      organizationId: actor.organizationId,
+                      organizationUnitId: {
+                        in: ["44444444-4444-4444-8444-444444444444"],
+                      },
+                    },
+                  },
+                },
+              ]),
+            }),
+          },
+        }),
+      }),
+    );
+  });
 });

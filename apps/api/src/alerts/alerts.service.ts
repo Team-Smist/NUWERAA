@@ -129,6 +129,14 @@ export class AlertsService implements OnModuleInit, OnModuleDestroy {
         const alternatives: Record<string, unknown>[] = [];
         if (scopes.length > 0) {
           alternatives.push({ targetOrganizationUnitId: { in: [...scopes] } });
+          alternatives.push({
+            teamByTargetTeamId: {
+              is: {
+                organizationId: actor.organizationId,
+                organizationUnitId: { in: [...scopes] },
+              },
+            },
+          });
         }
         if (teams.length > 0) {
           alternatives.push({ targetTeamId: { in: [...teams] } });

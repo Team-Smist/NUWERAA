@@ -549,7 +549,7 @@ describeDisposable(
         ),
       ).rejects.toMatchObject({ errorCode: "EXPORT_LINK_EXPIRED" });
 
-      // 8b. Admin inherited OU scope vs unrelated OU Admin denial
+      // 8b. Admin inherited OU scope (including TEAM assignments with targetOrganizationUnitId=null & empty teamScopeIds) vs unrelated OU Admin denial
       const adminInheritedActor: ResolvedCustomerActorContext = {
         domain: "CUSTOMER",
         actorId: adminAId,
@@ -558,7 +558,7 @@ describeDisposable(
         role: "ADMIN",
         permissionCodes: ["VIEW", "UPDATE"],
         organizationUnitScopeIds: [randomUUID(), ouAId],
-        teamScopeIds: [teamAId],
+        teamScopeIds: [],
         tenantLifecycleState: "ACTIVE",
       };
       const adminUnrelatedActor: ResolvedCustomerActorContext = {
