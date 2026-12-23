@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: aa24d6db2745e731639f795eebc66f63ceefbd5ed109190e29f4cc90726066c4 -->
-<!-- generated-at: 2026-12-23T15:41:49.812Z -->
+<!-- data-fingerprint: 038a6a098a4949d4cbf2feaec30f0f639f9993c9165b616d8331f3d78269f864 -->
+<!-- generated-at: 2026-12-23T15:52:17.585Z -->
 <!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
 
-- **Generated at:** 2026-12-23T15:41:49.812Z
+- **Generated at:** 2026-12-23T15:52:17.585Z
 - **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
 - **Source commit date:** 2026-12-23 14:14:41 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | OPEN (draft) | No | 2026-12-23 15:51:56 UTC | [e335d4688d0e](https://github.com/Team-Smist/NUWERAA/commit/e335d4688d0ecd17fb6c50047502071a69356500) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | No | 2026-12-23 15:41:27 UTC | — |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | CLOSED | No | 2026-12-23 15:41:24 UTC | — |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | CLOSED | No | 2026-12-23 15:41:21 UTC | — |
@@ -56,7 +57,6 @@
 | [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | CLOSED | Yes — 2026-12-22 19:32:41 UTC | 2026-12-22 19:32:50 UTC | [bd0219eeba34](https://github.com/Team-Smist/NUWERAA/commit/bd0219eeba34e82362eb8cd71358b74b2cd44f7b) |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | No | 2026-12-22 19:05:18 UTC | — |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | CLOSED | Yes — 2026-12-22 19:00:15 UTC | 2026-12-22 19:00:24 UTC | [b02dc1ad17c2](https://github.com/Team-Smist/NUWERAA/commit/b02dc1ad17c255719bdddd22d900ae9105c5df35) |
-| [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | CLOSED | Yes — 2026-12-22 18:55:15 UTC | 2026-12-22 18:55:20 UTC | [8dc3d4d9143f](https://github.com/Team-Smist/NUWERAA/commit/8dc3d4d9143feaa1ea8247111682f0fcc004bb20) |
 
 ## Interpretation rules
 
