@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: c76af291e78528b820257da5cbe439d7e739dd86f6063beecda7b58f05d9c78d -->
-<!-- generated-at: 2026-12-23T14:16:34.176Z -->
+<!-- data-fingerprint: 29567f4f0b17a676995ddfb9922bf1fd6ec2be2edeab853f28623150862a6a94 -->
+<!-- generated-at: 2026-12-23T14:38:46.475Z -->
 <!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
 
-- **Generated at:** 2026-12-23T14:16:34.176Z
+- **Generated at:** 2026-12-23T14:38:46.475Z
 - **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
 - **Source commit date:** 2026-12-23 14:14:41 UTC
 - **Member tracking issues open:** 4 of 6
@@ -37,7 +37,7 @@
 | Member 01 + Team Lead | [#25](https://github.com/Team-Smist/NUWERAA/issues/25) | OPEN | Ishara2004 | — | 2026-12-17 05:20:38 UTC | [comment 2026-11-19 15:53:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/25#issuecomment-7014294487) |
 | Member 02 | [#26](https://github.com/Team-Smist/NUWERAA/issues/26) | OPEN | sithiraRandula | — | 2026-11-19 15:20:04 UTC | No progress comment recorded |
 | Member 03 | [#27](https://github.com/Team-Smist/NUWERAA/issues/27) | CLOSED | Madhuravishan | — | 2026-11-29 19:19:33 UTC | [comment 2026-11-20 06:32:59 UTC](https://github.com/Team-Smist/NUWERAA/issues/27#issuecomment-7032360727) |
-| Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | Thiseni-Nuda | — | 2026-11-30 16:11:39 UTC | [comment 2026-11-20 10:08:12 UTC](https://github.com/Team-Smist/NUWERAA/issues/28#issuecomment-7036807014) |
+| Member 04 | [#28](https://github.com/Team-Smist/NUWERAA/issues/28) | OPEN | Thiseni-Nuda | — | 2026-12-23 14:38:26 UTC | [comment 2026-11-20 10:08:12 UTC](https://github.com/Team-Smist/NUWERAA/issues/28#issuecomment-7036807014) |
 | Member 05 | [#24](https://github.com/Team-Smist/NUWERAA/issues/24) | OPEN | Sahanmi2022 | — | 2026-11-19 15:20:39 UTC | No progress comment recorded |
 | Team Lead — Shared Foundation | [#30](https://github.com/Team-Smist/NUWERAA/issues/30) | CLOSED | Ishara2004 | — | 2026-11-27 05:36:56 UTC | [comment 2026-11-19 05:35:20 UTC](https://github.com/Team-Smist/NUWERAA/issues/30#issuecomment-7000753913) |
 
