@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: a772d4a044c59c42ba2e9245ad33b59b2d80d0b62970f561fb71326d35bfceb1 -->
-<!-- generated-at: 2026-12-23T16:25:09.057Z -->
+<!-- data-fingerprint: e948063844e6c01ae753fd97a967514d6ec78bc004965acfe13c8511c439cafe -->
+<!-- generated-at: 2026-12-23T16:25:29.620Z -->
 <!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
 
-- **Generated at:** 2026-12-23T16:25:09.057Z
+- **Generated at:** 2026-12-23T16:25:29.620Z
 - **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
 - **Source commit date:** 2026-12-23 14:14:41 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | OPEN | No | 2026-12-23 16:24:52 UTC | [931a731e5547](https://github.com/Team-Smist/NUWERAA/commit/931a731e55475f38c38cabc1b316600023ff5a31) |
+| [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | OPEN | No | 2026-12-23 16:25:20 UTC | [931a731e5547](https://github.com/Team-Smist/NUWERAA/commit/931a731e55475f38c38cabc1b316600023ff5a31) |
 | [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | OPEN | No | 2026-12-23 16:24:37 UTC | [87589700f2bd](https://github.com/Team-Smist/NUWERAA/commit/87589700f2bd79396c6127a873b68d8528a331cf) |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | OPEN (draft) | No | 2026-12-23 15:51:56 UTC | [e335d4688d0e](https://github.com/Team-Smist/NUWERAA/commit/e335d4688d0ecd17fb6c50047502071a69356500) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | No | 2026-12-23 15:41:27 UTC | — |
