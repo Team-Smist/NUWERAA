@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 6a67c02418f322e5e09dbddcac5dbff977999bfa5628549a488f030200d6564f -->
-<!-- generated-at: 2026-12-22T20:19:05.751Z -->
+<!-- data-fingerprint: 3d2fd1b4e6e3c5911bb5d4835ccd1bf6ab52d782a6e5312472c84e67038ed423 -->
+<!-- generated-at: 2026-12-23T12:03:05.635Z -->
 <!-- source-main-commit: 597496aac203ac165f82ace0937e4b2138c22c78 -->
 
-- **Generated at:** 2026-12-22T20:19:05.751Z
+- **Generated at:** 2026-12-23T12:03:05.635Z
 - **Source main commit:** [597496aac203ac165f82ace0937e4b2138c22c78](https://github.com/Team-Smist/NUWERAA/commit/597496aac203ac165f82ace0937e4b2138c22c78)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | feature/member-05-platform-health-verification-main | 2026-12-23 12:02:59 UTC |
 | [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | MERGED | docs/d037-platform-superadmin-recovery-blocker | 2026-12-22 20:17:37 UTC |
 | [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | MERGED | feat/m05-control-console-auth-entry-recovery | 2026-12-22 19:32:50 UTC |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 19:05:18 UTC |
@@ -41,7 +42,6 @@
 | [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | MERGED | feat/member-02-data-connectors-validation | 2026-12-22 14:36:04 UTC |
 | [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | MERGED | feat/m03-issue-46-step1-2-contracts-tests | 2026-12-22 14:24:20 UTC |
 | [#101 chore(release-gate): promote Phase 3 security-and-tenancy to VERIFIED](https://github.com/Team-Smist/NUWERAA/pull/101) | MERGED | chore/m01-promote-security-and-tenancy-gate | 2026-12-22 14:16:24 UTC |
-| [#100 feat(control-console): wire TenantManagementPanel to live PlatformTenancy and Billing APIs (Demo 04/14)](https://github.com/Team-Smist/NUWERAA/pull/100) | MERGED | feat/m01-control-console-tenant-provisioning | 2026-12-22 14:13:02 UTC |
 
 ## Owner update protocol
 
