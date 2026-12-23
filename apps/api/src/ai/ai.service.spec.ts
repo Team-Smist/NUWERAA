@@ -453,3 +453,110 @@ describe("AnomalyDetectionService & AiAdvisoryService (D-048, D-049, D-11)", () 
     });
   });
 });
+
+
+describe("OpenAiAdvisoryProvider transport hardening", () => {
+  const providerRequest = {
+    tenantId: "tenant-test",
+    organizationId: "org-test",
+    capability: "ANOMALY_EXPLANATION" as const,
+    scopedResourceIds: [],
+    scrubbedContext: { signal: "bounded" },
+    model: "test-model",
+    timeoutMs: 1_000,
+    correlationId: "corr-provider-test",
+  };
+
+  it("fails closed for non-HTTPS or credential-bearing endpoints before sending the API key", async () => {
+    const fetchImpl = jest.fn();
+    const { OpenAiAdvisoryProvider } = await import("./openai-advisory.provider");
+
+    for (const endpoint of [
+      "http://provider.example.test/v1",
+      "https://user:password@provider.example.test/v1",
+      "https://provider.example.test/v1#fragment",
+    ]) {
+      const provider = new OpenAiAdvisoryProvider({
+        apiKey: "test-only-key",
+        endpoint,
+        fetchImpl: fetchImpl as unknown as FetchLike,
+      });
+      const result = await provider.complete(providerRequest);
+      expect(result.ok).toBe(false);
+    }
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it("rejects redirects so credentials cannot be forwarded to a redirect target", async () => {
+    const fetchImpl: FetchLike = jest.fn(async (_url, init) => ({
+      ok: true,
+      status: 200,
+      async text() {
+        return "{}";
+      },
+    }));
+    const { OpenAiAdvisoryProvider } = await import("./openai-advisory.provider");
+    const provider = new OpenAiAdvisoryProvider({
+      apiKey: "test-only-key",
+      endpoint: "https://provider.example.test/v1",
+      fetchImpl,
+    });
+
+    await provider.complete(providerRequest);
+    expect(fetchImpl).toHaveBeenCalledWith(
+      "https://provider.example.test/v1/chat/completions",
+      expect.objectContaining({ redirect: "error" }),
+    );
+  });
+
+  it("rejects an oversized declared response before reading its body", async () => {
+    const text = jest.fn(async () => "{}");
+    const fetchImpl: FetchLike = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      headers: { get: () => String(64 * 1024 + 1) },
+      text,
+    }));
+    const { OpenAiAdvisoryProvider } = await import("./openai-advisory.provider");
+    const provider = new OpenAiAdvisoryProvider({
+      apiKey: "test-only-key",
+      endpoint: "https://provider.example.test/v1",
+      fetchImpl,
+    });
+
+    const result = await provider.complete(providerRequest);
+    expect(result.ok).toBe(false);
+    expect(text).not.toHaveBeenCalled();
+  });
+
+  it("stops streaming and falls back when the actual response exceeds the byte limit", async () => {
+    let cancelled = false;
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(new Uint8Array(64 * 1024));
+        controller.enqueue(new Uint8Array(1));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const fetchImpl: FetchLike = jest.fn(async () => ({
+      ok: true,
+      status: 200,
+      body,
+      async text() {
+        throw new Error("streaming response should not call text()");
+      },
+    }));
+    const { OpenAiAdvisoryProvider } = await import("./openai-advisory.provider");
+    const provider = new OpenAiAdvisoryProvider({
+      apiKey: "test-only-key",
+      endpoint: "https://provider.example.test/v1",
+      fetchImpl,
+    });
+
+    const result = await provider.complete(providerRequest);
+    expect(result.ok).toBe(false);
+    expect(cancelled).toBe(true);
+  });
+});
