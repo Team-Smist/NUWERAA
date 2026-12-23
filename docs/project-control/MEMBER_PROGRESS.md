@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: ffd9d96816bbd2b580aabb43f65872db023755f3ad6aa9d6bcb2e860599044e2 -->
-<!-- generated-at: 2026-12-23T16:19:05.642Z -->
+<!-- data-fingerprint: a772d4a044c59c42ba2e9245ad33b59b2d80d0b62970f561fb71326d35bfceb1 -->
+<!-- generated-at: 2026-12-23T16:25:09.057Z -->
 <!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
 
-- **Generated at:** 2026-12-23T16:19:05.642Z
+- **Generated at:** 2026-12-23T16:25:09.057Z
 - **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | OPEN | feat/m02-m05-d037-platform-recovery-workflow-pr | 2026-12-23 16:18:44 UTC |
+| [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | OPEN | feat/member-02-demo-05-invitations-membership | 2026-12-23 16:24:52 UTC |
+| [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | OPEN | feat/m02-m05-d037-platform-recovery-workflow-pr | 2026-12-23 16:24:37 UTC |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | OPEN | feat/member-05-ai-adapter-hardening | 2026-12-23 15:51:56 UTC |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | feat/member-05-incident-operations | 2026-12-23 15:41:27 UTC |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | CLOSED | feature/member-05-ai-operations | 2026-12-23 15:41:24 UTC |
@@ -41,7 +42,6 @@
 | [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | CLOSED | feature/member-04-alert-api | 2026-12-22 18:12:11 UTC |
 | [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | CLOSED | feature/member-04-alert-lifecycle | 2026-12-22 18:12:07 UTC |
 | [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | MERGED | feat/member-02-demo-03-platform-identity | 2026-12-22 17:39:56 UTC |
-| [#102 feat(member-02): complete DEMO_02 customer identity UI and auth flows](https://github.com/Team-Smist/NUWERAA/pull/102) | MERGED | feat/member-02-demo-02-customer-identity-ui | 2026-12-22 17:37:27 UTC |
 
 ## Owner update protocol
 
