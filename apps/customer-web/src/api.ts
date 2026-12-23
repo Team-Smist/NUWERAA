@@ -8,9 +8,12 @@ import {
   type BootstrapResponseDto,
   type CreateCustomerInvitationRequestDto,
   type CustomerBootstrapRequestDto,
+  type CustomerInvitationSummaryDto,
   type CustomerKpiDashboardResponseDto,
   type CustomerLoginRequestDto,
+  type CustomerMembershipViewDto,
   type CustomerSessionResponseDto,
+  type CustomerUserSummaryDto,
   type DependencyHealthState,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
@@ -1062,6 +1065,46 @@ export function createCustomerInvitation(
       body: JSON.stringify(dto),
     },
     "Unable to create customer invitation.",
+  );
+}
+
+export function listCustomerInvitations(): Promise<CustomerInvitationSummaryDto[]> {
+  return requestJson<CustomerInvitationSummaryDto[]>(
+    `/api/${API_VERSION}/auth/customer/invitations`,
+    { method: "GET" },
+    "Unable to load invitations.",
+  );
+}
+
+export function resendCustomerInvitation(invitationId: string): Promise<InvitationCreatedResponseDto> {
+  return requestJson<InvitationCreatedResponseDto>(
+    `/api/${API_VERSION}/auth/customer/invitations/${encodeURIComponent(invitationId)}/resend`,
+    { method: "POST" },
+    "Unable to resend invitation.",
+  );
+}
+
+export function revokeCustomerInvitation(invitationId: string): Promise<CustomerInvitationSummaryDto> {
+  return requestJson<CustomerInvitationSummaryDto>(
+    `/api/${API_VERSION}/auth/customer/invitations/${encodeURIComponent(invitationId)}/revoke`,
+    { method: "POST" },
+    "Unable to revoke invitation.",
+  );
+}
+
+export function listCustomerUsers(): Promise<CustomerUserSummaryDto[]> {
+  return requestJson<CustomerUserSummaryDto[]>(
+    `/api/${API_VERSION}/auth/customer/users`,
+    { method: "GET" },
+    "Unable to load users.",
+  );
+}
+
+export function listCustomerMemberships(): Promise<CustomerMembershipViewDto[]> {
+  return requestJson<CustomerMembershipViewDto[]>(
+    `/api/${API_VERSION}/auth/customer/memberships`,
+    { method: "GET" },
+    "Unable to load memberships.",
   );
 }
 

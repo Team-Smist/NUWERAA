@@ -6,9 +6,12 @@ import {
   canCustomerRoleInviteTarget,
   CreateCustomerInvitationRequestDto,
   CustomerBootstrapRequestDto,
+  CustomerInvitationSummaryDto,
   CustomerLoginRequestDto,
+  CustomerMembershipViewDto,
   CustomerRole,
   CustomerSessionResponseDto,
+  CustomerUserSummaryDto,
   InitiateAccountRecoveryRequestDto,
   INVITATION_TTL_HOURS,
   InvitationCreatedResponseDto,
@@ -1110,22 +1113,14 @@ export class CustomerAuthService {
     dto: CreateCustomerInvitationRequestDto,
     options: { readonly correlationId?: string; readonly now?: Date } = {},
   ): Promise<InvitationCreatedResponseDto> {
-    const { response } = await this.issueCustomerInvitationInternal(
-      actor,
-      dto,
-      options,
-    );
-    return response;
+    return this.issueCustomerInvitationInternal(actor, dto, options);
   }
 
   public async issueCustomerInvitationInternal(
     actor: ResolvedCustomerActorContext,
     dto: CreateCustomerInvitationRequestDto,
     options: { readonly correlationId?: string; readonly now?: Date } = {},
-  ): Promise<{
-    readonly response: InvitationCreatedResponseDto;
-    readonly rawInvitationToken: string;
-  }> {
+  ): Promise<InvitationCreatedResponseDto> {
     const now = options.now ?? new Date();
     const traceId = resolveCorrelationUuid(options.correlationId);
     const normalizedEmail = dto?.email?.trim().toLowerCase();
@@ -1362,14 +1357,11 @@ export class CustomerAuthService {
     });
 
     return {
-      response: {
-        invitationId: invitation.id,
-        actorDomain: "CUSTOMER",
-        email: normalizedEmail,
-        targetRole: dto.targetRole,
-        expiresAt: expiresAt.toISOString(),
-      },
-      rawInvitationToken: rawToken,
+      invitationId: invitation.id,
+      actorDomain: "CUSTOMER",
+      email: normalizedEmail,
+      targetRole: dto.targetRole,
+      expiresAt: expiresAt.toISOString(),
     };
   }
 
@@ -1471,6 +1463,283 @@ export class CustomerAuthService {
       },
       rawInvitationToken: rawToken,
     };
+  }
+
+  public async listInvitations(
+    actor: ResolvedCustomerActorContext,
+    options: { readonly correlationId?: string; readonly now?: Date } = {},
+  ): Promise<CustomerInvitationSummaryDto[]> {
+    const traceId = resolveCorrelationUuid(options.correlationId);
+    const now = options.now ?? new Date();
+    if (actor.role !== "SUPER_ADMIN" && actor.role !== "ADMIN") {
+      throw new AuthHttpException(
+        "PERMISSION_DENIED",
+        "Only SUPER_ADMIN or ADMIN may list customer invitations.",
+        { traceId },
+      );
+    }
+
+    const invitations = await this.prisma.customerInvitation.findMany({
+      where: {
+        organizationId: actor.organizationId,
+        ...(actor.role === "ADMIN" ? { invitedByUserId: actor.actorId } : {}),
+      },
+      orderBy: { expiresAt: "desc" },
+    });
+    const scopes = await this.prisma.customerInvitationScope.findMany({
+      where: { invitationId: { in: invitations.map((i: any) => i.id) } },
+    });
+    const scopesByInvitation = new Map<string, string[]>();
+    for (const scope of scopes as any[]) {
+      const list = scopesByInvitation.get(scope.invitationId) ?? [];
+      list.push(scope.organizationUnitId);
+      scopesByInvitation.set(scope.invitationId, list);
+    }
+
+    return (invitations as any[]).map((inv) => {
+      const expired =
+        inv.status === "PENDING" &&
+        inv.consumedAt === null &&
+        new Date(inv.expiresAt).getTime() <= now.getTime();
+      return {
+        invitationId: inv.id,
+        email: inv.inviteeEmail,
+        intendedRole: inv.intendedRole as CustomerRole,
+        status: (expired ? "EXPIRED" : inv.status) as CustomerInvitationSummaryDto["status"],
+        expiresAt: new Date(inv.expiresAt).toISOString(),
+        consumedAt: inv.consumedAt ? new Date(inv.consumedAt).toISOString() : null,
+        createdByUserId: inv.invitedByUserId ?? null,
+        createdByPlatformOperatorId: inv.invitedByPlatformOperatorId ?? null,
+        teamId: inv.initialTeamId ?? null,
+        organizationUnitScopeIds: scopesByInvitation.get(inv.id) ?? [],
+      };
+    });
+  }
+
+  public async revokeInvitation(
+    actor: ResolvedCustomerActorContext,
+    invitationId: string,
+    options: { readonly correlationId?: string; readonly now?: Date } = {},
+  ): Promise<CustomerInvitationSummaryDto> {
+    const now = options.now ?? new Date();
+    const traceId = resolveCorrelationUuid(options.correlationId);
+    if (!isValidUuid(invitationId)) {
+      throw new AuthHttpException("INVITATION_INVALID_OR_EXPIRED", "Invalid invitation identifier.", { traceId });
+    }
+    const invitation = await this.prisma.customerInvitation.findUnique({ where: { id: invitationId } });
+    if (!invitation || invitation.organizationId !== actor.organizationId) {
+      throw new AuthHttpException("INVITATION_INVALID_OR_EXPIRED", "Invitation not found.", { traceId });
+    }
+    if (invitation.status !== "PENDING" || invitation.consumedAt !== null) {
+      throw new AuthHttpException("INVITATION_INVALID_OR_EXPIRED", "Only pending invitations can be revoked.", { traceId });
+    }
+    if (actor.role !== "SUPER_ADMIN" && invitation.invitedByUserId !== actor.actorId) {
+      // Admin may revoke only invitations they issued; Super Admin may revoke within org.
+      throw new AuthHttpException("PERMISSION_DENIED", "You are not authorized to revoke this invitation.", { traceId });
+    }
+
+    const updated = await this.prisma.$transaction(async (tx: any) => {
+      const result = await tx.customerInvitation.update({
+        where: { id: invitation.id },
+        data: { status: "REVOKED", consumedAt: now },
+      });
+      await this.audit.record({
+        actorDomain: "CUSTOMER",
+        actorUserId: actor.actorId,
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+        action: "auth.customer.invitation.revoked",
+        resourceType: "CustomerInvitation",
+        resourceId: invitation.id,
+        outcome: "SUCCESS",
+        correlationId: traceId,
+      }, tx);
+      return result;
+    });
+
+    const scopes = await this.prisma.customerInvitationScope.findMany({ where: { invitationId: invitation.id } });
+    return {
+      invitationId: updated.id,
+      email: updated.inviteeEmail,
+      intendedRole: updated.intendedRole as CustomerRole,
+      status: "REVOKED",
+      expiresAt: new Date(updated.expiresAt).toISOString(),
+      consumedAt: updated.consumedAt ? new Date(updated.consumedAt).toISOString() : null,
+      createdByUserId: updated.invitedByUserId ?? null,
+      createdByPlatformOperatorId: updated.invitedByPlatformOperatorId ?? null,
+      teamId: updated.initialTeamId ?? null,
+      organizationUnitScopeIds: (scopes as any[]).map((s) => s.organizationUnitId),
+    };
+  }
+
+  public async resendInvitation(
+    actor: ResolvedCustomerActorContext,
+    invitationId: string,
+    options: { readonly correlationId?: string; readonly clientKey?: string; readonly now?: Date } = {},
+  ): Promise<InvitationCreatedResponseDto> {
+    const now = options.now ?? new Date();
+    const traceId = resolveCorrelationUuid(options.correlationId);
+    const rateKey = `${actor.actorId}:${options.clientKey ?? "default"}`;
+    this.rateLimiter.assertAllowed("customer:invite-resend", rateKey, traceId, now.getTime());
+    if (!isValidUuid(invitationId)) {
+      throw new AuthHttpException("INVITATION_INVALID_OR_EXPIRED", "Invalid invitation identifier.", { traceId });
+    }
+    const invitation = await this.prisma.customerInvitation.findUnique({ where: { id: invitationId } });
+    if (!invitation || invitation.organizationId !== actor.organizationId) {
+      this.rateLimiter.recordFailure("customer:invite-resend", rateKey, now.getTime());
+      throw new AuthHttpException("INVITATION_INVALID_OR_EXPIRED", "Invitation not found.", { traceId });
+    }
+    if (actor.role !== "SUPER_ADMIN" && invitation.invitedByUserId !== actor.actorId) {
+      this.rateLimiter.recordFailure("customer:invite-resend", rateKey, now.getTime());
+      throw new AuthHttpException("PERMISSION_DENIED", "You are not authorized to resend this invitation.", { traceId });
+    }
+    if (invitation.status === "ACCEPTED" || invitation.consumedAt !== null) {
+      this.rateLimiter.recordFailure("customer:invite-resend", rateKey, now.getTime());
+      throw new AuthHttpException("INVITATION_INVALID_OR_EXPIRED", "Accepted invitations cannot be resent.", { traceId });
+    }
+
+    const scopes = await this.prisma.customerInvitationScope.findMany({ where: { invitationId: invitation.id } });
+    const { rawToken, tokenHash } = generateOpaqueWorkflowToken("cinv_");
+    const expiresAt = new Date(now.getTime() + INVITATION_TTL_HOURS * 60 * 60 * 1000);
+
+    const result = await this.prisma.$transaction(async (tx: any) => {
+      if (invitation.status === "PENDING" && invitation.consumedAt === null) {
+        await tx.customerInvitation.update({
+          where: { id: invitation.id },
+          data: { status: "REVOKED", consumedAt: now },
+        });
+      }
+      const created = await tx.customerInvitation.create({
+        data: {
+          organizationId: invitation.organizationId,
+          invitedByUserId: actor.actorId,
+          invitedByPlatformOperatorId: null,
+          initialTeamId: invitation.initialTeamId ?? null,
+          inviteeEmail: invitation.inviteeEmail,
+          intendedRole: invitation.intendedRole,
+          tokenHash,
+          expiresAt,
+          status: "PENDING",
+        },
+      });
+      for (const scope of scopes as any[]) {
+        await tx.customerInvitationScope.create({
+          data: { invitationId: created.id, organizationUnitId: scope.organizationUnitId, createdAt: now },
+        });
+      }
+      await this.audit.record({
+        actorDomain: "CUSTOMER",
+        actorUserId: actor.actorId,
+        tenantId: actor.tenantId,
+        organizationId: actor.organizationId,
+        action: "auth.customer.invitation.resent",
+        resourceType: "CustomerInvitation",
+        resourceId: created.id,
+        outcome: "SUCCESS",
+        correlationId: traceId,
+        metadata: { previousInvitationId: invitation.id, expiresAt: expiresAt.toISOString() },
+      }, tx);
+      return created;
+    });
+
+    this.outbox.enqueue({
+      kind: "CUSTOMER_INVITATION",
+      referenceId: result.id,
+      recipientEmail: result.inviteeEmail,
+      rawToken,
+      expiresAt: expiresAt.toISOString(),
+    });
+    this.rateLimiter.reset("customer:invite-resend", rateKey);
+
+    return {
+      invitationId: result.id,
+      actorDomain: "CUSTOMER",
+      email: result.inviteeEmail,
+      targetRole: result.intendedRole as CustomerRole,
+      expiresAt: expiresAt.toISOString(),
+    };
+  }
+
+  public async listUsers(actor: ResolvedCustomerActorContext): Promise<CustomerUserSummaryDto[]> {
+    if (actor.role !== "SUPER_ADMIN" && actor.role !== "ADMIN") {
+      throw new AuthHttpException("PERMISSION_DENIED", "Only SUPER_ADMIN or ADMIN may list users.");
+    }
+    const users = await this.prisma.user.findMany({ where: { organizationId: actor.organizationId }, orderBy: { createdAt: "desc" } });
+    const roleAssignments = await this.prisma.roleAssignment.findMany({
+      where: { userId: { in: (users as any[]).map((u) => u.id) }, status: "ACTIVE" },
+      orderBy: { effectiveFrom: "desc" },
+    });
+    const roleByUser = new Map<string, CustomerRole>();
+    for (const ra of roleAssignments as any[]) {
+      if (!roleByUser.has(ra.userId)) roleByUser.set(ra.userId, ra.role as CustomerRole);
+    }
+    return (users as any[]).map((u) => ({
+      userId: u.id,
+      displayName: u.displayName,
+      email: u.email,
+      accountStatus: u.accountStatus,
+      mfaStatus: u.mfaStatus,
+      role: roleByUser.get(u.id) ?? null,
+      createdAt: new Date(u.createdAt).toISOString(),
+    }));
+  }
+
+  public async listMemberships(actor: ResolvedCustomerActorContext): Promise<CustomerMembershipViewDto[]> {
+    const canListAll = actor.role === "SUPER_ADMIN" || actor.role === "ADMIN";
+    const userIds = canListAll
+      ? (await this.prisma.user.findMany({ where: { organizationId: actor.organizationId }, select: { id: true } }) as any[]).map((u) => u.id)
+      : [actor.actorId];
+
+    const roleAssignments = await this.prisma.roleAssignment.findMany({
+      where: { userId: { in: userIds }, status: "ACTIVE" },
+      orderBy: { effectiveFrom: "desc" },
+    });
+    const scopes = await this.prisma.roleAssignmentScope.findMany({
+      where: { roleAssignmentId: { in: (roleAssignments as any[]).map((r) => r.id) } },
+    });
+    const scopeByRa = new Map<string, string[]>();
+    for (const s of scopes as any[]) {
+      const list = scopeByRa.get(s.roleAssignmentId) ?? [];
+      list.push(s.organizationUnitId);
+      scopeByRa.set(s.roleAssignmentId, list);
+    }
+    const roleByUser = new Map<string, { role: CustomerRole; ouIds: string[] }>();
+    for (const ra of roleAssignments as any[]) {
+      if (!roleByUser.has(ra.userId)) roleByUser.set(ra.userId, { role: ra.role as CustomerRole, ouIds: scopeByRa.get(ra.id) ?? [] });
+    }
+
+    const teamMemberships = await this.prisma.teamMembership.findMany({
+      where: { memberUserId: { in: userIds }, status: "ACTIVE" },
+    });
+    const teamLeaderAssignments = await this.prisma.teamLeaderAssignment.findMany({
+      where: { teamLeaderUserId: { in: userIds }, status: "ACTIVE" },
+    });
+    const teamIds = Array.from(new Set([...(teamMemberships as any[]).map((m) => m.teamId), ...(teamLeaderAssignments as any[]).map((t) => t.teamId)]));
+    const teams = teamIds.length > 0 ? await this.prisma.team.findMany({ where: { id: { in: teamIds } } }) : [];
+    const teamById = new Map((teams as any[]).map((t) => [t.id, t]));
+
+    const byUser = new Map<string, CustomerMembershipViewDto["teams"][number][]>();
+    for (const id of userIds) byUser.set(id, []);
+    for (const m of teamMemberships as any[]) {
+      const team = teamById.get(m.teamId);
+      if (!team || team.organizationId !== actor.organizationId) continue;
+      byUser.get(m.memberUserId)?.push({ teamId: team.id, teamName: team.name, organizationUnitId: team.organizationUnitId, relationship: "MEMBER", isPrimary: Boolean(m.isPrimary) });
+    }
+    for (const tl of teamLeaderAssignments as any[]) {
+      const team = teamById.get(tl.teamId);
+      if (!team || team.organizationId !== actor.organizationId) continue;
+      byUser.get(tl.teamLeaderUserId)?.push({ teamId: team.id, teamName: team.name, organizationUnitId: team.organizationUnitId, relationship: "TEAM_LEADER", isPrimary: null });
+    }
+
+    return userIds.map((userId) => {
+      const roleInfo = roleByUser.get(userId);
+      return {
+        userId,
+        role: roleInfo?.role ?? null,
+        organizationUnitIds: roleInfo?.ouIds ?? [],
+        teams: byUser.get(userId) ?? [],
+      };
+    });
   }
 
   public async redeemInvitation(

@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type JSX } from "react";
 import type {
+  CustomerInvitationSummaryDto,
+  CustomerMembershipViewDto,
   CustomerRole,
+  CustomerUserSummaryDto,
   InvitationCreatedResponseDto,
   OrganizationUnitNodeDto,
   TeamScopeDto,
@@ -10,6 +13,11 @@ import {
   createCustomerInvitation,
   fetchCustomerOrganizationUnits,
   fetchCustomerTeams,
+  listCustomerInvitations,
+  listCustomerMemberships,
+  listCustomerUsers,
+  resendCustomerInvitation,
+  revokeCustomerInvitation,
   type CustomerActorView,
 } from "../api";
 import { formatCustomerRoleLabel, hasPermission, isTenantSuspended } from "../navigation";
@@ -79,6 +87,11 @@ export function CustomerInvitationsPanel({
     readonly message: string;
   } | null>(null);
   const [lastCreated, setLastCreated] = useState<InvitationCreatedResponseDto | null>(null);
+  const [invitations, setInvitations] = useState<readonly CustomerInvitationSummaryDto[]>([]);
+  const [users, setUsers] = useState<readonly CustomerUserSummaryDto[]>([]);
+  const [memberships, setMemberships] = useState<readonly CustomerMembershipViewDto[]>([]);
+  const [directoryError, setDirectoryError] = useState<string | null>(null);
+  const [busyInvitationId, setBusyInvitationId] = useState<string | null>(null);
 
   const boundOrgIdRef = useRef<string>(actor.organizationId);
   const submitSeqRef = useRef(0);
@@ -109,7 +122,7 @@ export function CustomerInvitationsPanel({
   }, [initialOrganizationUnits, initialTeams]);
 
   useEffect(() => {
-    if (!canInvite || !deliveryEnabled) return;
+    if (!canInvite) return;
     if (initialOrganizationUnits !== undefined && initialTeams !== undefined) return;
 
     let cancelled = false;
@@ -129,7 +142,28 @@ export function CustomerInvitationsPanel({
     return () => {
       cancelled = true;
     };
-  }, [canInvite, deliveryEnabled, initialOrganizationUnits, initialTeams]);
+  }, [canInvite, initialOrganizationUnits, initialTeams]);
+
+  async function refreshDirectory(): Promise<void> {
+    if (!(actor.role === "SUPER_ADMIN" || actor.role === "ADMIN")) return;
+    try {
+      const [nextInvitations, nextUsers, nextMemberships] = await Promise.all([
+        listCustomerInvitations(),
+        listCustomerUsers(),
+        listCustomerMemberships(),
+      ]);
+      setInvitations(nextInvitations);
+      setUsers(nextUsers);
+      setMemberships(nextMemberships);
+      setDirectoryError(null);
+    } catch (err) {
+      setDirectoryError(err instanceof Error ? err.message : "Unable to load invitation directory.");
+    }
+  }
+
+  useEffect(() => {
+    void refreshDirectory();
+  }, [actor.organizationId, actor.role]);
 
   const availableOus = useMemo(() => {
     if (actor.role !== "ADMIN") return loadedOus;
@@ -217,6 +251,7 @@ export function CustomerInvitationsPanel({
       setEmail("");
       setSelectedOuId("");
       setSelectedTeamId("");
+      void refreshDirectory();
     } catch (err) {
       if (seq !== submitSeqRef.current || boundOrgIdRef.current !== expectedOrgId) {
         return;
@@ -247,7 +282,42 @@ export function CustomerInvitationsPanel({
     }
   }
 
+  async function handleResend(invitationId: string): Promise<void> {
+    if (!deliveryEnabled) return;
+    setBusyInvitationId(invitationId);
+    setErrorState(null);
+    try {
+      const resent = await resendCustomerInvitation(invitationId);
+      setLastCreated(resent);
+      await refreshDirectory();
+    } catch (err) {
+      setErrorState({
+        title: "Invitation not resent",
+        message: err instanceof Error ? err.message : "Unable to resend invitation.",
+      });
+    } finally {
+      setBusyInvitationId(null);
+    }
+  }
+
+  async function handleRevoke(invitationId: string): Promise<void> {
+    setBusyInvitationId(invitationId);
+    setErrorState(null);
+    try {
+      await revokeCustomerInvitation(invitationId);
+      await refreshDirectory();
+    } catch (err) {
+      setErrorState({
+        title: "Invitation not revoked",
+        message: err instanceof Error ? err.message : "Unable to revoke invitation.",
+      });
+    } finally {
+      setBusyInvitationId(null);
+    }
+  }
+
   const formDisabled = submitting || !deliveryEnabled || unconfirmedOutcomeLocked;
+  const canManage = (actor.role === "SUPER_ADMIN" || actor.role === "ADMIN") && hasPermission(actor.permissionCodes, "ADMINISTER");
 
   return (
     <section
@@ -457,6 +527,93 @@ export function CustomerInvitationsPanel({
           </div>
         </form>
       )}
+
+      <div className="scope-preview-row" style={{ marginTop: 16 }}>
+        <div>
+          <span className="detail-label">Pending / Historical Invitations</span>
+          {directoryError ? <p role="alert">{directoryError}</p> : null}
+          {invitations.length === 0 ? (
+            <p>No invitations found for this organization.</p>
+          ) : (
+            <div data-testid="customer-invitations-list">
+              {invitations.map((inv) => {
+                const isPending = inv.status === "PENDING";
+                return (
+                  <div key={inv.invitationId} className="scope-preview-row" data-testid="invitation-row">
+                    <div>
+                      <strong>{inv.email}</strong>{" "}
+                      <code>{inv.intendedRole}</code>{" "}
+                      <span className="status-pill tone-neutral">{inv.status}</span>
+                    </div>
+                    <div>
+                      <small>Expires: {formatExpiry(inv.expiresAt)}</small>
+                    </div>
+                    <div>
+                      {isPending && canManage && !suspended ? (
+                        <>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            disabled={!deliveryEnabled || busyInvitationId === inv.invitationId}
+                            onClick={() => void handleResend(inv.invitationId)}
+                          >
+                            Resend
+                          </button>{" "}
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            disabled={busyInvitationId === inv.invitationId}
+                            onClick={() => void handleRevoke(inv.invitationId)}
+                          >
+                            Revoke
+                          </button>
+                        </>
+                      ) : null}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="scope-preview-row" style={{ marginTop: 16 }}>
+        <div>
+          <span className="detail-label">User Directory</span>
+          {users.length === 0 ? <p>No users found.</p> : (
+            <div data-testid="customer-users-list">
+              {users.map((u) => (
+                <div key={u.userId} className="scope-preview-row" data-testid="customer-user-row">
+                  <div><strong>{u.displayName}</strong> <code>{u.email}</code></div>
+                  <div><small>Role: {u.role ?? "UNASSIGNED"} · Account: {u.accountStatus} · MFA: {u.mfaStatus}</small></div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="scope-preview-row" style={{ marginTop: 16 }}>
+        <div>
+          <span className="detail-label">Memberships (Team / Organization Unit)</span>
+          {memberships.length === 0 ? <p>No memberships found.</p> : (
+            <div data-testid="customer-memberships-list">
+              {memberships.map((m) => (
+                <div key={m.userId} className="scope-preview-row" data-testid="customer-membership-row">
+                  <div><strong>{m.userId}</strong> <code>{m.role ?? "UNASSIGNED"}</code></div>
+                  <div><small>OUs: {m.organizationUnitIds.length > 0 ? m.organizationUnitIds.join(", ") : "none"}</small></div>
+                  <div>
+                    <small>
+                      Teams: {m.teams.length > 0 ? m.teams.map((t) => `${t.teamName} (${t.relationship}${t.isPrimary ? ", primary" : ""})`).join("; ") : "none"}
+                    </small>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   );
 }
