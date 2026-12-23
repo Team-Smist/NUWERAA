@@ -10,10 +10,14 @@ import {
   Res,
 } from "@nestjs/common";
 import type {
+  AccountRecoveryStatusResponseDto,
+  ApprovePlatformRecoveryRequestDto,
   AuthLoginResponseDto,
   BootstrapResponseDto,
   CreatePlatformInvitationRequestDto,
+  InitiateAccountRecoveryRequestDto,
   InvitationCreatedResponseDto,
+  ListPlatformRecoveryCasesResponseDto,
   LogoutResponseDto,
   MfaChallengeRequestDto,
   MfaChallengeResponseDto,
@@ -189,16 +193,53 @@ export class PlatformAuthController {
   }
 
   @Public()
+  @Post("recovery/initiate")
+  @HttpCode(HttpStatus.OK)
+  public async initiateRecovery(
+    @Body() dto: InitiateAccountRecoveryRequestDto,
+    @Req() req?: { readonly ip?: string; readonly socket?: { readonly remoteAddress?: string } },
+    @Headers("x-correlation-id") correlationId?: string,
+  ): Promise<AccountRecoveryStatusResponseDto> {
+    const clientIp = req?.ip ?? req?.socket?.remoteAddress;
+    return this.platformAuth.initiateRecovery(dto, {
+      correlationId,
+      clientKey: clientIp,
+    });
+  }
+
+  @RequirePlatformPermission("ADMINISTER")
+  @Get("recovery/cases")
+  @HttpCode(HttpStatus.OK)
+  public async listRecoveryCases(
+    @CurrentPlatformActor() actor: ResolvedPlatformActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ): Promise<ListPlatformRecoveryCasesResponseDto> {
+    return this.platformAuth.listPendingRecoveryCases(actor, { correlationId });
+  }
+
+  @RequirePlatformPermission("ADMINISTER")
+  @Post("recovery/approve")
+  @HttpCode(HttpStatus.OK)
+  public async approveRecovery(
+    @CurrentPlatformActor() actor: ResolvedPlatformActorContext,
+    @Body() dto: ApprovePlatformRecoveryRequestDto,
+    @Headers("x-correlation-id") correlationId?: string,
+  ): Promise<AccountRecoveryStatusResponseDto> {
+    return this.platformAuth.approveRecoveryCase(actor, dto, { correlationId });
+  }
+
+  @Public()
   @Post("recovery/redeem")
   @HttpCode(HttpStatus.OK)
   public async redeemRecovery(
     @Body() dto: RedeemAccountRecoveryRequestDto,
+    @Req() req?: { readonly ip?: string; readonly socket?: { readonly remoteAddress?: string } },
     @Headers("x-correlation-id") correlationId?: string,
-    @Headers("x-forwarded-for") forwardedFor?: string,
   ): Promise<AuthLoginResponseDto> {
+    const clientIp = req?.ip ?? req?.socket?.remoteAddress;
     return this.platformAuth.redeemRecovery(dto, {
       correlationId,
-      clientKey: forwardedFor,
+      clientKey: clientIp,
     });
   }
 }

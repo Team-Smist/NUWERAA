@@ -1051,6 +1051,7 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
       platVerify.setCookie,
       "nwr_plat_sid",
     );
+    (globalThis as any).__nuweraaTestPlatRecoveryCode = platVerify.body.recoveryCodes[1];
 
     const platSession = await apiCall("GET", "/auth/platform/session", {
       cookie: platSuperCookie,
@@ -1194,6 +1195,7 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
       supportVerify.setCookie,
       "nwr_plat_sid",
     );
+    (globalThis as any).__nuweraaTestSupportCookie = supportCookie;
 
     // SUPPORT_AGENT can access scoped Tenant A support, blocked from Tenant B & blocked from ADMINISTER actions
     const supportTenantA = await apiCall(
@@ -1564,5 +1566,285 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(serializedAuditDump).not.toContain("rec_");
     expect(serializedAuditDump).not.toContain("mfa_cst.");
     expect(serializedAuditDump).not.toContain("mfa_plt.");
+  });
+
+  it("executes HTTP D-037 platform recovery workflow: initiate, non-Super-Admin/self-approval blocks, peer Super Admin approve, outbox token, password reset, session revocation, and fresh MFA", async () => {
+    if (!disposableDbActive) {
+      expect(requireDisposableDb).toBe(false);
+      return;
+    }
+
+    const rootEmail = "root.ops@nuweraa.platform";
+    const rootRecoveryCode: string = (globalThis as any).__nuweraaTestPlatRecoveryCode;
+    expect(rootRecoveryCode).toBeTruthy();
+
+    // Sign in independently via password + unused recovery code to obtain a fresh Root Super Admin session
+    const rootSignIn = await apiCall("POST", "/auth/platform/login", {
+      body: { email: rootEmail, password: STRONG_PW_3 },
+    });
+    expect(rootSignIn.status).toBe(200);
+    const rootMfa = await apiCall("POST", "/auth/platform/mfa/challenge", {
+      body: {
+        challengeToken: rootSignIn.body.challengeToken,
+        recoveryCode: rootRecoveryCode,
+      },
+    });
+    expect(rootMfa.status).toBe(200);
+    const platformCookie = extractCookiePair(rootMfa.setCookie, "nwr_plat_sid");
+    expect(platformCookie).toBeTruthy();
+
+    // 1. Invite & activate a second PLATFORM_SUPER_ADMIN (peer approver) via normal invitation flow
+    const peerEmail = "peer.superadmin@nuweraa.platform";
+    const peerPassword = "PeerSuper!Password2026#";
+    knownPlaintextSecrets.push(peerPassword);
+    const peerInviteRes = await apiCall(
+      "POST",
+      "/auth/platform/invitations",
+      {
+        cookie: platformCookie,
+        body: {
+          email: peerEmail,
+          fullName: "Peer Super Admin",
+          targetRole: "PLATFORM_SUPER_ADMIN",
+          scopeType: "PLATFORM",
+        },
+      },
+    );
+    expect(peerInviteRes.status).toBe(201);
+    const peerInviteOutbox = outbox.consumeLatestForEmail(
+      "PLATFORM_INVITATION",
+      peerEmail,
+    );
+    expect(peerInviteOutbox?.rawToken).toBeDefined();
+
+    const peerRedeem = await apiCall("POST", "/auth/platform/invitations/redeem", {
+      body: {
+        invitationToken: peerInviteOutbox!.rawToken,
+        fullName: "Peer Super Admin",
+        password: peerPassword,
+      },
+    });
+    expect(peerRedeem.status).toBe(200);
+
+    const peerEnroll = await apiCall("POST", "/auth/platform/mfa/enroll", {
+      body: { challengeToken: peerRedeem.body.challengeToken },
+    });
+    expect(peerEnroll.status).toBe(200);
+    const peerVerify = await apiCall("POST", "/auth/platform/mfa/verify", {
+      body: {
+        challengeToken: peerRedeem.body.challengeToken,
+        enrollmentId: peerEnroll.body.enrollmentId,
+        totpCode: generateTotpCode(peerEnroll.body.manualEntryKey),
+      },
+    });
+    expect(peerVerify.status).toBe(200);
+    const peerCookie = extractCookiePair(peerVerify.setCookie, "nwr_plat_sid");
+    expect(peerCookie).toBeTruthy();
+
+    // Also invite & activate an active SUPPORT_AGENT to verify 403 role enforcement
+    const supportEmail = "support.d037@nuweraa.platform";
+    const supportInviteRes = await apiCall("POST", "/auth/platform/invitations", {
+      cookie: peerCookie,
+      body: {
+        email: supportEmail,
+        fullName: "Support D037",
+        targetRole: "SUPPORT_AGENT",
+        scopeType: "PLATFORM",
+      },
+    });
+    expect(supportInviteRes.status).toBe(201);
+    const supportInviteOutbox = outbox.consumeLatestForEmail(
+      "PLATFORM_INVITATION",
+      supportEmail,
+    );
+    const supportPassword = "Support!Password2026#";
+    knownPlaintextSecrets.push(supportPassword);
+    const supportRedeem = await apiCall("POST", "/auth/platform/invitations/redeem", {
+      body: {
+        invitationToken: supportInviteOutbox!.rawToken,
+        fullName: "Support D037",
+        password: supportPassword,
+      },
+    });
+    expect(supportRedeem.status).toBe(200);
+    const supportEnroll = await apiCall("POST", "/auth/platform/mfa/enroll", {
+      body: { challengeToken: supportRedeem.body.challengeToken },
+    });
+    const supportVerify = await apiCall("POST", "/auth/platform/mfa/verify", {
+      body: {
+        challengeToken: supportRedeem.body.challengeToken,
+        enrollmentId: supportEnroll.body.enrollmentId,
+        totpCode: generateTotpCode(supportEnroll.body.manualEntryKey),
+      },
+    });
+    expect(supportVerify.status).toBe(200);
+    const activeSupportCookie = extractCookiePair(supportVerify.setCookie, "nwr_plat_sid");
+
+    // 2. Anti-enumeration: unknown email returns 200 PENDING_APPROVAL without disclosing account existence
+    const unknownInitRes = await apiCall("POST", "/auth/platform/recovery/initiate", {
+      body: {
+        email: "nonexistent.operator@nuweraa.platform",
+        reason: "Testing anti-enumeration on platform recovery initiate",
+      },
+    });
+    expect(unknownInitRes.status).toBe(200);
+    expect(unknownInitRes.body.status).toBe("PENDING_APPROVAL");
+
+    // 2b. Rate limiting on recovery/initiate triggers 429 RATE_LIMITED after repeated requests
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await apiCall("POST", "/auth/platform/recovery/initiate", {
+        body: {
+          email: "ratelimit.probe@nuweraa.platform",
+          reason: "Testing rate limit enforcement on valid recovery initiate payloads",
+        },
+      });
+    }
+    const throttledInit = await apiCall("POST", "/auth/platform/recovery/initiate", {
+      body: {
+        email: "ratelimit.probe@nuweraa.platform",
+        reason: "Testing rate limit enforcement on valid recovery initiate payloads",
+      },
+    });
+    expect(throttledInit.status).toBe(429);
+    expect(throttledInit.body.error.code).toBe("RATE_LIMITED");
+
+    // 2c. Root Platform Super Admin initiates recovery via public HTTP endpoint
+    const initRes = await apiCall("POST", "/auth/platform/recovery/initiate", {
+      body: {
+        email: rootEmail,
+        reason: "Forgot Platform Super Admin password during D-037 test",
+      },
+    });
+    expect(initRes.status).toBe(200);
+    expect(initRes.body.status).toBe("PENDING_APPROVAL");
+    const caseId = initRes.body.recoveryCaseId;
+    expect(caseId).toBeDefined();
+
+    // 3. Negative: SUPPORT_AGENT cannot list or approve pending recovery cases
+    const supportList = await apiCall("GET", "/auth/platform/recovery/cases", {
+      cookie: activeSupportCookie,
+    });
+    expect(supportList.status).toBe(403);
+    const supportApprove = await apiCall("POST", "/auth/platform/recovery/approve", {
+      cookie: activeSupportCookie,
+      body: { recoveryCaseId: caseId },
+    });
+    expect(supportApprove.status).toBe(403);
+
+    // 4. Negative: Target operator cannot self-approve their own pending case
+    const selfApprove = await apiCall("POST", "/auth/platform/recovery/approve", {
+      cookie: platformCookie,
+      body: { recoveryCaseId: caseId },
+    });
+    expect(selfApprove.status).toBe(403);
+    expect(selfApprove.body.error.code).toBe("RECOVERY_APPROVAL_REQUIRED");
+
+    // 5. Positive: Peer PLATFORM_SUPER_ADMIN lists pending cases and approves
+    const peerList = await apiCall("GET", "/auth/platform/recovery/cases", {
+      cookie: peerCookie,
+    });
+    expect(peerList.status).toBe(200);
+    expect(
+      peerList.body.cases.some((c: any) => c.recoveryCaseId === caseId),
+    ).toBe(true);
+
+    const peerApprove = await apiCall("POST", "/auth/platform/recovery/approve", {
+      cookie: peerCookie,
+      body: { recoveryCaseId: caseId },
+    });
+    expect(peerApprove.status).toBe(200);
+    expect(peerApprove.body.status).toBe("APPROVED_TOKEN_ISSUED");
+    expect(JSON.stringify(peerApprove.body)).not.toContain("rec_");
+
+    const recOutbox = outbox.consumeLatestForEmail("PLATFORM_RECOVERY", rootEmail);
+    expect(recOutbox?.rawToken.startsWith("rec_")).toBe(true);
+    knownPlaintextSecrets.push(recOutbox!.rawToken);
+
+    // 6. Negative: Invalid recovery token fails
+    const badRedeem = await apiCall("POST", "/auth/platform/recovery/redeem", {
+      body: {
+        recoveryToken: "rec_invalid_token_value_123456",
+        newPassword: "NewRoot!Password2026#",
+      },
+    });
+    expect(badRedeem.status).toBe(400);
+    expect(badRedeem.body.error.code).toBe("RECOVERY_EXPIRED_OR_USED");
+
+    // 7. Positive: Redeem recovery token with new strong password
+    const newRootPassword = "RecoveredRoot!Password2026#";
+    knownPlaintextSecrets.push(newRootPassword);
+    const redeemRes = await apiCall("POST", "/auth/platform/recovery/redeem", {
+      body: {
+        recoveryToken: recOutbox!.rawToken,
+        newPassword: newRootPassword,
+      },
+    });
+    expect(redeemRes.status).toBe(200);
+    expect(redeemRes.body.nextStep).toBe("MFA_ENROLL");
+
+    // 8. Negative: Replay of the same recovery token fails
+    const replayRedeem = await apiCall("POST", "/auth/platform/recovery/redeem", {
+      body: {
+        recoveryToken: recOutbox!.rawToken,
+        newPassword: newRootPassword,
+      },
+    });
+    expect(replayRedeem.status).toBe(400);
+    expect(replayRedeem.body.error.code).toBe("RECOVERY_EXPIRED_OR_USED");
+
+    // 9. Prior Root session cookie is revoked
+    const oldSessionRes = await apiCall("GET", "/auth/platform/session", {
+      cookie: platformCookie,
+    });
+    expect(oldSessionRes.status).toBe(401);
+
+    // 10. Fresh TOTP MFA enrollment & verification
+    const freshEnroll = await apiCall("POST", "/auth/platform/mfa/enroll", {
+      body: { challengeToken: redeemRes.body.challengeToken },
+    });
+    expect(freshEnroll.status).toBe(200);
+    const freshVerify = await apiCall("POST", "/auth/platform/mfa/verify", {
+      body: {
+        challengeToken: redeemRes.body.challengeToken,
+        enrollmentId: freshEnroll.body.enrollmentId,
+        totpCode: generateTotpCode(freshEnroll.body.manualEntryKey),
+      },
+    });
+    expect(freshVerify.status).toBe(200);
+    expect(freshVerify.body.recoveryCodes).toHaveLength(8);
+    const newRootCookie = extractCookiePair(freshVerify.setCookie, "nwr_plat_sid");
+    expect(newRootCookie).toBeTruthy();
+
+    // 11. Subsequent login works with NEW password + NEW TOTP
+    const loginRes = await apiCall("POST", "/auth/platform/login", {
+      body: { email: rootEmail, password: newRootPassword },
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.nextStep).toBe("MFA_CHALLENGE");
+    const challengeRes = await apiCall("POST", "/auth/platform/mfa/challenge", {
+      body: {
+        challengeToken: loginRes.body.challengeToken,
+        totpCode: generateTotpCode(
+          freshEnroll.body.manualEntryKey,
+          Date.now() + 30_000,
+        ),
+      },
+    });
+    expect(challengeRes.status).toBe(200);
+
+    // 12. AuditEvent recorded recovery request & zero secrets leaked across newly emitted rows
+    const reqAudits = await prisma.auditEvent.findMany({
+      where: { action: "auth.platform.recovery.requested" },
+    });
+    expect(reqAudits.length).toBeGreaterThanOrEqual(1);
+
+    const postRecoveryAudits = await prisma.auditEvent.findMany();
+    const postSerialized = JSON.stringify(postRecoveryAudits);
+    for (const secretValue of knownPlaintextSecrets) {
+      if (secretValue && secretValue.length >= 6) {
+        expect(postSerialized).not.toContain(secretValue);
+      }
+    }
+    expect(postSerialized).not.toContain("rec_");
   });
 });

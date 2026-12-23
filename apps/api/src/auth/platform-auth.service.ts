@@ -1,12 +1,16 @@
 import { Injectable } from "@nestjs/common";
+import { randomUUID } from "node:crypto";
 import {
   AccountRecoveryStatusResponseDto,
+  ApprovePlatformRecoveryRequestDto,
   AuthLoginResponseDto,
   BootstrapResponseDto,
   canPlatformRoleInviteTarget,
   CreatePlatformInvitationRequestDto,
+  InitiateAccountRecoveryRequestDto,
   INVITATION_TTL_HOURS,
   InvitationCreatedResponseDto,
+  ListPlatformRecoveryCasesResponseDto,
   LogoutResponseDto,
   MfaChallengeRequestDto,
   MfaChallengeResponseDto,
@@ -1324,9 +1328,317 @@ export class PlatformAuthService {
   /* 7. Operator-Assisted Platform Recovery (`D-037` 30-Minute TTL)           */
   /* ------------------------------------------------------------------------ */
 
+  private async createGovernanceRecoveryTicket(
+    tx: any,
+    params: {
+      readonly assignedToOperatorId: string | null;
+      readonly subject: string;
+      readonly description: string;
+      readonly now: Date;
+    },
+  ): Promise<string> {
+    let anchorTenant = await tx.tenant.findUnique({
+      where: { tenantCode: PLATFORM_GOVERNANCE_ANCHOR_TENANT_CODE },
+    });
+    if (!anchorTenant) {
+      anchorTenant = await tx.tenant.create({
+        data: {
+          tenantCode: PLATFORM_GOVERNANCE_ANCHOR_TENANT_CODE,
+          contactEmail: "governance-anchor@platform.nuweraa.internal",
+          lifecycleState: "DEACTIVATED",
+          createdAt: params.now,
+          deactivatedAt: params.now,
+        },
+      });
+    }
+    let anchorOrg = await tx.organization.findUnique({
+      where: { tenantId: anchorTenant.id },
+    });
+    if (!anchorOrg) {
+      anchorOrg = await tx.organization.create({
+        data: {
+          tenantId: anchorTenant.id,
+          name: "NUWERAA Platform Recovery Governance Anchor",
+          timezone: "UTC",
+          status: "INACTIVE",
+          createdAt: params.now,
+        },
+      });
+    }
+    let anchorUser = await tx.user.findUnique({
+      where: {
+        organizationId_email: {
+          organizationId: anchorOrg.id,
+          email: "governance-anchor@platform.nuweraa.internal",
+        },
+      },
+    });
+    if (!anchorUser) {
+      anchorUser = await tx.user.create({
+        data: {
+          organizationId: anchorOrg.id,
+          displayName: "Platform Governance Ticket Anchor",
+          email: "governance-anchor@platform.nuweraa.internal",
+          passwordHash: DUMMY_OPERATOR_PASSWORD_HASH,
+          accountStatus: "DEACTIVATED",
+          mfaStatus: "NOT_ENROLLED",
+          createdAt: params.now,
+          deactivatedAt: params.now,
+        },
+      });
+    }
+
+    const ticket = await tx.supportTicket.create({
+      data: {
+        tenantId: anchorTenant.id,
+        createdByUserId: anchorUser.id,
+        ...(params.assignedToOperatorId
+          ? { assignedToOperatorId: params.assignedToOperatorId }
+          : {}),
+        category: "PLATFORM_OPERATOR_RECOVERY",
+        priority: "HIGH",
+        status: "OPEN",
+        subject: params.subject,
+        description: params.description,
+        createdAt: params.now,
+      },
+    });
+    return ticket.id;
+  }
+
+  public async initiateRecovery(
+    dto: InitiateAccountRecoveryRequestDto,
+    options: {
+      readonly correlationId?: string;
+      readonly clientKey?: string;
+      readonly now?: Date;
+    } = {},
+  ): Promise<AccountRecoveryStatusResponseDto> {
+    const now = options.now ?? new Date();
+    const traceId = resolveCorrelationUuid(options.correlationId);
+    const normalizedEmail = dto?.email?.trim().toLowerCase() ?? "";
+    const reason = dto?.reason?.trim() ?? "";
+    const rateKey = `${normalizedEmail || "missing"}|${options.clientKey ?? "direct"}`;
+
+    this.rateLimiter.assertAllowed(
+      "platform:recovery:initiate",
+      rateKey,
+      traceId,
+      now.getTime(),
+    );
+    this.rateLimiter.recordFailure(
+      "platform:recovery:initiate",
+      rateKey,
+      now.getTime(),
+    );
+
+    const expiresAt = new Date(
+      now.getTime() + RECOVERY_ACTION_TTL_MINUTES * 60 * 1000,
+    );
+
+    if (!normalizedEmail || reason.length < 3) {
+      throw new AuthHttpException(
+        "RECOVERY_EXPIRED_OR_USED",
+        "Platform recovery initiation requires a valid email and reason.",
+        { traceId },
+      );
+    }
+
+    const operator = await this.prisma.platformOperator.findUnique({
+      where: { email: normalizedEmail },
+    });
+
+    if (
+      !operator ||
+      operator.deactivatedAt !== null ||
+      operator.accountStatus === "DEACTIVATED"
+    ) {
+      await this.audit.record({
+        actorDomain: "SYSTEM",
+        systemActorKey: "auth.platform.recovery",
+        action: "auth.platform.recovery.initiate_unknown",
+        resourceType: "RecoveryCase",
+        resourceId: NIL_UUID,
+        outcome: "DENIED",
+        reason: "TARGET_OPERATOR_UNRESOLVED",
+        correlationId: traceId,
+      });
+      return {
+        recoveryCaseId: randomUUID(),
+        status: "PENDING_APPROVAL",
+        expiresAt: expiresAt.toISOString(),
+        requiresOperatorOrSuperAdminApproval: true,
+      };
+    }
+
+    const recoveryCase = await this.prisma.$transaction(async (tx: any) => {
+      const supportTicketId = await this.createGovernanceRecoveryTicket(tx, {
+        assignedToOperatorId: null,
+        subject: "Platform Operator Recovery Request (D-037)",
+        description: reason,
+        now,
+      });
+
+      const createdCase = await tx.recoveryCase.create({
+        data: {
+          supportTicketId,
+          targetUserId: null,
+          targetPlatformOperatorId: operator.id,
+          verifiedByOperatorId: null,
+          approvedByCustomerSuperAdminUserId: null,
+          approvedByPlatformOperatorId: null,
+          verificationMethod: "PENDING_D037_APPROVAL",
+          verifiedAt: null,
+          verificationStatus: "PENDING",
+          caseStatus: "PENDING_APPROVAL",
+          openedAt: now,
+        },
+      });
+
+      await this.audit.record(
+        {
+          actorDomain: "PLATFORM",
+          actorPlatformOperatorId: operator.id,
+          action: "auth.platform.recovery.requested",
+          resourceType: "RecoveryCase",
+          resourceId: createdCase.id,
+          outcome: "SUCCESS",
+          correlationId: traceId,
+          metadata: {
+            targetPlatformOperatorId: operator.id,
+          },
+        },
+        tx,
+      );
+
+      return createdCase;
+    });
+
+    return {
+      recoveryCaseId: recoveryCase.id,
+      status: "PENDING_APPROVAL",
+      expiresAt: expiresAt.toISOString(),
+      requiresOperatorOrSuperAdminApproval: true,
+    };
+  }
+
+  public async listPendingRecoveryCases(
+    approver: ResolvedPlatformActorContext,
+    options: { readonly correlationId?: string } = {},
+  ): Promise<ListPlatformRecoveryCasesResponseDto> {
+    const traceId = resolveCorrelationUuid(options.correlationId);
+    if (approver.role !== "PLATFORM_SUPER_ADMIN") {
+      throw new AuthHttpException(
+        "RECOVERY_APPROVAL_REQUIRED",
+        "Only PLATFORM_SUPER_ADMIN may list platform recovery requests (D-037).",
+        { traceId },
+      );
+    }
+
+    const cases = await this.prisma.recoveryCase.findMany({
+      where: {
+        targetPlatformOperatorId: { not: null },
+        caseStatus: "PENDING_APPROVAL",
+        verificationStatus: "PENDING",
+      },
+      include: {
+        platformOperatorByTargetPlatformOperatorId: {
+          select: {
+            id: true,
+            email: true,
+            displayName: true,
+          },
+        },
+      },
+      orderBy: { openedAt: "desc" },
+    });
+
+    return {
+      cases: cases.map((item: any) => ({
+        recoveryCaseId: item.id,
+        targetPlatformOperatorId: item.targetPlatformOperatorId,
+        targetEmail:
+          item.platformOperatorByTargetPlatformOperatorId?.email ?? "",
+        targetDisplayName:
+          item.platformOperatorByTargetPlatformOperatorId?.displayName ?? "",
+        caseStatus: item.caseStatus,
+        verificationStatus: item.verificationStatus,
+        openedAt: new Date(item.openedAt).toISOString(),
+      })),
+    };
+  }
+
+  public async approveRecoveryCase(
+    approver: ResolvedPlatformActorContext,
+    dto: ApprovePlatformRecoveryRequestDto,
+    options: { readonly correlationId?: string; readonly now?: Date } = {},
+  ): Promise<AccountRecoveryStatusResponseDto> {
+    const traceId = resolveCorrelationUuid(options.correlationId);
+
+    if (dto?.recoveryCaseId) {
+      if (!isValidUuid(dto.recoveryCaseId)) {
+        throw new AuthHttpException(
+          "RECOVERY_EXPIRED_OR_USED",
+          "Invalid recovery case identifier.",
+          { traceId },
+        );
+      }
+      const existingCase = await this.prisma.recoveryCase.findUnique({
+        where: { id: dto.recoveryCaseId },
+      });
+      if (
+        !existingCase ||
+        !existingCase.targetPlatformOperatorId ||
+        existingCase.caseStatus !== "PENDING_APPROVAL" ||
+        existingCase.verificationStatus !== "PENDING"
+      ) {
+        throw new AuthHttpException(
+          "RECOVERY_EXPIRED_OR_USED",
+          "Platform recovery case is invalid or no longer pending approval.",
+          { traceId },
+        );
+      }
+
+      const issued = await this.approveAndIssuePlatformRecoveryToken({
+        approver,
+        targetPlatformOperatorId: existingCase.targetPlatformOperatorId,
+        recoveryCaseId: existingCase.id,
+        reason: dto.reason,
+        correlationId: options.correlationId,
+        now: options.now,
+      });
+      return issued.status;
+    }
+
+    if (dto?.targetPlatformOperatorId) {
+      if (!isValidUuid(dto.targetPlatformOperatorId)) {
+        throw new AuthHttpException(
+          "RECOVERY_EXPIRED_OR_USED",
+          "Invalid target platform operator identifier.",
+          { traceId },
+        );
+      }
+      const issued = await this.approveAndIssuePlatformRecoveryToken({
+        approver,
+        targetPlatformOperatorId: dto.targetPlatformOperatorId,
+        reason: dto.reason,
+        correlationId: options.correlationId,
+        now: options.now,
+      });
+      return issued.status;
+    }
+
+    throw new AuthHttpException(
+      "RECOVERY_EXPIRED_OR_USED",
+      "A pending recoveryCaseId or targetPlatformOperatorId is required.",
+      { traceId },
+    );
+  }
+
   public async approveAndIssuePlatformRecoveryToken(params: {
     readonly approver: ResolvedPlatformActorContext;
     readonly targetPlatformOperatorId: string;
+    readonly recoveryCaseId?: string;
     readonly supportTicketId?: string;
     readonly reason?: string;
     readonly correlationId?: string;
@@ -1347,6 +1659,16 @@ export class PlatformAuthService {
     }
 
     if (params.approver.actorId === params.targetPlatformOperatorId) {
+      await this.audit.record({
+        actorDomain: "PLATFORM",
+        actorPlatformOperatorId: params.approver.actorId,
+        action: "auth.platform.recovery.approve_denied",
+        resourceType: "RecoveryCase",
+        resourceId: params.recoveryCaseId ?? NIL_UUID,
+        outcome: "DENIED",
+        reason: "SELF_APPROVAL_PROHIBITED",
+        correlationId: traceId,
+      });
       throw new AuthHttpException(
         "RECOVERY_APPROVAL_REQUIRED",
         "Platform operators cannot self-approve their own MFA recovery (D-037).",
@@ -1364,6 +1686,16 @@ export class PlatformAuthService {
         { traceId },
       );
     }
+    if (
+      targetOp.deactivatedAt !== null ||
+      targetOp.accountStatus === "DEACTIVATED"
+    ) {
+      throw new AuthHttpException(
+        "ACCOUNT_DEACTIVATED",
+        "Target platform operator account is deactivated.",
+        { traceId },
+      );
+    }
 
     const { rawToken, tokenHash } = generateOpaqueWorkflowToken("rec_");
     const expiresAt = new Date(
@@ -1371,95 +1703,65 @@ export class PlatformAuthService {
     );
 
     const recoveryCase = await this.prisma.$transaction(async (tx: any) => {
-      let supportTicketId = params.supportTicketId ?? null;
-      if (!supportTicketId) {
-        let anchorTenant = await tx.tenant.findUnique({
-          where: { tenantCode: PLATFORM_GOVERNANCE_ANCHOR_TENANT_CODE },
-        });
-        if (!anchorTenant) {
-          anchorTenant = await tx.tenant.create({
-            data: {
-              tenantCode: PLATFORM_GOVERNANCE_ANCHOR_TENANT_CODE,
-              contactEmail: "governance-anchor@platform.nuweraa.internal",
-              lifecycleState: "DEACTIVATED",
-              createdAt: now,
-              deactivatedAt: now,
-            },
-          });
-        }
-        let anchorOrg = await tx.organization.findUnique({
-          where: { tenantId: anchorTenant.id },
-        });
-        if (!anchorOrg) {
-          anchorOrg = await tx.organization.create({
-            data: {
-              tenantId: anchorTenant.id,
-              name: "NUWERAA Platform Recovery Governance Anchor",
-              timezone: "UTC",
-              status: "INACTIVE",
-              createdAt: now,
-            },
-          });
-        }
-        let anchorUser = await tx.user.findUnique({
+      let persistedCase: any;
+      if (params.recoveryCaseId) {
+        const claimed = await tx.recoveryCase.updateMany({
           where: {
-            organizationId_email: {
-              organizationId: anchorOrg.id,
-              email: "governance-anchor@platform.nuweraa.internal",
-            },
+            id: params.recoveryCaseId,
+            targetPlatformOperatorId: targetOp.id,
+            caseStatus: "PENDING_APPROVAL",
+            verificationStatus: "PENDING",
+          },
+          data: {
+            verifiedByOperatorId: params.approver.actorId,
+            approvedByPlatformOperatorId: params.approver.actorId,
+            verificationMethod: "PLATFORM_SUPER_ADMIN_VERIFIED_D037",
+            verifiedAt: now,
+            verificationStatus: "VERIFIED",
+            caseStatus: "APPROVED_TOKEN_ISSUED",
           },
         });
-        if (!anchorUser) {
-          anchorUser = await tx.user.create({
-            data: {
-              organizationId: anchorOrg.id,
-              displayName: "Platform Governance Ticket Anchor",
-              email: "governance-anchor@platform.nuweraa.internal",
-              passwordHash: DUMMY_OPERATOR_PASSWORD_HASH,
-              accountStatus: "DEACTIVATED",
-              mfaStatus: "NOT_ENROLLED",
-              createdAt: now,
-              deactivatedAt: now,
-            },
-          });
+        if (claimed.count !== 1) {
+          throw new AuthHttpException(
+            "RECOVERY_EXPIRED_OR_USED",
+            "Platform recovery case is no longer pending approval.",
+            { traceId },
+          );
         }
-
-        const ticket = await tx.supportTicket.create({
-          data: {
-            tenantId: anchorTenant.id,
-            createdByUserId: anchorUser.id,
+        persistedCase = await tx.recoveryCase.findUnique({
+          where: { id: params.recoveryCaseId },
+        });
+      } else {
+        const supportTicketId =
+          params.supportTicketId ??
+          (await this.createGovernanceRecoveryTicket(tx, {
             assignedToOperatorId: params.approver.actorId,
-            category: "PLATFORM_OPERATOR_RECOVERY",
-            priority: "HIGH",
-            status: "OPEN",
             subject: "Operator-Assisted Platform MFA Recovery",
             description:
               params.reason ?? "Verified D-037 PlatformOperator MFA recovery",
-            createdAt: now,
+            now,
+          }));
+
+        persistedCase = await tx.recoveryCase.create({
+          data: {
+            supportTicketId,
+            targetUserId: null,
+            targetPlatformOperatorId: targetOp.id,
+            verifiedByOperatorId: params.approver.actorId,
+            approvedByCustomerSuperAdminUserId: null,
+            approvedByPlatformOperatorId: params.approver.actorId,
+            verificationMethod: "PLATFORM_SUPER_ADMIN_VERIFIED_D037",
+            verifiedAt: now,
+            verificationStatus: "VERIFIED",
+            caseStatus: "APPROVED_TOKEN_ISSUED",
+            openedAt: now,
           },
         });
-        supportTicketId = ticket.id;
       }
-
-      const createdCase = await tx.recoveryCase.create({
-        data: {
-          supportTicketId,
-          targetUserId: null,
-          targetPlatformOperatorId: targetOp.id,
-          verifiedByOperatorId: params.approver.actorId,
-          approvedByCustomerSuperAdminUserId: null,
-          approvedByPlatformOperatorId: params.approver.actorId,
-          verificationMethod: "PLATFORM_SUPER_ADMIN_VERIFIED_D037",
-          verifiedAt: now,
-          verificationStatus: "VERIFIED",
-          caseStatus: "APPROVED_TOKEN_ISSUED",
-          openedAt: now,
-        },
-      });
 
       await tx.recoveryAction.create({
         data: {
-          recoveryCaseId: createdCase.id,
+          recoveryCaseId: persistedCase.id,
           actionTokenHash: tokenHash,
           issuedAt: now,
           expiresAt,
@@ -1473,7 +1775,7 @@ export class PlatformAuthService {
           actorPlatformOperatorId: params.approver.actorId,
           action: "auth.platform.recovery.approved",
           resourceType: "RecoveryCase",
-          resourceId: createdCase.id,
+          resourceId: persistedCase.id,
           outcome: "SUCCESS",
           correlationId: traceId,
           metadata: {
@@ -1484,7 +1786,7 @@ export class PlatformAuthService {
         tx,
       );
 
-      return createdCase;
+      return persistedCase;
     });
 
     this.outbox.enqueue({
@@ -1512,7 +1814,11 @@ export class PlatformAuthService {
   ): Promise<AuthLoginResponseDto> {
     const now = options.now ?? new Date();
     const traceId = resolveCorrelationUuid(options.correlationId);
-    const rateKey = options.clientKey ?? "platform-recovery-redeem";
+    const tokenPrefix =
+      typeof dto?.recoveryToken === "string"
+        ? dto.recoveryToken.trim().slice(0, 12)
+        : "invalid";
+    const rateKey = `${options.clientKey ?? "direct"}|${tokenPrefix}`;
 
     this.rateLimiter.assertAllowed(
       "platform:recovery",
