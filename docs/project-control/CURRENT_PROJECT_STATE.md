@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 9f82c914ee05aea43e5bf46bef61850e5e2b6010bb1073a7d3eed1afd7742430 -->
-<!-- generated-at: 2026-12-23T13:55:56.724Z -->
+<!-- data-fingerprint: 954eb6d9299ee1ce696c2e4032dbb53387b4de75cfd2f5d264e4528b302c2d57 -->
+<!-- generated-at: 2026-12-23T14:05:14.000Z -->
 <!-- source-main-commit: bcbe06a708c437de34361a4cf80d1a4ee15fa15f -->
 
-- **Generated at:** 2026-12-23T13:55:56.724Z
+- **Generated at:** 2026-12-23T14:05:14.000Z
 - **Source main commit:** [bcbe06a708c437de34361a4cf80d1a4ee15fa15f](https://github.com/Team-Smist/NUWERAA/commit/bcbe06a708c437de34361a4cf80d1a4ee15fa15f)
 - **Source commit date:** 2026-12-23 13:25:00 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#113 feat(alerts): add scoped audit explorer and export job polling UI (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/113) | OPEN | No | 2026-12-23 13:55:34 UTC | [e973cc65dd9d](https://github.com/Team-Smist/NUWERAA/commit/e973cc65dd9deb3f3de32a8cdf71a5211c1493a0) |
+| [#113 feat(alerts): add scoped audit explorer and export job polling UI (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/113) | OPEN | No | 2026-12-23 14:04:51 UTC | [5d933278e824](https://github.com/Team-Smist/NUWERAA/commit/5d933278e82404d7b6bf59ad636c683e69bb49ae) |
 | [#112 feat(alerts): complete async export job processing and downloads](https://github.com/Team-Smist/NUWERAA/pull/112) | CLOSED | Yes — 2026-12-23 13:25:00 UTC | 2026-12-23 13:25:07 UTC | [bcbe06a708c4](https://github.com/Team-Smist/NUWERAA/commit/bcbe06a708c437de34361a4cf80d1a4ee15fa15f) |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | No | 2026-12-23 12:02:59 UTC | [99af23824bbf](https://github.com/Team-Smist/NUWERAA/commit/99af23824bbf2ecdaa41ed88e04e5e7a1fd404d0) |
 | [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | CLOSED | Yes — 2026-12-22 20:17:12 UTC | 2026-12-22 20:17:37 UTC | [597496aac203](https://github.com/Team-Smist/NUWERAA/commit/597496aac203ac165f82ace0937e4b2138c22c78) |
