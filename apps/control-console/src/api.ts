@@ -344,11 +344,13 @@ export async function fetchRuntimeHealth(
   }
 
   const evaluatedStatus =
-    dbState !== "unknown" && workerState !== "unknown"
+    dbState !== "unknown" &&
+    workerState !== "unknown" &&
+    schedulerState !== "unknown"
       ? evaluateReadinessStatus({
           database: dbState,
           worker: workerState,
-          ...(schedulerState !== "unknown" ? { scheduler: schedulerState } : {}),
+          scheduler: schedulerState,
         })
       : "not_ready";
 

@@ -44,6 +44,52 @@ describe("HealthController & WorkerRuntimeService (DEMO_01 & D-09)", () => {
     ).toBe(true);
   });
 
+  it("returns HTTP 503 for an unready probe through the Nest HTTP adapter", async () => {
+    const workerRuntime = new WorkerRuntimeService({ autoStartOnInit: false });
+    const databaseProbe = jest.fn().mockResolvedValue(true);
+    const healthService = new HealthService(
+      { isDatabaseReady: databaseProbe } as unknown as PrismaService,
+      workerRuntime,
+    );
+    const moduleRef = await Test.createTestingModule({
+      controllers: [HealthController],
+      providers: [{ provide: HealthService, useValue: healthService }],
+    }).compile();
+    const app = moduleRef.createNestApplication();
+
+    try {
+      await app.listen(0, "127.0.0.1");
+      const address = app.getHttpServer().address();
+      if (!address || typeof address === "string") {
+        throw new Error("Expected an ephemeral HTTP server address.");
+      }
+
+      const liveResponse = await fetch(
+        `http://127.0.0.1:${address.port}/health/live`,
+      );
+      expect(liveResponse.status).toBe(HttpStatus.OK);
+      await expect(liveResponse.json()).resolves.toMatchObject({
+        status: "ok",
+        service: "nuweraa-api",
+      });
+      expect(databaseProbe).not.toHaveBeenCalled();
+
+      const response = await fetch(
+        `http://127.0.0.1:${address.port}/health/ready`,
+      );
+
+      expect(response.status).toBe(HttpStatus.SERVICE_UNAVAILABLE);
+      await expect(response.json()).resolves.toMatchObject({
+        status: "not_ready",
+        checks: { worker: "down", scheduler: "down" },
+      });
+      expect(databaseProbe).toHaveBeenCalledTimes(1);
+    } finally {
+      await app.close();
+      workerRuntime.stopRuntime();
+    }
+  });
+
   it("(a) returns 200 liveness strictly from process state even while PostgreSQL and worker are down", async () => {
     const failingPrisma = {
       isDatabaseReady: jest

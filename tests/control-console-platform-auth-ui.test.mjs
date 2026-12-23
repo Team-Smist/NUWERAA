@@ -472,6 +472,46 @@ describe("DEMO_03 Control Console platform operator auth UI (real TSX via Vite S
     }
   });
 
+  test("runtime readiness fails closed when scheduler health is missing", async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      if (url.endsWith("/health/live")) {
+        return new Response(
+          JSON.stringify({
+            status: "ok",
+            service: "nuweraa-api",
+            checkedAt: "2026-12-23T00:00:00.000Z",
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      if (url.endsWith("/health/ready")) {
+        return new Response(
+          JSON.stringify({
+            status: "ready",
+            service: "nuweraa-api",
+            checkedAt: "2026-12-23T00:00:00.000Z",
+            checks: { database: "up", worker: "up" },
+            failureReasons: [],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      throw new Error(`Unexpected health request: ${url}`);
+    };
+
+    try {
+      const result = await api.fetchRuntimeHealth(null);
+      assert.equal(result.state, "degraded");
+      assert.equal(result.readinessStatus, "not_ready");
+      assert.equal(result.checks.scheduler, "unknown");
+      assert.ok(result.failureReasons.length > 0);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   test("session invalidation codes require re-authentication", () => {
     assert.equal(api.isSessionInvalidationErrorCode("SESSION_EXPIRED"), true);
     assert.equal(api.isSessionInvalidationErrorCode("SESSION_REVOKED"), true);
