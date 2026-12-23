@@ -18,6 +18,7 @@ import * as fs from "node:fs";
 import * as net from "node:net";
 import * as os from "node:os";
 import * as path from "node:path";
+import { DataSourcesModule } from "../data-sources/data-sources.module";
 import { HealthController } from "../health/health.controller";
 import { PrismaModule } from "../prisma/prisma.module";
 import { PrismaService } from "../prisma/prisma.service";
@@ -192,7 +193,7 @@ class AuthGateProbeController {
 }
 
 @Module({
-  imports: [PrismaModule, AuthModule],
+  imports: [PrismaModule, AuthModule, DataSourcesModule],
   controllers: [HealthController, AuthGateProbeController],
 })
 class AuthDisposableGateTestAppModule {}
@@ -2074,5 +2075,199 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
       }
     }
     expect(postSerialized).not.toContain("rec_");
+  });
+  it("registers, validates, secures credentials, and governs lifecycle of a data source (DEMO_06)", async () => {
+    if (!disposableDbActive) {
+      expect(requireDisposableDb).toBe(false);
+      return;
+    }
+    const bootstrapRes = await apiCall("POST", "/auth/customer/bootstrap", {
+      body: {
+        bootstrapSecret: CUST_BOOTSTRAP_SECRET,
+        tenantCode: "DEMO06-LK",
+        email: "superadmin@demo06.test",
+        fullName: "Demo 06 Registrar",
+        password: STRONG_PW_1,
+      },
+    });
+    expect(bootstrapRes.status).toBe(201);
+    expect(bootstrapRes.body.accountState).toBe("MFA_ENROLLMENT_PENDING");
+    const enrollRes = await apiCall("POST", "/auth/customer/mfa/enroll", {
+      body: { challengeToken: bootstrapRes.body.challengeToken },
+    });
+    expect(enrollRes.status).toBe(200);
+    knownPlaintextSecrets.push(enrollRes.body.manualEntryKey);
+    const verifyRes = await apiCall("POST", "/auth/customer/mfa/verify", {
+      body: {
+        challengeToken: bootstrapRes.body.challengeToken,
+        enrollmentId: enrollRes.body.enrollmentId,
+        totpCode: generateTotpCode(enrollRes.body.manualEntryKey),
+      },
+    });
+    expect(verifyRes.status).toBe(200);
+    expect(verifyRes.body.mfaVerified).toBe(true);
+    knownPlaintextSecrets.push(...verifyRes.body.recoveryCodes);
+    const superCookie = extractCookiePair(verifyRes.setCookie, "nwr_cust_sid");
+    knownPlaintextSecrets.push(superCookie.split("=")[1]!);
+
+    // 1. Secret-like config fields and SSRF-unsafe endpoints are rejected and never persisted
+    const secretCreate = await apiCall("POST", "/data-sources", {
+      cookie: superCookie,
+      body: {
+        name: "Invalid Secret Source",
+        connectorType: "CSV",
+        connectionConfig: {
+          delimiter: ",",
+          quoteChar: '"',
+          hasHeader: true,
+          encoding: "utf-8",
+          skipRows: 0,
+          password: "must-not-be-accepted",
+        },
+      },
+    });
+    expect(secretCreate.status).toBe(400);
+    expect(JSON.stringify(secretCreate.body)).not.toContain("must-not-be-accepted");
+    const ssrfCreate = await apiCall("POST", "/data-sources", {
+      cookie: superCookie,
+      body: {
+        name: "Invalid SSRF Source",
+        connectorType: "REST",
+        connectionConfig: {
+          endpointUrl: "http://127.0.0.1:8080/internal",
+          method: "GET",
+        },
+      },
+    });
+    expect(ssrfCreate.status).toBe(400);
+
+    const initialList = await apiCall("GET", "/data-sources", { cookie: superCookie });
+    expect(initialList.status).toBe(200);
+
+    // 2. Register valid CSV data source in DRAFT
+    const createRes = await apiCall("POST", "/data-sources", {
+      cookie: superCookie,
+      body: {
+        name: "DEMO_06 Registration Source",
+        connectorType: "CSV",
+        connectionConfig: {
+          delimiter: ",",
+          quoteChar: '"',
+          hasHeader: true,
+          encoding: "utf-8",
+          skipRows: 0,
+        },
+      },
+    });
+    expect(createRes.status).toBe(201);
+    const createdId = createRes.body.id;
+    expect(createRes.body.lifecycleState).toBe("DRAFT");
+    expect(JSON.stringify(createRes.body)).not.toContain("credentialSecretRef");
+
+    // 3. Credentials are write-only, encrypted at rest, and never echoed
+    const secretValue = "RegistrationTestSecret#2026";
+    knownPlaintextSecrets.push(secretValue);
+    const credRes = await apiCall("POST", `/data-sources/${createdId}/credentials`, {
+      cookie: superCookie,
+      body: { credentials: { password: secretValue } },
+    });
+    expect(credRes.status).toBe(201);
+    expect(credRes.body).toEqual({ dataSourceId: createdId, credentialStatus: "CONFIGURED" });
+    expect(JSON.stringify(credRes.body)).not.toContain(secretValue);
+    expect(JSON.stringify(credRes.body)).not.toContain("dscred:");
+
+    const credStatusRes = await apiCall("GET", `/data-sources/${createdId}/credentials`, {
+      cookie: superCookie,
+    });
+    expect(credStatusRes.status).toBe(200);
+    expect(credStatusRes.body).toEqual({ dataSourceId: createdId, credentialStatus: "CONFIGURED" });
+
+    const storedSource = await prisma.dataSource.findFirst({ where: { id: createdId } });
+    expect(storedSource?.credentialSecretRef).toMatch(/^dscred:v1:[0-9a-f-]{36}$/);
+    expect(JSON.stringify(storedSource)).not.toContain(secretValue);
+
+    const secretDir = path.resolve(process.cwd(), ".data", "data-source-credentials");
+    const credentialFiles = fs.existsSync(secretDir) ? fs.readdirSync(secretDir) : [];
+    for (const file of credentialFiles) {
+      expect(fs.readFileSync(path.join(secretDir, file), "utf8")).not.toContain(secretValue);
+    }
+
+    // 4. Connector-configuration validation transitions DRAFT -> TESTING
+    const validateRes = await apiCall("POST", `/data-sources/${createdId}/validate`, {
+      cookie: superCookie,
+    });
+    expect(validateRes.status).toBe(201);
+    expect(validateRes.body.validation.scope).toBe("CONNECTOR_CONFIGURATION");
+    expect(validateRes.body.validation.outcome).toBe("PASSED");
+    expect(validateRes.body.validation.errors).toEqual([]);
+    expect(validateRes.body.dataSource.lifecycleState).toBe("TESTING");
+
+    // 5. Activation request is recorded; approval is truthfully blocked by missing run/schema/mapping evidence
+    const actRes = await apiCall("POST", `/data-sources/${createdId}/activation-requests`, {
+      cookie: superCookie,
+      body: { requestNote: "Ready for activation review" },
+    });
+    expect(actRes.status).toBe(201);
+    expect(actRes.body.status).toBe("PENDING");
+
+    const requestsRes = await apiCall("GET", `/data-sources/${createdId}/activation-requests`, {
+      cookie: superCookie,
+    });
+    expect(requestsRes.status).toBe(200);
+    expect(requestsRes.body).toHaveLength(1);
+    expect(requestsRes.body[0].status).toBe("PENDING");
+
+    const reviewApproveRes = await apiCall(
+      "POST",
+      `/data-sources/${createdId}/activation-requests/${actRes.body.id}/review`,
+      {
+        cookie: superCookie,
+        body: { decision: "APPROVED", reviewNote: "Blocked until DEMO_07/08 evidence exists" },
+      },
+    );
+    expect(reviewApproveRes.status).toBe(400);
+    const stillTesting = await prisma.dataSource.findFirst({ where: { id: createdId } });
+    expect(stillTesting?.lifecycleState).toBe("TESTING");
+
+    const reviewRejectRes = await apiCall(
+      "POST",
+      `/data-sources/${createdId}/activation-requests/${actRes.body.id}/review`,
+      {
+        cookie: superCookie,
+        body: { decision: "REJECTED", reviewNote: "Missing validation evidence" },
+      },
+    );
+    expect(reviewRejectRes.status).toBe(201);
+    expect(reviewRejectRes.body.request.status).toBe("REJECTED");
+
+    // 6. Disable source and verify lifecycle listing
+    const disableRes = await apiCall("POST", `/data-sources/${createdId}/disable`, {
+      cookie: superCookie,
+    });
+    expect(disableRes.status).toBe(201);
+    expect(disableRes.body.lifecycleState).toBe("DISABLED");
+
+    const listRes = await apiCall("GET", "/data-sources", { cookie: superCookie });
+    expect(listRes.status).toBe(200);
+    const listed = listRes.body.find((source: any) => source.id === createdId);
+    expect(listed?.lifecycleState).toBe("DISABLED");
+
+    // 7. Audit events recorded for lifecycle actions without secret leakage
+    const audits = await prisma.auditEvent.findMany({
+      where: { resourceType: "DataSource", resourceId: createdId },
+    });
+    const actions = audits.map((event) => event.action);
+    for (const expectedAction of [
+      "DATA_SOURCE_CREATED",
+      "DATA_SOURCE_CREDENTIALS_SET",
+      "DATA_SOURCE_VALIDATED",
+      "DATA_SOURCE_ACTIVATION_REQUESTED",
+      "DATA_SOURCE_ACTIVATION_REJECTED",
+      "DATA_SOURCE_DISABLED",
+    ]) {
+      expect(actions).toContain(expectedAction);
+    }
+    expect(JSON.stringify(audits)).not.toContain(secretValue);
+    expect(JSON.stringify(audits)).not.toContain("dscred:");
   });
 });

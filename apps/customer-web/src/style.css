@@ -1750,3 +1750,125 @@ button {
     grid-template-columns: 1fr;
   }
 }
+
+/* DEMO 06 Data Source Registration */
+.data-sources-toolbar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.data-sources-scope-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: #f8fbfd;
+  border: 1px solid var(--border-muted);
+  margin-bottom: 14px;
+}
+
+.data-sources-scope-row strong {
+  font-size: 13.5px;
+  color: var(--navy);
+}
+
+.data-sources-scope-row small {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.data-sources-config-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.data-sources-config-grid .detail-label {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.data-sources-inline-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.data-sources-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.data-sources-section-gap {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-muted);
+}
+
+.data-sources-credential-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.data-sources-credential-head h3,
+.data-sources-request-block h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.data-sources-request-block {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.data-source-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.form-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid #c9d6e0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: #ffffff;
+}
+
+.form-field select:focus {
+  outline: 2px solid rgba(49, 123, 145, 0.25);
+  border-color: var(--teal);
+}
+
+@media (max-width: 1080px) {
+  .data-sources-config-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .data-sources-config-grid,
+  .data-sources-inline-fields {
+    grid-template-columns: 1fr;
+  }
+}

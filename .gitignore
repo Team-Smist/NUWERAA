@@ -18,3 +18,5 @@ generated/
 *.dump
 *.bak
 .local-auth-outbox/
+.data/
+**/.data/
