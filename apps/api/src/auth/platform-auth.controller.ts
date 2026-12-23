@@ -10,10 +10,14 @@ import {
   Res,
 } from "@nestjs/common";
 import type {
+  AccountRecoveryStatusResponseDto,
+  ApprovePlatformRecoveryRequestDto,
   AuthLoginResponseDto,
   BootstrapResponseDto,
   CreatePlatformInvitationRequestDto,
+  InitiateAccountRecoveryRequestDto,
   InvitationCreatedResponseDto,
+  ListPlatformRecoveryCasesResponseDto,
   LogoutResponseDto,
   MfaChallengeRequestDto,
   MfaChallengeResponseDto,
@@ -186,6 +190,41 @@ export class PlatformAuthController {
       correlationId,
       clientKey: forwardedFor,
     });
+  }
+
+  @Public()
+  @Post("recovery/initiate")
+  @HttpCode(HttpStatus.OK)
+  public async initiateRecovery(
+    @Body() dto: InitiateAccountRecoveryRequestDto,
+    @Headers("x-correlation-id") correlationId?: string,
+    @Headers("x-forwarded-for") forwardedFor?: string,
+  ): Promise<AccountRecoveryStatusResponseDto> {
+    return this.platformAuth.initiateRecovery(dto, {
+      correlationId,
+      clientKey: forwardedFor,
+    });
+  }
+
+  @RequirePlatformPermission("ADMINISTER")
+  @Get("recovery/cases")
+  @HttpCode(HttpStatus.OK)
+  public async listRecoveryCases(
+    @CurrentPlatformActor() actor: ResolvedPlatformActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ): Promise<ListPlatformRecoveryCasesResponseDto> {
+    return this.platformAuth.listPendingRecoveryCases(actor, { correlationId });
+  }
+
+  @RequirePlatformPermission("ADMINISTER")
+  @Post("recovery/approve")
+  @HttpCode(HttpStatus.OK)
+  public async approveRecovery(
+    @CurrentPlatformActor() actor: ResolvedPlatformActorContext,
+    @Body() dto: ApprovePlatformRecoveryRequestDto,
+    @Headers("x-correlation-id") correlationId?: string,
+  ): Promise<AccountRecoveryStatusResponseDto> {
+    return this.platformAuth.approveRecoveryCase(actor, dto, { correlationId });
   }
 
   @Public()

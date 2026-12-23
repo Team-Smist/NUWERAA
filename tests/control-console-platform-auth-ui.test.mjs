@@ -232,7 +232,7 @@ describe("DEMO_03 Control Console platform operator auth UI (real TSX via Vite S
     );
   });
 
-  test("PlatformOperatorsPanel exposes Super Admin invitation form and D-034 role matrix", () => {
+  test("PlatformOperatorsPanel exposes Super Admin invitation form, D-037 recovery approvals, and D-034 role matrix", () => {
     const html = renderToStaticMarkup(
       React.createElement(PlatformOperatorsPanel, {
         actor: buildPlatformActor({
@@ -248,11 +248,24 @@ describe("DEMO_03 Control Console platform operator auth UI (real TSX via Vite S
     assert.match(html, /name="targetRole"/);
     assert.match(html, /name="scopeType"/);
     assert.match(html, /data-testid="platform-invite-submit"/);
+    assert.match(html, /data-testid="platform-recovery-approvals"/);
+    assert.match(html, /Pending Operator Recovery Requests \(D-037\)/);
     assert.match(html, /data-testid="platform-role-matrix"/);
     assert.match(html, /PLATFORM_SUPER_ADMIN/);
     assert.match(html, /SUPPORT_AGENT/);
     assert.match(html, /OPERATIONS_AGENT/);
     assert.match(html, /D-034/);
+
+    const initiateHtml = renderToStaticMarkup(
+      React.createElement(PlatformAuthPanel, {
+        initialSessionNotice: null,
+        onAuthenticated: async () => {},
+        mode: "RECOVERY_INITIATE",
+      }),
+    );
+    assert.match(initiateHtml, /data-testid="platform-recovery-initiate-form"/);
+    assert.match(initiateHtml, /Submit Recovery Request/);
+    assert.match(initiateHtml, /name="reason"/);
   });
 
   test("platform API wrappers target /api/v1/auth/platform with session credentials", async () => {

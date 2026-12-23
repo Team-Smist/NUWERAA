@@ -372,6 +372,26 @@ export interface RedeemAccountRecoveryRequestDto {
   readonly newPassword?: string;
 }
 
+export interface ApprovePlatformRecoveryRequestDto {
+  readonly recoveryCaseId?: string;
+  readonly targetPlatformOperatorId?: string;
+  readonly reason?: string;
+}
+
+export interface PlatformRecoveryCaseSummaryDto {
+  readonly recoveryCaseId: string;
+  readonly targetPlatformOperatorId: string;
+  readonly targetEmail: string;
+  readonly targetDisplayName: string;
+  readonly caseStatus: string;
+  readonly verificationStatus: string;
+  readonly openedAt: string;
+}
+
+export interface ListPlatformRecoveryCasesResponseDto {
+  readonly cases: readonly PlatformRecoveryCaseSummaryDto[];
+}
+
 export interface CustomerSessionResponseDto {
   readonly authenticated: true;
   readonly actor: ResolvedCustomerActorContext;
