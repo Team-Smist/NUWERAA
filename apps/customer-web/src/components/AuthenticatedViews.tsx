@@ -13,6 +13,7 @@ import {
 } from "../navigation";
 import { AlertsWorkspacePanel } from "./AlertsWorkspacePanel";
 import { CustomerInvitationsPanel } from "./CustomerInvitationsPanel";
+import { DataSourcesPanel } from "./DataSourcesPanel";
 import { Icon } from "./Icons";
 import { KpiDashboardPanel } from "./KpiDashboardPanel";
 import { OrganizationGovernancePanel } from "./OrganizationGovernancePanel";
@@ -215,11 +216,13 @@ export function AuthenticatedViews({
                   >
                     {item.phaseStatus === "LIVE_IN_DEMO_01"
                       ? "Live · Demo 01"
-                      : item.phaseStatus === "LIVE_DEMO_09_10"
-                        ? "Live · Demo 09/10"
-                        : item.phaseStatus === "LIVE_DEMOS_11_13"
-                          ? "Live · Demos 11–13"
-                          : "Phase B Gated"}
+                      : item.phaseStatus === "LIVE_DEMO_06"
+                        ? "Live · Demo 06"
+                        : item.phaseStatus === "LIVE_DEMO_09_10"
+                          ? "Live · Demo 09/10"
+                          : item.phaseStatus === "LIVE_DEMOS_11_13"
+                            ? "Live · Demos 11–13"
+                            : "Phase B Gated"}
                   </span>
                 </div>
                 <strong>{item.label}</strong>
@@ -250,6 +253,15 @@ export function AuthenticatedViews({
       <div className="content-stack" data-testid="section-kpis">
         {suspended && <SuspendedTenantBanner />}
         <KpiDashboardPanel actor={actor} />
+      </div>
+    );
+  }
+
+  if (activeSection === "sources") {
+    return (
+      <div className="content-stack" data-testid="section-sources">
+        {suspended && <SuspendedTenantBanner />}
+        <DataSourcesPanel actor={actor} />
       </div>
     );
   }

@@ -1160,3 +1160,170 @@ export function createCustomerTeam(dto: {
     "Unable to create team.",
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* DEMO 06 Data Source Registration & Lifecycle (`/api/v1/data-sources`)      */
+/* -------------------------------------------------------------------------- */
+
+export type DataSourceLifecycleState =
+  | "DRAFT"
+  | "TESTING"
+  | "ACTIVE"
+  | "FAILED"
+  | "DISABLED";
+
+export type DataSourceConnectorType =
+  | "CSV"
+  | "EXCEL"
+  | "POSTGRESQL"
+  | "MYSQL"
+  | "MSSQL"
+  | "REST"
+  | "GOOGLE_SHEETS";
+
+export interface DataSourceView {
+  readonly id: string;
+  readonly name: string;
+  readonly connectorType: DataSourceConnectorType | string;
+  readonly lifecycleState: DataSourceLifecycleState | string;
+  readonly createdAt: string;
+  readonly activatedAt: string | null;
+  readonly disabledAt: string | null;
+}
+
+export interface RegisterDataSourceRequest {
+  readonly name: string;
+  readonly connectorType: DataSourceConnectorType;
+  readonly connectionConfig: Record<string, unknown>;
+}
+
+export interface ValidateDataSourceResponseView {
+  readonly dataSource: DataSourceView;
+  readonly validation: {
+    readonly scope: "CONNECTOR_CONFIGURATION";
+    readonly outcome: "PASSED" | "FAILED";
+    readonly checkedAt: string;
+    readonly errors: readonly string[];
+  };
+}
+
+export interface DataSourceCredentialStatusView {
+  readonly dataSourceId: string;
+  readonly credentialStatus: "CONFIGURED" | "NOT_CONFIGURED";
+}
+
+export interface DataSourceActivationRequestView {
+  readonly id: string;
+  readonly dataSourceId: string;
+  readonly validationRunId: string | null;
+  readonly status: string;
+  readonly requestedAt: string;
+  readonly reviewedAt: string | null;
+  readonly requestNote: string | null;
+  readonly reviewNote: string | null;
+}
+
+export function fetchDataSources(): Promise<DataSourceView[]> {
+  return requestJson<DataSourceView[]>(
+    `/api/${API_VERSION}/data-sources`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load data sources.",
+  );
+}
+
+export function registerDataSource(
+  dto: RegisterDataSourceRequest,
+): Promise<DataSourceView> {
+  return requestJson<DataSourceView>(
+    `/api/${API_VERSION}/data-sources`,
+    {
+      method: "POST",
+      body: JSON.stringify(dto),
+    },
+    "Unable to register data source.",
+  );
+}
+
+export function validateDataSource(
+  dataSourceId: string,
+): Promise<ValidateDataSourceResponseView> {
+  return requestJson<ValidateDataSourceResponseView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/validate`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    },
+    "Unable to validate connector configuration.",
+  );
+}
+
+export function saveDataSourceCredentials(
+  dataSourceId: string,
+  credentials: Readonly<Record<string, string>>,
+): Promise<DataSourceCredentialStatusView> {
+  return requestJson<DataSourceCredentialStatusView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/credentials`,
+    {
+      method: "POST",
+      body: JSON.stringify({ credentials }),
+    },
+    "Unable to store data source credentials.",
+  );
+}
+
+export function fetchDataSourceCredentialStatus(
+  dataSourceId: string,
+): Promise<DataSourceCredentialStatusView> {
+  return requestJson<DataSourceCredentialStatusView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/credentials`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load credential status.",
+  );
+}
+
+export function requestDataSourceActivation(
+  dataSourceId: string,
+  payload: { readonly validationRunId?: string; readonly requestNote?: string } = {},
+): Promise<DataSourceActivationRequestView> {
+  return requestJson<DataSourceActivationRequestView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/activation-requests`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    "Unable to request data source activation.",
+  );
+}
+
+export function fetchDataSourceActivationRequests(
+  dataSourceId: string,
+): Promise<DataSourceActivationRequestView[]> {
+  return requestJson<DataSourceActivationRequestView[]>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/activation-requests`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load activation requests.",
+  );
+}
+
+export function reviewDataSourceActivationRequest(
+  dataSourceId: string,
+  requestId: string,
+  payload: { readonly decision: "APPROVED" | "REJECTED"; readonly reviewNote?: string },
+): Promise<{ readonly request: DataSourceActivationRequestView; readonly dataSource: DataSourceView }> {
+  return requestJson<{ readonly request: DataSourceActivationRequestView; readonly dataSource: DataSourceView }>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/activation-requests/${encodeURIComponent(requestId)}/review`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    "Unable to review activation request.",
+  );
+}
+
+export function disableDataSource(dataSourceId: string): Promise<DataSourceView> {
+  return requestJson<DataSourceView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/disable`,
+    { method: "POST", body: JSON.stringify({}) },
+    "Unable to disable data source.",
+  );
+}

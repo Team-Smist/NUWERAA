@@ -18,6 +18,7 @@ export interface CustomerNavItem {
   readonly requiredCapabilityHint: string;
   readonly phaseStatus:
     | "LIVE_IN_DEMO_01"
+    | "LIVE_DEMO_06"
     | "LIVE_DEMO_09_10"
     | "LIVE_DEMOS_11_13"
     | "PHASE_B_GATED";
@@ -55,7 +56,7 @@ const ALL_CUSTOMER_NAV_ITEMS: readonly CustomerNavItem[] = [
     description:
       "Connector onboarding, semantic mapping, data quality profiling, and team setup across authorized scopes.",
     requiredCapabilityHint: "Role SUPER_ADMIN or ADMIN",
-    phaseStatus: "PHASE_B_GATED",
+    phaseStatus: "LIVE_DEMO_06",
   },
   {
     id: "kpis",

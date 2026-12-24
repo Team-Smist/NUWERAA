@@ -610,72 +610,73 @@ export class PlatformAuthService {
     const { rawToken, tokenHash } = generateOpaqueSessionToken("PLATFORM");
     const sessionExpiresAt = new Date(now.getTime() + DEFAULT_SESSION_TTL_MS);
 
-    await this.prisma.$transaction(async (tx: any) => {
-      await tx.platformMFAFactor.updateMany({
-        where: { platformOperatorId: operator.id, NOT: { id: factor.id } },
-        data: { status: "REVOKED" },
-      });
+    await this.prisma.$transaction(
+      async (tx: any) => {
+        await tx.platformMFAFactor.updateMany({
+          where: { platformOperatorId: operator.id, NOT: { id: factor.id } },
+          data: { status: "REVOKED" },
+        });
 
-      await tx.platformMFAFactor.update({
-        where: { id: factor.id },
-        data: {
-          status: "VERIFIED",
-          enrolledAt: now,
-          lastVerifiedAt: now,
-        },
-      });
-
-      await tx.platformMFARecoveryCode.updateMany({
-        where: { platformOperatorId: operator.id, usedAt: null },
-        data: { usedAt: now },
-      });
-
-      for (const codeHash of codeHashes) {
-        await tx.platformMFARecoveryCode.create({
+        await tx.platformMFAFactor.update({
+          where: { id: factor.id },
           data: {
+            status: "VERIFIED",
+            enrolledAt: now,
+            lastVerifiedAt: now,
+          },
+        });
+
+        await tx.platformMFARecoveryCode.updateMany({
+          where: { platformOperatorId: operator.id, usedAt: null },
+          data: { usedAt: now },
+        });
+
+        await tx.platformMFARecoveryCode.createMany({
+          data: codeHashes.map((codeHash) => ({
             platformOperatorId: operator.id,
             codeHash,
             issuedAt: now,
+          })),
+        });
+
+        await tx.platformOperator.update({
+          where: { id: operator.id },
+          data: {
+            accountStatus: "ACTIVE",
+            mfaStatus: "VERIFIED",
           },
         });
-      }
 
-      await tx.platformOperator.update({
-        where: { id: operator.id },
-        data: {
-          accountStatus: "ACTIVE",
-          mfaStatus: "VERIFIED",
-        },
-      });
-
-      const session = await tx.platformAuthSession.create({
-        data: {
-          platformOperatorId: operator.id,
-          sessionTokenHash: tokenHash,
-          createdAt: now,
-          expiresAt: sessionExpiresAt,
-          mfaVerifiedAt: now,
-          lastSeenAt: now,
-        },
-      });
-
-      await this.audit.record(
-        {
-          actorDomain: "PLATFORM",
-          actorPlatformOperatorId: operator.id,
-          action: "auth.platform.mfa.verified",
-          resourceType: "PlatformMFAFactor",
-          resourceId: factor.id,
-          outcome: "SUCCESS",
-          correlationId: traceId,
-          metadata: {
-            sessionId: session.id,
-            recoveryCodesIssuedCount: plaintextCodes.length,
+        const session = await tx.platformAuthSession.create({
+          data: {
+            platformOperatorId: operator.id,
+            sessionTokenHash: tokenHash,
+            createdAt: now,
+            expiresAt: sessionExpiresAt,
+            mfaVerifiedAt: now,
+            lastSeenAt: now,
           },
-        },
-        tx,
-      );
-    });
+        });
+
+        await this.audit.record(
+          {
+            actorDomain: "PLATFORM",
+            actorPlatformOperatorId: operator.id,
+            action: "auth.platform.mfa.verified",
+            resourceType: "PlatformMFAFactor",
+            resourceId: factor.id,
+            outcome: "SUCCESS",
+            correlationId: traceId,
+            metadata: {
+              sessionId: session.id,
+              recoveryCodesIssuedCount: plaintextCodes.length,
+            },
+          },
+          tx,
+        );
+      },
+      { maxWait: 5_000, timeout: 15_000 },
+    );
 
     return {
       dto: {

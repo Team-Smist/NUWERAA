@@ -164,11 +164,13 @@ describe('PrismaService (Canonical 81-Model Delegates, Non-Fatal Boot, Tagged Re
 
     jest
       .spyOn(client, '$queryRaw')
-      .mockRejectedValueOnce(new Error('Database still unreachable'));
+      .mockRejectedValueOnce(new Error('Database still unreachable'))
+      .mockResolvedValueOnce([{ '?column?': 1 }]);
     await expect(service.isDatabaseReady()).resolves.toBe(false);
     expect(service.isConnected()).toBe(false);
 
-    // Recovery once database becomes reachable
+    // Recovery once database becomes reachable. Mock the successful probe as well
+    // so this unit test never depends on a live PostgreSQL listener.
     await expect(service.isDatabaseReady()).resolves.toBe(true);
     expect(service.isConnected()).toBe(true);
 
@@ -196,21 +198,39 @@ describe('PrismaService (Canonical 81-Model Delegates, Non-Fatal Boot, Tagged Re
   it('should enforce append-only AuditEvent semantics both directly and inside $transaction()', async () => {
     const service = new PrismaService();
 
-    const created = await service.auditEvent.create({
-      data: { id: 'evt-1', action: 'TEST' },
-    });
-    expect(created.id).toBe('evt-1');
+    const client = (service as any).client;
+    const auditEventId = '00000000-0000-4000-8000-000000000001';
+    const auditEventData = {
+      id: auditEventId,
+      actorDomain: 'SYSTEM',
+      action: 'TEST',
+      resourceType: 'PrismaServiceTest',
+      resourceId: '00000000-0000-4000-8000-000000000002',
+      outcome: 'SUCCESS',
+      correlationId: '00000000-0000-4000-8000-000000000003',
+      metadata: {},
+      occurredAt: new Date('2026-01-01T00:00:00.000Z'),
+    };
 
-    await expect((service.auditEvent as any).update({ where: { id: 'evt-1' }, data: {} })).rejects.toThrow(
+    // Exercise the append-only wrapper without requiring a live database.
+    jest.spyOn(client.auditEvent, 'create').mockImplementation(async ({ data }: any) => data);
+    jest.spyOn(client, '$transaction').mockImplementation(async (arg: any) =>
+      typeof arg === 'function' ? arg(client) : Promise.all(arg),
+    );
+
+    const created = await service.auditEvent.create({ data: auditEventData });
+    expect(created.id).toBe(auditEventId);
+
+    await expect((service.auditEvent as any).update({ where: { id: auditEventId }, data: {} })).rejects.toThrow(
       /Prohibited: AuditEvent is strictly append-only/
     );
     await expect((service.auditEvent as any).updateMany({ data: {} })).rejects.toThrow(
       /Prohibited: AuditEvent is strictly append-only/
     );
-    await expect((service.auditEvent as any).upsert({ where: { id: 'evt-1' }, create: {}, update: {} })).rejects.toThrow(
+    await expect((service.auditEvent as any).upsert({ where: { id: auditEventId }, create: {}, update: {} })).rejects.toThrow(
       /Prohibited: AuditEvent is strictly append-only/
     );
-    await expect((service.auditEvent as any).delete({ where: { id: 'evt-1' } })).rejects.toThrow(
+    await expect((service.auditEvent as any).delete({ where: { id: auditEventId } })).rejects.toThrow(
       /Prohibited: AuditEvent is strictly append-only/
     );
     await expect((service.auditEvent as any).deleteMany({})).rejects.toThrow(
@@ -219,7 +239,7 @@ describe('PrismaService (Canonical 81-Model Delegates, Non-Fatal Boot, Tagged Re
 
     await expect(
       service.$transaction(async (tx) => {
-        return tx.auditEvent.delete({ where: { id: 'evt-1' } });
+        return tx.auditEvent.delete({ where: { id: auditEventId } });
       })
     ).rejects.toThrow(/Prohibited: AuditEvent is strictly append-only/);
   });
