@@ -290,4 +290,38 @@ describe("Customer data source registration UI (DEMO_06, real TSX via Vite SSR)"
     assert.match(html, /data-testid="data-sources-panel"/);
     assert.match(html, /Data Sources &amp; Team Setup|Data Sources/);
   });
+
+  test("Demo 08 API helpers call fields, semantic-variables, mappings, and ingest endpoints", async () => {
+    const calls = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init = {}) => {
+      calls.push({ url: String(url), method: init.method ?? "GET", credentials: init.credentials });
+      return new Response(JSON.stringify({}), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    };
+    try {
+      await api.fetchPhysicalFields("ds-1");
+      await api.discoverPhysicalFields("ds-1", { csvContent: "id,sales\n1,100\n" });
+      await api.fetchSemanticVariables();
+      await api.createSemanticVariable({ code: "GROSS_SALES_LKR", name: "Gross Sales", dataType: "DECIMAL" });
+      await api.fetchFieldMappings("ds-1");
+      await api.createFieldMappingDraft("ds-1", { physicalFieldName: "sales", semanticVariableCode: "GROSS_SALES_LKR" });
+      await api.approveFieldMappingVersion("ds-1", "fm-1");
+      await api.ingestCsvForKpi("ds-1", { fileName: "sales.csv", content: "id,sales\n1,100\n" });
+
+      assert.equal(calls.length, 8);
+      assert.equal(calls[0].url, "/api/v1/data-sources/ds-1/fields");
+      assert.equal(calls[1].url, "/api/v1/data-sources/ds-1/fields/discover");
+      assert.equal(calls[2].url, "/api/v1/data-sources/semantic-variables");
+      assert.equal(calls[3].url, "/api/v1/data-sources/semantic-variables");
+      assert.equal(calls[4].url, "/api/v1/data-sources/ds-1/mappings");
+      assert.equal(calls[5].url, "/api/v1/data-sources/ds-1/mappings");
+      assert.equal(calls[6].url, "/api/v1/data-sources/ds-1/mappings/fm-1/approve");
+      assert.equal(calls[7].url, "/api/v1/data-sources/ds-1/ingest");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
 });

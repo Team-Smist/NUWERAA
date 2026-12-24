@@ -3,11 +3,19 @@ import type { ChangeEvent, FormEvent, JSX } from "react";
 import { DATA_SOURCE_CONNECTOR_TYPES } from "@nuweraa/shared";
 import {
   ApiRequestError,
+  approveFieldMappingVersion,
+  createFieldMappingDraft,
+  createSemanticVariable,
   disableDataSource,
+  discoverPhysicalFields,
   fetchDataSources,
   fetchDataSourceActivationRequests,
   fetchDataSourceCredentialStatus,
   fetchDataSourceUploads,
+  fetchFieldMappings,
+  fetchPhysicalFields,
+  fetchSemanticVariables,
+  ingestCsvForKpi,
   registerDataSource,
   requestDataSourceActivation,
   reviewDataSourceActivationRequest,
@@ -18,7 +26,11 @@ import {
   type DataSourceActivationRequestView,
   type DataSourceConnectorType,
   type DataSourceView,
+  type FieldMappingVersionView,
   type ImportBatchView,
+  type IngestCsvBatchResultView,
+  type PhysicalFieldView,
+  type SemanticVariableView,
 } from "../api";
 import { hasPermission, isTenantSuspended } from "../navigation";
 import { Icon } from "./Icons";
@@ -243,6 +255,17 @@ export function DataSourcesPanel({
   const [uploadBatches, setUploadBatches] = useState<readonly ImportBatchView[]>([]);
   const [uploadsLoading, setUploadsLoading] = useState<boolean>(false);
 
+  const [physicalFields, setPhysicalFields] = useState<readonly PhysicalFieldView[]>([]);
+  const [semanticVariables, setSemanticVariables] = useState<readonly SemanticVariableView[]>([]);
+  const [fieldMappings, setFieldMappings] = useState<readonly FieldMappingVersionView[]>([]);
+  const [semVarCode, setSemVarCode] = useState<string>("");
+  const [semVarName, setSemVarName] = useState<string>("");
+  const [semVarDataType, setSemVarDataType] = useState<string>("DECIMAL");
+  const [mapPhysicalFieldName, setMapPhysicalFieldName] = useState<string>("");
+  const [mapSemanticVarCode, setMapSemanticVarCode] = useState<string>("");
+  const [mapMultiplier, setMapMultiplier] = useState<string>("");
+  const [ingestResult, setIngestResult] = useState<IngestCsvBatchResultView | null>(null);
+
   const createdSource =
     sources.find((source) => source.id === createdSourceId) ?? null;
   const selectedSource =
@@ -289,6 +312,9 @@ export function DataSourcesPanel({
       setActivationRequests([]);
       setUploadBatches([]);
       setLatestUploadResult(null);
+      setPhysicalFields([]);
+      setFieldMappings([]);
+      setIngestResult(null);
       return;
     }
     let cancelled = false;
@@ -313,6 +339,27 @@ export function DataSourcesPanel({
       })
       .finally(() => {
         if (!cancelled) setUploadsLoading(false);
+      });
+    void fetchPhysicalFields(selectedSource.id)
+      .then((rows) => {
+        if (!cancelled) setPhysicalFields(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setPhysicalFields([]);
+      });
+    void fetchSemanticVariables()
+      .then((rows) => {
+        if (!cancelled) setSemanticVariables(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setSemanticVariables([]);
+      });
+    void fetchFieldMappings(selectedSource.id)
+      .then((rows) => {
+        if (!cancelled) setFieldMappings(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setFieldMappings([]);
       });
     return () => {
       cancelled = true;
@@ -579,6 +626,131 @@ export function DataSourcesPanel({
         kind: "error",
         message: describeError(err, "Unable to upload CSV."),
       });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleDiscoverFields(target: DataSourceView): Promise<void> {
+    if (!canManage) return;
+    if (!uploadContent.trim()) {
+      setFeedback({ kind: "error", message: "Select a CSV file above first to infer physical fields." });
+      return;
+    }
+    setBusyAction(`discover:${target.id}`);
+    setFeedback(null);
+    try {
+      const discovered = await discoverPhysicalFields(target.id, { csvContent: uploadContent });
+      setRequestsRefreshKey((value) => value + 1);
+      setFeedback({
+        kind: "success",
+        message: `Discovered ${discovered.length} physical field(s) for "${target.name}".`,
+      });
+    } catch (err: unknown) {
+      setFeedback({ kind: "error", message: describeError(err, "Unable to discover physical fields.") });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleCreateSemanticVariable(event: FormEvent): Promise<void> {
+    event.preventDefault();
+    if (!canManage) return;
+    if (!semVarCode.trim() || !semVarName.trim()) {
+      setFeedback({ kind: "error", message: "Semantic variable code and name are required." });
+      return;
+    }
+    setBusyAction("create-semvar");
+    setFeedback(null);
+    try {
+      const created = await createSemanticVariable({
+        code: semVarCode.trim(),
+        name: semVarName.trim(),
+        dataType: semVarDataType,
+      });
+      setSemVarCode("");
+      setSemVarName("");
+      setRequestsRefreshKey((value) => value + 1);
+      setFeedback({ kind: "success", message: `Created semantic variable "${created.code}".` });
+    } catch (err: unknown) {
+      setFeedback({ kind: "error", message: describeError(err, "Unable to create semantic variable.") });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleSaveDraftMapping(event: FormEvent, target: DataSourceView): Promise<void> {
+    event.preventDefault();
+    if (!canManage) return;
+    if (!mapPhysicalFieldName.trim() || !mapSemanticVarCode.trim()) {
+      setFeedback({ kind: "error", message: "Select both a physical field and a semantic variable." });
+      return;
+    }
+    const multNum = mapMultiplier.trim() ? Number(mapMultiplier.trim()) : undefined;
+    if (multNum !== undefined && !Number.isFinite(multNum)) {
+      setFeedback({ kind: "error", message: "Multiplier must be a finite number." });
+      return;
+    }
+    setBusyAction(`map-draft:${target.id}`);
+    setFeedback(null);
+    try {
+      const created = await createFieldMappingDraft(target.id, {
+        physicalFieldName: mapPhysicalFieldName.trim(),
+        semanticVariableCode: mapSemanticVarCode.trim(),
+        ...(multNum !== undefined ? { transformation: { multiplier: multNum } } : {}),
+      });
+      setMapMultiplier("");
+      setRequestsRefreshKey((value) => value + 1);
+      setFeedback({
+        kind: "success",
+        message: `Saved DRAFT mapping v${created.version} (${created.physicalFieldName} -> ${created.semanticVariableCode}).`,
+      });
+    } catch (err: unknown) {
+      setFeedback({ kind: "error", message: describeError(err, "Unable to save draft mapping.") });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleApproveMapping(target: DataSourceView, mappingId: string): Promise<void> {
+    if (!canManage) return;
+    setBusyAction(`map-approve:${mappingId}`);
+    setFeedback(null);
+    try {
+      const approved = await approveFieldMappingVersion(target.id, mappingId);
+      setRequestsRefreshKey((value) => value + 1);
+      setFeedback({
+        kind: "success",
+        message: `Approved mapping v${approved.version} (${approved.physicalFieldName} -> ${approved.semanticVariableCode}) as ACTIVE.`,
+      });
+    } catch (err: unknown) {
+      setFeedback({ kind: "error", message: describeError(err, "Unable to approve mapping version.") });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleIngestForKpi(target: DataSourceView): Promise<void> {
+    if (!canManage) return;
+    if (!uploadContent.trim()) {
+      setFeedback({ kind: "error", message: "Select a CSV file above first to ingest for KPI evaluation." });
+      return;
+    }
+    setBusyAction(`ingest:${target.id}`);
+    setFeedback(null);
+    try {
+      const res = await ingestCsvForKpi(target.id, {
+        fileName: uploadFileName || "upload.csv",
+        content: uploadContent,
+      });
+      setIngestResult(res);
+      setRequestsRefreshKey((value) => value + 1);
+      setFeedback({
+        kind: "success",
+        message: `Ingested KPI batch ${res.batchId} (${res.valuesEmitted} values, status ${res.overallStatus}).`,
+      });
+    } catch (err: unknown) {
+      setFeedback({ kind: "error", message: describeError(err, "Unable to ingest CSV batch for KPI.") });
     } finally {
       setBusyAction(null);
     }
@@ -1651,6 +1823,225 @@ export function DataSourcesPanel({
                                 ? batch.quality.issues.join("; ")
                                 : "None"}
                             </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              <div className="data-sources-request-block" data-testid="data-source-mapping-section">
+                <h3>Semantic Field Mapping &amp; D-05 Ingest (Demo 08)</h3>
+                <p className="detail-label">
+                  Discover physical fields, manage organization semantic variables, save and approve
+                  1:1 versioned field mappings, and ingest ACTIVE CSV batches for KPI evaluation.
+                </p>
+
+                {canManage && (
+                  <div className="data-sources-actions">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      onClick={() => void handleDiscoverFields(selectedSource)}
+                      disabled={busyAction !== null}
+                      data-testid="data-source-discover-fields-btn"
+                    >
+                      {busyAction === `discover:${selectedSource.id}`
+                        ? "Discovering…"
+                        : "Discover Fields from CSV"}
+                    </button>
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => void handleIngestForKpi(selectedSource)}
+                      disabled={
+                        busyAction !== null || selectedSource.lifecycleState !== "ACTIVE"
+                      }
+                      data-testid="data-source-ingest-kpi-btn"
+                    >
+                      {busyAction === `ingest:${selectedSource.id}`
+                        ? "Ingesting…"
+                        : "Ingest & Validate for KPI"}
+                    </button>
+                  </div>
+                )}
+
+                {ingestResult && (
+                  <div className="detail-card" data-testid="data-source-ingest-result">
+                    <h4>KPI Ingest Result</h4>
+                    <p className="detail-label">
+                      Batch: <code>{ingestResult.batchId}</code> · Overall Status:{" "}
+                      <strong>{ingestResult.overallStatus}</strong> · Mapping v
+                      {ingestResult.mappingVersion} · Values Emitted: {ingestResult.valuesEmitted}
+                    </p>
+                  </div>
+                )}
+
+                <h4>Physical Fields ({physicalFields.length})</h4>
+                {physicalFields.length > 0 && (
+                  <div className="kpi-table-scroll">
+                    <table className="kpi-table" data-testid="data-source-physical-fields">
+                      <thead>
+                        <tr>
+                          <th>Field Name</th>
+                          <th>Physical Type</th>
+                          <th>Schema Version</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {physicalFields.map((field) => (
+                          <tr key={field.id}>
+                            <td>{field.fieldName}</td>
+                            <td>{field.physicalDataType}</td>
+                            <td>v{field.schemaVersion}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+
+                {canManage && (
+                  <form
+                    onSubmit={(event) => void handleCreateSemanticVariable(event)}
+                    className="data-sources-inline-fields"
+                    data-testid="semantic-variable-form"
+                  >
+                    <div className="form-field">
+                      <label htmlFor="ds-semvar-code">Semantic Code</label>
+                      <input
+                        id="ds-semvar-code"
+                        type="text"
+                        placeholder="e.g. GROSS_SALES_LKR"
+                        value={semVarCode}
+                        onChange={(event) => setSemVarCode(event.target.value)}
+                        disabled={busyAction !== null}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="ds-semvar-name">Semantic Name</label>
+                      <input
+                        id="ds-semvar-name"
+                        type="text"
+                        placeholder="e.g. Gross Sales (LKR)"
+                        value={semVarName}
+                        onChange={(event) => setSemVarName(event.target.value)}
+                        disabled={busyAction !== null}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="ds-semvar-type">Data Type</label>
+                      <select
+                        id="ds-semvar-type"
+                        value={semVarDataType}
+                        onChange={(event) => setSemVarDataType(event.target.value)}
+                        disabled={busyAction !== null}
+                      >
+                        <option value="DECIMAL">DECIMAL</option>
+                        <option value="INTEGER">INTEGER</option>
+                        <option value="STRING">STRING</option>
+                        <option value="BOOLEAN">BOOLEAN</option>
+                        <option value="TIMESTAMP">TIMESTAMP</option>
+                      </select>
+                    </div>
+                    <div className="data-sources-actions">
+                      <button type="submit" className="secondary-button" disabled={busyAction !== null}>
+                        Create Semantic Variable
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {canManage && (
+                  <form
+                    onSubmit={(event) => void handleSaveDraftMapping(event, selectedSource)}
+                    className="data-sources-inline-fields"
+                    data-testid="field-mapping-form"
+                  >
+                    <div className="form-field">
+                      <label htmlFor="ds-map-physical">Physical Field</label>
+                      <input
+                        id="ds-map-physical"
+                        type="text"
+                        placeholder="e.g. gross_sales_lkr"
+                        value={mapPhysicalFieldName}
+                        onChange={(event) => setMapPhysicalFieldName(event.target.value)}
+                        disabled={busyAction !== null}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="ds-map-semantic">Semantic Variable Code</label>
+                      <input
+                        id="ds-map-semantic"
+                        type="text"
+                        placeholder="e.g. GROSS_SALES_LKR"
+                        value={mapSemanticVarCode}
+                        onChange={(event) => setMapSemanticVarCode(event.target.value)}
+                        disabled={busyAction !== null}
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="ds-map-multiplier">Multiplier (optional)</label>
+                      <input
+                        id="ds-map-multiplier"
+                        type="text"
+                        placeholder="e.g. 1"
+                        value={mapMultiplier}
+                        onChange={(event) => setMapMultiplier(event.target.value)}
+                        disabled={busyAction !== null}
+                      />
+                    </div>
+                    <div className="data-sources-actions">
+                      <button
+                        type="submit"
+                        className="primary-button"
+                        disabled={busyAction !== null}
+                        data-testid="field-mapping-save-draft"
+                      >
+                        Save Draft
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                <h4>Mapping Versions ({fieldMappings.length}) · Catalog ({semanticVariables.length} vars)</h4>
+                {fieldMappings.length > 0 && (
+                  <div className="kpi-table-scroll">
+                    <table className="kpi-table" data-testid="data-source-mappings-table">
+                      <thead>
+                        <tr>
+                          <th>Version</th>
+                          <th>Physical Field</th>
+                          <th>Semantic Variable</th>
+                          <th>Status</th>
+                          {canManage && <th>Action</th>}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {fieldMappings.map((mapping) => (
+                          <tr key={mapping.id}>
+                            <td>v{mapping.version}</td>
+                            <td>{mapping.physicalFieldName}</td>
+                            <td>{mapping.semanticVariableCode}</td>
+                            <td>{mapping.mappingStatus}</td>
+                            {canManage && (
+                              <td>
+                                {mapping.mappingStatus === "DRAFT" ? (
+                                  <button
+                                    type="button"
+                                    className="primary-button kpi-inspect-btn"
+                                    onClick={() => void handleApproveMapping(selectedSource, mapping.id)}
+                                    disabled={busyAction !== null}
+                                    data-testid={`field-mapping-approve-${mapping.id}`}
+                                  >
+                                    Approve Version
+                                  </button>
+                                ) : (
+                                  <span className="detail-label">—</span>
+                                )}
+                              </td>
+                            )}
                           </tr>
                         ))}
                       </tbody>
