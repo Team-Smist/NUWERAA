@@ -1,0 +1,33 @@
+{
+  "prNumber": 118,
+  "branch": "feat/demo-07-data-upload-quality",
+  "commitSha": "8470e6c434c9bfde4b8d81bfcc7b43a60e49a1da",
+  "attestedSourceTreeSha": "dad045a7cf799662ed95e8d7f6097bcdcff510f628ad28ce673f7168498be955",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-10-data-integration"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "383352cc-33c8-4e24-98e9-2808f9e4d912",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:17:04Z",
+      "summary": "Approved PR #118 (8470e6c, tree dad045a7): adds backward-compatible upload/quality contracts in @nuweraa/shared, persists via canonical DataSource/IngestionRun/SourceValidationRun models without prisma/ or Ring-0 edits, and aligns with Member 02 ownership."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "881162a5-a43d-412f-847c-5a86ef114875",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:17:19Z",
+      "summary": "Approved PR #118 (8470e6c, tree dad045a7): enforces server-derived ResolvedCustomerActorContext, R+S+P guards, organizationId 404 scoping, active DataSourceAccessGrant checks, 10 MiB/text/csv/path-traversal upload validation, bounded CSV parsing, and non-PII AuditEvent emission."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "ce19da7d-58a5-476d-b338-b94be48dbcc0",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:17:03Z",
+      "summary": "Approved PR #118 (8470e6c, tree dad045a7): typecheck, build, 18/18 apps/api unit suites (including 4/4 import-batches.service.spec.ts), 8/8 tests/import-batches.test.mjs, and 8/8 tests/customer-data-sources-ui.test.mjs pass."
+    }
+  ]
+}

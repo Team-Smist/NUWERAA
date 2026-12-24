@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { FormEvent, JSX } from "react";
+import type { ChangeEvent, FormEvent, JSX } from "react";
 import { DATA_SOURCE_CONNECTOR_TYPES } from "@nuweraa/shared";
 import {
   ApiRequestError,
@@ -7,15 +7,18 @@ import {
   fetchDataSources,
   fetchDataSourceActivationRequests,
   fetchDataSourceCredentialStatus,
+  fetchDataSourceUploads,
   registerDataSource,
   requestDataSourceActivation,
   reviewDataSourceActivationRequest,
   saveDataSourceCredentials,
+  uploadDataSourceCsv,
   validateDataSource,
   type CustomerActorView,
   type DataSourceActivationRequestView,
   type DataSourceConnectorType,
   type DataSourceView,
+  type ImportBatchView,
 } from "../api";
 import { hasPermission, isTenantSuspended } from "../navigation";
 import { Icon } from "./Icons";
@@ -230,6 +233,16 @@ export function DataSourcesPanel({
   const [requestsLoading, setRequestsLoading] = useState<boolean>(false);
   const [requestsRefreshKey, setRequestsRefreshKey] = useState<number>(0);
 
+  const [uploadFileName, setUploadFileName] = useState<string>("");
+  const [uploadFileSize, setUploadFileSize] = useState<number>(0);
+  const [uploadMimeType, setUploadMimeType] = useState<string>("text/csv");
+  const [uploadContent, setUploadContent] = useState<string>("");
+  const [requiredColumnsInput, setRequiredColumnsInput] = useState<string>("");
+  const [duplicateKeyColumnInput, setDuplicateKeyColumnInput] = useState<string>("");
+  const [latestUploadResult, setLatestUploadResult] = useState<ImportBatchView | null>(null);
+  const [uploadBatches, setUploadBatches] = useState<readonly ImportBatchView[]>([]);
+  const [uploadsLoading, setUploadsLoading] = useState<boolean>(false);
+
   const createdSource =
     sources.find((source) => source.id === createdSourceId) ?? null;
   const selectedSource =
@@ -274,10 +287,13 @@ export function DataSourcesPanel({
   useEffect(() => {
     if (!selectedSource) {
       setActivationRequests([]);
+      setUploadBatches([]);
+      setLatestUploadResult(null);
       return;
     }
     let cancelled = false;
     setRequestsLoading(true);
+    setUploadsLoading(true);
     void fetchDataSourceActivationRequests(selectedSource.id)
       .then((rows) => {
         if (!cancelled) setActivationRequests(rows);
@@ -287,6 +303,16 @@ export function DataSourcesPanel({
       })
       .finally(() => {
         if (!cancelled) setRequestsLoading(false);
+      });
+    void fetchDataSourceUploads(selectedSource.id)
+      .then((rows) => {
+        if (!cancelled) setUploadBatches(rows);
+      })
+      .catch(() => {
+        if (!cancelled) setUploadBatches([]);
+      })
+      .finally(() => {
+        if (!cancelled) setUploadsLoading(false);
       });
     return () => {
       cancelled = true;
@@ -491,6 +517,67 @@ export function DataSourcesPanel({
       setFeedback({
         kind: "error",
         message: describeError(err, "Unable to disable data source."),
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleCsvFileSelected(event: ChangeEvent<HTMLInputElement>): Promise<void> {
+    const file = event.target.files?.[0];
+    if (!file) {
+      setUploadFileName("");
+      setUploadFileSize(0);
+      setUploadMimeType("text/csv");
+      setUploadContent("");
+      return;
+    }
+    const text = await file.text();
+    setUploadFileName(file.name);
+    setUploadFileSize(file.size);
+    setUploadMimeType(file.type && file.type.includes("csv") ? file.type : "text/csv");
+    setUploadContent(text);
+  }
+
+  async function handleUploadCsv(event: FormEvent, target: DataSourceView): Promise<void> {
+    event.preventDefault();
+    if (!canManage) return;
+    if (!uploadFileName || !uploadContent) {
+      setFeedback({ kind: "error", message: "Select a non-empty CSV file to upload." });
+      return;
+    }
+    const requiredColumns = requiredColumnsInput
+      .split(",")
+      .map((col) => col.trim())
+      .filter((col) => col.length > 0);
+    const duplicateKeyColumn = duplicateKeyColumnInput.trim();
+    setBusyAction(`upload:${target.id}`);
+    setFeedback(null);
+    try {
+      const result = await uploadDataSourceCsv(target.id, {
+        descriptor: {
+          fileName: uploadFileName,
+          size: uploadFileSize,
+          mimeType: uploadMimeType || "text/csv",
+        },
+        content: uploadContent,
+        qualityContract: duplicateKeyColumn
+          ? { requiredColumns, duplicateKeyColumn }
+          : { requiredColumns },
+      });
+      setLatestUploadResult(result);
+      setRequestsRefreshKey((value) => value + 1);
+      setFeedback({
+        kind: result.status === "ACCEPTED" ? "success" : "error",
+        message:
+          result.status === "ACCEPTED"
+            ? `CSV "${result.fileName}" accepted (${result.quality.acceptedRows}/${result.quality.totalRows} rows passed quality checks).`
+            : `CSV "${result.fileName}" rejected (${result.quality.rejectedRows}/${result.quality.totalRows} rows failed quality checks).`,
+      });
+    } catch (err: unknown) {
+      setFeedback({
+        kind: "error",
+        message: describeError(err, "Unable to upload CSV."),
       });
     } finally {
       setBusyAction(null);
@@ -1423,6 +1510,151 @@ export function DataSourcesPanel({
                         disabled={busyAction !== null}
                       />
                     </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="data-sources-request-block" data-testid="data-source-upload-section">
+                <h3>Data Upload &amp; Quality Validation (Demo 07)</h3>
+                <p className="detail-label">
+                  Upload a CSV dataset to validate RFC 4180 syntax, required columns, and optional
+                  duplicate-key uniqueness. Quality outcomes are persisted as IngestionRun and
+                  SourceValidationRun records.
+                </p>
+
+                {canManage && (
+                  <form
+                    onSubmit={(event) => void handleUploadCsv(event, selectedSource)}
+                    className="data-sources-inline-fields"
+                    data-testid="data-source-upload-form"
+                  >
+                    <div className="form-field">
+                      <label htmlFor="ds-csv-file">CSV File</label>
+                      <input
+                        id="ds-csv-file"
+                        type="file"
+                        accept=".csv,text/csv"
+                        onChange={(event) => void handleCsvFileSelected(event)}
+                        disabled={busyAction !== null}
+                        data-testid="data-source-csv-file-input"
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="ds-upload-required-cols">
+                        Required Columns (comma-separated)
+                      </label>
+                      <input
+                        id="ds-upload-required-cols"
+                        type="text"
+                        placeholder="e.g. id, revenue"
+                        value={requiredColumnsInput}
+                        onChange={(event) => setRequiredColumnsInput(event.target.value)}
+                        disabled={busyAction !== null}
+                        data-testid="data-source-required-columns-input"
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="ds-upload-dup-key">
+                        Duplicate Key Column (optional)
+                      </label>
+                      <input
+                        id="ds-upload-dup-key"
+                        type="text"
+                        placeholder="e.g. id"
+                        value={duplicateKeyColumnInput}
+                        onChange={(event) => setDuplicateKeyColumnInput(event.target.value)}
+                        disabled={busyAction !== null}
+                        data-testid="data-source-duplicate-key-input"
+                      />
+                    </div>
+                    <div className="data-sources-actions">
+                      <button
+                        type="submit"
+                        className="primary-button"
+                        disabled={busyAction !== null}
+                        data-testid="data-source-upload-submit"
+                      >
+                        {busyAction === `upload:${selectedSource.id}`
+                          ? "Validating…"
+                          : "Upload & Validate CSV"}
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {latestUploadResult && (
+                  <div
+                    className="detail-card"
+                    data-testid="data-source-upload-quality-report"
+                  >
+                    <h4>
+                      Latest Quality Report: {latestUploadResult.fileName} (
+                      {latestUploadResult.status})
+                    </h4>
+                    <p className="detail-label">
+                      Total: {latestUploadResult.quality.totalRows} · Accepted:{" "}
+                      {latestUploadResult.quality.acceptedRows} · Rejected:{" "}
+                      {latestUploadResult.quality.rejectedRows} · Duplicate Keys:{" "}
+                      {latestUploadResult.quality.duplicateKeys}
+                    </p>
+                    {latestUploadResult.quality.issues.length > 0 && (
+                      <ul>
+                        {latestUploadResult.quality.issues.map((issue, index) => (
+                          <li key={index}>{issue}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+
+                <h4>Upload Batch History</h4>
+                {uploadsLoading && (
+                  <p className="detail-label" role="status">
+                    Loading upload batches…
+                  </p>
+                )}
+                {!uploadsLoading && uploadBatches.length === 0 && (
+                  <p className="detail-label" data-testid="data-source-upload-history-empty">
+                    No upload batches recorded for this source.
+                  </p>
+                )}
+                {!uploadsLoading && uploadBatches.length > 0 && (
+                  <div className="kpi-table-scroll">
+                    <table className="kpi-table" data-testid="data-source-upload-history">
+                      <thead>
+                        <tr>
+                          <th>Uploaded</th>
+                          <th>Status</th>
+                          <th>Total Rows</th>
+                          <th>Accepted</th>
+                          <th>Rejected</th>
+                          <th>Issues</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {uploadBatches.map((batch) => (
+                          <tr key={batch.id}>
+                            <td>{formatTimestamp(batch.createdAt)}</td>
+                            <td>
+                              <span
+                                className="status-pill tone-neutral"
+                                data-testid={`data-source-upload-status-${batch.id}`}
+                              >
+                                {batch.status}
+                              </span>
+                            </td>
+                            <td>{batch.quality.totalRows}</td>
+                            <td>{batch.quality.acceptedRows}</td>
+                            <td>{batch.quality.rejectedRows}</td>
+                            <td>
+                              {batch.quality.issues.length > 0
+                                ? batch.quality.issues.join("; ")
+                                : "None"}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 )}
               </div>
