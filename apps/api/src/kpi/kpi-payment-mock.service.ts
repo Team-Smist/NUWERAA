@@ -56,9 +56,18 @@ export class KpiPaymentMockService {
   private readonly logger = new Logger(KpiPaymentMockService.name);
 
   constructor() {
-    if (process.env.NODE_ENV === 'production') {
+    const allowPaymentMockInProd =
+      process.env.ALLOW_KPI_PAYMENT_MOCK === 'true';
+
+    if (process.env.NODE_ENV === 'production' && !allowPaymentMockInProd) {
       throw new Error(
         'Fatal: KpiPaymentMockService is strictly a test/mock service and MUST NOT be instantiated in production mode (NODE_ENV=production).'
+      );
+    }
+
+    if (process.env.NODE_ENV === 'production' && allowPaymentMockInProd) {
+      this.logger.warn(
+        'ALLOW_KPI_PAYMENT_MOCK=true is enabled in production; KpiPaymentMockService is running as a temporary deploy workaround.'
       );
     }
   }
