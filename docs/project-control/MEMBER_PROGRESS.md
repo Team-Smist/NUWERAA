@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: cefa6e5fde8f1ffc9f474e486af7a8c1d0b98775901cc24594fe59159948c0c0 -->
-<!-- generated-at: 2026-12-13T14:10:59.277Z -->
-<!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
+<!-- data-fingerprint: e948063844e6c01ae753fd97a967514d6ec78bc004965acfe13c8511c439cafe -->
+<!-- generated-at: 2026-12-23T16:25:29.620Z -->
+<!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
 
-- **Generated at:** 2026-12-13T14:10:59.277Z
-- **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
+- **Generated at:** 2026-12-23T16:25:29.620Z
+- **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,26 +22,26 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#82 feat(customer-web): prepare Member 01 Super Admin OrganizationGovernancePanel (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/82) | OPEN | feat/m01-customer-super-admin-org-ui | 2026-12-13 14:10:52 UTC |
-| [#49 Feat/member 02 persistence security](https://github.com/Team-Smist/NUWERAA/pull/49) | OPEN | feat/member-02-persistence-security | 2026-12-13 10:26:05 UTC |
-| [#84 fix(member-02): gate auth.disposable-db.spec.ts on NUWERAA_TEST_DATABASE_URL in CI validate](https://github.com/Team-Smist/NUWERAA/pull/84) | OPEN | fix/member-02-auth-disposable-db-ci-gate | 2026-12-13 10:20:46 UTC |
-| [#40 feat(member-02): shared data-source validation and mapping](https://github.com/Team-Smist/NUWERAA/pull/40) | OPEN | feat/member-02-data-connectors-validation | 2026-12-13 10:20:06 UTC |
-| [#85 test(member-02): verify production bootstrap secrets fail closed](https://github.com/Team-Smist/NUWERAA/pull/85) | CLOSED | test/member-02-production-bootstrap-fail-closed | 2026-12-13 08:19:31 UTC |
-| [#81 feat(member-01): add shared D-051 Retail & Supermarket disposable DB fixture (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/81) | OPEN | feat/m01-d051-shared-db-fixtures | 2026-12-13 02:19:37 UTC |
-| [#80 fix(member-01): stabilize DB concurrency test and add TenancyModule foundation (Refs #25)](https://github.com/Team-Smist/NUWERAA/pull/80) | OPEN | fix/m01-db-concurrency-and-tenancy | 2026-12-13 02:14:43 UTC |
-| [#83 [RING0-BOOTSTRAP] fix(ring0): verify multi-agent attestations against PR head tree](https://github.com/Team-Smist/NUWERAA/pull/83) | MERGED | ring0/attestation-pr-head-tree | 2026-12-13 02:08:42 UTC |
-| [#79 feat(kpi): enforce M03 transactional ownership and multi-parent coherence validators (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/79) | OPEN | feat/m03-issue-46-ownership-validators | 2026-12-12 14:38:02 UTC |
-| [#78 feat(kpi): add half-open target boundaries, retry idempotency, and D-05/D-06 contract tests (Refs #46)](https://github.com/Team-Smist/NUWERAA/pull/78) | OPEN | feat/m03-issue-46-step1-2-contracts-tests | 2026-12-12 14:04:06 UTC |
-| [#77 feat(member-04): add scoped alert lifecycle API foundation](https://github.com/Team-Smist/NUWERAA/pull/77) | OPEN | feat/member-04-alert-api-foundation | 2026-12-12 10:57:06 UTC |
-| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | OPEN | feat/member-05-incident-operations | 2026-12-11 19:01:54 UTC |
-| [#75 feat: add shared platform operations contracts and tests](https://github.com/Team-Smist/NUWERAA/pull/75) | MERGED | feat/member-05-incident-operations | 2026-12-11 17:36:45 UTC |
-| [#47 feat(control-console): add tenant onboarding and subscription UI foundations](https://github.com/Team-Smist/NUWERAA/pull/47) | MERGED | feature/control-console-ui-foundation | 2026-12-08 15:59:52 UTC |
-| [#74 docs: adopt database-first five-interface development model](https://github.com/Team-Smist/NUWERAA/pull/74) | OPEN | docs/database-first-five-interface-operating-model | 2026-12-06 11:48:20 UTC |
-| [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | OPEN | feature/member-04-alert-api | 2026-12-03 13:39:39 UTC |
-| [#72 ci(database): add disposable PostgreSQL invariant smoke workflow](https://github.com/Team-Smist/NUWERAA/pull/72) | CLOSED | ci/disposable-postgres-invariant-smoke | 2026-12-03 13:25:30 UTC |
-| [#73 test(database): add isolated PostgreSQL CI smoke check](https://github.com/Team-Smist/NUWERAA/pull/73) | CLOSED | test/postgres-ci-smoke-check | 2026-12-03 11:47:13 UTC |
-| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | OPEN | fix/member-05-pr42-main-integration | 2026-12-03 11:43:56 UTC |
-| [#69 fix(database): enforce global AuditEvent scope and add behavior tests](https://github.com/Team-Smist/NUWERAA/pull/69) | OPEN | fix/auditevent-global-scope-behavior-tests | 2026-12-03 11:07:31 UTC |
+| [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | OPEN | feat/member-02-demo-05-invitations-membership | 2026-12-23 16:25:20 UTC |
+| [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | OPEN | feat/m02-m05-d037-platform-recovery-workflow-pr | 2026-12-23 16:24:37 UTC |
+| [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | OPEN | feat/member-05-ai-adapter-hardening | 2026-12-23 15:51:56 UTC |
+| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | feat/member-05-incident-operations | 2026-12-23 15:41:27 UTC |
+| [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | CLOSED | feature/member-05-ai-operations | 2026-12-23 15:41:24 UTC |
+| [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | CLOSED | feature/member-05-control-console-operations | 2026-12-23 15:41:21 UTC |
+| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | CLOSED | fix/member-05-pr42-main-integration | 2026-12-23 15:41:19 UTC |
+| [#113 feat(alerts): add scoped audit explorer and export job polling UI (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/113) | MERGED | feat/member-04-demo13-audit-explorer-ui | 2026-12-23 14:14:48 UTC |
+| [#112 feat(alerts): complete async export job processing and downloads](https://github.com/Team-Smist/NUWERAA/pull/112) | MERGED | feat/member-04-demo13-async-exports | 2026-12-23 13:25:07 UTC |
+| [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | feature/member-05-platform-health-verification-main | 2026-12-23 12:02:59 UTC |
+| [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | MERGED | docs/d037-platform-superadmin-recovery-blocker | 2026-12-22 20:17:37 UTC |
+| [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | MERGED | feat/m05-control-console-auth-entry-recovery | 2026-12-22 19:32:50 UTC |
+| [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | OPEN | feature/control-console-UI-finalization | 2026-12-22 19:05:18 UTC |
+| [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | MERGED | feat/m05-control-console-incidents-ui | 2026-12-22 19:00:24 UTC |
+| [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | MERGED | feat/m05-incident-operations-api | 2026-12-22 18:55:20 UTC |
+| [#105 feat(alerts): complete Member 04 worker registration, comments, and evidence slices](https://github.com/Team-Smist/NUWERAA/pull/105) | MERGED | feat/member-04-remaining-slices | 2026-12-22 18:12:19 UTC |
+| [#104 feat(control-console): wire live Demo 04 billing and eligibility panel](https://github.com/Team-Smist/NUWERAA/pull/104) | MERGED | feat/m03-control-console-billing-ui | 2026-12-22 18:12:13 UTC |
+| [#48 feat(alerts): add Prisma delegates for alert lifecycle persistence](https://github.com/Team-Smist/NUWERAA/pull/48) | CLOSED | feature/member-04-alert-api | 2026-12-22 18:12:11 UTC |
+| [#37 feat(alerts): add shared alert lifecycle foundation](https://github.com/Team-Smist/NUWERAA/pull/37) | CLOSED | feature/member-04-alert-lifecycle | 2026-12-22 18:12:07 UTC |
+| [#106 feat(demo-03): verify platform operator identity and MFA](https://github.com/Team-Smist/NUWERAA/pull/106) | MERGED | feat/member-02-demo-03-platform-identity | 2026-12-22 17:39:56 UTC |
 
 ## Owner update protocol
 

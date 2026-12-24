@@ -9,7 +9,10 @@ import {
   type RuntimeHealthSnapshot,
 } from "./api";
 import { AuthenticatedViews } from "./components/AuthenticatedViews";
-import { CustomerAuthPanel } from "./components/CustomerAuthPanel";
+import {
+  CustomerAuthPanel,
+  type CustomerAuthEntryMode,
+} from "./components/CustomerAuthPanel";
 import { Icon } from "./components/Icons";
 import {
   RuntimeHealthPanel,
@@ -60,6 +63,9 @@ export function App(): JSX.Element {
   const [mobileNavOpen, setMobileNavOpen] = useState<boolean>(false);
   const [isSigningOut, setIsSigningOut] = useState<boolean>(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [authMode, setAuthMode] = useState<CustomerAuthEntryMode>("SIGN_IN");
+  const bootstrapModeEnabled =
+    import.meta.env.VITE_ENABLE_CUSTOMER_BOOTSTRAP === "true";
 
   const lastSuccessfulCheckRef = useRef<string | null>(null);
   const healthSectionRef = useRef<HTMLDivElement | null>(null);
@@ -411,7 +417,69 @@ export function App(): JSX.Element {
 
               <div className="public-shell-grid">
                 <div id="customer-sign-in">
+                  <nav
+                    className="auth-mode-tabs"
+                    aria-label="Customer identity options"
+                    data-testid="auth-mode-tabs"
+                  >
+                    <button
+                      type="button"
+                      className={
+                        authMode === "SIGN_IN"
+                          ? "auth-mode-tab is-active"
+                          : "auth-mode-tab"
+                      }
+                      aria-pressed={authMode === "SIGN_IN"}
+                      onClick={() => setAuthMode("SIGN_IN")}
+                      data-testid="auth-mode-sign-in"
+                    >
+                      Sign in
+                    </button>
+                    <button
+                      type="button"
+                      className={
+                        authMode === "REDEEM_INVITATION"
+                          ? "auth-mode-tab is-active"
+                          : "auth-mode-tab"
+                      }
+                      aria-pressed={authMode === "REDEEM_INVITATION"}
+                      onClick={() => setAuthMode("REDEEM_INVITATION")}
+                      data-testid="auth-mode-redeem-invitation"
+                    >
+                      Redeem invitation
+                    </button>
+                    <button
+                      type="button"
+                      className={
+                        authMode === "ACCOUNT_RECOVERY"
+                          ? "auth-mode-tab is-active"
+                          : "auth-mode-tab"
+                      }
+                      aria-pressed={authMode === "ACCOUNT_RECOVERY"}
+                      onClick={() => setAuthMode("ACCOUNT_RECOVERY")}
+                      data-testid="auth-mode-account-recovery"
+                    >
+                      Account recovery
+                    </button>
+                    {bootstrapModeEnabled && (
+                      <button
+                        type="button"
+                        className={
+                          authMode === "BOOTSTRAP"
+                            ? "auth-mode-tab is-active"
+                            : "auth-mode-tab"
+                        }
+                        aria-pressed={authMode === "BOOTSTRAP"}
+                        onClick={() => setAuthMode("BOOTSTRAP")}
+                        data-testid="auth-mode-bootstrap"
+                      >
+                        Operator bootstrap
+                      </button>
+                    )}
+                  </nav>
                   <CustomerAuthPanel
+                    key={authMode}
+                    mode={authMode}
                     initialSessionNotice={
                       sessionState.status === "unauthenticated"
                         ? sessionState.error

@@ -1,11 +1,16 @@
 import "reflect-metadata";
-import { BadRequestException, ForbiddenException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from "@nestjs/common";
 import type { ResolvedPlatformActorContext } from "@nuweraa/shared";
 import { AiAdvisoryService } from "../ai/ai-advisory.service";
 import type { AuthAuditService } from "../auth/auth-audit.service";
 import { HealthService } from "../health/health.service";
 import type { PrismaService } from "../prisma/prisma.service";
 import { WorkerRuntimeService } from "../worker/worker-runtime.service";
+import { PlatformIncidentsService } from "./platform-incidents.service";
 import { PlatformOperationsService } from "./platform-operations.service";
 
 describe("PlatformOperationsService (D-09, D-034, DEMO_14 Phase A)", () => {
@@ -143,5 +148,205 @@ describe("PlatformOperationsService (D-09, D-034, DEMO_14 Phase A)", () => {
     } finally {
       workerRuntime.stopRuntime();
     }
+  });
+});
+
+describe("PlatformIncidentsService (DEMO_14, D-034, D-049)", () => {
+  const opsActor: ResolvedPlatformActorContext = {
+    domain: "PLATFORM",
+    actorId: "00000000-0000-4000-8000-000000000101",
+    role: "OPERATIONS_AGENT",
+    scopeType: "PLATFORM",
+    tenantScopeIds: [],
+    permissionCodes: ["VIEW", "UPDATE"],
+    mfaVerified: true,
+    sessionId: "sess-ops-1",
+  };
+
+  const supportActor: ResolvedPlatformActorContext = {
+    domain: "PLATFORM",
+    actorId: "00000000-0000-4000-8000-000000000102",
+    role: "SUPPORT_AGENT",
+    scopeType: "TENANT",
+    tenantScopeIds: ["00000000-0000-4000-8000-000000000999"],
+    permissionCodes: ["VIEW", "CREATE", "UPDATE", "ASSIGN"],
+    mfaVerified: true,
+    sessionId: "sess-sup-1",
+  };
+
+  function createInMemoryIncidentPrisma(): PrismaService {
+    const incidents: Array<Record<string, any>> = [];
+    const updates: Array<Record<string, any>> = [];
+
+    const txClient = {
+      operationalIncident: {
+        create: jest.fn(async ({ data }: any) => {
+          const row = { ...data, acknowledgedByOperatorId: null, resolvedByOperatorId: null, resolvedAt: null };
+          incidents.push(row);
+          return row;
+        }),
+        findMany: jest.fn(async () =>
+          incidents.map((inc) => ({
+            ...inc,
+            incidentUpdateByIncidentId: updates
+              .filter((u) => u.incidentId === inc.id)
+              .map((u) => ({
+                ...u,
+                platformOperatorByAuthorOperatorId: {
+                  id: u.authorOperatorId,
+                  displayName: "Demo Operations Operator",
+                },
+              })),
+          })),
+        ),
+        findUnique: jest.fn(async ({ where }: any) => {
+          const inc = incidents.find((item) => item.id === where.id);
+          if (!inc) return null;
+          return {
+            ...inc,
+            incidentUpdateByIncidentId: updates
+              .filter((u) => u.incidentId === inc.id)
+              .map((u) => ({
+                ...u,
+                platformOperatorByAuthorOperatorId: {
+                  id: u.authorOperatorId,
+                  displayName: "Demo Operations Operator",
+                },
+              })),
+          };
+        }),
+        update: jest.fn(async ({ where, data }: any) => {
+          const inc = incidents.find((item) => item.id === where.id);
+          if (!inc) throw new Error("Incident missing");
+          Object.assign(inc, data);
+          return inc;
+        }),
+      },
+      incidentUpdate: {
+        create: jest.fn(async ({ data }: any) => {
+          updates.push({ ...data });
+          return data;
+        }),
+      },
+    };
+
+    return {
+      ...txClient,
+      $transaction: jest.fn(async (cb: (tx: any) => Promise<unknown>) => cb(txClient)),
+    } as unknown as PrismaService;
+  }
+
+  it("creates incidents, enforces OPEN -> ACKNOWLEDGED -> RESOLVED lifecycle, blocks SUPPORT_AGENT writes, and generates D-049 advisory triage", async () => {
+    const mockPrisma = createInMemoryIncidentPrisma();
+    const recordedAudits: Array<Record<string, unknown>> = [];
+    const mockAudit = {
+      record: jest.fn(async (entry: Record<string, unknown>) => {
+        recordedAudits.push(entry);
+      }),
+    } as unknown as AuthAuditService;
+
+    const service = new PlatformIncidentsService(
+      mockPrisma,
+      new AiAdvisoryService(),
+      mockAudit,
+    );
+
+    // 1. SUPPORT_AGENT cannot open an incident (403)
+    await expect(
+      service.createIncident(supportActor, {
+        serviceName: "worker",
+        severity: "HIGH",
+        title: "Queue stall",
+        note: "Support tried opening incident",
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    // 2. Invalid service / malformed UUID / missing incident rejected
+    await expect(
+      service.createIncident(opsActor, {
+        serviceName: "arbitrary-shell" as never,
+        severity: "HIGH",
+        title: "Bad service",
+        note: "Should fail allowlist",
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    await expect(
+      service.executeIncidentAction(opsActor, "not-a-uuid", {
+        action: "ACKNOWLEDGE",
+        note: "Invalid UUID",
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    await expect(
+      service.executeIncidentAction(
+        opsActor,
+        "00000000-0000-4000-8000-000000000404",
+        { action: "ACKNOWLEDGE", note: "Missing row" },
+      ),
+    ).rejects.toThrow(NotFoundException);
+
+    // 3. OPERATIONS_AGENT opens incident -> OPEN + OPENED update
+    const created = await service.createIncident(opsActor, {
+      serviceName: "scheduler",
+      severity: "HIGH",
+      title: "Scheduler tick latency elevated",
+      note: "Observed tick gap > 20s; postgresql://postgres:secret@localhost:54330/db",
+    });
+    expect(created.status).toBe("OPEN");
+    expect(created.updates).toHaveLength(1);
+    expect(created.updates[0].updateType).toBe("OPENED");
+    // Secrets redacted on read
+    expect(JSON.stringify(created)).not.toContain("secret@localhost");
+
+    // 4. SUPPORT_AGENT can view list & advisory triage, cannot mutate
+    const list = await service.listIncidents();
+    expect(list.items).toHaveLength(1);
+    await expect(
+      service.executeIncidentAction(supportActor, created.id, {
+        action: "ACKNOWLEDGE",
+        note: "Support trying acknowledge",
+      }),
+    ).rejects.toThrow(ForbiddenException);
+
+    const advisory = await service.generateAdvisorySummary(
+      supportActor,
+      created.id,
+    );
+    expect(advisory.advisoryOnly).toBe(true);
+    expect(advisory.isFallback).toBe(true);
+    expect(advisory.recommendedNextChecks.length).toBeGreaterThan(0);
+
+    // 5. OPERATIONS_AGENT ACKNOWLEDGE -> RESOLVE -> reject duplicate ACKNOWLEDGE/RESOLVE
+    const acked = await service.executeIncidentAction(opsActor, created.id, {
+      action: "ACKNOWLEDGE",
+      note: "Investigating scheduler coordinator backlog.",
+    });
+    expect(acked.status).toBe("ACKNOWLEDGED");
+    expect(acked.acknowledgedByOperatorId).toBe(opsActor.actorId);
+
+    const resolved = await service.executeIncidentAction(opsActor, created.id, {
+      action: "RESOLVE",
+      note: "Verified tick restored and queue drained.",
+    });
+    expect(resolved.status).toBe("RESOLVED");
+    expect(resolved.resolvedByOperatorId).toBe(opsActor.actorId);
+    expect(resolved.updates).toHaveLength(3);
+
+    await expect(
+      service.executeIncidentAction(opsActor, created.id, {
+        action: "RESOLVE",
+        note: "Already resolved",
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(
+      recordedAudits.some(
+        (a) =>
+          a.resourceType === "OperationalIncident" &&
+          a.action === "platform.incidents.resolve" &&
+          a.outcome === "SUCCESS",
+      ),
+    ).toBe(true);
   });
 });

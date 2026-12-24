@@ -1,10 +1,14 @@
 import { useState } from "react";
 import type { FormEvent, JSX } from "react";
-import type { MfaEnrollResponseDto } from "@nuweraa/shared";
+import type {
+  AccountRecoveryStatusResponseDto,
+  MfaEnrollResponseDto,
+} from "@nuweraa/shared";
 import {
   ApiRequestError,
   challengePlatformMfa,
   enrollPlatformMfa,
+  initiatePlatformRecovery,
   loginPlatform,
   redeemPlatformInvitation,
   redeemPlatformRecovery,
@@ -13,10 +17,14 @@ import {
 } from "../api";
 import { Icon } from "./Icons";
 
-type EntryMode = "SIGN_IN" | "INVITE_REDEEM" | "RECOVERY_REDEEM";
+export type PlatformAuthEntryMode =
+  | "SIGN_IN"
+  | "INVITE_REDEEM"
+  | "RECOVERY_INITIATE"
+  | "RECOVERY_REDEEM";
 
 type AuthFlowStep =
-  | { readonly step: "ENTRY"; readonly mode: EntryMode }
+  | { readonly step: "ENTRY"; readonly mode: PlatformAuthEntryMode }
   | {
       readonly step: "MFA_ENROLL";
       readonly label: string;
@@ -60,19 +68,24 @@ function formatPlatformErrorHint(code: string): string | null {
 export function PlatformAuthPanel({
   initialSessionNotice,
   onAuthenticated,
+  mode = "SIGN_IN",
 }: {
   readonly initialSessionNotice: ParsedApiError | null;
   readonly onAuthenticated: () => Promise<void>;
+  readonly mode?: PlatformAuthEntryMode;
 }): JSX.Element {
   const [flow, setFlow] = useState<AuthFlowStep>({
     step: "ENTRY",
-    mode: "SIGN_IN",
+    mode,
   });
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [invitationToken, setInvitationToken] = useState("");
   const [fullName, setFullName] = useState("");
   const [recoveryToken, setRecoveryToken] = useState("");
+  const [recoveryReason, setRecoveryReason] = useState("");
+  const [recoveryRequestResult, setRecoveryRequestResult] =
+    useState<AccountRecoveryStatusResponseDto | null>(null);
   const [newPassword, setNewPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
   const [recoveryCode, setRecoveryCode] = useState("");
@@ -91,7 +104,7 @@ export function PlatformAuthPanel({
     visibleError?.code === "SESSION_EXPIRED" ||
     visibleError?.code === "SESSION_REVOKED";
 
-  function switchEntryMode(mode: EntryMode): void {
+  function switchEntryMode(mode: PlatformAuthEntryMode): void {
     setFlow({ step: "ENTRY", mode });
     setPassword("");
     setNewPassword("");
@@ -187,6 +200,27 @@ export function PlatformAuthPanel({
       });
     } catch (err: unknown) {
       captureError(err, "Unexpected error while redeeming platform invitation.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  async function handleRecoveryInitiateSubmit(
+    event: FormEvent<HTMLFormElement>,
+  ): Promise<void> {
+    event.preventDefault();
+    setError(null);
+    setRecoveryRequestResult(null);
+    setIsSubmitting(true);
+    try {
+      const result = await initiatePlatformRecovery({
+        email: email.trim(),
+        reason: recoveryReason.trim(),
+      });
+      setRecoveryRequestResult(result);
+      setRecoveryReason("");
+    } catch (err: unknown) {
+      captureError(err, "Unexpected error while submitting recovery request.");
     } finally {
       setIsSubmitting(false);
     }
@@ -309,6 +343,7 @@ export function PlatformAuthPanel({
           <h2 id="platform-auth-heading">
             {flow.step === "ENTRY" && flow.mode === "SIGN_IN" && "Platform Operator Sign-In"}
             {flow.step === "ENTRY" && flow.mode === "INVITE_REDEEM" && "Activate Platform Operator Invitation"}
+            {flow.step === "ENTRY" && flow.mode === "RECOVERY_INITIATE" && "Request Operator Account Recovery"}
             {flow.step === "ENTRY" && flow.mode === "RECOVERY_REDEEM" && "Complete Operator Account Recovery"}
             {flow.step === "MFA_ENROLL" && "Enroll Platform TOTP MFA"}
             {flow.step === "MFA_RECOVERY_CODES" && "Save One-Time Recovery Codes"}
@@ -348,6 +383,16 @@ export function PlatformAuthPanel({
           <button
             type="button"
             role="tab"
+            aria-selected={flow.mode === "RECOVERY_INITIATE"}
+            className={`auth-mode-tab ${flow.mode === "RECOVERY_INITIATE" ? "auth-mode-tab-active" : ""}`}
+            onClick={() => switchEntryMode("RECOVERY_INITIATE")}
+            data-testid="auth-tab-recovery-initiate"
+          >
+            Request Recovery
+          </button>
+          <button
+            type="button"
+            role="tab"
             aria-selected={flow.mode === "RECOVERY_REDEEM"}
             className={`auth-mode-tab ${flow.mode === "RECOVERY_REDEEM" ? "auth-mode-tab-active" : ""}`}
             onClick={() => switchEntryMode("RECOVERY_REDEEM")}
@@ -369,6 +414,7 @@ export function PlatformAuthPanel({
             <div>
               <strong>Session ended ({visibleError.code})</strong>
               <p>{visibleError.message}</p>
+              {errorHint && <p className="api-error-hint">{errorHint}</p>}
             </div>
           </div>
         )}
@@ -502,6 +548,74 @@ export function PlatformAuthPanel({
           </form>
         )}
 
+        {flow.step === "ENTRY" && flow.mode === "RECOVERY_INITIATE" && (
+          <form
+            onSubmit={handleRecoveryInitiateSubmit}
+            data-testid="platform-recovery-initiate-form"
+          >
+            <p className="auth-intro">
+              Request audited <code>D-037</code> operator recovery. Requests
+              require independent approval by another{" "}
+              <code>PLATFORM_SUPER_ADMIN</code> (self-approval is strictly
+              prohibited).
+            </p>
+            {recoveryRequestResult && (
+              <div
+                className="inline-notice"
+                role="status"
+                data-testid="platform-recovery-initiate-success"
+              >
+                <strong>Recovery request recorded ({recoveryRequestResult.status})</strong>
+                <p>
+                  Case ID: <code>{recoveryRequestResult.recoveryCaseId}</code>.
+                  Once an independent Platform Super Admin approves this request,
+                  redeem your 30-minute outbox token in{" "}
+                  <strong>Redeem Recovery (D-037)</strong>.
+                </p>
+              </div>
+            )}
+            <label className="form-field">
+              Operator email
+              <input
+                type="email"
+                name="email"
+                autoComplete="username"
+                placeholder="operator@nuweraa.platform"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                disabled={isSubmitting}
+              />
+            </label>
+            <label className="form-field">
+              Recovery reason
+              <input
+                type="text"
+                name="reason"
+                placeholder="Lost authenticator or forgotten password"
+                value={recoveryReason}
+                onChange={(event) => setRecoveryReason(event.target.value)}
+                minLength={3}
+                required
+                disabled={isSubmitting}
+              />
+            </label>
+            <div className="auth-form-actions">
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={isSubmitting}
+                data-testid="platform-recovery-initiate-submit"
+              >
+                <Icon name="shield" />
+                <span>
+                  {isSubmitting ? "Submitting…" : "Submit Recovery Request"}
+                </span>
+              </button>
+            </div>
+          </form>
+        )}
+
         {flow.step === "ENTRY" && flow.mode === "RECOVERY_REDEEM" && (
           <form
             onSubmit={handleRecoveryRedeemSubmit}
@@ -518,7 +632,7 @@ export function PlatformAuthPanel({
                 type="text"
                 name="recoveryToken"
                 autoComplete="off"
-                placeholder="prec_..."
+                placeholder="rec_..."
                 value={recoveryToken}
                 onChange={(event) => setRecoveryToken(event.target.value)}
                 required

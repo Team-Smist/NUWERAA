@@ -1,4 +1,6 @@
 import { Injectable } from "@nestjs/common";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
 export interface DispatchedAuthTokenRecord {
   readonly kind:
@@ -17,6 +19,10 @@ export interface DispatchedAuthTokenRecord {
  * invitation and recovery tokens so raw tokens are NEVER returned in HTTP JSON
  * responses, written to logs, or stored in `AuditEvent.metadata` (`DEMO_02` §9).
  * In production (`NODE_ENV === "production"`), in-memory retention is disabled.
+ *
+ * For local operator-driven demo walkthroughs only, setting `NUWERAA_AUTH_OUTBOX_DIR`
+ * writes each dispatched token to a mode-0600 JSON file in that directory (local
+ * mail-catcher equivalent). This sink is disabled in production.
  */
 @Injectable()
 export class AuthOutboxService {
@@ -29,6 +35,25 @@ export class AuthOutboxService {
     this.records.push(record);
     if (this.records.length > 500) {
       this.records.shift();
+    }
+    this.persistDevelopmentRecord(record);
+  }
+
+  private persistDevelopmentRecord(record: DispatchedAuthTokenRecord): void {
+    const outboxDir = process.env.NUWERAA_AUTH_OUTBOX_DIR?.trim();
+    if (!outboxDir) return;
+    try {
+      fs.mkdirSync(outboxDir, { recursive: true });
+      const safeKind = record.kind.replace(/[^A-Z0-9_]/gi, "_");
+      const safeReference = record.referenceId.replace(/[^a-zA-Z0-9_-]/g, "_");
+      const filePath = path.join(outboxDir, `${safeKind}-${safeReference}.json`);
+      fs.writeFileSync(
+        filePath,
+        `${JSON.stringify(record, null, 2)}\n`,
+        { encoding: "utf8", mode: 0o600 },
+      );
+    } catch {
+      // Local operator delivery sink is best-effort; authentication must not fail.
     }
   }
 

@@ -1,0 +1,34 @@
+{
+  "prNumber": 112,
+  "branch": "feat/member-04-demo13-async-exports",
+  "commitSha": "7c93cf6",
+  "attestedSourceTreeSha": "0fe45408bb177b1ffb6ced4cf06927b8240af3316b431e5c6a07cc29b44df8fd",
+  "accountableMember": "Member 04",
+  "authorAgents": [
+    "agent-13-audit-alerts-workflows",
+    "agent-06-backend-api-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "eda773a7-21d7-4e1e-9234-66462121a442",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T13:18:29Z",
+      "summary": "PR #112 (feat/member-04-demo13-async-exports, 7c93cf6, tree 0fe45408): touches only the 4 apps/api/src/alerts/ files with zero Ring-0, Prisma schema, or migration drift; integrates AlertsService OnModuleInit/OnModuleDestroy with WorkerRuntimeService without circular dependencies; delivers StreamableFile bytes in AlertsController.downloadExport."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "08b3f54b-c445-47d3-b7f3-d011e9e57320",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T13:18:29Z",
+      "summary": "PR #112 (7c93cf6, tree 0fe45408): verify-security-policy.mjs passed (137 source files, 10 controllers); processPendingExportJobs enforces ACTIVE tenant state and validated scopeSnapshot; downloadExport enforces D-033/D-042, org/actor scope, 409 status guards, 410 expiry, storageKey confidentiality, and safe Content-Disposition."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "49a72112-e99a-47ff-b188-06f20a04219f",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T13:18:26Z",
+      "summary": "PR #112 (7c93cf6, tree 0fe45408): npm run typecheck passed across all 4 workspaces and jest alerts passed 2/3 suites (19/20 tests, 1 skipped without NUWERAA_TEST_DATABASE_URL); unit and disposable-DB specs cover worker lifecycle, QUEUED->COMPLETED/FAILED transitions, idempotency, 409/404/410, concurrent Promise.all workers, and CSV byte delivery."
+    }
+  ]
+}

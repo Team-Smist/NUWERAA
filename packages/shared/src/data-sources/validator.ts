@@ -766,7 +766,7 @@ export function evaluateRange(
   const samples: unknown[] = [];
   rows.forEach((r, rowIndex) => {
     const raw = r[config.numericField];
-    const num = typeof raw === "string" && raw.trim() === "" ? NaN : Number(raw);
+    const num = raw === null || raw === undefined || (typeof raw === "string" && raw.trim() === "") ? NaN : Number(raw);
     const inclusive = config.inclusive ?? true;
     const violates =
       !Number.isFinite(num) ||
@@ -800,20 +800,24 @@ export function evaluateRange(
 
 function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
   const errors: string[] = [];
-  if (!rule.ruleId?.trim() || !rule.ruleName?.trim()) {
-    errors.push("Rule must have non-empty ruleId and ruleName.");
+  if (!rule || typeof rule !== "object" || Array.isArray(rule)) {
+    return ["Rule must be an object."];
+  }
+  if (typeof rule.ruleId !== "string" || !rule.ruleId.trim() ||
+      typeof rule.ruleName !== "string" || !rule.ruleName.trim()) {
+    errors.push("Rule must have non-empty string ruleId and ruleName.");
   }
   if (rule.severity !== "ERROR" && rule.severity !== "WARNING") {
-    errors.push(`Rule ${rule.ruleId || "<unknown>"} has invalid severity.`);
+    errors.push(`Rule ${typeof rule.ruleId === "string" && rule.ruleId ? rule.ruleId : "<unknown>"} has invalid severity.`);
+  }
+  if (!rule.config || typeof rule.config !== "object" || Array.isArray(rule.config)) {
+    errors.push(`Rule ${typeof rule.ruleId === "string" && rule.ruleId ? rule.ruleId : "<unknown>"} config must be an object.`);
+    return errors;
   }
   switch (rule.ruleType) {
     case "COMPLETENESS": {
       const cfg = rule.config as CompletenessRuleConfig;
-      if (
-        !Array.isArray(cfg.requiredFields) ||
-        cfg.requiredFields.length === 0 ||
-        cfg.requiredFields.some((f) => !f?.trim())
-      ) {
+      if (!Array.isArray(cfg.requiredFields) || cfg.requiredFields.length === 0 || cfg.requiredFields.some((f) => typeof f !== "string" || !f.trim())) {
         errors.push(`Completeness rule ${rule.ruleId} requires non-empty requiredFields.`);
       }
       if (!Number.isFinite(cfg.maxNullPercentage) || cfg.maxNullPercentage < 0 || cfg.maxNullPercentage > 100) {
@@ -823,54 +827,57 @@ function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
     }
     case "VALIDITY": {
       const cfg = rule.config as ValidityRuleConfig;
-      if (!cfg.fieldName?.trim()) {
+      if (typeof cfg.fieldName !== "string" || !cfg.fieldName.trim()) {
         errors.push(`Validity rule ${rule.ruleId} requires a non-empty fieldName.`);
       }
+      if (!(["STRING", "NUMBER", "BOOLEAN", "DATE", "TIMESTAMP", "JSON"] as readonly unknown[]).includes(cfg.expectedType)) {
+        errors.push(`Validity rule ${rule.ruleId} has an unsupported expectedType.`);
+      }
       if (cfg.regexPattern !== undefined) {
-        const safeCheck = validateSafeRegexPattern(cfg.regexPattern);
-        if (!safeCheck.safe) {
-          errors.push(
-            `Validity rule ${rule.ruleId} has unsafe or malformed regexPattern: ${safeCheck.reason}`,
-          );
+        if (typeof cfg.regexPattern !== "string") {
+          errors.push(`Validity rule ${rule.ruleId} has a non-string regexPattern.`);
+        } else {
+          const safeCheck = validateSafeRegexPattern(cfg.regexPattern);
+          if (!safeCheck.safe) {
+            errors.push(`Validity rule ${rule.ruleId} has unsafe or malformed regexPattern: ${safeCheck.reason}`);
+          }
         }
+      }
+      if (cfg.allowedValues !== undefined && (!Array.isArray(cfg.allowedValues) ||
+          cfg.allowedValues.some((value) => !["string", "number", "boolean"].includes(typeof value)))) {
+        errors.push(`Validity rule ${rule.ruleId} has invalid allowedValues.`);
       }
       break;
     }
     case "DUPLICATE": {
       const cfg = rule.config as DuplicateRuleConfig;
-      if (
-        !Array.isArray(cfg.keyFields) ||
-        cfg.keyFields.length === 0 ||
-        cfg.keyFields.some((f) => !f?.trim())
-      ) {
+      if (!Array.isArray(cfg.keyFields) || cfg.keyFields.length === 0 || cfg.keyFields.some((f) => typeof f !== "string" || !f.trim())) {
         errors.push(`Duplicate rule ${rule.ruleId} requires non-empty keyFields.`);
       }
-      if (
-        cfg.maxDuplicatePercentage !== undefined &&
-        (!Number.isFinite(cfg.maxDuplicatePercentage) ||
-          cfg.maxDuplicatePercentage < 0 ||
-          cfg.maxDuplicatePercentage > 100)
-      ) {
+      if (typeof cfg.allowDuplicates !== "boolean") {
+        errors.push(`Duplicate rule ${rule.ruleId} requires boolean allowDuplicates.`);
+      }
+      if (cfg.maxDuplicatePercentage !== undefined && (!Number.isFinite(cfg.maxDuplicatePercentage) || cfg.maxDuplicatePercentage < 0 || cfg.maxDuplicatePercentage > 100)) {
         errors.push(`Duplicate rule ${rule.ruleId} has invalid maxDuplicatePercentage.`);
       }
       break;
     }
     case "FRESHNESS": {
       const cfg = rule.config as FreshnessRuleConfig;
-      if (!cfg.timestampField?.trim()) {
+      if (typeof cfg.timestampField !== "string" || !cfg.timestampField.trim()) {
         errors.push(`Freshness rule ${rule.ruleId} requires a non-empty timestampField.`);
       }
       if (!Number.isFinite(cfg.maxAgeHours) || cfg.maxAgeHours <= 0) {
         errors.push(`Freshness rule ${rule.ruleId} requires a finite positive maxAgeHours.`);
       }
-      if (cfg.referenceTimestamp !== undefined && !Number.isFinite(Date.parse(cfg.referenceTimestamp))) {
+      if (cfg.referenceTimestamp !== undefined && (typeof cfg.referenceTimestamp !== "string" || !Number.isFinite(Date.parse(cfg.referenceTimestamp)))) {
         errors.push(`Freshness rule ${rule.ruleId} has invalid referenceTimestamp.`);
       }
       break;
     }
     case "RANGE": {
       const cfg = rule.config as RangeRuleConfig;
-      if (!cfg.numericField?.trim()) {
+      if (typeof cfg.numericField !== "string" || !cfg.numericField.trim()) {
         errors.push(`Range rule ${rule.ruleId} requires a non-empty numericField.`);
       }
       if (cfg.minValue === undefined && cfg.maxValue === undefined) {
@@ -885,8 +892,13 @@ function validateRuleConfig(rule: DataQualityRuleDefinition): string[] {
       if (cfg.minValue !== undefined && cfg.maxValue !== undefined && cfg.minValue > cfg.maxValue) {
         errors.push(`Range rule ${rule.ruleId} has minValue > maxValue.`);
       }
+      if (cfg.inclusive !== undefined && typeof cfg.inclusive !== "boolean") {
+        errors.push(`Range rule ${rule.ruleId} has invalid inclusive flag.`);
+      }
       break;
     }
+    default:
+      errors.push(`Rule ${typeof rule.ruleId === "string" ? rule.ruleId : "<unknown>"} has an unsupported ruleType.`);
   }
   return errors;
 }
@@ -903,95 +915,90 @@ function configurationErrors(rules: readonly DataQualityRuleDefinition[], policy
   ) {
     errors.push("Invalid D-046 policy threshold.");
   }
-  if (typeof policy.warningBlocksActivation !== "boolean") {
-    errors.push("warningBlocksActivation must be boolean.");
-  }
+  if (typeof policy.warningBlocksActivation !== "boolean") errors.push("warningBlocksActivation must be boolean.");
   if (!Array.isArray(policy.requiredDimensions) || policy.requiredDimensions.length === 0) {
     errors.push("Policy must specify requiredDimensions.");
   } else {
-    if (new Set(policy.requiredDimensions).size !== policy.requiredDimensions.length) {
-      errors.push("Policy contains duplicate required dimensions.");
-    }
+    if (new Set(policy.requiredDimensions).size !== policy.requiredDimensions.length) errors.push("Policy contains duplicate required dimensions.");
     for (const d of policy.requiredDimensions) {
-      if (!(DATA_QUALITY_RULE_TYPES as readonly string[]).includes(d)) {
-        errors.push(`Unknown required quality dimension ${d}.`);
-      }
-      if (!rules.some((r) => r.ruleType === d)) {
+      if (!(DATA_QUALITY_RULE_TYPES as readonly string[]).includes(d)) errors.push(`Unknown required quality dimension ${d}.`);
+      if (!rules.some((r) => r && typeof r === "object" && r.ruleType === d)) {
         errors.push(`Required quality dimension ${d} is not configured.`);
       }
     }
   }
   const seenIds = new Set<string>();
   for (const r of rules) {
-    if (!r.ruleId?.trim()) errors.push("Rule ID must be non-empty.");
-    if (seenIds.has(r.ruleId)) {
-      errors.push(`Duplicate ruleId ${r.ruleId}.`);
+    if (!r || typeof r !== "object" || Array.isArray(r)) {
+      errors.push("Rule entry must be an object.");
+      continue;
     }
-    seenIds.add(r.ruleId);
+    if (typeof r.ruleId === "string" && r.ruleId.trim()) {
+      if (seenIds.has(r.ruleId)) errors.push(`Duplicate ruleId ${r.ruleId}.`);
+      seenIds.add(r.ruleId);
+    }
     errors.push(...validateRuleConfig(r));
   }
   return errors;
 }
 
-export function executeValidationSuite(
-  dataSourceId: string,
-  rows: TabularRow[],
-  rules: readonly DataQualityRuleDefinition[],
-  policy: DataQualityPolicy = DEFAULT_DATA_QUALITY_POLICY,
-): SourceValidationRunSummary {
+export function executeValidationSuite(dataSourceId:string,rows:TabularRow[],rules:readonly DataQualityRuleDefinition[],policy:DataQualityPolicy=DEFAULT_DATA_QUALITY_POLICY):SourceValidationRunSummary {
   const startedAt = new Date().toISOString();
   const errors = configurationErrors(rules, policy);
-  if (rows.length === 0) errors.push("Dataset contains no data rows.");
+  if (!Array.isArray(rows) || rows.length === 0) errors.push("Dataset contains no data rows.");
+  if (errors.length > 0) {
+    return {
+      dataSourceId,
+      startedAt,
+      completedAt: new Date().toISOString(),
+      overallStatus: "CONFIGURATION_ERROR",
+      totalRulesChecked: Array.isArray(rules) ? rules.length : 0,
+      passedRulesCount: 0,
+      failedRulesCount: 0,
+      results: [],
+      configurationErrors: errors,
+      policy: {
+        ...policy,
+        requiredDimensions: Array.isArray(policy.requiredDimensions) ? [...policy.requiredDimensions] : [],
+      },
+    };
+  }
+  const evaluationConfigurationErrors: string[] = [];
   const results: DataQualityDimensionResult[] = rules.map((r) => {
     let result: DataQualityDimensionResult;
     switch (r.ruleType) {
-      case "COMPLETENESS":
-        result = evaluateCompleteness(rows, r.config as CompletenessRuleConfig, r.ruleId, r.ruleName);
-        break;
-      case "VALIDITY":
-        result = evaluateValidity(rows, r.config as ValidityRuleConfig, r.ruleId, r.ruleName);
-        break;
-      case "DUPLICATE":
-        result = evaluateDuplicates(rows, r.config as DuplicateRuleConfig, r.ruleId, r.ruleName);
-        break;
-      case "FRESHNESS":
-        result = evaluateFreshness(rows, r.config as FreshnessRuleConfig, r.ruleId, r.ruleName);
-        break;
-      case "RANGE":
-        result = evaluateRange(rows, r.config as RangeRuleConfig, r.ruleId, r.ruleName);
-        break;
+      case "COMPLETENESS": result = evaluateCompleteness(rows, r.config as CompletenessRuleConfig, r.ruleId, r.ruleName); break;
+      case "VALIDITY": result = evaluateValidity(rows, r.config as ValidityRuleConfig, r.ruleId, r.ruleName); break;
+      case "DUPLICATE": result = evaluateDuplicates(rows, r.config as DuplicateRuleConfig, r.ruleId, r.ruleName); break;
+      case "FRESHNESS": result = evaluateFreshness(rows, r.config as FreshnessRuleConfig, r.ruleId, r.ruleName); break;
+      case "RANGE": result = evaluateRange(rows, r.config as RangeRuleConfig, r.ruleId, r.ruleName); break;
+      default: throw new Error("Validated data-quality rule type became unsupported.");
     }
-    const minimum =
-      r.ruleType === "COMPLETENESS"
-        ? policy.minimumCompletenessPercentage
-        : r.ruleType === "VALIDITY"
-          ? policy.minimumValidityPercentage
-          : undefined;
+    if (result.details?.configurationError !== undefined) {
+      evaluationConfigurationErrors.push(String(result.details.configurationError));
+    }
+    const minimum = r.ruleType === "COMPLETENESS" ? policy.minimumCompletenessPercentage
+      : r.ruleType === "VALIDITY" ? policy.minimumValidityPercentage : undefined;
     const withSeverity = { ...result, severity: r.severity };
-    return minimum !== undefined &&
-      result.checkedCount > 0 &&
-      (result.passedCount / result.checkedCount) * 100 < minimum
-      ? {
-          ...withSeverity,
-          passed: false,
-          details: { ...result.details, policyMinimumPercentage: minimum },
-        }
-      : withSeverity;
+    if (minimum === undefined) return withSeverity;
+    const meetsMinimum = result.checkedCount > 0 &&
+      result.passedCount / result.checkedCount * 100 >= minimum;
+    const passed = r.ruleType === "COMPLETENESS" ? result.passed && meetsMinimum : meetsMinimum;
+    return {
+      ...withSeverity,
+      passed,
+      details: {
+        ...result.details,
+        policyMinimumPercentage: minimum,
+        policyMinimumPassed: meetsMinimum,
+      },
+    };
   });
-  for (const r of results) {
-    if (r.details?.configurationError) errors.push(String(r.details.configurationError));
-  }
   const failed = results.filter((r) => !r.passed);
-  const errorFailed = failed.filter(
-    (_, i) => rules.find((x) => x.ruleId === failed[i].ruleId)?.severity === "ERROR",
-  );
-  const overall = errors.length
+  const errorFailed = failed.filter((r) => rules.find((rule) => rule.ruleId === r.ruleId)?.severity === "ERROR");
+  const overall = evaluationConfigurationErrors.length > 0
     ? "CONFIGURATION_ERROR"
-    : errorFailed.length
-      ? "FAILED"
-      : failed.length
-        ? "WARNING"
-        : "PASSED";
+    : errorFailed.length ? "FAILED" : failed.length ? "WARNING" : "PASSED";
   return {
     dataSourceId,
     startedAt,
@@ -1001,7 +1008,13 @@ export function executeValidationSuite(
     passedRulesCount: results.length - failed.length,
     failedRulesCount: failed.length,
     results,
-    configurationErrors: errors,
+    configurationErrors: evaluationConfigurationErrors,
     policy,
   };
+}
+
+/** Public per-rule configuration validator (transport/contract boundary). */
+export function validateDataQualityRuleDefinition(rule: DataQualityRuleDefinition): { valid: boolean; errors: string[] } {
+  const errors = validateRuleConfig(rule);
+  return { valid: errors.length === 0, errors };
 }

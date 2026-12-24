@@ -87,3 +87,53 @@
 .job-error-text{margin:6px 0 0;color:#9c2b2b;font-size:10px}
 .allowlisted-actions-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
 @media(max-width:760px){.jobs-list-grid{grid-template-columns:1fr}}
+
+/* Demo 14 Operational Incident Queue & Advisory Triage */
+.incident-create-form{padding:16px;border:1px solid #dfe6ea;border-radius:8px;background:#f8fafb;margin-bottom:16px}
+.incident-create-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.incident-create-header h3{margin:0;color:#18364e;font-size:12px}
+.incident-create-grid{display:grid;grid-template-columns:140px 140px minmax(0,1fr);gap:0 12px}
+.incident-card-list{display:flex;flex-direction:column;gap:12px}
+.incident-card{padding:14px 16px;border:1px solid #e1e8ec;border-radius:8px;background:#fff}
+.incident-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.incident-card-top strong{display:block;color:#18364e;font-size:12px}
+.incident-card-top small{color:#788996;font-size:10px}
+.incident-badges{display:flex;gap:6px;flex:none}
+.incident-timeline{display:flex;flex-direction:column;gap:6px;margin:12px 0;padding:10px 12px;border-radius:6px;background:#f7fafb;border:1px solid #eaf0f3}
+.incident-timeline-row{display:flex;align-items:baseline;gap:8px;font-size:11px;color:#354d5f}
+.incident-advisory-row{margin-top:8px}
+.advisory-triage-box{margin-top:10px;padding:12px 14px;border-radius:8px;border:1px solid #cde0e5;background:#f3f9fb;font-size:11px;color:#1d4257}
+.advisory-triage-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.advisory-triage-box p{margin:0 0 8px;line-height:1.5}
+.advisory-triage-box ul{margin:0 0 8px;padding-left:18px;line-height:1.5}
+.advisory-triage-box small{display:block;color:#526f82;font-size:10px}
+.incident-actions-bar{margin-top:12px;padding-top:12px;border-top:1px solid #edf0f2}
+.incident-actions-bar input{width:100%;height:36px;padding:0 11px;border:1px solid #d7e1e7;border-radius:6px;font-size:11px}
+@media(max-width:760px){.incident-create-grid{grid-template-columns:1fr}.incident-card-top{flex-direction:column}}
+
+/* Standalone Platform Operator sign-in, invitation and MFA entry */
+.auth-loading{display:grid;min-height:100vh;place-items:center;background:#f4f7fa;color:#526878;font-size:13px}
+.auth-entry{display:grid;grid-template-columns:minmax(320px,42%) 1fr;min-height:100vh;background:#f4f7fa;color:#111c30}
+.auth-entry-aside{display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;padding:40px;background:#102b46;color:#e2e8f0}
+.auth-entry-aside .brand-lockup{padding:0;border:0;background:transparent}
+.auth-aside-copy{max-width:470px;margin:auto 0}
+.auth-aside-copy .eyebrow{color:#54c3b3}
+.auth-aside-copy h1{margin:12px 0;color:#f1f5f9;font-size:clamp(34px,4vw,48px);line-height:1.12;letter-spacing:-.045em}
+.auth-aside-copy>p:not(.eyebrow){color:#a9bdce;font-size:15px;line-height:1.65}
+.auth-security-card{display:flex;align-items:flex-start;gap:12px;margin-top:35px;padding:16px;border:1px solid #2c4d68;border-radius:10px;background:#1c3a56;color:#b9cbd8;font-size:12px;line-height:1.6}
+.auth-security-card svg{width:18px;height:18px;flex:none}
+.auth-entry-footer{color:#91a8bc;font-size:10px;letter-spacing:.08em}
+.auth-entry-content{display:grid;place-items:center;padding:42px 24px}
+.auth-entry-card{width:min(100%,510px)}
+.auth-entry-card>.eyebrow{margin-bottom:8px;color:#0f766e}
+.auth-entry-card>h2{margin:0;color:#101a2d;font-size:30px;letter-spacing:-.04em}
+.auth-entry-subtitle{margin:7px 0 23px;color:#64748b;font-size:13px}
+.auth-entry-card .platform-auth-surface{overflow:hidden;border-color:#dce5ee;border-radius:12px;box-shadow:0 2px 4px #0f263d0b}
+.auth-entry-card .surface-toolbar{display:none}
+.auth-entry-card .auth-mode-tabs{padding:13px 18px}
+.auth-entry-card .platform-auth-body{padding:22px}
+.auth-entry-card .form-field{margin:0 0 17px;color:#17233a;font-size:11px}
+.auth-entry-card .form-field input{height:42px;margin-top:7px;border-color:#dce5ee;background:#f8fafc}
+.auth-entry-card .auth-form-actions{margin-top:20px}
+.auth-entry-card .auth-form-actions .primary-button{width:100%;min-height:42px}
+@media(max-width:760px){.auth-entry{grid-template-columns:1fr}.auth-entry-aside{min-height:auto;padding:20px 22px}.auth-aside-copy{margin:36px 0 12px}.auth-aside-copy h1{font-size:31px}.auth-aside-copy>p:not(.eyebrow),.auth-security-card,.auth-entry-footer{display:none}.auth-entry-content{padding:30px 18px;align-items:start}.auth-entry-card>h2{font-size:27px}}

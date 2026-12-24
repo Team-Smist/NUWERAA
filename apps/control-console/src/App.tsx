@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FormEvent, JSX } from "react";
+import type { JSX } from "react";
 import { PLATFORM_ROLES } from "@nuweraa/shared";
 import {
   fetchRuntimeHealth,
@@ -10,10 +10,13 @@ import {
   type PlatformSessionView,
   type RuntimeHealthSnapshot,
 } from "./api";
+import { BillingEligibilityPanel } from "./components/BillingEligibilityPanel";
 import { Icon } from "./components/Icons";
 import { PlatformAuthPanel } from "./components/PlatformAuthPanel";
+import { PlatformIncidentsPanel } from "./components/PlatformIncidentsPanel";
 import { PlatformOperationsPanel } from "./components/PlatformOperationsPanel";
 import { PlatformOperatorsPanel } from "./components/PlatformOperatorsPanel";
+import { TenantManagementPanel } from "./components/TenantManagementPanel";
 import {
   overallHealthBadgeMeta,
   RuntimeHealthPanel,
@@ -26,14 +29,6 @@ import {
   getPlatformNavItem,
   type Section,
 } from "./navigation";
-
-type TenantStatus =
-  | "ALL"
-  | "PENDING"
-  | "PROVISIONING"
-  | "ACTIVE"
-  | "SUSPENDED"
-  | "DEACTIVATED";
 
 type SessionProbeUiState =
   | { readonly status: "loading" }
@@ -70,8 +65,6 @@ export function App(): JSX.Element {
     INITIAL_HEALTH_SNAPSHOT,
   );
   const [isHealthRefreshing, setIsHealthRefreshing] = useState<boolean>(true);
-  const [tenantStatus, setTenantStatus] = useState<TenantStatus>("ALL");
-  const [search, setSearch] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -121,24 +114,6 @@ export function App(): JSX.Element {
 
   const current = getPlatformNavItem(resolvedSection);
 
-  const filteredPlaceholder = useMemo(() => {
-    const term = search.trim();
-    if (term) {
-      return `Search is ready for “${term}”. Tenant records will appear when the Phase B tenant-list API is connected.`;
-    }
-    if (tenantStatus !== "ALL") {
-      return `The ${tenantStatus.toLowerCase()} filter is selected. Live filtering will be enabled with the Phase B tenant-list API.`;
-    }
-    return "Tenant records will appear here when the authorized Phase B tenant-list API is connected.";
-  }, [search, tenantStatus]);
-
-  function submitCreate(event: FormEvent<HTMLFormElement>): void {
-    event.preventDefault();
-    setNotice(
-      "Tenant creation is not submitted. Phase B tenant-provisioning API integration awaits handover gates.",
-    );
-  }
-
   function handleSessionInvalidated(err: ParsedApiError): void {
     setActive("overview");
     setMobileNavOpen(false);
@@ -182,6 +157,26 @@ export function App(): JSX.Element {
           ? "dot-unavailable"
           : "dot-pending";
 
+  if (sessionState.status === "loading") {
+    return (
+      <main className="auth-loading" role="status">
+        Checking platform session…
+      </main>
+    );
+  }
+
+  if (sessionState.status !== "authenticated") {
+    return (
+      <PlatformAuthEntry
+        health={health}
+        isHealthRefreshing={isHealthRefreshing}
+        sessionState={sessionState}
+        onRefreshHealth={() => void refreshHealth()}
+        onRefreshSession={refreshSession}
+      />
+    );
+  }
+
   return (
     <main className="app-shell">
       {mobileNavOpen && (
@@ -222,9 +217,7 @@ export function App(): JSX.Element {
             <span>
               {actor
                 ? `${formatPlatformRoleLabel(actor.role)} · ${actor.scopeType}`
-                : sessionState.status === "loading"
-                  ? "Checking session…"
-                  : "Sign in required"}
+                : "Sign in required"}
             </span>
           </div>
           <span className={`status-dot ${sidebarDotTone}`} />
@@ -260,7 +253,7 @@ export function App(): JSX.Element {
             );
           })}
 
-          {!actor && sessionState.status !== "loading" && (
+          {!actor && (
             <div className="nav-group">
               <p className="nav-heading">PROTECTED WORKSPACES</p>
               <div className="locked-nav-note" data-testid="locked-nav-notice">
@@ -333,11 +326,7 @@ export function App(): JSX.Element {
             ) : (
               <div className="user-chip" data-testid="topbar-session-status">
                 <span className="user-avatar">OP</span>
-                <span>
-                  {sessionState.status === "loading"
-                    ? "Checking session…"
-                    : "Not signed in"}
-                </span>
+                <span>Not signed in</span>
               </div>
             )}
           </div>
@@ -394,76 +383,19 @@ export function App(): JSX.Element {
           )}
 
           {resolvedSection === "tenants" && actor && (
-            <section className="surface tenant-surface">
-              <div className="surface-toolbar">
-                <div>
-                  <h2>Tenant directory</h2>
-                  <p>Lifecycle overview across authorized platform scope</p>
-                </div>
-                <span className="count-label">PHASE B API PENDING</span>
-              </div>
-              <div className="filter-row">
-                <label className="search-field">
-                  <Icon name="search" />
-                  <input
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Search tenant name or reference"
-                  />
-                </label>
-                <label className="select-wrap">
-                  <span className="sr-only">Filter by lifecycle status</span>
-                  <select
-                    value={tenantStatus}
-                    onChange={(event) =>
-                      setTenantStatus(event.target.value as TenantStatus)
-                    }
-                  >
-                    <option value="ALL">All lifecycle states</option>
-                    <option value="PENDING">Pending</option>
-                    <option value="PROVISIONING">Provisioning</option>
-                    <option value="ACTIVE">Active</option>
-                    <option value="SUSPENDED">Suspended</option>
-                    <option value="DEACTIVATED">Deactivated</option>
-                  </select>
-                </label>
-              </div>
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>TENANT</th>
-                      <th>REFERENCE</th>
-                      <th>LIFECYCLE</th>
-                      <th>CREATED</th>
-                      <th aria-label="Actions" />
-                    </tr>
-                  </thead>
-                </table>
-                <div className="empty-state">
-                  <div className="empty-icon">
-                    <Icon name="tenants" />
-                  </div>
-                  <h3>No tenant data available</h3>
-                  <p>{filteredPlaceholder}</p>
-                  <span>
-                    Tenant list/lifecycle endpoints land in Phase B (Demo 04 &amp;
-                    Demo 14) after handover gates close.
-                  </span>
-                </div>
-              </div>
-              <div className="surface-foot">
-                <span>
-                  Tenant lifecycle: PENDING → PROVISIONING → ACTIVE → SUSPENDED →
-                  DEACTIVATED
-                </span>
-                <span>Authenticated role: {actor.role}</span>
-              </div>
-            </section>
+            <TenantManagementPanel
+              actor={actor}
+              createOpen={createOpen}
+              onCloseCreate={() => setCreateOpen(false)}
+              onSessionInvalidated={handleSessionInvalidated}
+            />
           )}
 
           {resolvedSection === "subscriptions" && actor && (
-            <SubscriptionPlaceholder />
+            <BillingEligibilityPanel
+              actor={actor}
+              onSessionInvalidated={handleSessionInvalidated}
+            />
           )}
 
           {resolvedSection === "organizations" && actor && (
@@ -501,29 +433,12 @@ export function App(): JSX.Element {
                   onAfterAction={refreshHealth}
                 />
               )}
-              <section className="surface incident-queue-surface">
-                <div className="surface-toolbar">
-                  <div>
-                    <h2>Operational incident queue</h2>
-                    <p>
-                      Allowlisted incident actions require PlatformOperator role
-                      and Phase B Demo 14 operational endpoints
-                    </p>
-                  </div>
-                  <span className="count-label">DEMO 14 · PHASE B</span>
-                </div>
-                <div className="empty-state compact-empty">
-                  <div className="empty-icon">
-                    <Icon name="shield" />
-                  </div>
-                  <h3>Incident endpoints awaiting Phase B gate</h3>
-                  <p>
-                    Runtime liveness and dependency readiness above are live from
-                    the NestJS API. Persisted incident triage and allowlisted
-                    worker/scheduler recovery actions will connect in Demo 14.
-                  </p>
-                </div>
-              </section>
+              {actor && (
+                <PlatformIncidentsPanel
+                  actor={actor}
+                  onSessionInvalidated={handleSessionInvalidated}
+                />
+              )}
             </div>
           )}
 
@@ -536,149 +451,107 @@ export function App(): JSX.Element {
         </div>
       </section>
 
-      {createOpen && (
-        <div
-          className="modal-backdrop"
-          role="presentation"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setCreateOpen(false);
-          }}
-        >
-          <section
-            className="create-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-title"
-          >
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">TENANT MANAGEMENT</p>
-                <h2 id="create-title">Create tenant</h2>
-                <p>Prepare a tenant onboarding request.</p>
-              </div>
+      <footer className="mobile-footer">NUWERAA · PLATFORM CONTROL</footer>
+    </main>
+  );
+}
+
+export interface PlatformAuthEntryProps {
+  readonly health: RuntimeHealthSnapshot;
+  readonly isHealthRefreshing: boolean;
+  readonly sessionState: Exclude<SessionProbeUiState, { status: "authenticated" }>;
+  readonly onRefreshHealth: () => void;
+  readonly onRefreshSession: () => Promise<void>;
+}
+
+/**
+ * Dedicated public entry route for Control Console authentication.
+ * Keeps platform identity sign-in/invitation/recovery outside the operator
+ * navigation shell while preserving a safe Demo 01 service-health badge.
+ */
+export function PlatformAuthEntry({
+  health,
+  isHealthRefreshing,
+  sessionState,
+  onRefreshHealth,
+  onRefreshSession,
+}: PlatformAuthEntryProps) {
+  if (sessionState.status === "loading") {
+    return (
+      <main className="auth-loading" role="status">
+        Checking platform session…
+      </main>
+    );
+  }
+
+  return (
+    <main className="auth-entry" data-testid="platform-auth-entry">
+      <aside className="auth-entry-aside">
+        <div className="brand-lockup">
+          <span className="brand-mark">N</span>
+          <span className="brand-name">
+            NUWERAA<small>PLATFORM CONTROL</small>
+          </span>
+        </div>
+        <div className="auth-aside-copy">
+          <p className="eyebrow">SECURE PLATFORM ACCESS</p>
+          <h1>Manage your platform with confidence.</h1>
+          <p>
+            Control Console access is reserved for invited Platform Operators.
+            Every operator signs in with mandatory authenticator MFA.
+          </p>
+          <div className="auth-security-card">
+            <Icon name="shield" />
+            <span>
+              Platform identities are isolated from customer accounts. Roles,
+              scope and permissions are resolved by the platform API.
+            </span>
+          </div>
+          <div style={{ marginTop: "16px" }}>
+            <TopbarHealthBadge
+              health={health}
+              isRefreshing={isHealthRefreshing}
+              onClick={onRefreshHealth}
+            />
+          </div>
+        </div>
+        <span className="auth-entry-footer">
+          NUWERAA SMIST · CONTROL CONSOLE
+        </span>
+      </aside>
+
+      <section className="auth-entry-content">
+        <div className="auth-entry-card">
+          <p className="eyebrow">INVITATION ONLY · MFA REQUIRED</p>
+          <h2>Welcome back</h2>
+          <p className="auth-entry-subtitle">
+            Sign in to the NUWERAA Control Console
+          </p>
+          {sessionState.status === "unreachable" && (
+            <div className="api-error-banner" role="alert">
+              <strong>Authentication service unavailable</strong>
+              <p>{sessionState.error.message}</p>
               <button
                 type="button"
-                className="icon-button"
-                aria-label="Close create tenant panel"
-                onClick={() => setCreateOpen(false)}
+                className="secondary-button"
+                onClick={() => void onRefreshSession()}
               >
-                <Icon name="close" />
+                Retry connection
               </button>
             </div>
-            <div className="form-contract-note">
-              <Icon name="shield" />
-              <span>
-                Form preview only. Submission remains disabled until the Phase B
-                tenant-provisioning API contract is connected.
-              </span>
-            </div>
-            <form onSubmit={submitCreate}>
-              <label className="form-field">
-                Tenant name
-                <input
-                  name="tenantName"
-                  placeholder="Enter tenant name"
-                  required
-                />
-              </label>
-              <label className="form-field">
-                Unique tenant code
-                <input
-                  name="tenantCode"
-                  placeholder="Enter unique tenant code"
-                  required
-                />
-              </label>
-              <label className="form-field">
-                Tenant contact email
-                <input
-                  name="contactEmail"
-                  type="email"
-                  placeholder="contact@organization.com"
-                  required
-                />
-              </label>
-              <label className="form-field">
-                Primary organization name
-                <input
-                  name="organizationName"
-                  placeholder="Enter organization name"
-                  required
-                />
-              </label>
-              <div className="form-section-heading">
-                Initial customer administrator
-              </div>
-              <label className="form-field">
-                Customer Super Admin email
-                <input
-                  name="initialSuperAdminEmail"
-                  type="email"
-                  placeholder="admin@organization.com"
-                  required
-                />
-                <small className="field-help">
-                  A single-use invitation will be issued to this address. The
-                  invitee completes password setup and MFA in the Customer Web
-                  before privileged access is granted.
-                </small>
-              </label>
-              <div className="form-section-heading">Initial subscription</div>
-              <label className="form-field">
-                Selected plan
-                <select name="planId" defaultValue="" required disabled>
-                  <option value="">
-                    Configured plans will load from the approved API
-                  </option>
-                </select>
-                <small className="field-help">
-                  Plan options and feature limits are managed separately by an
-                  authorized Platform Super Admin.
-                </small>
-              </label>
-              <label className="form-field">
-                Billing frequency
-                <select name="billingFrequency" defaultValue="MONTHLY" disabled>
-                  <option value="MONTHLY">Monthly</option>
-                  <option value="ANNUAL">Annual</option>
-                </select>
-              </label>
-              <label className="form-field">
-                Initial lifecycle state
-                <select name="lifecycle" defaultValue="PENDING" disabled>
-                  <option value="PENDING">PENDING</option>
-                </select>
-              </label>
-              <div className="form-contract-note secondary-contract-note">
-                <Icon name="clock" />
-                <span>
-                  Invitation delivery, subscription creation and tenant
-                  provisioning must be coordinated server-side. No invitation,
-                  subscription or tenant record is created by this preview.
-                </span>
-              </div>
-              <div className="form-actions">
-                <button
-                  type="button"
-                  className="secondary-button"
-                  onClick={() => setCreateOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button type="submit" className="primary-button" disabled>
-                  Submit onboarding request
-                </button>
-              </div>
-            </form>
-            <p className="panel-footnote">
-              No tenant, organization, customer account, invitation or
-              subscription record will be created by this preview.
-            </p>
-          </section>
+          )}
+          {sessionState.status !== "unreachable" && (
+            <PlatformAuthPanel
+              initialSessionNotice={
+                sessionState.status === "unauthenticated"
+                  ? sessionState.error
+                  : null
+              }
+              onAuthenticated={onRefreshSession}
+            />
+          )}
         </div>
-      )}
-
-      <footer className="mobile-footer">NUWERAA · PLATFORM CONTROL</footer>
+      </section>
     </main>
   );
 }
@@ -956,111 +829,6 @@ function Overview({
           </p>
         </section>
       </div>
-    </>
-  );
-}
-
-function SubscriptionPlaceholder(): JSX.Element {
-  return (
-    <>
-      <div className="subscription-summary-grid">
-        <article className="metric-card">
-          <div className="metric-top">
-            <span>TENANT SUBSCRIPTIONS</span>
-            <span className="metric-icon">
-              <Icon name="subscriptions" />
-            </span>
-          </div>
-          <strong className="metric-text">Unavailable</strong>
-          <p>Live subscription records require the Member 03 API contract.</p>
-        </article>
-        <article className="metric-card">
-          <div className="metric-top">
-            <span>CONFIGURED PLANS</span>
-            <span className="metric-icon">
-              <Icon name="overview" />
-            </span>
-          </div>
-          <strong className="metric-text">Unavailable</strong>
-          <p>Plan catalogue and feature limits are not connected.</p>
-        </article>
-        <article className="metric-card">
-          <div className="metric-top">
-            <span>PAYMENT PROVIDER</span>
-            <span className="metric-icon">
-              <Icon name="shield" />
-            </span>
-          </div>
-          <strong className="metric-text">PayHere</strong>
-          <p>
-            Provider selected in the Control Layer baseline; runtime integration
-            is unverified.
-          </p>
-        </article>
-      </div>
-      <section className="surface subscription-surface">
-        <div className="surface-toolbar">
-          <div>
-            <h2>Tenant subscriptions</h2>
-            <p>Effective-dated commercial terms and access eligibility</p>
-          </div>
-          <span className="count-label">LIVE DATA UNAVAILABLE</span>
-        </div>
-        <div className="subscription-guidance">
-          <strong>Platform subscription operations</strong>
-          <p>
-            Authorized operators will be able to review a tenant&apos;s plan,
-            billing frequency, trial/payment state, current billing period and
-            subscription history. Changes must be recorded as effective-dated
-            actions; historical terms must not be overwritten.
-          </p>
-        </div>
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>TENANT</th>
-                <th>PLAN</th>
-                <th>BILLING</th>
-                <th>SUBSCRIPTION STATE</th>
-                <th>NEXT PERIOD EVENT</th>
-                <th aria-label="Actions" />
-              </tr>
-            </thead>
-          </table>
-          <div className="empty-state">
-            <div className="empty-icon">
-              <Icon name="subscriptions" />
-            </div>
-            <h3>No subscription records available</h3>
-            <p>
-              Subscription records, trial status, verified payment status and
-              billing dates will appear when the authorized Member 03
-              subscription API is integrated.
-            </p>
-            <span>No sample subscriptions or payment statuses are fabricated.</span>
-          </div>
-        </div>
-      </section>
-      <section className="surface plan-config-surface">
-        <div className="surface-toolbar">
-          <div>
-            <h2>Plan configuration</h2>
-            <p>Platform Super Admin · plans, feature limits and usage limits</p>
-          </div>
-          <span className="pending-pill">CONTRACT PENDING</span>
-        </div>
-        <div className="plan-config-copy">
-          <p>
-            Plan creation, updates and effective-dated pricing require an
-            approved plan-management contract. Pricing amounts, tax, refund and
-            chargeback rules are intentionally not assumed.
-          </p>
-          <button type="button" className="secondary-button" disabled>
-            Configure plans · Not connected
-          </button>
-        </div>
-      </section>
     </>
   );
 }

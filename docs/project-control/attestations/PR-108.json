@@ -1,0 +1,40 @@
+{
+  "prNumber": 108,
+  "branch": "feat/m05-control-console-incidents-ui",
+  "commitSha": "4a05f2809ae7ba093431805ee698bdfe9d14e790",
+  "attestedSourceTreeSha": "d52d87ed3283678627bbe68dcc7a97f75c2a41f6c191d4d0ec933aeb213d3aed",
+  "accountableMember": "Member 05",
+  "authorAgents": [
+    "agent-05-frontend-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "0dd682c4-859a-4606-b706-4e5c596cc160",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T18:55:56Z",
+      "summary": "Approved PR #108 (4a05f28, tree d52d87ed): touches only 4 Control Console source files and tests/control-console-incidents-ui.test.mjs with zero Ring-0/schema/API/customer-web drift; preserves TenantManagementPanel, BillingEligibilityPanel, and invitation-only auth."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "c91c8c3d-0628-4a57-bd3f-84c6411a38ea",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T18:56:44Z",
+      "summary": "Approved PR #108 (4a05f28, tree d52d87ed): aligns cleanly with @nuweraa/shared incident contracts and all four PlatformOperationsController endpoints from merged PR #107."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "fda5bf7b-f208-4453-b0dc-3910d191a4ec",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T18:56:11Z",
+      "summary": "Approved PR #108 (4a05f28, tree d52d87ed): enforces D-034 mutation gating via isPlatformIncidentMutationAllowed, handles session invalidation, preserves invitation-only PlatformAuthPanel labels, and passes verify-security-policy.mjs (136 files, 10 controllers)."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "94a63b4c-bb30-496a-bbab-e50cf7fe1d31",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-22T18:55:43Z",
+      "summary": "Approved PR #108 (4a05f28, tree d52d87ed): @nuweraa/control-console build and 13/13 Control Console SSR tests (incidents, platform-auth, tenant) pass with 0 failures and 0 skips."
+    }
+  ]
+}

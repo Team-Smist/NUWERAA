@@ -211,6 +211,10 @@ describe("AppModule Demo 01 Wiring (Health, Worker, Auth, AI, KPI)", () => {
       customerSessionRes,
       platformOpsRuntimeRes,
       platformOpsActionRes,
+      platformIncidentsListRes,
+      platformIncidentsCreateRes,
+      platformIncidentActionRes,
+      platformIncidentAdvisoryRes,
     ] = await Promise.all([
       invokeHttp(nestApp, "GET", "/api/v1/health/live"),
       invokeHttp(nestApp, "GET", "/api/v1/health/ready"),
@@ -218,6 +222,18 @@ describe("AppModule Demo 01 Wiring (Health, Worker, Auth, AI, KPI)", () => {
       invokeHttp(nestApp, "GET", "/api/v1/auth/customer/session"),
       invokeHttp(nestApp, "GET", "/api/v1/platform/operations/runtime"),
       invokeHttp(nestApp, "POST", "/api/v1/platform/operations/actions"),
+      invokeHttp(nestApp, "GET", "/api/v1/platform/operations/incidents"),
+      invokeHttp(nestApp, "POST", "/api/v1/platform/operations/incidents"),
+      invokeHttp(
+        nestApp,
+        "POST",
+        "/api/v1/platform/operations/incidents/00000000-0000-4000-8000-000000000001/actions",
+      ),
+      invokeHttp(
+        nestApp,
+        "POST",
+        "/api/v1/platform/operations/incidents/00000000-0000-4000-8000-000000000001/advisory",
+      ),
     ]);
 
     expect(liveRes.status).toBe(200);
@@ -228,6 +244,10 @@ describe("AppModule Demo 01 Wiring (Health, Worker, Auth, AI, KPI)", () => {
       customerSessionRes,
       platformOpsRuntimeRes,
       platformOpsActionRes,
+      platformIncidentsListRes,
+      platformIncidentsCreateRes,
+      platformIncidentActionRes,
+      platformIncidentAdvisoryRes,
     ]) {
       expect(protectedRes.status).toBe(401);
       const body = protectedRes.body as {

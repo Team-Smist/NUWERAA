@@ -2,18 +2,18 @@
 
 > Gate states are controlled by the reviewed `RELEASE_GATE_EVIDENCE.json` ledger. GitHub metadata is checked independently. Issue closure alone never closes a release gate.
 
-<!-- data-fingerprint: cefa6e5fde8f1ffc9f474e486af7a8c1d0b98775901cc24594fe59159948c0c0 -->
-<!-- generated-at: 2026-12-13T14:10:59.277Z -->
-<!-- source-main-commit: dd3ba698cb17fe0505c3ae5068277730d8d06a5b -->
+<!-- data-fingerprint: e948063844e6c01ae753fd97a967514d6ec78bc004965acfe13c8511c439cafe -->
+<!-- generated-at: 2026-12-23T16:25:29.620Z -->
+<!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
 
-- **Generated at:** 2026-12-13T14:10:59.277Z
-- **Source main commit:** [dd3ba698cb17fe0505c3ae5068277730d8d06a5b](https://github.com/Team-Smist/NUWERAA/commit/dd3ba698cb17fe0505c3ae5068277730d8d06a5b)
+- **Generated at:** 2026-12-23T16:25:29.620Z
+- **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
 
 | Gate | Maintainer state | Owner | Last reviewed | Summary |
 |---|---|---|---|---|
 | Shared Development Foundation | **COMPLETED / VERIFIED** | Team Lead / Member 01 | 2026-11-19 | The shared npm workspace, NestJS API shell, Customer Web, Control Console, shared contracts, scripts and CI foundation are merged. This verifies the scaffold only; it does not verify authentication, runtime authorization, tenant isolation or product feature readiness. |
-| Phase 2 — Database Foundation | **OPEN** | Member 01 / Team Lead with affected feature owners | 2026-11-19 | Candidate invariants, ownership-chain enforcement, SupportTicket/AuditEvent consistency, the initial migration, disposable replay and same-/cross-tenant database tests require explicit review and acceptance evidence. |
-| Phase 3 — Security and Tenancy | **OPEN** | Member 01 / Team Lead | 2026-11-19 | Customer/platform identity separation, secure activation/MFA, sessions, server-derived tenant context, backend Role + Scope + Permission enforcement, tenant lifecycle and cross-tenant negative tests remain gated until implementation and acceptance evidence are reviewed. |
+| Phase 2 — Database Foundation | **COMPLETED / VERIFIED** | Member 01 / Team Lead with affected feature owners | 2026-12-22 | Explicitly approved by Member 01 / Project Owner under D-056 after PR #98 (merge commit 9ede8c43, D-056 attestation docs/project-control/attestations/PR-98.json with 5 independent APPROVE verdicts) and main CI workflow run 51050286424 (disposable-postgres-isolation and disposable-postgres-auth-integration) passed. Verifies canonical 81-model/29-enum schema, 16 CHECKs, 181 Restrict FKs, 13 triggers, AuditEvent v1.6.1 append-only/concurrency enforcement, least-privilege nuweraa_runtime role, and PG 18.7 backup/restore; does not claim production readiness or close D-035/D-050. |
+| Phase 3 — Security and Tenancy | **COMPLETED / VERIFIED** | Member 01 / Team Lead with Member 02 AuthN/AuthZ | 2026-12-22 | Explicitly approved by Member 01 / Team Lead / Project Owner under D-056 after PR #80 (TenancyModule), PR #84 (disposable-postgres-auth-integration CI gate), PR #88 (CustomerInvitationsPanel), PR #90 (CustomerInvitationsPanel SSR RBAC tests), PR #82 (OrganizationGovernancePanel), and main CI workflow run 51077069692 passed. Verifies separate Customer User & PlatformOperator AuthN/AuthZ, MFA, sessions, global default-deny APP_GUARD, R+S+P enforcement, D-033/D-042 tenancy lifecycle, Issue #45 reconciliation, and cross-tenant negative disposable-DB tests. |
 | Phase 4 — Domain Implementation and Integration | **OPEN** | Members 02–05 with Team Lead integration ownership | 2026-11-19 | Members 02–05 may continue bounded contract, fixture and pure-logic work. Database-dependent cross-member integration remains gated by Phase 2 and Phase 3 acceptance. |
 | Phase 5 — Release Assurance | **OPEN** | Team Lead and all feature owners | 2026-11-19 | Full UML validation, integration/API/security/performance/E2E tests, worker/scheduler reliability, backup/restore, operational runbooks, provider integrations and required formal sign-off evidence remain open. |
 
@@ -30,17 +30,25 @@ Evidence:
 
 ## Phase 2 — Database Foundation
 
-Candidate invariants, ownership-chain enforcement, SupportTicket/AuditEvent consistency, the initial migration, disposable replay and same-/cross-tenant database tests require explicit review and acceptance evidence.
+Explicitly approved by Member 01 / Project Owner under D-056 after PR #98 (merge commit 9ede8c43, D-056 attestation docs/project-control/attestations/PR-98.json with 5 independent APPROVE verdicts) and main CI workflow run 51050286424 (disposable-postgres-isolation and disposable-postgres-auth-integration) passed. Verifies canonical 81-model/29-enum schema, 16 CHECKs, 181 Restrict FKs, 13 triggers, AuditEvent v1.6.1 append-only/concurrency enforcement, least-privilege nuweraa_runtime role, and PG 18.7 backup/restore; does not claim production readiness or close D-035/D-050.
 
 Evidence:
 - [Issue #25 — open](https://github.com/Team-Smist/NUWERAA/issues/25)
+- [PR #98 — merged](https://github.com/Team-Smist/NUWERAA/pull/98)
+- [CI run #295 — completed/success](https://github.com/Team-Smist/NUWERAA/actions/runs/51050286424)
 
 ## Phase 3 — Security and Tenancy
 
-Customer/platform identity separation, secure activation/MFA, sessions, server-derived tenant context, backend Role + Scope + Permission enforcement, tenant lifecycle and cross-tenant negative tests remain gated until implementation and acceptance evidence are reviewed.
+Explicitly approved by Member 01 / Team Lead / Project Owner under D-056 after PR #80 (TenancyModule), PR #84 (disposable-postgres-auth-integration CI gate), PR #88 (CustomerInvitationsPanel), PR #90 (CustomerInvitationsPanel SSR RBAC tests), PR #82 (OrganizationGovernancePanel), and main CI workflow run 51077069692 passed. Verifies separate Customer User & PlatformOperator AuthN/AuthZ, MFA, sessions, global default-deny APP_GUARD, R+S+P enforcement, D-033/D-042 tenancy lifecycle, Issue #45 reconciliation, and cross-tenant negative disposable-DB tests.
 
 Evidence:
 - [Issue #25 — open](https://github.com/Team-Smist/NUWERAA/issues/25)
+- [PR #80 — merged](https://github.com/Team-Smist/NUWERAA/pull/80)
+- [PR #84 — merged](https://github.com/Team-Smist/NUWERAA/pull/84)
+- [PR #88 — merged](https://github.com/Team-Smist/NUWERAA/pull/88)
+- [PR #90 — merged](https://github.com/Team-Smist/NUWERAA/pull/90)
+- [PR #82 — merged](https://github.com/Team-Smist/NUWERAA/pull/82)
+- [CI run #304 — completed/success](https://github.com/Team-Smist/NUWERAA/actions/runs/51077069692)
 
 ## Phase 4 — Domain Implementation and Integration
 

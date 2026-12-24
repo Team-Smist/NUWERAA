@@ -1,0 +1,34 @@
+{
+  "prNumber": 116,
+  "branch": "feat/member-02-demo-05-invitations-membership",
+  "commitSha": "2442a7a",
+  "attestedSourceTreeSha": "ef6a9f37da3f2ffe3c67045b38f7af857d9e2e6538aaaf8c26739db7a9a7c3c6",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-06-backend-api-engineer",
+    "agent-05-frontend-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "ses_d5c3632fdffeHK21bz0aK1AynC",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T16:44:20Z",
+      "summary": "PR #116 (2442a7a, tree ef6a9f37): verified Demo 05 invitation/service/controller/test increment keeps resend/revoke race-safe and rate-limited, and ADMIN listUsers/listMemberships now derive roles/OUs/team metadata only from actor-scoped assignments/teams (including unscoped MEMBER/TEAM_LEADER team visibility) with no SUPER_ADMIN or non-admin regression."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "ses_d5c2917f8ffeSZRb3Waz4YxxBb",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T16:44:25Z",
+      "summary": "PR #116 (2442a7a, tree ef6a9f37): confirmed prior blocker resolved—ADMIN directory responses no longer leak out-of-scope role/OU/team metadata; resend/revoke revalidate authority/scope ceilings, record denials, rate-limit every attempt with clientKey, use conditional PENDING update claims, and expose no token/secret material."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "ses_d5c2917e6ffeqqLqQk3zgvhnjt",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T16:44:30Z",
+      "summary": "PR #116 (2442a7a, tree ef6a9f37): disposable auth spec (6/6) and typecheck pass; DEMO_05 tests now assert ADMIN directory hides out-of-scope users/roles/OUs and out-of-scope team metadata while SUPER_ADMIN retains full visibility, plus resend/revoke ceiling/scope denials and 429 rate-limit coverage."
+    }
+  ]
+}

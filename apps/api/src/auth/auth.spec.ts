@@ -1,9 +1,13 @@
 import "reflect-metadata";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 import { ExecutionContext } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { ActorContextService } from "./actor-context.service";
 import { AuthAuditService } from "./auth-audit.service";
 import { AuthHttpException } from "./auth.exception";
+import { AuthOutboxService } from "./auth-outbox.service";
 import {
   assertStrongPassword,
   buildClearSessionCookieHeader,
@@ -550,5 +554,58 @@ describe("Phase A2 Shared AuthN/AuthZ Unit Suite (D-02, D-08, D-055)", () => {
         "20000000-0000-4000-8000-000000000001",
       ]);
     });
+  });
+});
+
+describe("DEMO_02 AuthOutbox local operator delivery sink", () => {
+  const originalNodeEnv = process.env.NODE_ENV;
+  const originalOutboxDir = process.env.NUWERAA_AUTH_OUTBOX_DIR;
+
+  afterEach(() => {
+    if (originalNodeEnv === undefined) {
+      delete process.env.NODE_ENV;
+    } else {
+      process.env.NODE_ENV = originalNodeEnv;
+    }
+    if (originalOutboxDir === undefined) {
+      delete process.env.NUWERAA_AUTH_OUTBOX_DIR;
+    } else {
+      process.env.NUWERAA_AUTH_OUTBOX_DIR = originalOutboxDir;
+    }
+  });
+
+  it("writes a mode-0600 JSON delivery record outside production and never in production", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "nuweraa-outbox-"));
+    try {
+      process.env.NODE_ENV = "test";
+      process.env.NUWERAA_AUTH_OUTBOX_DIR = dir;
+      const outbox = new AuthOutboxService();
+      const record = {
+        kind: "CUSTOMER_INVITATION" as const,
+        referenceId: "inv-123",
+        recipientEmail: "admin@example.test",
+        rawToken: "cinv_test_token",
+        expiresAt: "2026-12-23T00:00:00.000Z",
+      };
+      outbox.enqueue(record);
+
+      const filePath = path.join(dir, "CUSTOMER_INVITATION-inv-123.json");
+      expect(fs.existsSync(filePath)).toBe(true);
+      expect(JSON.parse(fs.readFileSync(filePath, "utf8"))).toEqual(record);
+      if (process.platform !== "win32") {
+        expect(fs.statSync(filePath).mode & 0o777).toBe(0o600);
+      }
+      expect(outbox.consumeLatestForReference("inv-123")).toEqual(record);
+
+      const productionDir = path.join(dir, "production");
+      process.env.NODE_ENV = "production";
+      process.env.NUWERAA_AUTH_OUTBOX_DIR = productionDir;
+      const productionOutbox = new AuthOutboxService();
+      productionOutbox.enqueue(record);
+      expect(fs.existsSync(productionDir)).toBe(false);
+      expect(productionOutbox.consumeLatestForReference("inv-123")).toBeUndefined();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
