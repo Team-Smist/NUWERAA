@@ -1,0 +1,33 @@
+{
+  "prNumber": 117,
+  "branch": "feat/member-02-demo-06-data-source-register",
+  "commitSha": "bb544e770f17c46746f2f10da342b315c233a744",
+  "attestedSourceTreeSha": "290ba95f439f62a43f371b46440f1437b90ec5045b99ef2e53c16353e4a6e6eb",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-10-data-integration"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "915861dd-52f6-4e22-af3f-bca0ba5f784c",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:00:44Z",
+      "summary": "Approved PR #117 (bb544e7, tree 290ba95f): backward-compatible additive DTOs/validators in @nuweraa/shared, zero Ring-0 or prisma/ edits, and strict adherence to Member 02 data-source and AuthN/AuthZ ownership for DEMO_06."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "86b198f5-c324-498f-8043-b0f9074293b2",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:01:02Z",
+      "summary": "Approved PR #117 (bb544e7, tree 290ba95f): enforces server-derived R+S+P authorization on DataSourcesController, organizationId and DataSourceAccessGrant tenant/scope isolation, AES-256-GCM credential sealing with full response/audit redaction, and SSRF/header/fragment guards."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "04a390bb-7ecc-452c-9ad7-b34996dea2cd",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:59:11Z",
+      "summary": "Approved PR #117 (bb544e7, tree 290ba95f): comprehensive non-mocked coverage across data-sources-network-guard, data-sources-registration, customer-data-sources-ui (Vite SSR), and auth.disposable-db.spec.ts; all 4 CI jobs passed on run 51494603299."
+    }
+  ]
+}

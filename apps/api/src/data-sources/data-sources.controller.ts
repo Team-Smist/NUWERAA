@@ -10,6 +10,7 @@ import {
   type CreateDataSourceInput,
   type RequestActivationInput,
   type ReviewActivationInput,
+  type SetDataSourceCredentialsInput,
   type UpdateDataSourceInput,
 } from "./data-sources.service";
 
@@ -49,6 +50,34 @@ export class DataSourcesController {
   @RequireCustomerPermission("ADMINISTER")
   beginTesting(@CurrentCustomerActor() actor: ResolvedCustomerActorContext, @Param("id") id: string) {
     return this.service.beginTesting(actor, id);
+  }
+
+  @Post(":id/validate")
+  @RequireCustomerPermission("ADMINISTER")
+  validate(@CurrentCustomerActor() actor: ResolvedCustomerActorContext, @Param("id") id: string) {
+    return this.service.validateSource(actor, id);
+  }
+
+  @Post(":id/credentials")
+  @RequireCustomerPermission("ADMINISTER")
+  setCredentials(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Body() body: SetDataSourceCredentialsInput,
+  ) {
+    return this.service.setCredentials(actor, id, body);
+  }
+
+  @Get(":id/credentials")
+  @RequireCustomerPermission("VIEW")
+  getCredentialStatus(@CurrentCustomerActor() actor: ResolvedCustomerActorContext, @Param("id") id: string) {
+    return this.service.getCredentialStatus(actor, id);
+  }
+
+  @Get(":id/activation-requests")
+  @RequireCustomerPermission("VIEW")
+  listActivationRequests(@CurrentCustomerActor() actor: ResolvedCustomerActorContext, @Param("id") id: string) {
+    return this.service.listActivationRequests(actor, id);
   }
 
   @Post(":id/disable")

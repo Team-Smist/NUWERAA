@@ -12,4 +12,35 @@ export interface FieldMappingResponse { readonly dataSourceId: string; readonly 
 export interface ValidationRunResponse { readonly dataSourceId: string; readonly summary: SourceValidationRunSummary; readonly results: readonly DataQualityDimensionResult[]; }
 export interface CreateActivationRequest { readonly dataSourceId: string; readonly validationRunId: string; readonly requestNote?: string; }
 export interface ActivationRequestResponse { readonly id: string; readonly dataSourceId: string; readonly validationRunId: string; readonly status: ActivationRequestStatus; readonly requestedAt: string; readonly reviewedAt?: string; }
+
+/** DEMO 06 secure credential boundary: secrets are write-only and never echoed. */
+export type DataSourceCredentialStatus = "CONFIGURED" | "NOT_CONFIGURED";
+export interface SetDataSourceCredentialsRequest {
+  readonly credentials: Readonly<Record<string, string>>;
+}
+export interface DataSourceCredentialStatusResponse {
+  readonly dataSourceId: string;
+  readonly credentialStatus: DataSourceCredentialStatus;
+  readonly updatedAt?: string;
+}
+export interface DataSourceValidationResultDto {
+  readonly scope: "CONNECTOR_CONFIGURATION";
+  readonly outcome: "PASSED" | "FAILED";
+  readonly checkedAt: string;
+  readonly errors: readonly string[];
+}
+export interface ValidateDataSourceConfigurationResponse {
+  readonly dataSource: DataSourceResponse;
+  readonly validation: DataSourceValidationResultDto;
+}
+export interface DataSourceActivationRequestSummaryDto {
+  readonly id: string;
+  readonly dataSourceId: string;
+  readonly validationRunId: string | null;
+  readonly status: ActivationRequestStatus;
+  readonly requestedAt: string;
+  readonly reviewedAt: string | null;
+  readonly requestNote: string | null;
+  readonly reviewNote: string | null;
+}
 export interface ReviewActivationRequest { readonly decision: "APPROVED" | "REJECTED"; readonly reviewNote?: string; }
