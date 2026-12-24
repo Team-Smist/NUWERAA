@@ -32,11 +32,69 @@ const memberActor = {
   teamScopeIds: [],
 };
 
-function makePrisma(batch) {
+function makePrisma(runs = []) {
+  const sources = [{ id: "ds-1", organizationId: "org-1" }];
+  const storedRuns = [...runs];
+  const validationRuns = [];
+
+  const txClient = {
+    ingestionRun: {
+      create: async ({ data }) => {
+        const record = {
+          id: `run-${storedRuns.length + 1}`,
+          ...data,
+        };
+        storedRuns.push(record);
+        return record;
+      },
+    },
+    sourceValidationRun: {
+      create: async ({ data }) => {
+        const record = {
+          id: `val-${validationRuns.length + 1}`,
+          ...data,
+        };
+        validationRuns.push(record);
+        return record;
+      },
+    },
+  };
+
   return {
-    importBatch: {
-      create: async ({ data }) => data,
-      findFirst: async ({ where }) => (where.id === batch.id && where.organizationId === batch.organizationId ? batch : null),
+    _storedRuns: storedRuns,
+    _validationRuns: validationRuns,
+    dataSource: {
+      findFirst: async ({ where }) =>
+        sources.find((s) => s.id === where.id && s.organizationId === where.organizationId) ?? null,
+    },
+    dataSourceAccessGrant: {
+      findFirst: async () => ({ id: "grant-1" }),
+    },
+    ingestionRun: {
+      findMany: async ({ where }) =>
+        storedRuns.filter(
+          (r) =>
+            r.dataSourceId === where.dataSourceId &&
+            sources.some((s) => s.id === r.dataSourceId && s.organizationId === where.dataSourceByDataSourceId?.organizationId),
+        ),
+      findFirst: async ({ where }) =>
+        storedRuns.find(
+          (r) =>
+            r.id === where.id &&
+            r.dataSourceId === where.dataSourceId &&
+            sources.some((s) => s.id === r.dataSourceId && s.organizationId === where.dataSourceByDataSourceId?.organizationId),
+        ) ?? null,
+    },
+    $transaction: async (fn) => fn(txClient),
+  };
+}
+
+function makeAudit() {
+  const events = [];
+  return {
+    events,
+    record: async (event) => {
+      events.push(event);
     },
   };
 }
@@ -73,10 +131,9 @@ test("validateImportQuality flags missing required columns and duplicate keys", 
 });
 
 test("ImportBatchesService.createImportBatch rejects unauthorized actors", async () => {
-  const service = new ImportBatchesService(makePrisma(null));
+  const service = new ImportBatchesService(makePrisma(), makeAudit());
   await assert.rejects(
-    () => service.createImportBatch(memberActor, {
-      sourceId: "ds-1",
+    () => service.createImportBatch(memberActor, "ds-1", {
       descriptor: { fileName: "data.csv", size: 10, mimeType: "text/csv" },
       content: "id\n1\n",
       qualityContract: { requiredColumns: ["id"] },
@@ -86,10 +143,9 @@ test("ImportBatchesService.createImportBatch rejects unauthorized actors", async
 });
 
 test("ImportBatchesService.createImportBatch rejects invalid descriptors and malformed content", async () => {
-  const service = new ImportBatchesService(makePrisma(null));
+  const service = new ImportBatchesService(makePrisma(), makeAudit());
   await assert.rejects(
-    () => service.createImportBatch(adminActor, {
-      sourceId: "ds-1",
+    () => service.createImportBatch(adminActor, "ds-1", {
       descriptor: { fileName: "data.csv", size: 1, mimeType: "text/plain" },
       content: "id\n1\n",
       qualityContract: { requiredColumns: ["id"] },
@@ -97,8 +153,7 @@ test("ImportBatchesService.createImportBatch rejects invalid descriptors and mal
     /Unsupported upload MIME type/,
   );
   await assert.rejects(
-    () => service.createImportBatch(adminActor, {
-      sourceId: "ds-1",
+    () => service.createImportBatch(adminActor, "ds-1", {
       descriptor: { fileName: "data.csv", size: 10, mimeType: "text/csv" },
       content: 'id,value\n1,"unclosed',
       qualityContract: { requiredColumns: ["id"] },
@@ -107,56 +162,70 @@ test("ImportBatchesService.createImportBatch rejects invalid descriptors and mal
   );
 });
 
-test("ImportBatchesService.createImportBatch accepts a clean CSV upload and stores the batch", async () => {
-  const service = new ImportBatchesService(makePrisma(null));
-  const response = await service.createImportBatch(adminActor, {
-    sourceId: "ds-1",
+test("ImportBatchesService.createImportBatch accepts a clean CSV upload and persists IngestionRun + SourceValidationRun + AuditEvent", async () => {
+  const prisma = makePrisma();
+  const audit = makeAudit();
+  const service = new ImportBatchesService(prisma, audit);
+  const response = await service.createImportBatch(adminActor, "ds-1", {
     descriptor: { fileName: "data.csv", size: 20, mimeType: "text/csv" },
-    content: "id,value\n1,10\n2,20\n",
+    content: "id,value\n1,secret-row-10\n2,secret-row-20\n",
     qualityContract: { requiredColumns: ["id"] },
   });
   assert.equal(response.status, "ACCEPTED");
   assert.equal(response.quality.totalRows, 2);
   assert.equal(response.quality.acceptedRows, 2);
   assert.equal(response.quality.rejectedRows, 0);
+  assert.equal(prisma._storedRuns.length, 1);
+  assert.equal(prisma._storedRuns[0].runMode, "MANUAL");
+  assert.equal(prisma._storedRuns[0].status, "SUCCEEDED");
+  assert.equal(prisma._validationRuns.length, 1);
+  assert.equal(prisma._validationRuns[0].overallStatus, "PASSED");
+  assert.equal(prisma._validationRuns[0].qualityPolicyVersion, "d-051-v1");
+  assert.equal(audit.events.length, 1);
+  assert.equal(audit.events[0].action, "DATA_SOURCE_UPLOAD_ACCEPTED");
+  assert.equal(JSON.stringify(audit.events[0]).includes("secret-row-10"), false);
 });
 
 test("ImportBatchesService.createImportBatch rejects a batch with quality issues", async () => {
-  const service = new ImportBatchesService(makePrisma(null));
-  const response = await service.createImportBatch(adminActor, {
-    sourceId: "ds-1",
+  const prisma = makePrisma();
+  const audit = makeAudit();
+  const service = new ImportBatchesService(prisma, audit);
+  const response = await service.createImportBatch(adminActor, "ds-1", {
     descriptor: { fileName: "data.csv", size: 20, mimeType: "text/csv" },
     content: "id,value\n,10\n",
     qualityContract: { requiredColumns: ["id"] },
   });
   assert.equal(response.status, "REJECTED");
   assert.equal(response.quality.rejectedRows, 1);
+  assert.equal(prisma._storedRuns[0].status, "FAILED");
+  assert.equal(prisma._storedRuns[0].failureCode, "QUALITY_VALIDATION_FAILED");
+  assert.equal(prisma._validationRuns[0].overallStatus, "FAILED");
+  assert.equal(audit.events[0].action, "DATA_SOURCE_UPLOAD_REJECTED");
 });
 
-test("ImportBatchesService.getImportBatch is tenant scoped", async () => {
+test("ImportBatchesService.listImportBatches and getImportBatch are tenant scoped", async () => {
   const batch = {
     id: "import-batch-1",
-    organizationId: "org-1",
-    sourceId: "actor-1",
-    fileName: "data.csv",
-    fileSize: 20,
-    mimeType: "text/csv",
-    status: "ACCEPTED",
-    createdAt: "2026-12-24T00:00:00.000Z",
-    quality: {
-      totalRows: 2,
-      acceptedRows: 2,
-      rejectedRows: 0,
-      duplicateKeys: 0,
-      issues: [],
-    },
+    dataSourceId: "ds-1",
+    status: "SUCCEEDED",
+    recordsRead: BigInt(2),
+    recordsAccepted: BigInt(2),
+    recordsRejected: BigInt(0),
+    failureCode: null,
+    startedAt: new Date("2026-12-24T00:00:00.000Z"),
   };
-  const service = new ImportBatchesService(makePrisma(batch));
+  const service = new ImportBatchesService(makePrisma([batch]), makeAudit());
   const crossTenant = { ...adminActor, organizationId: "org-2" };
-  await assert.rejects(() => service.getImportBatch(crossTenant, "import-batch-1"), /Import batch not found/);
-  const own = await service.getImportBatch(adminActor, "import-batch-1");
+  await assert.rejects(() => service.listImportBatches(crossTenant, "ds-1"), /Data source not found/);
+  await assert.rejects(() => service.getImportBatch(crossTenant, "ds-1", "import-batch-1"), /Data source not found/);
+
+  const list = await service.listImportBatches(adminActor, "ds-1");
+  assert.equal(list.length, 1);
+  assert.equal(list[0].id, "import-batch-1");
+
+  const own = await service.getImportBatch(adminActor, "ds-1", "import-batch-1");
   assert.equal(own.id, "import-batch-1");
-  const quality = await service.getImportBatchQuality(adminActor, "import-batch-1");
+  const quality = await service.getImportBatchQuality(adminActor, "ds-1", "import-batch-1");
   assert.equal(quality.totalRows, 2);
   assert.equal(quality.issues.length, 0);
 });

@@ -13,10 +13,14 @@ import {
   type SetDataSourceCredentialsInput,
   type UpdateDataSourceInput,
 } from "./data-sources.service";
+import { ImportBatchesService, type CreateImportBatchInput } from "./import-batches.service";
 
 @Controller("data-sources")
 export class DataSourcesController {
-  constructor(private readonly service: DataSourcesService) {}
+  constructor(
+    private readonly service: DataSourcesService,
+    private readonly importBatchesService: ImportBatchesService,
+  ) {}
 
   @Get()
   @RequireCustomerPermission("VIEW")
@@ -106,5 +110,34 @@ export class DataSourcesController {
     @Body() body: ReviewActivationInput,
   ) {
     return this.service.reviewActivationRequest(actor, id, requestId, body);
+  }
+
+  @Post(":id/uploads")
+  @RequireCustomerPermission("ADMINISTER")
+  uploadCsv(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Body() body: CreateImportBatchInput,
+  ) {
+    return this.importBatchesService.createImportBatch(actor, id, body);
+  }
+
+  @Get(":id/uploads")
+  @RequireCustomerPermission("VIEW")
+  listUploads(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+  ) {
+    return this.importBatchesService.listImportBatches(actor, id);
+  }
+
+  @Get(":id/uploads/:batchId")
+  @RequireCustomerPermission("VIEW")
+  getUpload(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Param("batchId") batchId: string,
+  ) {
+    return this.importBatchesService.getImportBatch(actor, id, batchId);
   }
 }

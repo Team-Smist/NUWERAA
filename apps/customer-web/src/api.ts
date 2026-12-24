@@ -1327,3 +1327,63 @@ export function disableDataSource(dataSourceId: string): Promise<DataSourceView>
     "Unable to disable data source.",
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* DEMO 07 Data Upload & Quality Validation (`/api/v1/data-sources/:id/uploads`) */
+/* -------------------------------------------------------------------------- */
+
+export interface ImportQualityResultView {
+  readonly totalRows: number;
+  readonly acceptedRows: number;
+  readonly rejectedRows: number;
+  readonly duplicateKeys: number;
+  readonly issues: readonly string[];
+}
+
+export interface ImportBatchView {
+  readonly id: string;
+  readonly sourceId: string;
+  readonly fileName: string;
+  readonly fileSize: number;
+  readonly mimeType: string;
+  readonly status: "ACCEPTED" | "REJECTED" | string;
+  readonly createdAt: string;
+  readonly quality: ImportQualityResultView;
+}
+
+export interface UploadDataSourceCsvRequest {
+  readonly descriptor: {
+    readonly fileName: string;
+    readonly size: number;
+    readonly mimeType: string;
+  };
+  readonly content: string;
+  readonly qualityContract?: {
+    readonly requiredColumns: readonly string[];
+    readonly duplicateKeyColumn?: string;
+  };
+}
+
+export function uploadDataSourceCsv(
+  dataSourceId: string,
+  payload: UploadDataSourceCsvRequest,
+): Promise<ImportBatchView> {
+  return requestJson<ImportBatchView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/uploads`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+    "Unable to upload CSV and run quality validation.",
+  );
+}
+
+export function fetchDataSourceUploads(
+  dataSourceId: string,
+): Promise<ImportBatchView[]> {
+  return requestJson<ImportBatchView[]>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/uploads`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load upload batches.",
+  );
+}

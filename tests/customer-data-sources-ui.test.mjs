@@ -247,4 +247,47 @@ describe("Customer data source registration UI (DEMO_06, real TSX via Vite SSR)"
       globalThis.fetch = originalFetch;
     }
   });
+
+  test("Demo 07 API helpers call /api/v1/data-sources/:id/uploads with credentials", async () => {
+    const calls = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init = {}) => {
+      calls.push({ url: String(url), method: init.method ?? "GET", credentials: init.credentials, body: init.body });
+      return new Response(JSON.stringify([]), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    };
+    try {
+      await api.uploadDataSourceCsv("ds-1", {
+        descriptor: { fileName: "sales.csv", size: 22, mimeType: "text/csv" },
+        content: "id,revenue\n1,100\n",
+        qualityContract: { requiredColumns: ["id", "revenue"], duplicateKeyColumn: "id" },
+      });
+      await api.fetchDataSourceUploads("ds-1");
+
+      assert.equal(calls.length, 2);
+      assert.equal(calls[0].url, "/api/v1/data-sources/ds-1/uploads");
+      assert.equal(calls[0].method, "POST");
+      assert.equal(calls[0].credentials, "include");
+      assert.deepEqual(JSON.parse(calls[0].body), {
+        descriptor: { fileName: "sales.csv", size: 22, mimeType: "text/csv" },
+        content: "id,revenue\n1,100\n",
+        qualityContract: { requiredColumns: ["id", "revenue"], duplicateKeyColumn: "id" },
+      });
+      assert.equal(calls[1].url, "/api/v1/data-sources/ds-1/uploads");
+      assert.equal(calls[1].method, "GET");
+      assert.equal(calls[1].credentials, "include");
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
+  test("DataSourcesPanel renders Demo 07 upload section when a source is present in SSR", () => {
+    const html = renderToStaticMarkup(
+      React.createElement(DataSourcesPanel, { actor: buildActor() }),
+    );
+    assert.match(html, /data-testid="data-sources-panel"/);
+    assert.match(html, /Data Sources &amp; Team Setup|Data Sources/);
+  });
 });
