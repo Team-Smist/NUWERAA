@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 2b0b2932f2d2094e5db2dcdcc7ffa66d0ab49d8be3b3ce4faa2666f39d3a56e5 -->
-<!-- generated-at: 2026-12-24T11:30:42.791Z -->
+<!-- data-fingerprint: bb5159ad7b8eeb0c36079109ca06031de4c176a51857bf09857b4bbf7c7b0309 -->
+<!-- generated-at: 2026-12-24T11:31:03.128Z -->
 <!-- source-main-commit: d458482f23a186b675b686de46102f1793a986b2 -->
 
-- **Generated at:** 2026-12-24T11:30:42.791Z
+- **Generated at:** 2026-12-24T11:31:03.128Z
 - **Source main commit:** [d458482f23a186b675b686de46102f1793a986b2](https://github.com/Team-Smist/NUWERAA/commit/d458482f23a186b675b686de46102f1793a986b2)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,8 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | OPEN | chore/po-dispositions-and-execution-state | 2026-12-24 11:30:46 UTC |
 | [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | OPEN | feat/demo-08-semantic-mapping-d05 | 2026-12-24 11:30:21 UTC |
-| [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | OPEN | chore/po-dispositions-and-execution-state | 2026-12-24 11:30:38 UTC |
 | [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | MERGED | feat/demo-07-data-upload-quality | 2026-12-24 11:27:29 UTC |
 | [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | MERGED | feat/member-02-demo-06-data-source-register | 2026-12-24 11:11:55 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | MERGED | feature/member-05-platform-health-verification-main | 2026-12-24 11:02:57 UTC |
