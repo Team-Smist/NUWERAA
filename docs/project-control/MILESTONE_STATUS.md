@@ -2,20 +2,20 @@
 
 > Gate states are controlled by the reviewed `RELEASE_GATE_EVIDENCE.json` ledger. GitHub metadata is checked independently. Issue closure alone never closes a release gate.
 
-<!-- data-fingerprint: 7c49a70a8e0b143adc684208bc18940749ddc365711d9257087e8b58aeea9857 -->
-<!-- generated-at: 2026-12-24T12:53:28.160Z -->
-<!-- source-main-commit: 74b6bd36c778a920e171b985e2057f5fe20882c1 -->
+<!-- data-fingerprint: 9a1e40096d333adfd9dc8671de8c76cc43ae4a63152b083100a86350f5c4a0d7 -->
+<!-- generated-at: 2026-12-24T12:54:14.743Z -->
+<!-- source-main-commit: a57b932639fb83a5419fdd72c25e316dcf9461a5 -->
 
-- **Generated at:** 2026-12-24T12:53:28.160Z
-- **Source main commit:** [74b6bd36c778a920e171b985e2057f5fe20882c1](https://github.com/Team-Smist/NUWERAA/commit/74b6bd36c778a920e171b985e2057f5fe20882c1)
+- **Generated at:** 2026-12-24T12:54:14.743Z
+- **Source main commit:** [a57b932639fb83a5419fdd72c25e316dcf9461a5](https://github.com/Team-Smist/NUWERAA/commit/a57b932639fb83a5419fdd72c25e316dcf9461a5)
 
 | Gate | Maintainer state | Owner | Last reviewed | Summary |
 |---|---|---|---|---|
 | Shared Development Foundation | **COMPLETED / VERIFIED** | Team Lead / Member 01 | 2026-11-19 | The shared npm workspace, NestJS API shell, Customer Web, Control Console, shared contracts, scripts and CI foundation are merged. This verifies the scaffold only; it does not verify authentication, runtime authorization, tenant isolation or product feature readiness. |
 | Phase 2 — Database Foundation | **COMPLETED / VERIFIED** | Member 01 / Team Lead with affected feature owners | 2026-12-22 | Explicitly approved by Member 01 / Project Owner under D-056 after PR #98 (merge commit 9ede8c43, D-056 attestation docs/project-control/attestations/PR-98.json with 5 independent APPROVE verdicts) and main CI workflow run 51050286424 (disposable-postgres-isolation and disposable-postgres-auth-integration) passed. Verifies canonical 81-model/29-enum schema, 16 CHECKs, 181 Restrict FKs, 13 triggers, AuditEvent v1.6.1 append-only/concurrency enforcement, least-privilege nuweraa_runtime role, and PG 18.7 backup/restore; does not claim production readiness or close D-035/D-050. |
 | Phase 3 — Security and Tenancy | **COMPLETED / VERIFIED** | Member 01 / Team Lead with Member 02 AuthN/AuthZ | 2026-12-22 | Explicitly approved by Member 01 / Team Lead / Project Owner under D-056 after PR #80 (TenancyModule), PR #84 (disposable-postgres-auth-integration CI gate), PR #88 (CustomerInvitationsPanel), PR #90 (CustomerInvitationsPanel SSR RBAC tests), PR #82 (OrganizationGovernancePanel), and main CI workflow run 51077069692 passed. Verifies separate Customer User & PlatformOperator AuthN/AuthZ, MFA, sessions, global default-deny APP_GUARD, R+S+P enforcement, D-033/D-042 tenancy lifecycle, Issue #45 reconciliation, and cross-tenant negative disposable-DB tests. |
-| Phase 4 — Domain Implementation and Integration | **OPEN** | Members 02–05 with Team Lead integration ownership | 2026-11-19 | Members 02–05 may continue bounded contract, fixture and pure-logic work. Database-dependent cross-member integration remains gated by Phase 2 and Phase 3 acceptance. |
-| Phase 5 — Release Assurance | **OPEN** | Team Lead and all feature owners | 2026-11-19 | Full UML validation, integration/API/security/performance/E2E tests, worker/scheduler reliability, backup/restore, operational runbooks, provider integrations and required formal sign-off evidence remain open. |
+| Phase 4 — Domain Implementation and Integration | **COMPLETED / VERIFIED** | Members 02–05 with Team Lead integration ownership | 2026-12-24 | Verified under D-056 after PR #111 (Demo 01 fail-closed health), PR #114 (Demo 14 AI transport hardening), PR #117 (Demo 06 Data Source registration), PR #118 (Demo 07 CSV upload & quality validation), PR #121 (Demo 08 Semantic Field Mapping & D-05 KPI ingest), PR #122 (Windows credential path fix), PR #124 (DataQualityRule & quality-runs), and main CI workflow run 51587925804 passed, backed by integrated headless Chrome E2E screenshots and live Demo 15 HTTP E2E verification under docs/project-control/evidence/e2e-2026-12-24/. |
+| Phase 5 — Release Assurance | **OPEN** | Team Lead and all feature owners | 2026-12-24 | Backup/restore, migration/security policy checks, and integrated E2E evidence are verified; formal 02 January 2027 MVP release sign-off and production secrets/hosting (D-050) remain open. |
 
 ## Shared Development Foundation
 
@@ -52,17 +52,25 @@ Evidence:
 
 ## Phase 4 — Domain Implementation and Integration
 
-Members 02–05 may continue bounded contract, fixture and pure-logic work. Database-dependent cross-member integration remains gated by Phase 2 and Phase 3 acceptance.
+Verified under D-056 after PR #111 (Demo 01 fail-closed health), PR #114 (Demo 14 AI transport hardening), PR #117 (Demo 06 Data Source registration), PR #118 (Demo 07 CSV upload & quality validation), PR #121 (Demo 08 Semantic Field Mapping & D-05 KPI ingest), PR #122 (Windows credential path fix), PR #124 (DataQualityRule & quality-runs), and main CI workflow run 51587925804 passed, backed by integrated headless Chrome E2E screenshots and live Demo 15 HTTP E2E verification under docs/project-control/evidence/e2e-2026-12-24/.
 
 Evidence:
 - [Issue #24 — open](https://github.com/Team-Smist/NUWERAA/issues/24)
 - [Issue #26 — open](https://github.com/Team-Smist/NUWERAA/issues/26)
 - [Issue #27 — closed](https://github.com/Team-Smist/NUWERAA/issues/27)
 - [Issue #28 — open](https://github.com/Team-Smist/NUWERAA/issues/28)
+- [PR #111 — merged](https://github.com/Team-Smist/NUWERAA/pull/111)
+- [PR #114 — merged](https://github.com/Team-Smist/NUWERAA/pull/114)
+- [PR #117 — merged](https://github.com/Team-Smist/NUWERAA/pull/117)
+- [PR #118 — merged](https://github.com/Team-Smist/NUWERAA/pull/118)
+- [PR #121 — merged](https://github.com/Team-Smist/NUWERAA/pull/121)
+- [PR #122 — merged](https://github.com/Team-Smist/NUWERAA/pull/122)
+- [PR #124 — merged](https://github.com/Team-Smist/NUWERAA/pull/124)
+- [CI run #409 — completed/success](https://github.com/Team-Smist/NUWERAA/actions/runs/51587925804)
 
 ## Phase 5 — Release Assurance
 
-Full UML validation, integration/API/security/performance/E2E tests, worker/scheduler reliability, backup/restore, operational runbooks, provider integrations and required formal sign-off evidence remain open.
+Backup/restore, migration/security policy checks, and integrated E2E evidence are verified; formal 02 January 2027 MVP release sign-off and production secrets/hosting (D-050) remain open.
 
 Evidence:
 - No acceptance evidence recorded.
