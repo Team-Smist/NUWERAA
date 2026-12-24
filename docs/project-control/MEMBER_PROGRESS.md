@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: d82e7c9217c8a70236e0bd95a50fd0ab24f91e4eb99d76e92a94d4280b5455a5 -->
-<!-- generated-at: 2026-12-24T12:53:00.452Z -->
+<!-- data-fingerprint: 7c49a70a8e0b143adc684208bc18940749ddc365711d9257087e8b58aeea9857 -->
+<!-- generated-at: 2026-12-24T12:53:28.160Z -->
 <!-- source-main-commit: 74b6bd36c778a920e171b985e2057f5fe20882c1 -->
 
-- **Generated at:** 2026-12-24T12:53:00.452Z
+- **Generated at:** 2026-12-24T12:53:28.160Z
 - **Source main commit:** [74b6bd36c778a920e171b985e2057f5fe20882c1](https://github.com/Team-Smist/NUWERAA/commit/74b6bd36c778a920e171b985e2057f5fe20882c1)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#125 docs(evidence,gates): archive Browser/Demo 15 E2E evidence and promote Phase 4 gate](https://github.com/Team-Smist/NUWERAA/pull/125) | OPEN | docs/evidence-and-phase4-gate | 2026-12-24 12:52:42 UTC |
+| [#125 docs(evidence,gates): archive Browser/Demo 15 E2E evidence and promote Phase 4 gate](https://github.com/Team-Smist/NUWERAA/pull/125) | OPEN | docs/evidence-and-phase4-gate | 2026-12-24 12:53:09 UTC |
 | [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | MERGED | feat/data-sources-quality-rules | 2026-12-24 12:46:41 UTC |
 | [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | MERGED | chore/gitignore-neon-and-audit-reports | 2026-12-24 12:22:00 UTC |
 | [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | MERGED | fix/data-sources-windows-cred-path | 2026-12-24 11:51:48 UTC |
