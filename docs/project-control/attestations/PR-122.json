@@ -1,0 +1,33 @@
+{
+  "prNumber": 122,
+  "branch": "fix/data-sources-windows-cred-path",
+  "commitSha": "3a822c2788bfa2e2f0a4959b9819690be389d689",
+  "attestedSourceTreeSha": "880aa1dfa43935c2f56983ba3afb14236bb16bd39c663d538c39ce824b8beaab",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-10-data-integration"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "696dc5f3-7c6a-444a-b5ca-dc12dbe7e368",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:43:13Z",
+      "summary": "Approved PR #122 (3a822c2, tree 880aa1df): bounded +2/-2 cross-platform fix in data-source-credential.store.ts using node:path sep without touching Ring-0, DB definitions, or shared contracts."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "6fe6ee9c-eacf-4771-a50b-3cd3a9efbaee",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:43:14Z",
+      "summary": "Approved PR #122 (3a822c2, tree 880aa1df): replaces hardcoded / with path.sep after REF_UUID_RX validation, preserving strict directory-prefix confinement on both POSIX and Windows."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "eefc7399-3ef0-433d-ae1d-42dbbb06de79",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:43:33Z",
+      "summary": "Approved PR #122 (3a822c2, tree 880aa1df): auth.disposable-db.spec.ts (including DEMO_06) passed 8/8 on Windows against ephemeral PostgreSQL 18.7."
+    }
+  ]
+}

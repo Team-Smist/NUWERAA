@@ -7,7 +7,7 @@ import {
   randomUUID,
 } from "node:crypto";
 import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { join, resolve, sep } from "node:path";
 
 const REF_PREFIX = "dscred:v1:";
 const REF_UUID_RX =
@@ -132,7 +132,7 @@ function credentialFilePath(ref: string): { readonly ref: string; readonly fileP
   }
   const directory = resolveCredentialDirectory();
   const filePath = resolve(directory, `${id.toLowerCase()}.cred`);
-  if (!filePath.startsWith(`${directory}/`)) {
+  if (!filePath.startsWith(`${directory}${sep}`)) {
     throw new Error("Invalid data source credential path.");
   }
   return { ref, filePath };
