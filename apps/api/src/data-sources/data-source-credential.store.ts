@@ -91,15 +91,17 @@ export function validateCredentialPayload(
 }
 
 function resolveCredentialKey(): Buffer {
-  const configured =
-    process.env.NUWERAA_DATA_SOURCE_CREDENTIAL_KEY?.trim() ||
-    process.env.NUWERAA_MFA_ENCRYPTION_KEY?.trim();
+  const dedicated = process.env.NUWERAA_DATA_SOURCE_CREDENTIAL_KEY?.trim();
+  const production = process.env.NODE_ENV === "production";
+  const configured = production
+    ? dedicated
+    : dedicated || process.env.NUWERAA_MFA_ENCRYPTION_KEY?.trim();
   if (configured && configured.length >= 16) {
     return createHash("sha256")
       .update(`${AAD_CONTEXT}:key:${configured}`, "utf8")
       .digest();
   }
-  if (process.env.NODE_ENV === "production") {
+  if (production) {
     throw new Error(
       "Fatal: NUWERAA_DATA_SOURCE_CREDENTIAL_KEY is required in production.",
     );
@@ -174,13 +176,20 @@ export async function sealDataSourceCredential(params: {
   };
 
   await mkdir(directory, { recursive: true, mode: 0o700 });
+  await chmod(directory, 0o700).catch(() => undefined);
   const tempPath = `${filePath}.${randomBytes(6).toString("hex")}.tmp`;
-  await writeFile(tempPath, JSON.stringify(envelope), {
-    encoding: "utf8",
-    mode: 0o600,
-  });
-  await chmod(tempPath, 0o600);
-  await rename(tempPath, filePath);
+  try {
+    await writeFile(tempPath, JSON.stringify(envelope), {
+      encoding: "utf8",
+      mode: 0o600,
+    });
+    await chmod(tempPath, 0o600);
+    await rename(tempPath, filePath);
+  } catch (error) {
+    await rm(tempPath, { force: true }).catch(() => undefined);
+    throw error;
+  }
+  await chmod(filePath, 0o600).catch(() => undefined);
   return ref;
 }
 

@@ -47,7 +47,7 @@ export interface DataSourceAccessGrant {
   readonly tenantId: string;
   readonly scopeType: "ORGANIZATION_UNIT" | "TEAM";
   readonly scopeId: string;
-  readonly permissionCodes: readonly ("VIEW" | "CREATE" | "UPDATE" | "DELETE" | "EXPORT")[];
+  readonly permissionCodes: readonly ("VIEW" | "CREATE" | "UPDATE" | "DELETE" | "EXPORT" | "ADMINISTER")[];
 }
 
 /* -------------------------------------------------------------------------- */

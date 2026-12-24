@@ -82,20 +82,14 @@ export interface ConnectorConfigurationValidationResult {
 const SECRET_LIKE_KEY_RX =
   /pass(?:word|wd|phrase)?|secret|token|api[-_]?key|credential|authorization|cookie|private[-_]?key|access[-_]?key/i;
 
-const SENSITIVE_HEADER_NAMES = new Set([
-  "authorization",
-  "proxy-authorization",
-  "cookie",
-  "set-cookie",
-  "x-api-key",
-  "api-key",
-  "x-auth-token",
-]);
+const SENSITIVE_HEADER_RX =
+  /authorization|authentication|cookie|token|secret|password|passwd|credential|signature|session|api[-_]?key|access[-_]?key|subscription[-_]?key|private[-_]?key|security[-_]?token|x[-_]auth|(?:^|[-_])key$/i;
 
 const CSV_ALLOWED_KEYS = new Set(["delimiter", "quoteChar", "hasHeader", "encoding", "skipRows", "dateFormat"]);
 const EXCEL_ALLOWED_KEYS = new Set(["sheetName", "sheetIndex", "hasHeader", "skipRows", "dateFormat"]);
 const DB_ALLOWED_KEYS = new Set(["host", "port", "database", "username", "ssl", "query", "schema", "table"]);
 const REST_ALLOWED_KEYS = new Set(["endpointUrl", "method", "headers", "rootJsonPath"]);
+const SENSITIVE_HEADER_NAMES = new Set(["authorization", "authentication", "cookie", "token", "secret", "password", "passwd", "credential", "signature", "session", "x-auth"]);
 const CSV_ENCODINGS = new Set(["utf-8", "ascii", "latin1"]);
 
 function isPlainConfigObject(value: unknown): value is Record<string, unknown> {
@@ -126,7 +120,7 @@ function isBlockedIPv4(ip: string): boolean {
   if (parts.length !== 4) return true;
   const octets = parts.map((part) => Number(part));
   if (octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255)) return true;
-  const [a, b] = octets as [number, number, number, number];
+  const [a, b, c] = octets as [number, number, number, number];
   return (
     a === 0 ||
     a === 10 ||
@@ -138,9 +132,55 @@ function isBlockedIPv4(ip: string): boolean {
     (a === 192 && b === 0) ||
     (a === 192 && b === 168) ||
     (a === 198 && (b === 18 || b === 19)) ||
-    (a === 198 && b === 51 && octets[2] === 100) ||
-    (a === 203 && b === 0 && octets[2] === 113)
+    (a === 198 && b === 51 && c === 100) ||
+    (a === 203 && b === 0 && c === 113)
   );
+}
+
+function parseIPv6Groups(address: string): number[] | null {
+  const [rawHead, rawTail, extra] = address.split("::");
+  if (extra !== undefined) return null;
+  const head = rawHead ? rawHead.split(":") : [];
+  const tail = rawTail !== undefined ? (rawTail ? rawTail.split(":") : []) : [];
+  if (rawTail === undefined && head.length !== 8) return null;
+  if (head.length + tail.length > 8) return null;
+  const missing = rawTail === undefined ? 0 : 8 - head.length - tail.length;
+  if (rawTail !== undefined && missing < 1) return null;
+  const groups = [...head, ...Array.from({ length: missing }, () => "0"), ...tail];
+  if (groups.length !== 8) return null;
+  const parsed: number[] = [];
+  for (const group of groups) {
+    if (group.includes(".")) {
+      const ipv4 = group.split(".").map((part) => Number(part));
+      if (ipv4.length !== 4 || ipv4.some((part) => !Number.isInteger(part) || part < 0 || part > 255)) return null;
+      parsed.push((ipv4[0]! << 8) | ipv4[1]!, (ipv4[2]! << 8) | ipv4[3]!);
+    } else {
+      if (!/^[0-9a-f]{1,4}$/i.test(group)) return null;
+      parsed.push(parseInt(group, 16));
+    }
+  }
+  return parsed.length === 8 ? parsed : null;
+}
+
+/** Shared pure network guard used by config checks and runtime DNS resolution. */
+export function isBlockedNetworkAddress(address: string): boolean {
+  const normalized = address.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  if (!normalized || normalized.includes("%")) return true;
+  if (!normalized.includes(":")) return isBlockedIPv4(normalized);
+  const groups = parseIPv6Groups(normalized);
+  if (!groups) return true;
+  const [first, second] = groups as [number, number, ...number[]];
+  // IPv4-mapped / IPv4-compatible addresses (::ffff:a.b.c.d or ::a.b.c.d).
+  if (groups.slice(0, 5).every((group) => group === 0) && (groups[5] === 0xffff || groups[5] === 0)) {
+    const mapped = `${groups[6]! >> 8}.${groups[6]! & 0xff}.${groups[7]! >> 8}.${groups[7]! & 0xff}`;
+    return isBlockedIPv4(mapped);
+  }
+  // Allow only global unicast; block loopback, unspecified, ULA, link-local, multicast, and special ranges.
+  if ((first & 0xe000) !== 0x2000) return true;
+  if (first === 0x2001 && second === 0x0db8) return true;
+  if (first === 0x2001 && second === 0x0000) return true;
+  if (first === 0x2002) return true;
+  return false;
 }
 
 function isBlockedHostname(hostname: string): boolean {
@@ -366,7 +406,7 @@ function validateRestHeaders(value: unknown, errors: string[]): void {
       errors.push("headers contains an invalid header name.");
       continue;
     }
-    if (SENSITIVE_HEADER_NAMES.has(name.toLowerCase())) {
+    if (SENSITIVE_HEADER_RX.test(name)) {
       errors.push(`Sensitive header "${name}" must be supplied through the credentials endpoint.`);
       continue;
     }
@@ -376,7 +416,7 @@ function validateRestHeaders(value: unknown, errors: string[]): void {
   }
 }
 
-const SENSITIVE_QUERY_PARAM_RX = /token|secret|key|pass(word|wd)?|auth|signature|sig/i;
+const SENSITIVE_QUERY_PARAM_RX = /token|secret|key|pass(?:word|wd|phrase)?|pwd|auth|credential|signature|sig|session|cookie/i;
 
 function validateRestConfiguration(config: Record<string, unknown>, errors: string[]): void {
   checkAllowedKeys(config, REST_ALLOWED_KEYS, "REST", errors);
@@ -404,6 +444,9 @@ function validateRestConfiguration(config: Record<string, unknown>, errors: stri
           errors.push("endpointUrl must not embed credentials or tokens in query parameters.");
           break;
         }
+      }
+      if (parsed.hash) {
+        errors.push("endpointUrl must not include URL fragments that could hide credentials.");
       }
     }
   }

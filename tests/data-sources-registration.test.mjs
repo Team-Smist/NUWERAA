@@ -73,6 +73,7 @@ test("connector configuration validation accepts defaults and rejects unsafe or 
     "https://metadata.google.internal/computeMetadata/v1",
     "https://user:pass@api.example.com/data",
     "https://api.example.com/data?apiKey=abc",
+    "https://api.example.com/data#token=abc",
   ]) {
     const result = validateConnectorConfiguration("REST", { endpointUrl, method: "GET" });
     assert.equal(result.valid, false, `expected ${endpointUrl} to be rejected`);
@@ -94,6 +95,14 @@ test("connector configuration validation accepts defaults and rejects unsafe or 
   });
   assert.equal(restHeaderSecret.valid, false);
   assert.match(restHeaderSecret.errors.join(" "), /Sensitive header/i);
+
+  const restHeaderCustomKey = validateConnectorConfiguration("REST", {
+    endpointUrl: "https://api.example.com/metrics",
+    method: "GET",
+    headers: { "x-custom-key": "abc" },
+  });
+  assert.equal(restHeaderCustomKey.valid, false);
+  assert.match(restHeaderCustomKey.errors.join(" "), /Sensitive header/);
 
   const dbLoopback = validateConnectorConfiguration("POSTGRESQL", {
     host: "127.0.0.1",
@@ -369,4 +378,54 @@ test("listActivationRequests returns safe summary fields only", async () => {
     },
   ]);
   assert.equal("requestedByUserId" in result[0], false);
+});
+
+test("credential store requires NUWERAA_DATA_SOURCE_CREDENTIAL_KEY in production", async () => {
+  const previousNodeEnv = process.env.NODE_ENV;
+  const previousKey = process.env.NUWERAA_DATA_SOURCE_CREDENTIAL_KEY;
+  const previousSecretDir = process.env.NUWERAA_DATA_SOURCE_SECRET_DIR;
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "nuweraa-dscred-"));
+  process.env.NODE_ENV = "production";
+  process.env.NUWERAA_DATA_SOURCE_SECRET_DIR = tempDir;
+  delete process.env.NUWERAA_DATA_SOURCE_CREDENTIAL_KEY;
+  try {
+    await assert.rejects(
+      () => sealDataSourceCredential({
+        sourceId: "ds-1",
+        organizationId: "org-1",
+        credentials: { password: "x" },
+      }),
+      /Fatal: NUWERAA_DATA_SOURCE_CREDENTIAL_KEY is required in production./,
+    );
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+    if (previousNodeEnv === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = previousNodeEnv;
+    if (previousKey === undefined) delete process.env.NUWERAA_DATA_SOURCE_CREDENTIAL_KEY; else process.env.NUWERAA_DATA_SOURCE_CREDENTIAL_KEY = previousKey;
+    if (previousSecretDir === undefined) delete process.env.NUWERAA_DATA_SOURCE_SECRET_DIR; else process.env.NUWERAA_DATA_SOURCE_SECRET_DIR = previousSecretDir;
+  }
+});
+
+test("out-of-scope actor cannot read, create, or update data sources", async () => {
+  const service = new DataSourcesService({
+    dataSource: {
+      findFirst: async () => makeSource(),
+      create: async (args) => ({ ...makeSource(), ...args.data }),
+      update: async (args) => ({ ...makeSource(), ...args.data }),
+    },
+  });
+  const unauthorized = {
+    organizationId: "org-1",
+    tenantId: "tenant-1",
+    actorId: "actor-2",
+    role: "MEMBER",
+    permissionCodes: [],
+    organizationUnitScopeIds: ["ou-1"],
+    teamScopeIds: [],
+  };
+  await assert.rejects(() => service.get(unauthorized, "ds-1"), /Missing required permission: VIEW/);
+  await assert.rejects(
+    () => service.create(unauthorized, { name: "New", connectorType: "CSV", connectionConfig: { ...DEFAULT_CSV_CONFIG } }),
+    /Source management requires a resolved Admin or Super Admin permission/,
+  );
+  await assert.rejects(() => service.update(unauthorized, "ds-1", { name: "New" }), /Source management requires/);
 });
