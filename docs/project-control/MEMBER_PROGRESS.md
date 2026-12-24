@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 54ff4e31dd8d57a2410efa3391ef2722a98c52eb24b3dbd152aa9913d2e10a3d -->
-<!-- generated-at: 2026-12-24T11:00:48.457Z -->
+<!-- data-fingerprint: 792b2515e7371442445c2fceb0946f4f7c9798fb36378273ad162f0e2ee60b99 -->
+<!-- generated-at: 2026-12-24T11:01:08.852Z -->
 <!-- source-main-commit: 2ce9728a4a8831573610aacf5a99e4b216503ddc -->
 
-- **Generated at:** 2026-12-24T11:00:48.457Z
+- **Generated at:** 2026-12-24T11:01:08.852Z
 - **Source main commit:** [2ce9728a4a8831573610aacf5a99e4b216503ddc](https://github.com/Team-Smist/NUWERAA/commit/2ce9728a4a8831573610aacf5a99e4b216503ddc)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,8 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | MERGED | feat/member-05-ai-adapter-hardening | 2026-12-24 11:00:46 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | MERGED | feature/member-05-platform-health-verification-main | 2026-12-24 11:00:20 UTC |
-| [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | MERGED | feat/member-05-ai-adapter-hardening | 2026-12-24 10:59:46 UTC |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | MERGED | fix/prisma-service-unit-test-hermetic | 2026-12-24 10:59:39 UTC |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | CLOSED | feat/member-05-tenant-directory-readiness | 2026-12-24 07:00:45 UTC |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | CLOSED | feature/control-console-UI-finalization | 2026-12-24 06:46:11 UTC |
