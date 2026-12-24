@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 96d4065074685843a755d75d92a5d695d3bfe85ba705962fecbc2d823771b059 -->
-<!-- generated-at: 2026-12-24T11:42:28.148Z -->
+<!-- data-fingerprint: e1608088a4e2b42590e2a8f52efe0e66b82a74d3bbbaba6f6c181bc253a1b56c -->
+<!-- generated-at: 2026-12-24T11:49:30.819Z -->
 <!-- source-main-commit: 8772447e1d13b6df886eca6ae6b36349aec241cb -->
 
-- **Generated at:** 2026-12-24T11:42:28.148Z
+- **Generated at:** 2026-12-24T11:49:30.819Z
 - **Source main commit:** [8772447e1d13b6df886eca6ae6b36349aec241cb](https://github.com/Team-Smist/NUWERAA/commit/8772447e1d13b6df886eca6ae6b36349aec241cb)
 - **Source commit date:** 2026-12-24 11:34:22 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | OPEN | No | 2026-12-24 11:42:16 UTC | [36b41121d977](https://github.com/Team-Smist/NUWERAA/commit/36b41121d977615b9511c1dbd20c6f3feabc0cc0) |
+| [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | OPEN | No | 2026-12-24 11:49:18 UTC | [87eef82d50d4](https://github.com/Team-Smist/NUWERAA/commit/87eef82d50d4f40c93d429040be4ca9b7d29f9f1) |
 | [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | CLOSED | Yes — 2026-12-24 11:34:23 UTC | 2026-12-24 11:34:28 UTC | [8772447e1d13](https://github.com/Team-Smist/NUWERAA/commit/8772447e1d13b6df886eca6ae6b36349aec241cb) |
 | [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | CLOSED | Yes — 2026-12-24 11:32:30 UTC | 2026-12-24 11:32:35 UTC | [ac6063de54b8](https://github.com/Team-Smist/NUWERAA/commit/ac6063de54b8ecddf6786707ebbc5a28584d9359) |
 | [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | CLOSED | Yes — 2026-12-24 11:20:45 UTC | 2026-12-24 11:27:29 UTC | [8a8f11d84fe2](https://github.com/Team-Smist/NUWERAA/commit/8a8f11d84fe26a53af69dde90f62d7ca62ba733d) |
