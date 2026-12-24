@@ -69,7 +69,7 @@ export class HealthService {
   ) {
     this.defaultDbTimeoutMs =
       options?.dbTimeoutMs ??
-      parseTimeoutMs(process.env.HEALTH_DB_TIMEOUT_MS, 2_000);
+      parseTimeoutMs(process.env.HEALTH_DB_TIMEOUT_MS, 5_000);
   }
 
   /**

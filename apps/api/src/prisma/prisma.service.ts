@@ -554,12 +554,15 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
     return this.client.$queryRaw(strings, ...values);
   }
 
-  async $transaction<T>(arg: ((tx: any) => Promise<T>) | any[]): Promise<T> {
+  async $transaction<T>(
+    arg: ((tx: any) => Promise<T>) | any[],
+    options?: { readonly maxWait?: number; readonly timeout?: number },
+  ): Promise<T> {
     if (!this.client) {
       throw new Error('Fatal: Prisma Client is not initialized');
     }
     if (typeof arg === 'function') {
-      return this.client.$transaction(async (rawTx: any) => {
+      const runner = async (rawTx: any) => {
         const guardedTx = Object.create(rawTx);
         Object.defineProperty(guardedTx, 'auditEvent', {
           value: this.createAppendOnlyWrapper(() => rawTx),
@@ -568,7 +571,10 @@ export class PrismaService implements OnModuleInit, OnModuleDestroy {
           writable: false,
         });
         return arg(guardedTx);
-      });
+      };
+      return options
+        ? this.client.$transaction(runner, options)
+        : this.client.$transaction(runner);
     }
     return this.client.$transaction(arg);
   }
