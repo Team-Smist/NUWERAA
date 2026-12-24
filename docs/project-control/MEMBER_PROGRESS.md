@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: cc06fd8d2431505e90187663cc3827301bb31ab53c9c390a43353f2360cfaa75 -->
-<!-- generated-at: 2026-12-24T11:12:30.533Z -->
+<!-- data-fingerprint: 8b6a879c414bb02a9a5243ec63f8a72de1800531159540d0164cd40b388f1aba -->
+<!-- generated-at: 2026-12-24T11:18:31.819Z -->
 <!-- source-main-commit: dfe0f8bbc0c805086846243342f6e34ba31b1f7d -->
 
-- **Generated at:** 2026-12-24T11:12:30.533Z
+- **Generated at:** 2026-12-24T11:18:31.819Z
 - **Source main commit:** [dfe0f8bbc0c805086846243342f6e34ba31b1f7d](https://github.com/Team-Smist/NUWERAA/commit/dfe0f8bbc0c805086846243342f6e34ba31b1f7d)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | OPEN | feat/demo-07-data-upload-quality | 2026-12-24 11:18:25 UTC |
 | [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | MERGED | feat/member-02-demo-06-data-source-register | 2026-12-24 11:11:55 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | MERGED | feature/member-05-platform-health-verification-main | 2026-12-24 11:02:57 UTC |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | MERGED | feat/member-05-ai-adapter-hardening | 2026-12-24 11:01:47 UTC |
@@ -29,7 +30,6 @@
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | CLOSED | feat/member-05-tenant-directory-readiness | 2026-12-24 07:00:45 UTC |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | CLOSED | feature/control-console-UI-finalization | 2026-12-24 06:46:11 UTC |
 | [#119 fix(auth,prisma): batch MFA recovery code inserts and set 15s transaction timeout for Neon RTT](https://github.com/Team-Smist/NUWERAA/pull/119) | MERGED | fix/m02-mfa-transaction-timeout-neon | 2026-12-24 06:45:00 UTC |
-| [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | OPEN | feat/demo-07-data-upload-quality | 2026-12-24 03:48:21 UTC |
 | [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | MERGED | feat/member-02-demo-05-invitations-membership | 2026-12-23 17:20:00 UTC |
 | [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | MERGED | feat/m02-m05-d037-platform-recovery-workflow-pr | 2026-12-23 16:31:43 UTC |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | feat/member-05-incident-operations | 2026-12-23 15:41:27 UTC |
