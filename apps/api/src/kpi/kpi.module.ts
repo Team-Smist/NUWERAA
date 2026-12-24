@@ -12,6 +12,9 @@ import { KpiEvaluationLifecycleService } from './kpi-evaluation-lifecycle.servic
 import { KpiOwnershipValidator } from './kpi-ownership.validator';
 import { KpiScopeService } from './kpi-scope.service';
 
+const allowPaymentMockInProd =
+  process.env.ALLOW_KPI_PAYMENT_MOCK === 'true';
+
 @Module({
   imports: [PrismaModule, AiModule, AlertsModule],
   controllers: [KpiController],
@@ -24,7 +27,7 @@ import { KpiScopeService } from './kpi-scope.service';
     {
       provide: KpiPaymentMockService,
       useFactory: () => {
-        if (process.env.NODE_ENV === 'production') {
+        if (process.env.NODE_ENV === 'production' && !allowPaymentMockInProd) {
           throw new Error(
             'KpiPaymentMockService is strictly forbidden in production module registry'
           );
