@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 72017039b7484c9f320770f4c6c18aebfc327e852639528ef7077f9c8a0574d5 -->
-<!-- generated-at: 2026-12-24T11:26:20.096Z -->
+<!-- data-fingerprint: 3d24a13a1e0c5839ee00ca526fa02e1018a9919f7e4d08905638876ed08b0d02 -->
+<!-- generated-at: 2026-12-24T11:26:43.814Z -->
 <!-- source-main-commit: d458482f23a186b675b686de46102f1793a986b2 -->
 
-- **Generated at:** 2026-12-24T11:26:20.096Z
+- **Generated at:** 2026-12-24T11:26:43.814Z
 - **Source main commit:** [d458482f23a186b675b686de46102f1793a986b2](https://github.com/Team-Smist/NUWERAA/commit/d458482f23a186b675b686de46102f1793a986b2)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | OPEN | chore/po-dispositions-and-execution-state | 2026-12-24 11:26:40 UTC |
 | [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | MERGED | feat/demo-07-data-upload-quality | 2026-12-24 11:25:57 UTC |
 | [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | MERGED | feat/member-02-demo-06-data-source-register | 2026-12-24 11:11:55 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | MERGED | feature/member-05-platform-health-verification-main | 2026-12-24 11:02:57 UTC |
@@ -41,7 +42,6 @@
 | [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | MERGED | docs/d037-platform-superadmin-recovery-blocker | 2026-12-22 20:17:37 UTC |
 | [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | MERGED | feat/m05-control-console-auth-entry-recovery | 2026-12-22 19:32:50 UTC |
 | [#108 feat(control-console): wire PlatformIncidentsPanel and advisory triage UI (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/108) | MERGED | feat/m05-control-console-incidents-ui | 2026-12-22 19:00:24 UTC |
-| [#107 feat(operations): add persisted incident lifecycle and advisory triage API (Demo 14)](https://github.com/Team-Smist/NUWERAA/pull/107) | MERGED | feat/m05-incident-operations-api | 2026-12-22 18:55:20 UTC |
 
 ## Owner update protocol
 
