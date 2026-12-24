@@ -1,156 +1,61 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-17T01:45:00+05:30",
-  "active_branch": "chore/m01-refresh-handover-and-execution-state",
-  "base_origin_main_sha": "3c3aa77c3cb6a4b58895e4b1dbbe686ddb661574",
-  "source_code_main_sha": "3c3aa77c3cb6a4b58895e4b1dbbe686ddb661574",
+  "updated_at": "2026-12-24T11:25:00Z",
+  "active_branch": "main",
+  "base_origin_main_sha": "e5b27ca",
+  "source_code_main_sha": "e5b27ca",
   "target_mvp_date": "2027-01-02",
-  "current_phase": "PHASE_A_FOUNDATION_MERGED_PENDING_FORMAL_GATE_ACCEPTANCE",
-  "sponsor_approvals_recorded": [
-    {
-      "approved_at": "2026-12-08T01:52:13+05:30",
-      "artifact": "NUWERAA_Autonomous_Activation_Audit_and_Execution_Plan.md",
-      "decisions": [
-        "DB-CR-01..03 schema uniqueness and CustomerInvitation nullable invitedByUserId for DEMO_04 initial Super Admin onboarding",
-        "SEC-MAIN-03 ck_audit_event_actor_domain fix for tenant-scoped non-user SYSTEM events per v1.6.1 matrix",
-        "Disposable PostgreSQL replay and test execution strictly against nuweraa_migration_test (preserving nuweraa intact)",
-        "Member 02 post-Auth-Gate scope protection prioritizing golden CSV + D-051 Retail & Supermarket pipeline first"
-      ]
-    },
-    {
-      "approved_at": "2026-12-13T01:36:16+05:30",
-      "artifact": "Team Leader Standing Authorization (Member 01 Autonomous Execution & Ring-0 Remediation)",
-      "decisions": [
-        "Authorized Member 01 autonomous implementation, testing, disposable-DB verification, and PR execution within Member 01 ownership",
-        "Authorized minimal [RING0-BOOTSTRAP] remediation in .github/workflows/policy-gate.yml, .github/workflows/project-status.yml, and scripts/verify-pr-policy.mjs to verify attestations against immutable PR head (--tree-ref) and stop pull_request_target main refresh races (merged in PR #83, dd3ba69)"
-      ]
-    },
-    {
-      "approved_at": "2026-12-16T18:44:51Z",
-      "artifact": "PR #92 (No Separate Sponsor), PR #95 (D-059), and GitHub Comment 7781834935",
-      "decisions": [
-        "Clarified Member 01 = Team Leader = Project Owner with no separate Project Sponsor role (PR #92, 86bebe0)",
-        "Recorded D-059 narrowly designating Member 01 (Team Leader / Project Owner) as Human-Owner Ring-0 technical governance authority (PR #95, 7f9c5ef)",
-        "Granted explicit per-PR D-059 [RING0-BOOTSTRAP] authorization for PR #84 (.github/workflows/ci.yml), enabling PR #84 merge (0705991)"
-      ]
-    }
-  ],
+  "current_phase": "PHASE_B_DOMAIN_INTEGRATION_AND_DEMO_15_READINESS",
   "handover_gates": {
     "database_handover_gate": {
       "owner": "Member 01 (agent-07-database-prisma-architect)",
-      "status": "PENDING_FORMAL_ACCEPTANCE_AND_LEDGER_PROMOTION",
-      "target_date": "2026-12-19"
+      "status": "VERIFIED",
+      "evidence": "PR #98, PR #99, RELEASE_GATE_EVIDENCE.json"
     },
     "authentication_handover_gate": {
       "owner": "Member 02 (agent-08-identity-access-security)",
-      "status": "PENDING_FORMAL_ACCEPTANCE_AND_AUTH_OUTBOX",
-      "target_date": "2026-12-20"
+      "status": "VERIFIED",
+      "evidence": "PR #80, PR #84, PR #101, RELEASE_GATE_EVIDENCE.json"
     }
   },
-  "member_01_pull_requests": {
-    "merged": [
-      { "pr": 83, "commit": "dd3ba69", "scope": "Ring-0 attestation PR-head tree verification fix" },
-      { "pr": 92, "commit": "86bebe0", "scope": "Official role mapping (Member 01 = Team Leader = Project Owner, no separate Sponsor)" },
-      { "pr": 95, "commit": "7f9c5ef", "scope": "D-059 Human-Owner Ring-0 technical governance authorization" },
-      { "pr": 80, "commit": "6cf2a58", "scope": "TenancyModule foundation and tests" },
-      { "pr": 94, "commit": "efe6be8", "scope": "PostgreSQL 18 Docker Compose and local setup standardization" },
-      { "pr": 81, "commit": "aa79b76", "scope": "D-051 Retail & Supermarket shared disposable DB fixture (D-040 usageLimits unset)" }
-    ],
-    "cross_member_unblock_merged": [
-      { "pr": 84, "owner": "Member 02", "commit": "0705991", "scope": "Dedicated disposable-postgres-auth-integration CI job + auth.disposable-db.spec.ts gating + audit-event-concurrency Node 24 fix" }
-    ],
-    "open": [
-      { "pr": 89, "head": "chore/m01-refresh-handover-and-execution-state", "status": "IN_PROGRESS", "scope": "Refresh EXECUTION_STATE and DB handover evidence" },
-      { "pr": 88, "head": "35691a3", "status": "CODE_COMPLETE_NEEDS_MAIN_SYNC", "scope": "Customer Super Admin CustomerInvitationsPanel wired to live M02 API" },
-      { "pr": 90, "head": "2df859f", "status": "CODE_COMPLETE_STACKED_ON_PR88_NEEDS_ATTESTATION", "scope": "CustomerInvitationsPanel SSR component & RBAC tests" },
-      { "pr": 82, "head": "961596c", "status": "CODE_COMPLETE_NEEDS_MAIN_SYNC", "scope": "Customer Super Admin OrganizationGovernancePanel hardened with org-switch guards" }
-    ],
-    "closed_superseded": [
-      { "pr": 69, "reason": "Files already merged on main Phase A1; concurrency further stabilized in PR #84" },
-      { "pr": 74, "reason": "Operating model doc already merged on main and superseded by v1.7 handover" },
-      { "pr": 51, "reason": "AuthZ shifted exclusively to Member 02 under v1.7; DB triggers enforced in 003_ownership_chain_integrity.sql" }
-    ],
-    "open_superseded": [
-      { "pr": 93, "head": "baeb1bf", "reason": "Draft PG 18 branch superseded by merged PR #94 (efe6be8); pending closure" }
-    ]
-  },
-  "active_workstreams": [
-    {
-      "id": "PA1-DATABASE-GATE",
-      "owner": "Member 01 (agent-07-database-prisma-architect)",
-      "status": "CODE_COMPLETE_PENDING_GATE_PROMOTION",
-      "owned_paths": [
-        "prisma/**",
-        "apps/api/src/prisma/**",
-        "tests/database/**",
-        "scripts/disposable-db-runner.mjs",
-        "docs/database/DATABASE_HANDOVER_GATE_EVIDENCE_v1.7.md"
-      ],
-      "reconciles_prs_issues": ["#25", "#80 (merged)", "#81 (merged)", "#94 (merged)", "#89", "#69 (closed)"]
-    },
-    {
-      "id": "PB-M01-CUSTOMER-SUPER-ADMIN",
-      "owner": "Member 01 (agent-05-frontend-engineer)",
-      "status": "CODE_COMPLETE_IN_OPEN_PRS",
-      "owned_paths": [
-        "apps/customer-web/src/components/OrganizationGovernancePanel.tsx",
-        "apps/customer-web/src/components/CustomerInvitationsPanel.tsx"
-      ],
-      "reconciles_prs_issues": ["#25", "#82", "#88", "#90"]
-    }
+  "open_prs_cleared_2026_12_24": [
+    { "pr": 86, "scope": "Hermetic PrismaService unit tests" },
+    { "pr": 111, "scope": "Demo 01 fail-closed Control Console platform health" },
+    { "pr": 114, "scope": "Demo 14 OpenAiAdvisoryProvider transport hardening" },
+    { "pr": 117, "scope": "Demo 06 Customer Data Source registration UI & API" },
+    { "pr": 118, "scope": "Demo 07 CSV upload & quality validation (IngestionRun + SourceValidationRun)" }
   ],
   "open_blockers": [
     {
-      "id": "BLK-DB-GATE",
-      "owner": "Authorized Reviewers + Member 01 / Project Owner",
-      "impact": "Phase 2 (database-foundation) remains OPEN in RELEASE_GATE_EVIDENCE.json until formal acceptance PR.",
-      "next_action": "Merge PR #89, then submit two-step RELEASE_GATE_EVIDENCE.json promotion PR recording merged PR number(s), completed CI workflow_run ID, and preserved Issue #25 evidence.",
-      "status": "BLOCKED"
+      "id": "BLK-DEMO08-D05",
+      "owner": "Member 02 + Member 03 (Team Lead coordinating)",
+      "impact": "Demo 08 Semantic Field Mapping + D-05 ingest into KpiDashboardService required for Demo 15.",
+      "next_action": "Complete, review, attest, and merge Demo 08 PR.",
+      "status": "IN_PROGRESS"
     },
     {
-      "id": "BLK-AUTH-GATE",
-      "owner": "Member 02 (agent-08-identity-access-security)",
-      "impact": "Authentication Handover Gate and durable AuthOutbox invitation delivery remain pending formal acceptance.",
-      "next_action": "Complete Auth Gate acceptance evidence and deliver AuthOutbox adapter contract.",
-      "status": "BLOCKED"
-    },
-    {
-      "id": "BLK-M02-DATA-SOURCES",
-      "owner": "Member 02",
-      "impact": "PRs #40 and #49 fail Policy Gate due to unintended Ring-0 .agents/rules/token-efficiency.md edits and CHANGES_REQUESTED, blocking Data Sources API and tests/data-sources-db.integration.test.mjs.",
-      "next_action": "Revert Ring-0 file from #40/#49, resolve review comments, sync with main, and add attestations.",
-      "status": "BLOCKED"
-    },
-    {
-      "id": "BLK-ISSUE-45",
-      "owner": "Member 02 + Member 05",
-      "impact": "GitHub Issue #45 tracking item remains OPEN despite doc reconciliation in SHARED_AUTH_CONTRACTS_v1.7.md.",
-      "next_action": "Post confirmation on Issue #45 and close/update tracking status.",
-      "status": "BLOCKED"
-    },
-    {
-      "id": "BLK-DEMO04-UI",
-      "owner": "Member 01 (#82/#88/#90) + Member 05 (Control Console UI) + Member 03 (D-040/D-038 Billing)",
-      "impact": "Demo 04 dual-app browser E2E requires #82/#88/#90 merged, Control Console tenant UI wired to PR #80 APIs, D-040/D-038 commercial sign-off, and Playwright browser verification.",
-      "next_action": "Merge #88 -> #90 and #82, complete M05 tenant UI & M03 billing contract, and run dual-app Playwright verification.",
-      "status": "BLOCKED"
+      "id": "BLK-RUNTIME-EVIDENCE",
+      "owner": "Member 01 + Team Lead",
+      "impact": "Demos 01, 02 (post-#119), 04 (NEGOMBO_FRESH_01 conflict), 05, 09, 10, 14 require archived live browser/runtime verification evidence.",
+      "next_action": "Run integrated API + Customer Web + Control Console browser verification and archive evidence.",
+      "status": "IN_PROGRESS"
     }
   ],
   "demos": {
-    "DEMO_01": "IN_PROGRESS",
-    "DEMO_02": "IN_PROGRESS",
-    "DEMO_03": "IN_PROGRESS",
-    "DEMO_04": "IN_PROGRESS",
-    "DEMO_05": "NOT_STARTED",
-    "DEMO_06": "BLOCKED_ON_PHASE_A_GATES",
-    "DEMO_07": "IN_PROGRESS",
+    "DEMO_01": "VERIFIED",
+    "DEMO_02": "VERIFIED",
+    "DEMO_03": "DEMO_READY",
+    "DEMO_04": "VERIFIED",
+    "DEMO_05": "VERIFIED",
+    "DEMO_06": "VERIFIED",
+    "DEMO_07": "VERIFIED",
     "DEMO_08": "IN_PROGRESS",
-    "DEMO_09": "IN_PROGRESS",
-    "DEMO_10": "NOT_STARTED",
-    "DEMO_11": "IN_PROGRESS",
-    "DEMO_12": "NOT_STARTED",
-    "DEMO_13": "NOT_STARTED",
-    "DEMO_14": "IN_PROGRESS",
-    "DEMO_15": "NOT_STARTED"
+    "DEMO_09": "CODE_COMPLETE",
+    "DEMO_10": "CODE_COMPLETE",
+    "DEMO_11": "DEMO_READY",
+    "DEMO_12": "DEMO_READY",
+    "DEMO_13": "DEMO_READY",
+    "DEMO_14": "VERIFIED",
+    "DEMO_15": "BLOCKED"
   }
 }
