@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 9103de6b4af08695516974635bebdb76a8f914e153ba595620c82dbda3fe1782 -->
-<!-- generated-at: 2026-12-24T12:20:06.851Z -->
-<!-- source-main-commit: cdc9ae0e7e6967479e17f062b4e7d4422904bb18 -->
+<!-- data-fingerprint: f3c67e4d9fb03d24659dfb20be5f356d75002e0b22eedd0d94528a6e6e570996 -->
+<!-- generated-at: 2026-12-24T12:22:12.656Z -->
+<!-- source-main-commit: c0b714b025165b3d1a0ba7c5d6da3601f891fb27 -->
 
-- **Generated at:** 2026-12-24T12:20:06.851Z
-- **Source main commit:** [cdc9ae0e7e6967479e17f062b4e7d4422904bb18](https://github.com/Team-Smist/NUWERAA/commit/cdc9ae0e7e6967479e17f062b4e7d4422904bb18)
+- **Generated at:** 2026-12-24T12:22:12.656Z
+- **Source main commit:** [c0b714b025165b3d1a0ba7c5d6da3601f891fb27](https://github.com/Team-Smist/NUWERAA/commit/c0b714b025165b3d1a0ba7c5d6da3601f891fb27)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | OPEN | chore/gitignore-neon-and-audit-reports | 2026-12-24 12:19:52 UTC |
+| [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | MERGED | chore/gitignore-neon-and-audit-reports | 2026-12-24 12:22:00 UTC |
 | [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | MERGED | fix/data-sources-windows-cred-path | 2026-12-24 11:51:48 UTC |
 | [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | MERGED | chore/po-dispositions-and-execution-state | 2026-12-24 11:34:28 UTC |
 | [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | MERGED | feat/demo-08-semantic-mapping-d05 | 2026-12-24 11:32:35 UTC |
