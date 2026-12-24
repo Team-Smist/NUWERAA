@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-24T11:25:00Z",
+  "updated_at": "2026-12-24T12:50:00Z",
   "active_branch": "main",
-  "base_origin_main_sha": "e5b27ca",
-  "source_code_main_sha": "e5b27ca",
+  "base_origin_main_sha": "74b6bd3",
+  "source_code_main_sha": "74b6bd3",
   "target_mvp_date": "2027-01-02",
-  "current_phase": "PHASE_B_DOMAIN_INTEGRATION_AND_DEMO_15_READINESS",
+  "current_phase": "PHASE_4_VERIFIED_PHASE_5_RELEASE_ASSURANCE",
   "handover_gates": {
     "database_handover_gate": {
       "owner": "Member 01 (agent-07-database-prisma-architect)",
@@ -23,39 +23,37 @@
     { "pr": 111, "scope": "Demo 01 fail-closed Control Console platform health" },
     { "pr": 114, "scope": "Demo 14 OpenAiAdvisoryProvider transport hardening" },
     { "pr": 117, "scope": "Demo 06 Customer Data Source registration UI & API" },
-    { "pr": 118, "scope": "Demo 07 CSV upload & quality validation (IngestionRun + SourceValidationRun)" }
+    { "pr": 118, "scope": "Demo 07 CSV upload & quality validation" },
+    { "pr": 120, "scope": "v1.9 Project Owner dispositions & EXECUTION_STATE refresh" },
+    { "pr": 121, "scope": "Demo 08 Semantic Field Mapping & D-05 KPI ingest" },
+    { "pr": 122, "scope": "Windows path.sep fix in data-source-credential.store.ts" },
+    { "pr": 123, "scope": ".gitignore .neon & 2026-12-24 audit reports archival" },
+    { "pr": 124, "scope": "DataQualityRule configuration & quality-runs validation endpoints" }
   ],
   "open_blockers": [
     {
-      "id": "BLK-DEMO08-D05",
-      "owner": "Member 02 + Member 03 (Team Lead coordinating)",
-      "impact": "Demo 08 Semantic Field Mapping + D-05 ingest into KpiDashboardService required for Demo 15.",
-      "next_action": "Complete, review, attest, and merge Demo 08 PR.",
-      "status": "IN_PROGRESS"
-    },
-    {
-      "id": "BLK-RUNTIME-EVIDENCE",
-      "owner": "Member 01 + Team Lead",
-      "impact": "Demos 01, 02 (post-#119), 04 (NEGOMBO_FRESH_01 conflict), 05, 09, 10, 14 require archived live browser/runtime verification evidence.",
-      "next_action": "Run integrated API + Customer Web + Control Console browser verification and archive evidence.",
-      "status": "IN_PROGRESS"
+      "id": "BLK-PHASE5-SIGNOFF",
+      "owner": "Project Owner / Team Lead",
+      "impact": "Phase 5 Release Assurance remains OPEN pending formal 02 January 2027 MVP sign-off, production secrets/hosting (D-050), and closing tracking issues (#24, #25, #26, #28, #46, #50).",
+      "next_action": "Complete final Phase 5 sign-off review prior to 2027-01-02.",
+      "status": "OPEN"
     }
   ],
   "demos": {
-    "DEMO_01": "VERIFIED",
-    "DEMO_02": "VERIFIED",
+    "DEMO_01": "DEMO_READY",
+    "DEMO_02": "DEMO_READY",
     "DEMO_03": "DEMO_READY",
-    "DEMO_04": "VERIFIED",
-    "DEMO_05": "VERIFIED",
-    "DEMO_06": "VERIFIED",
-    "DEMO_07": "VERIFIED",
-    "DEMO_08": "IN_PROGRESS",
-    "DEMO_09": "CODE_COMPLETE",
-    "DEMO_10": "CODE_COMPLETE",
+    "DEMO_04": "DEMO_READY",
+    "DEMO_05": "DEMO_READY",
+    "DEMO_06": "DEMO_READY",
+    "DEMO_07": "DEMO_READY",
+    "DEMO_08": "DEMO_READY",
+    "DEMO_09": "VERIFIED",
+    "DEMO_10": "VERIFIED",
     "DEMO_11": "DEMO_READY",
     "DEMO_12": "DEMO_READY",
     "DEMO_13": "DEMO_READY",
-    "DEMO_14": "VERIFIED",
-    "DEMO_15": "BLOCKED"
+    "DEMO_14": "DEMO_READY",
+    "DEMO_15": "VERIFIED"
   }
 }
