@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 3d24a13a1e0c5839ee00ca526fa02e1018a9919f7e4d08905638876ed08b0d02 -->
-<!-- generated-at: 2026-12-24T11:26:43.814Z -->
+<!-- data-fingerprint: b6679e437dbe26f1ab62b3d454a5c5b238fce6b3fdfe343cecb6461fa8a04ee1 -->
+<!-- generated-at: 2026-12-24T11:27:00.303Z -->
 <!-- source-main-commit: d458482f23a186b675b686de46102f1793a986b2 -->
 
-- **Generated at:** 2026-12-24T11:26:43.814Z
+- **Generated at:** 2026-12-24T11:27:00.303Z
 - **Source main commit:** [d458482f23a186b675b686de46102f1793a986b2](https://github.com/Team-Smist/NUWERAA/commit/d458482f23a186b675b686de46102f1793a986b2)
 - **Source commit date:** 2026-12-24 11:21:57 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | OPEN | No | 2026-12-24 11:26:40 UTC | [0e48a99ec892](https://github.com/Team-Smist/NUWERAA/commit/0e48a99ec8929721180187c552f4b819133156d2) |
+| [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | OPEN | No | 2026-12-24 11:26:47 UTC | [0e48a99ec892](https://github.com/Team-Smist/NUWERAA/commit/0e48a99ec8929721180187c552f4b819133156d2) |
 | [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | CLOSED | Yes — 2026-12-24 11:20:45 UTC | 2026-12-24 11:25:57 UTC | [8a8f11d84fe2](https://github.com/Team-Smist/NUWERAA/commit/8a8f11d84fe26a53af69dde90f62d7ca62ba733d) |
 | [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | CLOSED | Yes — 2026-12-24 11:05:20 UTC | 2026-12-24 11:11:55 UTC | [5819a8536339](https://github.com/Team-Smist/NUWERAA/commit/5819a8536339c894db15e646e23ec02c2e49185e) |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | CLOSED | Yes — 2026-12-24 11:00:14 UTC | 2026-12-24 11:02:57 UTC | [2ce9728a4a88](https://github.com/Team-Smist/NUWERAA/commit/2ce9728a4a8831573610aacf5a99e4b216503ddc) |
