@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "purpose": "Maintainer-reviewed release-gate ledger. Change only through a reviewed pull request.",
-  "reviewed_at": "2026-11-19",
+  "reviewed_at": "2026-12-24",
   "reviewed_by": "Team Lead / Project Owner",
   "gates": [
     {
@@ -52,15 +52,23 @@
     {
       "id": "domain-implementation-and-integration",
       "title": "Phase 4 — Domain Implementation and Integration",
-      "status": "OPEN",
+      "status": "VERIFIED",
       "owner": "Members 02–05 with Team Lead integration ownership",
-      "reviewed_at": "2026-11-19",
-      "summary": "Members 02–05 may continue bounded contract, fixture and pure-logic work. Database-dependent cross-member integration remains gated by Phase 2 and Phase 3 acceptance.",
+      "reviewed_at": "2026-12-24",
+      "summary": "Verified under D-056 after PR #111 (Demo 01 fail-closed health), PR #114 (Demo 14 AI transport hardening), PR #117 (Demo 06 Data Source registration), PR #118 (Demo 07 CSV upload & quality validation), PR #121 (Demo 08 Semantic Field Mapping & D-05 KPI ingest), PR #122 (Windows credential path fix), PR #124 (DataQualityRule & quality-runs), and main CI workflow run 51587925804 passed, backed by integrated headless Chrome E2E screenshots and live Demo 15 HTTP E2E verification under docs/project-control/evidence/e2e-2026-12-24/.",
       "evidence": [
         { "type": "issue", "number": 24 },
         { "type": "issue", "number": 26 },
         { "type": "issue", "number": 27 },
-        { "type": "issue", "number": 28 }
+        { "type": "issue", "number": 28 },
+        { "type": "pull_request", "number": 111 },
+        { "type": "pull_request", "number": 114 },
+        { "type": "pull_request", "number": 117 },
+        { "type": "pull_request", "number": 118 },
+        { "type": "pull_request", "number": 121 },
+        { "type": "pull_request", "number": 122 },
+        { "type": "pull_request", "number": 124 },
+        { "type": "workflow_run", "id": 51587925804 }
       ]
     },
     {
@@ -68,8 +76,8 @@
       "title": "Phase 5 — Release Assurance",
       "status": "OPEN",
       "owner": "Team Lead and all feature owners",
-      "reviewed_at": "2026-11-19",
-      "summary": "Full UML validation, integration/API/security/performance/E2E tests, worker/scheduler reliability, backup/restore, operational runbooks, provider integrations and required formal sign-off evidence remain open.",
+      "reviewed_at": "2026-12-24",
+      "summary": "Backup/restore, migration/security policy checks, and integrated E2E evidence are verified; formal 02 January 2027 MVP release sign-off and production secrets/hosting (D-050) remain open.",
       "evidence": []
     }
   ]
