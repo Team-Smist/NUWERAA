@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: f72334999045212762852cd04dbd5aa6ad8ae2cc5e0abc62a000ff65bbd130da -->
-<!-- generated-at: 2026-12-24T10:56:56.662Z -->
+<!-- data-fingerprint: e83365dd5cefe83c874877c146bba109d6d5ee7ddd846061cd683d706ee3578e -->
+<!-- generated-at: 2026-12-24T10:57:15.973Z -->
 <!-- source-main-commit: ea9cabd597087447ecf53900a12a916aeb999865 -->
 
-- **Generated at:** 2026-12-24T10:56:56.662Z
+- **Generated at:** 2026-12-24T10:57:15.973Z
 - **Source main commit:** [ea9cabd597087447ecf53900a12a916aeb999865](https://github.com/Team-Smist/NUWERAA/commit/ea9cabd597087447ecf53900a12a916aeb999865)
 - **Source commit date:** 2026-12-24 06:44:48 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,8 +45,8 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-24 10:57:10 UTC | [0bebe64423dd](https://github.com/Team-Smist/NUWERAA/commit/0bebe64423dd48ad7bcea0c34d485226472b5700) |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | OPEN | No | 2026-12-24 10:56:48 UTC | [e5897ae69f93](https://github.com/Team-Smist/NUWERAA/commit/e5897ae69f93992985dea8fe93f9db6cbab67492) |
-| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-24 10:56:32 UTC | [0bebe64423dd](https://github.com/Team-Smist/NUWERAA/commit/0bebe64423dd48ad7bcea0c34d485226472b5700) |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | CLOSED (draft) | No | 2026-12-24 07:00:45 UTC | — |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | CLOSED | No | 2026-12-24 06:46:11 UTC | — |
 | [#119 fix(auth,prisma): batch MFA recovery code inserts and set 15s transaction timeout for Neon RTT](https://github.com/Team-Smist/NUWERAA/pull/119) | CLOSED | Yes — 2026-12-24 06:44:48 UTC | 2026-12-24 06:45:00 UTC | [ea9cabd59708](https://github.com/Team-Smist/NUWERAA/commit/ea9cabd597087447ecf53900a12a916aeb999865) |
