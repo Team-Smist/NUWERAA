@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 0726c4f193187a25e83951ac1ecd0221690ed7474f5f9f4e1643e54584226d4a -->
-<!-- generated-at: 2026-12-24T13:11:59.945Z -->
+<!-- data-fingerprint: 3efe0223566fb400051c72b0f8be9a8d06318ba1bb89dec1b58134de26f81be4 -->
+<!-- generated-at: 2026-12-24T13:13:59.176Z -->
 <!-- source-main-commit: a57b932639fb83a5419fdd72c25e316dcf9461a5 -->
 
-- **Generated at:** 2026-12-24T13:11:59.945Z
+- **Generated at:** 2026-12-24T13:13:59.176Z
 - **Source main commit:** [a57b932639fb83a5419fdd72c25e316dcf9461a5](https://github.com/Team-Smist/NUWERAA/commit/a57b932639fb83a5419fdd72c25e316dcf9461a5)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | OPEN | docs/final-mvp-acceptance-package-2026-12-24 | 2026-12-24 13:13:53 UTC |
 | [#125 docs(evidence,gates): archive Browser/Demo 15 E2E evidence and promote Phase 4 gate](https://github.com/Team-Smist/NUWERAA/pull/125) | MERGED | docs/evidence-and-phase4-gate | 2026-12-24 12:57:17 UTC |
 | [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | MERGED | feat/data-sources-quality-rules | 2026-12-24 12:46:41 UTC |
 | [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | MERGED | chore/gitignore-neon-and-audit-reports | 2026-12-24 12:22:00 UTC |
@@ -41,7 +42,6 @@
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | feat/member-05-incident-operations | 2026-12-23 15:41:27 UTC |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | CLOSED | feature/member-05-ai-operations | 2026-12-23 15:41:24 UTC |
 | [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | CLOSED | feature/member-05-control-console-operations | 2026-12-23 15:41:21 UTC |
-| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | CLOSED | fix/member-05-pr42-main-integration | 2026-12-23 15:41:19 UTC |
 
 ## Owner update protocol
 
