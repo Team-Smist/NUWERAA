@@ -51,13 +51,25 @@ loadMonorepoEnv();
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   app.setGlobalPrefix("api/v1");
-  const allowedOrigins = [
-    process.env.CUSTOMER_WEB_ORIGIN ?? "http://127.0.0.1:5173",
-    process.env.CONTROL_WEB_ORIGIN ?? "http://127.0.0.1:5174",
-  ];
+
+  const corsFromEnv = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(",").map((origin) => origin.trim()).filter(Boolean)
+    : [];
+
+  const allowedOrigins = Array.from(
+    new Set([
+      ...corsFromEnv,
+      process.env.CUSTOMER_WEB_ORIGIN ?? "http://127.0.0.1:5173",
+      process.env.CONTROL_WEB_ORIGIN ?? "http://127.0.0.1:5174",
+    ])
+  );
+
   app.enableCors({ origin: allowedOrigins, credentials: true });
   app.enableShutdownHooks();
-  await app.listen(Number(process.env.API_PORT ?? 3000), process.env.API_HOST ?? "127.0.0.1");
+
+  const port = Number(process.env.PORT ?? process.env.API_PORT ?? 3000);
+  const host = process.env.API_HOST ?? "0.0.0.0";
+  await app.listen(port, host);
 }
 
 void bootstrap();
