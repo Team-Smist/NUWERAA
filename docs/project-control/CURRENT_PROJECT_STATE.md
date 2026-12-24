@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: a0c1e66356366d98e1922983941757148aca19488b491e48ddec47732ec854fe -->
-<!-- generated-at: 2026-12-24T11:27:46.863Z -->
+<!-- data-fingerprint: 3a498b5bf11ecce2fb1866b23f200387205213208140f55c167f83db4381e23c -->
+<!-- generated-at: 2026-12-24T11:28:38.742Z -->
 <!-- source-main-commit: d458482f23a186b675b686de46102f1793a986b2 -->
 
-- **Generated at:** 2026-12-24T11:27:46.863Z
+- **Generated at:** 2026-12-24T11:28:38.742Z
 - **Source main commit:** [d458482f23a186b675b686de46102f1793a986b2](https://github.com/Team-Smist/NUWERAA/commit/d458482f23a186b675b686de46102f1793a986b2)
 - **Source commit date:** 2026-12-24 11:21:57 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,8 +45,9 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | OPEN | No | 2026-12-24 11:28:21 UTC | [52139640da31](https://github.com/Team-Smist/NUWERAA/commit/52139640da31a0cfd4b7294dc3d2977eaf1e01e3) |
+| [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | OPEN | No | 2026-12-24 11:27:46 UTC | [0e48a99ec892](https://github.com/Team-Smist/NUWERAA/commit/0e48a99ec8929721180187c552f4b819133156d2) |
 | [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | CLOSED | Yes — 2026-12-24 11:20:45 UTC | 2026-12-24 11:27:29 UTC | [8a8f11d84fe2](https://github.com/Team-Smist/NUWERAA/commit/8a8f11d84fe26a53af69dde90f62d7ca62ba733d) |
-| [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | OPEN | No | 2026-12-24 11:26:47 UTC | [0e48a99ec892](https://github.com/Team-Smist/NUWERAA/commit/0e48a99ec8929721180187c552f4b819133156d2) |
 | [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | CLOSED | Yes — 2026-12-24 11:05:20 UTC | 2026-12-24 11:11:55 UTC | [5819a8536339](https://github.com/Team-Smist/NUWERAA/commit/5819a8536339c894db15e646e23ec02c2e49185e) |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | CLOSED | Yes — 2026-12-24 11:00:14 UTC | 2026-12-24 11:02:57 UTC | [2ce9728a4a88](https://github.com/Team-Smist/NUWERAA/commit/2ce9728a4a8831573610aacf5a99e4b216503ddc) |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | CLOSED | Yes — 2026-12-24 10:59:42 UTC | 2026-12-24 11:01:47 UTC | [e4673a1cb147](https://github.com/Team-Smist/NUWERAA/commit/e4673a1cb147ab42ced84b7912e790f8ed1beae3) |
@@ -56,7 +57,6 @@
 | [#119 fix(auth,prisma): batch MFA recovery code inserts and set 15s transaction timeout for Neon RTT](https://github.com/Team-Smist/NUWERAA/pull/119) | CLOSED | Yes — 2026-12-24 06:44:48 UTC | 2026-12-24 06:45:00 UTC | [ea9cabd59708](https://github.com/Team-Smist/NUWERAA/commit/ea9cabd597087447ecf53900a12a916aeb999865) |
 | [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | CLOSED | Yes — 2026-12-23 17:17:52 UTC | 2026-12-23 17:20:00 UTC | [eb90c7696e1a](https://github.com/Team-Smist/NUWERAA/commit/eb90c7696e1a63889bea0fc9dabb8310aa7707b1) |
 | [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | CLOSED | Yes — 2026-12-23 16:31:36 UTC | 2026-12-23 16:31:43 UTC | [593570dd8bc1](https://github.com/Team-Smist/NUWERAA/commit/593570dd8bc1a24c04e7772e62ae11e901123bfe) |
-| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | No | 2026-12-23 15:41:27 UTC | — |
 
 ## Interpretation rules
 
