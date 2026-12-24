@@ -1,0 +1,33 @@
+{
+  "prNumber": 86,
+  "branch": "fix/prisma-service-unit-test-hermetic",
+  "commitSha": "dd4588980104c081e8e4c4a44e2d9d0ffe8ce15c",
+  "attestedSourceTreeSha": "d66bf77f2dbc1721e2f9a7dc767e424c750f0f0fd04227bd0cbd07b6cc189837",
+  "accountableMember": "Member 04",
+  "authorAgents": [
+    "agent-13-audit-alerts-workflows"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "3d5654e0-bcce-4c5f-a5d3-58dc8c316ddd",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:54:31Z",
+      "summary": "Approved PR #86 (dd45889, tree d66bf77f): modifies only apps/api/src/prisma/prisma.service.spec.ts (+30/-10) to mock $queryRaw recovery and auditEvent.create/$transaction hermetically with zero runtime, Ring-0, or DB definition impact."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "635a9efd-a78c-41db-939c-64382cc4237e",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:53:29Z",
+      "summary": "Approved PR #86 (dd45889, tree d66bf77f): test-only hermeticity update that preserves all AuditEvent append-only assertions (update/updateMany/upsert/delete/deleteMany and transactional delete throw Prohibited) with no security control weakening."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "60f0e714-844b-4f27-b797-6555a84b54e5",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:53:45Z",
+      "summary": "Approved PR #86 (dd45889, tree d66bf77f): makes readiness-recovery and AuditEvent wrapper tests hermetic without requiring a live PostgreSQL listener; all 4 CI jobs passed on run 51532049893."
+    }
+  ]
+}
