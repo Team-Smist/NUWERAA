@@ -1,0 +1,33 @@
+{
+  "prNumber": 111,
+  "branch": "feature/member-05-platform-health-verification-main",
+  "commitSha": "6fd3a674c3d7715538fe4d6f6b60039856db6ede",
+  "attestedSourceTreeSha": "67bc165a38e8c2caf995997f031c6373989b33b8446e074c796a4d75b9db25ee",
+  "accountableMember": "Member 05",
+  "authorAgents": [
+    "agent-17-sre-observability"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "3d5654e0-bcce-4c5f-a5d3-58dc8c316ddd",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:54:31Z",
+      "summary": "Approved PR #111 (6fd3a67, tree 67bc165a): updates Control Console fetchRuntimeHealth to require schedulerState !== unknown before evaluating readiness, preserving HealthReadinessChecksDto contracts and Member 05 D-09 ownership."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "635a9efd-a78c-41db-939c-64382cc4237e",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:53:29Z",
+      "summary": "Approved PR #111 (6fd3a67, tree 67bc165a): tightens Control Console readiness to fail closed (not_ready) when scheduler health is missing without altering @Public() allowlists, auth guards, or tenant isolation."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "60f0e714-844b-4f27-b797-6555a84b54e5",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:53:45Z",
+      "summary": "Approved PR #111 (6fd3a67, tree 67bc165a): adds ephemeral Nest HTTP /health/live (200) and /health/ready (503) integration test plus hermetic UI fail-closed test; all 4 CI jobs passed on run 51327339236."
+    }
+  ]
+}
