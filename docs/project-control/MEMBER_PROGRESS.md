@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 2fb79cd443cd905c6979a4b873ea46b0e3ecc19ec536b0af9ffb944661306325 -->
-<!-- generated-at: 2026-12-24T11:50:09.687Z -->
-<!-- source-main-commit: 8772447e1d13b6df886eca6ae6b36349aec241cb -->
+<!-- data-fingerprint: 6653900ad292131b0e5879b256f0c85f04210748d478af37e5825f3db144eb53 -->
+<!-- generated-at: 2026-12-24T11:52:13.919Z -->
+<!-- source-main-commit: cdc9ae0e7e6967479e17f062b4e7d4422904bb18 -->
 
-- **Generated at:** 2026-12-24T11:50:09.687Z
-- **Source main commit:** [8772447e1d13b6df886eca6ae6b36349aec241cb](https://github.com/Team-Smist/NUWERAA/commit/8772447e1d13b6df886eca6ae6b36349aec241cb)
+- **Generated at:** 2026-12-24T11:52:13.919Z
+- **Source main commit:** [cdc9ae0e7e6967479e17f062b4e7d4422904bb18](https://github.com/Team-Smist/NUWERAA/commit/cdc9ae0e7e6967479e17f062b4e7d4422904bb18)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | OPEN | fix/data-sources-windows-cred-path | 2026-12-24 11:49:28 UTC |
+| [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | MERGED | fix/data-sources-windows-cred-path | 2026-12-24 11:51:48 UTC |
 | [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | MERGED | chore/po-dispositions-and-execution-state | 2026-12-24 11:34:28 UTC |
 | [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | MERGED | feat/demo-08-semantic-mapping-d05 | 2026-12-24 11:32:35 UTC |
 | [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | MERGED | feat/demo-07-data-upload-quality | 2026-12-24 11:27:29 UTC |
