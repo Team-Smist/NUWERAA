@@ -1,0 +1,33 @@
+{
+  "prNumber": 125,
+  "branch": "docs/evidence-and-phase4-gate",
+  "commitSha": "d8b7842c8812c5aee300b2f0bd22de0537d47618",
+  "attestedSourceTreeSha": "3c0c5530b161723ad4d235b20c51114d97d2f92729cffd3b12a65660410f5a15",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-00-chief-orchestrator"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "714df172-a4c6-47af-9f18-a0d066d166e2",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:51:01Z",
+      "summary": "Approved PR #125 (d8b7842, tree 3c0c5530): promotes Phase 4 to VERIFIED in RELEASE_GATE_EVIDENCE.json with live merged PRs and CI run 51587925804 while keeping Phase 5 OPEN and zero Ring-0/code changes."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "9fb2c984-dd39-4e70-bfd3-e1880632c0b8",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:51:03Z",
+      "summary": "Approved PR #125 (d8b7842, tree 3c0c5530): keeps Phase 5 OPEN pending 02 January 2027 sign-off and D-050, exposes no secrets/credentials, and passes verify-security-policy.mjs."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "ef0ea0a7-ecff-45a9-9354-5d24a35cae7f",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:51:36Z",
+      "summary": "Approved PR #125 (d8b7842, tree 3c0c5530): verified all 9 genuine headless Chrome PNG screenshots, Demo 15 HTTP E2E flow, PG 18.7 backup/restore (82 tables), and passing policy/handover checks."
+    }
+  ]
+}
