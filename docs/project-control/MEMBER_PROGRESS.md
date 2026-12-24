@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: dc1e3bceb814f2073b58eaa91075747a174abea8d58c45504971dff4a1c5d93b -->
-<!-- generated-at: 2026-12-24T10:57:55.671Z -->
+<!-- data-fingerprint: d6e56114a7404b809bd600ec12443214c0de161555c5c000b2528cd3109b67a2 -->
+<!-- generated-at: 2026-12-24T10:58:34.044Z -->
 <!-- source-main-commit: ea9cabd597087447ecf53900a12a916aeb999865 -->
 
-- **Generated at:** 2026-12-24T10:57:55.671Z
+- **Generated at:** 2026-12-24T10:58:34.044Z
 - **Source main commit:** [ea9cabd597087447ecf53900a12a916aeb999865](https://github.com/Team-Smist/NUWERAA/commit/ea9cabd597087447ecf53900a12a916aeb999865)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | fix/prisma-service-unit-test-hermetic | 2026-12-24 10:57:46 UTC |
+| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | fix/prisma-service-unit-test-hermetic | 2026-12-24 10:58:16 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | feature/member-05-platform-health-verification-main | 2026-12-24 10:57:40 UTC |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | OPEN | feat/member-05-ai-adapter-hardening | 2026-12-24 10:57:15 UTC |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | CLOSED | feat/member-05-tenant-directory-readiness | 2026-12-24 07:00:45 UTC |

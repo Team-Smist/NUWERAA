@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: dc1e3bceb814f2073b58eaa91075747a174abea8d58c45504971dff4a1c5d93b -->
-<!-- generated-at: 2026-12-24T10:57:55.671Z -->
+<!-- data-fingerprint: d6e56114a7404b809bd600ec12443214c0de161555c5c000b2528cd3109b67a2 -->
+<!-- generated-at: 2026-12-24T10:58:34.044Z -->
 <!-- source-main-commit: ea9cabd597087447ecf53900a12a916aeb999865 -->
 
-- **Generated at:** 2026-12-24T10:57:55.671Z
+- **Generated at:** 2026-12-24T10:58:34.044Z
 - **Source main commit:** [ea9cabd597087447ecf53900a12a916aeb999865](https://github.com/Team-Smist/NUWERAA/commit/ea9cabd597087447ecf53900a12a916aeb999865)
 - **Source commit date:** 2026-12-24 06:44:48 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-24 10:57:46 UTC | [0bebe64423dd](https://github.com/Team-Smist/NUWERAA/commit/0bebe64423dd48ad7bcea0c34d485226472b5700) |
+| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | OPEN | No | 2026-12-24 10:58:16 UTC | [0bebe64423dd](https://github.com/Team-Smist/NUWERAA/commit/0bebe64423dd48ad7bcea0c34d485226472b5700) |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | No | 2026-12-24 10:57:40 UTC | [19220e25f1c0](https://github.com/Team-Smist/NUWERAA/commit/19220e25f1c0c1c7774cff3b10add2935be00acd) |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | OPEN | No | 2026-12-24 10:57:15 UTC | [e5897ae69f93](https://github.com/Team-Smist/NUWERAA/commit/e5897ae69f93992985dea8fe93f9db6cbab67492) |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | CLOSED (draft) | No | 2026-12-24 07:00:45 UTC | — |
