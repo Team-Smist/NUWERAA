@@ -1,5 +1,11 @@
 import { Body, Controller, Get, Param, Patch, Post } from "@nestjs/common";
-import type { ResolvedCustomerActorContext } from "@nuweraa/shared";
+import type {
+  CreateSemanticVariableRequest,
+  FieldMappingTransformation,
+  IngestCsvBatchRequest,
+  RegisterPhysicalFieldsRequest,
+  ResolvedCustomerActorContext,
+} from "@nuweraa/shared";
 import {
   CurrentCustomerActor,
   RequireCustomerPermission,
@@ -26,6 +32,21 @@ export class DataSourcesController {
   @RequireCustomerPermission("VIEW")
   list(@CurrentCustomerActor() actor: ResolvedCustomerActorContext) {
     return this.service.list(actor);
+  }
+
+  @Get("semantic-variables")
+  @RequireCustomerPermission("VIEW")
+  listSemanticVariables(@CurrentCustomerActor() actor: ResolvedCustomerActorContext) {
+    return this.service.listSemanticVariables(actor);
+  }
+
+  @Post("semantic-variables")
+  @RequireCustomerPermission("ADMINISTER")
+  createSemanticVariable(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Body() body: CreateSemanticVariableRequest,
+  ) {
+    return this.service.createSemanticVariable(actor, body);
   }
 
   @Get(":id")
@@ -139,5 +160,62 @@ export class DataSourcesController {
     @Param("batchId") batchId: string,
   ) {
     return this.importBatchesService.getImportBatch(actor, id, batchId);
+  }
+
+  @Get(":id/fields")
+  @RequireCustomerPermission("VIEW")
+  listPhysicalFields(@CurrentCustomerActor() actor: ResolvedCustomerActorContext, @Param("id") id: string) {
+    return this.service.listPhysicalFields(actor, id);
+  }
+
+  @Post(":id/fields/discover")
+  @RequireCustomerPermission("ADMINISTER")
+  discoverPhysicalFields(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Body() body: RegisterPhysicalFieldsRequest,
+  ) {
+    return this.service.discoverPhysicalFields(actor, id, body);
+  }
+
+  @Get(":id/mappings")
+  @RequireCustomerPermission("VIEW")
+  listFieldMappings(@CurrentCustomerActor() actor: ResolvedCustomerActorContext, @Param("id") id: string) {
+    return this.service.listFieldMappings(actor, id);
+  }
+
+  @Post(":id/mappings")
+  @RequireCustomerPermission("ADMINISTER")
+  createFieldMapping(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Body()
+    body: {
+      readonly physicalFieldName?: string;
+      readonly semanticVariableCode?: string;
+      readonly transformation?: FieldMappingTransformation;
+    },
+  ) {
+    return this.service.createFieldMapping(actor, id, body);
+  }
+
+  @Post(":id/mappings/:mappingId/approve")
+  @RequireCustomerPermission("ADMINISTER")
+  approveFieldMapping(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Param("mappingId") mappingId: string,
+  ) {
+    return this.service.approveFieldMapping(actor, id, mappingId);
+  }
+
+  @Post(":id/ingest")
+  @RequireCustomerPermission("ADMINISTER")
+  ingestCsvBatch(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Body() body: IngestCsvBatchRequest,
+  ) {
+    return this.service.ingestCsvBatch(actor, id, body);
   }
 }

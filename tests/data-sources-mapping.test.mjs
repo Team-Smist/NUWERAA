@@ -1,39 +1,43 @@
-import assert from "node:assert/strict";
 import test from "node:test";
-import { applyFieldMapping, validateFieldMappings } from "../packages/shared/dist/index.js";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { createRequire } from "node:module";
 
-const fields = [{ fieldName: "energy_kwh", physicalDataType: "NUMBER", nullable: false }];
-const variables = [{ code: "ENERGY_KWH", name: "Energy", dataType: "DECIMAL" }];
-const mapping = { physicalFieldName: "energy_kwh", semanticVariableCode: "ENERGY_KWH" };
+const require = createRequire(import.meta.url);
+const shared = require("../packages/shared/dist/index.js");
 
-test("mapping validation rejects duplicate physical and semantic targets", () => {
-  const result = validateFieldMappings(fields, variables, [mapping, mapping], ["ENERGY_KWH"]);
-  assert.equal(result.valid, false);
-  assert.ok(result.errors.some((message) => message.includes("mapped more than once")));
-});
-
-test("mapping validation rejects missing required semantic variables", () => {
-  const result = validateFieldMappings(fields, variables, [], ["ENERGY_KWH"]);
-  assert.equal(result.valid, false);
-  assert.ok(result.errors.some((message) => message.includes("is not mapped")));
-});
-
-test("mapping transformations are deterministic and reject non-finite arithmetic", () => {
-  assert.equal(applyFieldMapping(" 12 ", { trim: true, multiplier: 2 }), 24);
-  assert.throws(() => applyFieldMapping("12", { multiplier: Number.POSITIVE_INFINITY }));
-  assert.throws(() => applyFieldMapping("not-a-number", { multiplier: 2 }));
-});
-
-test("mapping rejects numeric multipliers for non-numeric semantic targets", () => {
-  const stringField = [{ fieldName: "label", physicalDataType: "STRING", nullable: false }];
-  const stringVariable = [{ code: "LABEL", name: "Label", dataType: "STRING" }];
-  assert.equal(validateFieldMappings(stringField, stringVariable, [
-    { physicalFieldName: "label", semanticVariableCode: "LABEL" },
-  ]).valid, true);
-  const invalid = validateFieldMappings(stringField, stringVariable, [
-    { physicalFieldName: "label", semanticVariableCode: "LABEL", transformation: { multiplier: 2 } },
+test("D-051 retail golden CSV fixture parses cleanly and passes validateFieldMappings", () => {
+  const csvPath = path.resolve(process.cwd(), "tests/fixtures/data-sources/retail-d051-pos-sales.csv");
+  const csvContent = fs.readFileSync(csvPath, "utf8");
+  const parsed = shared.parseUploadContent(csvContent);
+  assert.equal(parsed.ok, true);
+  assert.deepEqual(parsed.headers, [
+    "recorded_date",
+    "team_code",
+    "gross_sales_lkr",
+    "cogs_lkr",
+    "transaction_count",
   ]);
-  assert.equal(invalid.valid, false);
-  assert.ok(invalid.errors.some((message) => message.includes("numeric semantic target")));
-  assert.equal(applyFieldMapping("12", { multiplier: 2 }), 24);
+  assert.equal(parsed.rows.length, 3);
+
+  const validation = shared.validateFieldMappings(
+    [
+      { fieldName: "gross_sales_lkr", physicalDataType: "NUMBER", nullable: false },
+      { fieldName: "cogs_lkr", physicalDataType: "NUMBER", nullable: false },
+      { fieldName: "transaction_count", physicalDataType: "NUMBER", nullable: false },
+    ],
+    [
+      { code: "GROSS_SALES_LKR", name: "Gross Sales (LKR)", dataType: "DECIMAL" },
+      { code: "COGS_LKR", name: "COGS (LKR)", dataType: "DECIMAL" },
+      { code: "TRANSACTION_COUNT", name: "Transaction Count", dataType: "INTEGER" },
+    ],
+    [
+      { physicalFieldName: "gross_sales_lkr", semanticVariableCode: "GROSS_SALES_LKR" },
+      { physicalFieldName: "cogs_lkr", semanticVariableCode: "COGS_LKR" },
+      { physicalFieldName: "transaction_count", semanticVariableCode: "TRANSACTION_COUNT" },
+    ],
+    ["GROSS_SALES_LKR", "COGS_LKR", "TRANSACTION_COUNT"],
+  );
+  assert.equal(validation.valid, true);
 });

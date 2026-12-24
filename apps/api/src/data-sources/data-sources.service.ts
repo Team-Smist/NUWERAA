@@ -1,21 +1,36 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from "@nestjs/common";
 import {
+  applyFieldMapping,
   assertConnectionConfigBoundary,
   DEFAULT_DATA_QUALITY_POLICY,
   evaluateDataSourceActivationGate,
+  parseUploadContent,
+  SEMANTIC_DATA_TYPES,
   validateConnectorConfiguration,
   validateDataQualityRuleDefinition,
   validateFieldMappings,
   DATA_SOURCE_CONNECTOR_TYPES,
+  type CreateSemanticVariableRequest,
   type DataQualityDimensionResult,
   type DataQualityRuleDefinition,
   type DataSourceActivationGateResult,
   type DataSourceCredentialStatusResponse,
   type DataSourceLifecycleState,
   type DataSourceValidationResultDto,
+  type FieldMappingDefinition,
+  type FieldMappingTransformation,
+  type FieldMappingVersionResponse,
+  type IngestCsvBatchRequest,
+  type IngestCsvBatchResponse,
+  type PhysicalDataType,
   type PhysicalFieldDescriptor,
+  type PhysicalFieldRecordResponse,
+  type RegisterPhysicalFieldsRequest,
   type ResolvedCustomerActorContext,
+  type SemanticDataType,
   type SemanticVariableDescriptor,
+  type SemanticVariableRecordResponse,
+  type SemanticVariableValueBatch,
   type SourceValidationRunSummary,
 } from "@nuweraa/shared";
 import { AuthAuditService } from "../auth/auth-audit.service";
@@ -671,5 +686,571 @@ export class DataSourcesService {
       },
     );
     return result;
+  }
+
+  private inferPhysicalDataType(values: unknown[]): PhysicalDataType {
+    const nonEmpty = values.filter((v) => v !== undefined && v !== null && String(v).trim() !== "");
+    if (nonEmpty.length === 0) return "STRING";
+    if (nonEmpty.every((v) => typeof v === "number" || (!Number.isNaN(Number(String(v).trim())) && Number.isFinite(Number(String(v).trim()))))) {
+      return "NUMBER";
+    }
+    if (nonEmpty.every((v) => {
+      const s = String(v).trim().toLowerCase();
+      return s === "true" || s === "false";
+    })) {
+      return "BOOLEAN";
+    }
+    if (nonEmpty.every((v) => /^\d{4}-\d{2}-\d{2}$/.test(String(v).trim()))) {
+      return "DATE";
+    }
+    if (nonEmpty.every((v) => /^\d{4}-\d{2}-\d{2}T/.test(String(v).trim()) && Number.isFinite(Date.parse(String(v))))) {
+      return "TIMESTAMP";
+    }
+    return "STRING";
+  }
+
+  private parseTransformDsl(raw: string | null | undefined): FieldMappingTransformation | null {
+    if (!raw) return null;
+    try {
+      const parsed: unknown = JSON.parse(raw);
+      return this.isRecord(parsed) ? (parsed as FieldMappingTransformation) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private toPhysicalFieldResponse(row: any): PhysicalFieldRecordResponse {
+    return {
+      id: row.id,
+      dataSourceId: row.dataSourceId,
+      namespaceName: row.namespaceName ?? null,
+      tableName: row.tableName ?? null,
+      fieldName: row.fieldName,
+      physicalDataType: row.physicalDataType,
+      schemaVersion: row.schemaVersion,
+      discoveredAt: this.toIso(row.discoveredAt),
+    };
+  }
+
+  private toSemanticVariableResponse(row: any): SemanticVariableRecordResponse {
+    return {
+      id: row.id,
+      organizationId: row.organizationId,
+      code: row.code,
+      name: row.name,
+      dataType: row.dataType,
+      description: row.description ?? null,
+      status: row.status,
+      createdAt: this.toIso(row.createdAt),
+    };
+  }
+
+  private toFieldMappingVersionResponse(row: any): FieldMappingVersionResponse {
+    return {
+      id: row.id,
+      physicalFieldId: row.physicalFieldId,
+      physicalFieldName: row.physicalFieldByPhysicalFieldId?.fieldName ?? "",
+      physicalDataType: row.physicalFieldByPhysicalFieldId?.physicalDataType ?? "UNKNOWN",
+      semanticVariableId: row.semanticVariableId,
+      semanticVariableCode: row.semanticVariableBySemanticVariableId?.code ?? "",
+      semanticVariableName: row.semanticVariableBySemanticVariableId?.name ?? "",
+      semanticDataType: row.semanticVariableBySemanticVariableId?.dataType ?? "STRING",
+      version: row.version,
+      mappingStatus: row.mappingStatus,
+      transformation: this.parseTransformDsl(row.transformDsl),
+      effectiveFrom: this.toIso(row.effectiveFrom),
+      effectiveTo: row.effectiveTo ? this.toIso(row.effectiveTo) : null,
+    };
+  }
+
+  async listPhysicalFields(actor: ResolvedCustomerActorContext, id: string): Promise<PhysicalFieldRecordResponse[]> {
+    await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "VIEW");
+    const rows = await this.prisma.physicalField.findMany({
+      where: { dataSourceId: id },
+      orderBy: [{ schemaVersion: "desc" }, { fieldName: "asc" }],
+    });
+    return rows.map((row: any) => this.toPhysicalFieldResponse(row));
+  }
+
+  async discoverPhysicalFields(
+    actor: ResolvedCustomerActorContext,
+    id: string,
+    input: RegisterPhysicalFieldsRequest,
+  ): Promise<PhysicalFieldRecordResponse[]> {
+    requireSourceManagement(actor);
+    await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "ADMINISTER");
+    if (!this.isRecord(input)) throw new BadRequestException("Request body must be an object.");
+
+    let descriptors: PhysicalFieldDescriptor[] = [];
+    if (Array.isArray(input.fields) && input.fields.length > 0) {
+      descriptors = [...input.fields];
+    } else if (typeof input.csvContent === "string" && input.csvContent.trim().length > 0) {
+      const parsed = parseUploadContent(input.csvContent);
+      if (!parsed.ok) throw new BadRequestException(parsed.error);
+      if (parsed.headers.length === 0) throw new BadRequestException("CSV header row is empty.");
+      descriptors = parsed.headers.map((header) => ({
+        fieldName: header,
+        physicalDataType: this.inferPhysicalDataType(parsed.rows.map((r) => r[header])),
+        nullable: parsed.rows.some((r) => r[header] === undefined || r[header] === null || r[header] === ""),
+      }));
+    } else {
+      throw new BadRequestException("Provide either non-empty fields or csvContent for field discovery.");
+    }
+
+    const now = new Date();
+    const created = await this.prisma.$transaction(async (tx) => {
+      const latest = await tx.physicalField.findFirst({
+        where: { dataSourceId: id },
+        orderBy: { schemaVersion: "desc" },
+        select: { schemaVersion: true },
+      });
+      const nextVersion = (latest?.schemaVersion ?? 0) + 1;
+      const rows: any[] = [];
+      for (const field of descriptors) {
+        if (!field.fieldName?.trim()) throw new BadRequestException("Physical fieldName must be non-empty.");
+        const row = await tx.physicalField.create({
+          data: {
+            dataSourceId: id,
+            namespaceName: field.namespaceName ?? null,
+            tableName: field.tableName ?? null,
+            fieldName: field.fieldName.trim(),
+            physicalDataType: field.physicalDataType ?? "STRING",
+            schemaVersion: nextVersion,
+            discoveredAt: now,
+          },
+        });
+        rows.push(row);
+      }
+      return rows;
+    });
+
+    await this.recordDataSourceAudit(actor, "DATA_SOURCE_FIELDS_DISCOVERED", id, "SUCCESS", {
+      fieldCount: created.length,
+      schemaVersion: created[0]?.schemaVersion ?? 1,
+    });
+    return created.map((row) => this.toPhysicalFieldResponse(row));
+  }
+
+  async listSemanticVariables(actor: ResolvedCustomerActorContext): Promise<SemanticVariableRecordResponse[]> {
+    const isOrgAdmin = actor.role === "SUPER_ADMIN" && actor.permissionCodes.includes("ADMINISTER");
+    if (!isOrgAdmin && !actor.permissionCodes.includes("VIEW")) {
+      throw new ForbiddenException("Missing required permission: VIEW.");
+    }
+    const rows = await this.prisma.semanticVariable.findMany({
+      where: { organizationId: actor.organizationId },
+      orderBy: { code: "asc" },
+    });
+    return rows.map((row: any) => this.toSemanticVariableResponse(row));
+  }
+
+  async createSemanticVariable(
+    actor: ResolvedCustomerActorContext,
+    input: CreateSemanticVariableRequest,
+  ): Promise<SemanticVariableRecordResponse> {
+    requireSourceManagement(actor);
+    if (!this.isRecord(input)) throw new BadRequestException("Request body must be an object.");
+    if (typeof input.code !== "string" || !input.code.trim() || input.code.trim().length > 80) {
+      throw new BadRequestException("Semantic variable code (1..80 chars) is required.");
+    }
+    if (typeof input.name !== "string" || !input.name.trim() || input.name.trim().length > 160) {
+      throw new BadRequestException("Semantic variable name (1..160 chars) is required.");
+    }
+    if (typeof input.dataType !== "string" || !(SEMANTIC_DATA_TYPES as readonly string[]).includes(input.dataType)) {
+      throw new BadRequestException(`dataType must be one of: ${SEMANTIC_DATA_TYPES.join(", ")}.`);
+    }
+    const code = input.code.trim();
+    const existing = await this.prisma.semanticVariable.findFirst({
+      where: { organizationId: actor.organizationId, code },
+      select: { id: true },
+    });
+    if (existing) {
+      throw new BadRequestException(`Semantic variable code "${code}" already exists in this organization.`);
+    }
+    const created = await this.prisma.semanticVariable.create({
+      data: {
+        organizationId: actor.organizationId,
+        code,
+        name: input.name.trim(),
+        dataType: input.dataType,
+        description: typeof input.description === "string" && input.description.trim() ? input.description.trim() : null,
+        status: "ACTIVE",
+        createdAt: new Date(),
+      },
+    });
+    await this.recordDataSourceAudit(actor, "SEMANTIC_VARIABLE_CREATED", created.id, "SUCCESS", {
+      code,
+      dataType: input.dataType,
+    });
+    return this.toSemanticVariableResponse(created);
+  }
+
+  async listFieldMappings(actor: ResolvedCustomerActorContext, id: string): Promise<FieldMappingVersionResponse[]> {
+    await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "VIEW");
+    const rows = await this.prisma.fieldMapping.findMany({
+      where: { physicalFieldByPhysicalFieldId: { dataSourceId: id } },
+      include: {
+        physicalFieldByPhysicalFieldId: true,
+        semanticVariableBySemanticVariableId: true,
+      },
+      orderBy: [{ version: "desc" }, { effectiveFrom: "desc" }],
+    });
+    return rows.map((row: any) => this.toFieldMappingVersionResponse(row));
+  }
+
+  async createFieldMapping(
+    actor: ResolvedCustomerActorContext,
+    id: string,
+    input: {
+      readonly physicalFieldName?: string;
+      readonly semanticVariableCode?: string;
+      readonly transformation?: FieldMappingTransformation;
+      readonly mapping?: FieldMappingDefinition;
+    },
+  ): Promise<FieldMappingVersionResponse> {
+    requireSourceManagement(actor);
+    await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "ADMINISTER");
+    if (!this.isRecord(input)) throw new BadRequestException("Request body must be an object.");
+
+    const def: FieldMappingDefinition = this.isRecord(input.mapping)
+      ? (input.mapping as unknown as FieldMappingDefinition)
+      : {
+          physicalFieldName: String(input.physicalFieldName ?? "").trim(),
+          semanticVariableCode: String(input.semanticVariableCode ?? "").trim(),
+          ...(input.transformation ? { transformation: input.transformation } : {}),
+        };
+
+    const physicalField = await this.prisma.physicalField.findFirst({
+      where: { dataSourceId: id, fieldName: def.physicalFieldName },
+      orderBy: { schemaVersion: "desc" },
+    });
+    if (!physicalField) {
+      throw new NotFoundException(`Physical field "${def.physicalFieldName}" not found for this data source.`);
+    }
+    const semanticVariable = await this.prisma.semanticVariable.findFirst({
+      where: { organizationId: actor.organizationId, code: def.semanticVariableCode },
+    });
+    if (!semanticVariable) {
+      throw new NotFoundException(`Semantic variable "${def.semanticVariableCode}" not found in this organization.`);
+    }
+
+    const validation = validateFieldMappings(
+      [{ fieldName: physicalField.fieldName, physicalDataType: physicalField.physicalDataType as PhysicalDataType, nullable: true }],
+      [{ code: semanticVariable.code, name: semanticVariable.name, dataType: semanticVariable.dataType as SemanticDataType }],
+      [def],
+    );
+    if (!validation.valid) {
+      throw new BadRequestException(validation.errors.join(" "));
+    }
+
+    const now = new Date();
+    const latest = await this.prisma.fieldMapping.findFirst({
+      where: { physicalFieldByPhysicalFieldId: { dataSourceId: id } },
+      orderBy: { version: "desc" },
+      select: { version: true },
+    });
+    const nextVersion = (latest?.version ?? 0) + 1;
+
+    const created = await this.prisma.fieldMapping.create({
+      data: {
+        physicalFieldId: physicalField.id,
+        semanticVariableId: semanticVariable.id,
+        createdByUserId: actor.actorId,
+        version: nextVersion,
+        mappingStatus: "DRAFT",
+        transformDsl: def.transformation ? JSON.stringify(def.transformation) : null,
+        effectiveFrom: now,
+      },
+      include: {
+        physicalFieldByPhysicalFieldId: true,
+        semanticVariableBySemanticVariableId: true,
+      },
+    });
+
+    await this.recordDataSourceAudit(actor, "FIELD_MAPPING_DRAFT_CREATED", created.id, "SUCCESS", {
+      dataSourceId: id,
+      version: nextVersion,
+      physicalFieldName: physicalField.fieldName,
+      semanticVariableCode: semanticVariable.code,
+    });
+    return this.toFieldMappingVersionResponse(created);
+  }
+
+  async approveFieldMapping(
+    actor: ResolvedCustomerActorContext,
+    id: string,
+    mappingId: string,
+  ): Promise<FieldMappingVersionResponse> {
+    requireSourceManagement(actor);
+    await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "ADMINISTER");
+
+    const now = new Date();
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const target = await tx.fieldMapping.findFirst({
+        where: { id: mappingId, physicalFieldByPhysicalFieldId: { dataSourceId: id } },
+        include: {
+          physicalFieldByPhysicalFieldId: true,
+          semanticVariableBySemanticVariableId: true,
+        },
+      });
+      if (!target) throw new NotFoundException("Field mapping not found.");
+      if (target.mappingStatus === "SUPERSEDED") {
+        throw new BadRequestException("Cannot approve a SUPERSEDED field mapping.");
+      }
+
+      const activeOthers = await tx.fieldMapping.findMany({
+        where: {
+          id: { not: mappingId },
+          mappingStatus: "ACTIVE",
+          physicalFieldByPhysicalFieldId: { dataSourceId: id },
+          physicalFieldId: { not: target.physicalFieldId },
+          semanticVariableId: { not: target.semanticVariableId },
+        },
+        include: {
+          physicalFieldByPhysicalFieldId: true,
+          semanticVariableBySemanticVariableId: true,
+        },
+      });
+      const candidateSet = [...activeOthers, target];
+      const validation = validateFieldMappings(
+        candidateSet.map((m: any) => ({
+          fieldName: m.physicalFieldByPhysicalFieldId.fieldName,
+          physicalDataType: m.physicalFieldByPhysicalFieldId.physicalDataType as PhysicalDataType,
+          nullable: true,
+        })),
+        candidateSet.map((m: any) => ({
+          code: m.semanticVariableBySemanticVariableId.code,
+          name: m.semanticVariableBySemanticVariableId.name,
+          dataType: m.semanticVariableBySemanticVariableId.dataType as SemanticDataType,
+        })),
+        candidateSet.map((m: any) => {
+          const transformation = this.parseTransformDsl(m.transformDsl);
+          return {
+            physicalFieldName: m.physicalFieldByPhysicalFieldId.fieldName,
+            semanticVariableCode: m.semanticVariableBySemanticVariableId.code,
+            ...(transformation ? { transformation } : {}),
+          };
+        }),
+      );
+      if (!validation.valid) {
+        throw new BadRequestException(validation.errors.join(" "));
+      }
+
+      await tx.fieldMapping.updateMany({
+        where: {
+          id: { not: mappingId },
+          mappingStatus: "ACTIVE",
+          physicalFieldByPhysicalFieldId: { dataSourceId: id },
+          OR: [
+            { physicalFieldId: target.physicalFieldId },
+            { semanticVariableId: target.semanticVariableId },
+          ],
+        },
+        data: { mappingStatus: "SUPERSEDED", effectiveTo: now },
+      });
+
+      return tx.fieldMapping.update({
+        where: { id: mappingId },
+        data: { mappingStatus: "ACTIVE", effectiveTo: null },
+        include: {
+          physicalFieldByPhysicalFieldId: true,
+          semanticVariableBySemanticVariableId: true,
+        },
+      });
+    });
+
+    await this.recordDataSourceAudit(actor, "FIELD_MAPPING_APPROVED", mappingId, "SUCCESS", {
+      dataSourceId: id,
+      version: updated.version,
+      physicalFieldName: updated.physicalFieldByPhysicalFieldId?.fieldName ?? "",
+      semanticVariableCode: updated.semanticVariableBySemanticVariableId?.code ?? "",
+    });
+    return this.toFieldMappingVersionResponse(updated);
+  }
+
+  private resolveRecordedAtIso(row: Record<string, unknown>, timestampColumn: string | undefined, fallback: Date): string {
+    const candidates = [
+      timestampColumn,
+      "recorded_at",
+      "recorded_date",
+      "timestamp",
+      "date",
+    ].filter((c): c is string => typeof c === "string" && c.trim().length > 0);
+    for (const col of candidates) {
+      const raw = row[col];
+      if (raw === undefined || raw === null || String(raw).trim() === "") continue;
+      const text = String(raw).trim();
+      const isoText = /^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T00:00:00.000Z` : text;
+      const parsed = Date.parse(isoText);
+      if (Number.isFinite(parsed)) return new Date(parsed).toISOString();
+    }
+    return fallback.toISOString();
+  }
+
+  async ingestCsvBatch(
+    actor: ResolvedCustomerActorContext,
+    id: string,
+    input: IngestCsvBatchRequest,
+  ): Promise<IngestCsvBatchResponse> {
+    requireSourceManagement(actor);
+    const source = await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "ADMINISTER");
+    if (source.lifecycleState !== "ACTIVE") {
+      throw new BadRequestException("Only ACTIVE data sources can ingest KPI batches.");
+    }
+    if (!this.isRecord(input) || typeof input.content !== "string" || !input.content.trim()) {
+      throw new BadRequestException("CSV content is required for ingestion.");
+    }
+
+    const activeMappings = await this.prisma.fieldMapping.findMany({
+      where: {
+        mappingStatus: "ACTIVE",
+        physicalFieldByPhysicalFieldId: { dataSourceId: id },
+      },
+      include: {
+        physicalFieldByPhysicalFieldId: true,
+        semanticVariableBySemanticVariableId: true,
+      },
+      orderBy: { version: "desc" },
+    });
+    if (activeMappings.length === 0) {
+      throw new BadRequestException("At least one ACTIVE FieldMapping is required before ingesting KPI batches.");
+    }
+
+    const parsed = parseUploadContent(input.content);
+    if (!parsed.ok) throw new BadRequestException(parsed.error);
+    if (parsed.rows.length === 0) throw new BadRequestException("CSV content contains no data rows.");
+
+    const now = new Date();
+    const maxVersion = Math.max(...activeMappings.map((m: any) => Number(m.version) || 1));
+    const values: SemanticVariableValueBatch["values"][number][] = [];
+
+    for (const row of parsed.rows) {
+      const recordedAt = this.resolveRecordedAtIso(row, input.timestampColumn, now);
+      for (const mapping of activeMappings) {
+        const physicalName = mapping.physicalFieldByPhysicalFieldId.fieldName;
+        const semVar = mapping.semanticVariableBySemanticVariableId;
+        if (semVar.dataType !== "INTEGER" && semVar.dataType !== "DECIMAL") continue;
+        const transformation = this.parseTransformDsl(mapping.transformDsl) ?? undefined;
+        const transformed = applyFieldMapping(row[physicalName], transformation);
+        if (transformed === undefined || transformed === null || String(transformed).trim() === "") continue;
+        const numeric = Number(transformed);
+        if (!Number.isFinite(numeric)) {
+          throw new BadRequestException(
+            `Mapped numeric value for "${physicalName}" -> "${semVar.code}" is not a finite number.`,
+          );
+        }
+        values.push({
+          semanticVariableId: semVar.id,
+          semanticVariableCode: semVar.code,
+          recordedAt,
+          numericValue: numeric,
+        });
+      }
+    }
+
+    if (values.length === 0) {
+      throw new BadRequestException("No numeric semantic variable values were produced from the CSV using ACTIVE mappings.");
+    }
+
+    const batchId = `batch-${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`;
+    const semanticBatch: SemanticVariableValueBatch = {
+      batchId,
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+      dataSourceId: id,
+      sourceLifecycleState: "ACTIVE",
+      mappingVersionId: `map-v${maxVersion}`,
+      qualityStatus: "PASSED",
+      ingestedAt: now.toISOString(),
+      freshnessMaxAgeHours: 48,
+      values,
+    };
+
+    const persisted = await this.prisma.$transaction(async (tx) => {
+      let rule = await tx.dataQualityRule.findFirst({
+        where: { dataSourceId: id, status: "ACTIVE" },
+        select: { id: true },
+      });
+      if (!rule) {
+        rule = await tx.dataQualityRule.create({
+          data: {
+            dataSourceId: id,
+            createdByUserId: actor.actorId,
+            ruleType: "SCHEMA",
+            configuration: { qualityPolicyVersion: "d-051-v1" },
+            version: 1,
+            status: "ACTIVE",
+            createdAt: now,
+          },
+          select: { id: true },
+        });
+      }
+
+      const ingestionRun = await tx.ingestionRun.create({
+        data: {
+          dataSourceId: id,
+          startedByUserId: actor.actorId,
+          runMode: "MANUAL",
+          startedAt: now,
+          completedAt: now,
+          status: "COMPLETED",
+          recordsRead: BigInt(parsed.rows.length),
+          recordsAccepted: BigInt(parsed.rows.length),
+          recordsRejected: BigInt(0),
+          failureCode: null,
+        },
+        select: { id: true },
+      });
+
+      const validationRun = await tx.sourceValidationRun.create({
+        data: {
+          dataSourceId: id,
+          ingestionRunId: ingestionRun.id,
+          startedAt: now,
+          completedAt: now,
+          overallStatus: "PASSED",
+          qualityPolicyVersion: "d-051-v1",
+        },
+        select: { id: true },
+      });
+
+      await tx.sourceValidationResult.create({
+        data: {
+          validationRunId: validationRun.id,
+          dataQualityRuleId: rule.id,
+          outcome: "PASSED",
+          checkedCount: BigInt(values.length),
+          passedCount: BigInt(values.length),
+          failedCount: BigInt(0),
+          details: this.json({ semanticBatches: [semanticBatch] }),
+        },
+      });
+
+      return { ingestionRunId: ingestionRun.id, validationRunId: validationRun.id };
+    });
+
+    await this.recordDataSourceAudit(actor, "DATA_SOURCE_KPI_BATCH_INGESTED", persisted.ingestionRunId, "SUCCESS", {
+      dataSourceId: id,
+      batchId,
+      validationRunId: persisted.validationRunId,
+      mappingVersion: maxVersion,
+      rowsRead: parsed.rows.length,
+      valuesEmitted: values.length,
+    });
+
+    return {
+      batchId,
+      ingestionRunId: persisted.ingestionRunId,
+      validationRunId: persisted.validationRunId,
+      overallStatus: "PASSED",
+      mappingVersion: maxVersion,
+      rowsRead: parsed.rows.length,
+      valuesEmitted: values.length,
+    };
   }
 }

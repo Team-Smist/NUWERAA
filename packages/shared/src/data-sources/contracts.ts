@@ -1,5 +1,12 @@
 import type { DataQualityRuleDefinition, DataQualityDimensionResult, SourceValidationRunSummary } from "./quality";
-import type { FieldMappingDefinition, PhysicalFieldDescriptor, SemanticVariableDescriptor } from "./mapping";
+import type {
+  FieldMappingDefinition,
+  FieldMappingTransformation,
+  PhysicalDataType,
+  PhysicalFieldDescriptor,
+  SemanticDataType,
+  SemanticVariableDescriptor,
+} from "./mapping";
 import type { ActivationRequestStatus, DataSourceConnectorType, DataSourceLifecycleState } from "./types";
 
 /** Transport contracts only; persistence and authorization stay in the API layer. */
@@ -44,3 +51,64 @@ export interface DataSourceActivationRequestSummaryDto {
   readonly reviewNote: string | null;
 }
 export interface ReviewActivationRequest { readonly decision: "APPROVED" | "REJECTED"; readonly reviewNote?: string; }
+
+/** DEMO 08 & D-05: PhysicalField discovery, SemanticVariable catalog, FieldMapping versioning, and KPI-ready CSV ingestion. */
+export interface RegisterPhysicalFieldsRequest {
+  readonly fields?: readonly PhysicalFieldDescriptor[];
+  readonly csvContent?: string;
+}
+export interface PhysicalFieldRecordResponse {
+  readonly id: string;
+  readonly dataSourceId: string;
+  readonly namespaceName: string | null;
+  readonly tableName: string | null;
+  readonly fieldName: string;
+  readonly physicalDataType: PhysicalDataType | string;
+  readonly schemaVersion: number;
+  readonly discoveredAt: string;
+}
+export interface CreateSemanticVariableRequest {
+  readonly code: string;
+  readonly name: string;
+  readonly dataType: SemanticDataType;
+  readonly description?: string;
+}
+export interface SemanticVariableRecordResponse {
+  readonly id: string;
+  readonly organizationId: string;
+  readonly code: string;
+  readonly name: string;
+  readonly dataType: SemanticDataType | string;
+  readonly description: string | null;
+  readonly status: string;
+  readonly createdAt: string;
+}
+export interface FieldMappingVersionResponse {
+  readonly id: string;
+  readonly physicalFieldId: string;
+  readonly physicalFieldName: string;
+  readonly physicalDataType: string;
+  readonly semanticVariableId: string;
+  readonly semanticVariableCode: string;
+  readonly semanticVariableName: string;
+  readonly semanticDataType: string;
+  readonly version: number;
+  readonly mappingStatus: string;
+  readonly transformation: FieldMappingTransformation | null;
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+}
+export interface IngestCsvBatchRequest {
+  readonly fileName?: string;
+  readonly content: string;
+  readonly timestampColumn?: string;
+}
+export interface IngestCsvBatchResponse {
+  readonly batchId: string;
+  readonly ingestionRunId: string;
+  readonly validationRunId: string;
+  readonly overallStatus: string;
+  readonly mappingVersion: number;
+  readonly rowsRead: number;
+  readonly valuesEmitted: number;
+}

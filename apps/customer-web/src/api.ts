@@ -1387,3 +1387,145 @@ export function fetchDataSourceUploads(
     "Unable to load upload batches.",
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* DEMO 08 Semantic Field Mapping & D-05 KPI Ingestion                        */
+/* -------------------------------------------------------------------------- */
+
+export interface PhysicalFieldView {
+  readonly id: string;
+  readonly dataSourceId: string;
+  readonly namespaceName: string | null;
+  readonly tableName: string | null;
+  readonly fieldName: string;
+  readonly physicalDataType: string;
+  readonly schemaVersion: number;
+  readonly discoveredAt: string;
+}
+
+export interface SemanticVariableView {
+  readonly id: string;
+  readonly organizationId: string;
+  readonly code: string;
+  readonly name: string;
+  readonly dataType: string;
+  readonly description: string | null;
+  readonly status: string;
+  readonly createdAt: string;
+}
+
+export interface FieldMappingVersionView {
+  readonly id: string;
+  readonly physicalFieldId: string;
+  readonly physicalFieldName: string;
+  readonly physicalDataType: string;
+  readonly semanticVariableId: string;
+  readonly semanticVariableCode: string;
+  readonly semanticVariableName: string;
+  readonly semanticDataType: string;
+  readonly version: number;
+  readonly mappingStatus: string;
+  readonly transformation: {
+    readonly trim?: boolean;
+    readonly uppercase?: boolean;
+    readonly lowercase?: boolean;
+    readonly multiplier?: number;
+  } | null;
+  readonly effectiveFrom: string;
+  readonly effectiveTo: string | null;
+}
+
+export interface IngestCsvBatchResultView {
+  readonly batchId: string;
+  readonly ingestionRunId: string;
+  readonly validationRunId: string;
+  readonly overallStatus: string;
+  readonly mappingVersion: number;
+  readonly rowsRead: number;
+  readonly valuesEmitted: number;
+}
+
+export function fetchPhysicalFields(dataSourceId: string): Promise<PhysicalFieldView[]> {
+  return requestJson<PhysicalFieldView[]>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/fields`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load physical fields.",
+  );
+}
+
+export function discoverPhysicalFields(
+  dataSourceId: string,
+  payload: { readonly csvContent?: string; readonly fields?: readonly Record<string, unknown>[] },
+): Promise<PhysicalFieldView[]> {
+  return requestJson<PhysicalFieldView[]>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/fields/discover`,
+    { method: "POST", body: JSON.stringify(payload) },
+    "Unable to discover physical fields.",
+  );
+}
+
+export function fetchSemanticVariables(): Promise<SemanticVariableView[]> {
+  return requestJson<SemanticVariableView[]>(
+    `/api/${API_VERSION}/data-sources/semantic-variables`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load semantic variables.",
+  );
+}
+
+export function createSemanticVariable(payload: {
+  readonly code: string;
+  readonly name: string;
+  readonly dataType: string;
+  readonly description?: string;
+}): Promise<SemanticVariableView> {
+  return requestJson<SemanticVariableView>(
+    `/api/${API_VERSION}/data-sources/semantic-variables`,
+    { method: "POST", body: JSON.stringify(payload) },
+    "Unable to create semantic variable.",
+  );
+}
+
+export function fetchFieldMappings(dataSourceId: string): Promise<FieldMappingVersionView[]> {
+  return requestJson<FieldMappingVersionView[]>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/mappings`,
+    { method: "GET", cache: "no-store" },
+    "Unable to load field mappings.",
+  );
+}
+
+export function createFieldMappingDraft(
+  dataSourceId: string,
+  payload: {
+    readonly physicalFieldName: string;
+    readonly semanticVariableCode: string;
+    readonly transformation?: { readonly multiplier?: number; readonly trim?: boolean };
+  },
+): Promise<FieldMappingVersionView> {
+  return requestJson<FieldMappingVersionView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/mappings`,
+    { method: "POST", body: JSON.stringify(payload) },
+    "Unable to save draft field mapping.",
+  );
+}
+
+export function approveFieldMappingVersion(
+  dataSourceId: string,
+  mappingId: string,
+): Promise<FieldMappingVersionView> {
+  return requestJson<FieldMappingVersionView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/mappings/${encodeURIComponent(mappingId)}/approve`,
+    { method: "POST", body: JSON.stringify({}) },
+    "Unable to approve field mapping.",
+  );
+}
+
+export function ingestCsvForKpi(
+  dataSourceId: string,
+  payload: { readonly fileName?: string; readonly content: string; readonly timestampColumn?: string },
+): Promise<IngestCsvBatchResultView> {
+  return requestJson<IngestCsvBatchResultView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/ingest`,
+    { method: "POST", body: JSON.stringify(payload) },
+    "Unable to ingest CSV batch for KPI evaluation.",
+  );
+}
