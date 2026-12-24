@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 7b7a896a2a6210045c92bf5a74f888ce41c63b600e2809b83605f5ecf8aa53d4 -->
-<!-- generated-at: 2026-12-24T12:40:59.708Z -->
+<!-- data-fingerprint: 6acf3cfcb590687ce1c5e1288e5bdb722054a96cb91edb7fcb3b6734ec25df97 -->
+<!-- generated-at: 2026-12-24T12:41:19.724Z -->
 <!-- source-main-commit: c0b714b025165b3d1a0ba7c5d6da3601f891fb27 -->
 
-- **Generated at:** 2026-12-24T12:40:59.708Z
+- **Generated at:** 2026-12-24T12:41:19.724Z
 - **Source main commit:** [c0b714b025165b3d1a0ba7c5d6da3601f891fb27](https://github.com/Team-Smist/NUWERAA/commit/c0b714b025165b3d1a0ba7c5d6da3601f891fb27)
 - **Source commit date:** 2026-12-24 12:21:55 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | OPEN | No | 2026-12-24 12:40:41 UTC | [2323aa6888bb](https://github.com/Team-Smist/NUWERAA/commit/2323aa6888bb5ab33d289b35c8a4a09b3009086a) |
+| [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | OPEN | No | 2026-12-24 12:40:58 UTC | [2323aa6888bb](https://github.com/Team-Smist/NUWERAA/commit/2323aa6888bb5ab33d289b35c8a4a09b3009086a) |
 | [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | CLOSED | Yes — 2026-12-24 12:21:55 UTC | 2026-12-24 12:22:00 UTC | [c0b714b02516](https://github.com/Team-Smist/NUWERAA/commit/c0b714b025165b3d1a0ba7c5d6da3601f891fb27) |
 | [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | CLOSED | Yes — 2026-12-24 11:51:43 UTC | 2026-12-24 11:51:48 UTC | [cdc9ae0e7e69](https://github.com/Team-Smist/NUWERAA/commit/cdc9ae0e7e6967479e17f062b4e7d4422904bb18) |
 | [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | CLOSED | Yes — 2026-12-24 11:34:23 UTC | 2026-12-24 11:34:28 UTC | [8772447e1d13](https://github.com/Team-Smist/NUWERAA/commit/8772447e1d13b6df886eca6ae6b36349aec241cb) |
