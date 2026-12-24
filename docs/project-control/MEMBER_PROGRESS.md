@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: f00e900fe9cde6d6d01a14f0bb10c2572cb731f32511c9eb61e4b290e0e3f6b7 -->
-<!-- generated-at: 2026-12-24T11:01:27.192Z -->
-<!-- source-main-commit: 2ce9728a4a8831573610aacf5a99e4b216503ddc -->
+<!-- data-fingerprint: 683f4f8923cdb76eb56c1906aa9786cf134393b022845a231245dbf4aafabc89 -->
+<!-- generated-at: 2026-12-24T11:01:58.930Z -->
+<!-- source-main-commit: df2f05a609d18926704544df2f19e7b5e674962f -->
 
-- **Generated at:** 2026-12-24T11:01:27.192Z
-- **Source main commit:** [2ce9728a4a8831573610aacf5a99e4b216503ddc](https://github.com/Team-Smist/NUWERAA/commit/2ce9728a4a8831573610aacf5a99e4b216503ddc)
+- **Generated at:** 2026-12-24T11:01:58.930Z
+- **Source main commit:** [df2f05a609d18926704544df2f19e7b5e674962f](https://github.com/Team-Smist/NUWERAA/commit/df2f05a609d18926704544df2f19e7b5e674962f)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | MERGED | feat/member-05-ai-adapter-hardening | 2026-12-24 11:00:46 UTC |
+| [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | MERGED | feat/member-05-ai-adapter-hardening | 2026-12-24 11:01:47 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | MERGED | feature/member-05-platform-health-verification-main | 2026-12-24 11:00:20 UTC |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | MERGED | fix/prisma-service-unit-test-hermetic | 2026-12-24 10:59:39 UTC |
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | CLOSED | feat/member-05-tenant-directory-readiness | 2026-12-24 07:00:45 UTC |
