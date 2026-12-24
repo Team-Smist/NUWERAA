@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: f902e36351d36523b6124ee9584be63235aa9963317ecdc2f6f20333752fda04 -->
-<!-- generated-at: 2026-12-24T12:43:47.243Z -->
+<!-- data-fingerprint: 235cbf74cf6c98cbf66738904daad1e282fcf294feb628d8b7e0c1f65b9c48c6 -->
+<!-- generated-at: 2026-12-24T12:45:04.881Z -->
 <!-- source-main-commit: c0b714b025165b3d1a0ba7c5d6da3601f891fb27 -->
 
-- **Generated at:** 2026-12-24T12:43:47.243Z
+- **Generated at:** 2026-12-24T12:45:04.881Z
 - **Source main commit:** [c0b714b025165b3d1a0ba7c5d6da3601f891fb27](https://github.com/Team-Smist/NUWERAA/commit/c0b714b025165b3d1a0ba7c5d6da3601f891fb27)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | OPEN | feat/data-sources-quality-rules | 2026-12-24 12:43:36 UTC |
+| [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | OPEN | feat/data-sources-quality-rules | 2026-12-24 12:44:46 UTC |
 | [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | MERGED | chore/gitignore-neon-and-audit-reports | 2026-12-24 12:22:00 UTC |
 | [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | MERGED | fix/data-sources-windows-cred-path | 2026-12-24 11:51:48 UTC |
 | [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | MERGED | chore/po-dispositions-and-execution-state | 2026-12-24 11:34:28 UTC |
