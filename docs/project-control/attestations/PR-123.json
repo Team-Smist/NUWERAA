@@ -1,0 +1,33 @@
+{
+  "prNumber": 123,
+  "branch": "chore/gitignore-neon-and-audit-reports",
+  "commitSha": "352c3589d65a72a1b7b9a00d950b01bc244e9cc4",
+  "attestedSourceTreeSha": "f21bd66e3d3d49a959ad5f5ac05b70bdee32256559a67bfc0d871a223b24fce6",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-00-chief-orchestrator"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "3136e5fc-75be-4ff5-a9fd-c5bc8b031ca6",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:18:33Z",
+      "summary": "Approved PR #123 (352c358, tree f21bd66e): appends .neon to .gitignore and archives two 2026-12-24 audit reports with zero Ring-0, schema, or contract changes."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "d6a09eca-895f-4c00-a539-ea92440570db",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:18:31Z",
+      "summary": "Approved PR #123 (352c358, tree f21bd66e): prevents .neon CLI metadata from being committed and adds two read-only audit reports with no secrets or security control changes."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "97a1a784-0a9e-470e-9a9f-05186feff1f3",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:18:51Z",
+      "summary": "Approved PR #123 (352c358, tree f21bd66e): cleanly excludes noisy tsconfig*.tsbuildinfo files and archives the 2026-12-24 audit reports."
+    }
+  ]
+}
