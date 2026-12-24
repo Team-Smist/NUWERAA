@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 46e80719135a3bd54743749c2fc251943d116ad713a46d12e006be9c2a3efb86 -->
-<!-- generated-at: 2026-12-24T13:19:53.039Z -->
+<!-- data-fingerprint: 10c1a58d26f20558f9528df4d13381c2c97ece72d0760058c8a8f3ea4f9b5dea -->
+<!-- generated-at: 2026-12-24T13:20:17.195Z -->
 <!-- source-main-commit: 76c8c4c71ea4e9c2b2b14e047b488d1434f2c963 -->
 
-- **Generated at:** 2026-12-24T13:19:53.039Z
+- **Generated at:** 2026-12-24T13:20:17.195Z
 - **Source main commit:** [76c8c4c71ea4e9c2b2b14e047b488d1434f2c963](https://github.com/Team-Smist/NUWERAA/commit/76c8c4c71ea4e9c2b2b14e047b488d1434f2c963)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | MERGED | docs/final-mvp-acceptance-package-2026-12-24 | 2026-12-24 13:19:39 UTC |
+| [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | MERGED | docs/final-mvp-acceptance-package-2026-12-24 | 2026-12-24 13:19:58 UTC |
 | [#125 docs(evidence,gates): archive Browser/Demo 15 E2E evidence and promote Phase 4 gate](https://github.com/Team-Smist/NUWERAA/pull/125) | MERGED | docs/evidence-and-phase4-gate | 2026-12-24 12:57:17 UTC |
 | [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | MERGED | feat/data-sources-quality-rules | 2026-12-24 12:46:41 UTC |
 | [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | MERGED | chore/gitignore-neon-and-audit-reports | 2026-12-24 12:22:00 UTC |
