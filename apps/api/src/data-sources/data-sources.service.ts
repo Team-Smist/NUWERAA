@@ -4,6 +4,7 @@ import {
   assertConnectionConfigBoundary,
   DEFAULT_DATA_QUALITY_POLICY,
   evaluateDataSourceActivationGate,
+  executeValidationSuite,
   parseUploadContent,
   SEMANTIC_DATA_TYPES,
   validateConnectorConfiguration,
@@ -1252,5 +1253,148 @@ export class DataSourcesService {
       rowsRead: parsed.rows.length,
       valuesEmitted: values.length,
     };
+  }
+
+  async listQualityRules(actor: ResolvedCustomerActorContext, id: string) {
+    await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "VIEW");
+    return this.prisma.dataQualityRule.findMany({
+      where: { dataSourceId: id },
+      orderBy: [{ version: "desc" }, { createdAt: "desc" }],
+    });
+  }
+
+  async createQualityRule(
+    actor: ResolvedCustomerActorContext,
+    id: string,
+    input: {
+      readonly ruleType?: DataQualityRuleDefinition["ruleType"];
+      readonly ruleName?: string;
+      readonly config?: DataQualityRuleDefinition["config"];
+      readonly severity?: "ERROR" | "WARNING";
+    },
+  ) {
+    requireSourceManagement(actor);
+    await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "ADMINISTER");
+    if (!this.isRecord(input) || typeof input.ruleType !== "string" || !this.isRecord(input.config)) {
+      throw new BadRequestException("ruleType and config are required.");
+    }
+    const ruleName =
+      typeof input.ruleName === "string" && input.ruleName.trim().length > 0
+        ? input.ruleName.trim()
+        : input.ruleType;
+    const severity = input.severity === "WARNING" ? "WARNING" : "ERROR";
+    const validation = validateDataQualityRuleDefinition({
+      ruleId: "pending",
+      ruleType: input.ruleType,
+      ruleName,
+      config: input.config as DataQualityRuleDefinition["config"],
+      severity,
+    } as DataQualityRuleDefinition);
+    if (!validation.valid) {
+      throw new BadRequestException(validation.errors.join(" "));
+    }
+
+    const existing = await this.prisma.dataQualityRule.findMany({
+      where: { dataSourceId: id, ruleType: input.ruleType },
+      select: { version: true },
+    });
+    const nextVersion = existing.reduce((max: number, row: any) => Math.max(max, Number(row.version ?? 0)), 0) + 1;
+
+    const created = await this.prisma.dataQualityRule.create({
+      data: {
+        dataSourceId: id,
+        createdByUserId: actor.actorId,
+        ruleType: input.ruleType,
+        configuration: this.json(input.config),
+        version: nextVersion,
+        status: "ACTIVE",
+        createdAt: new Date(),
+      },
+    });
+    await this.recordDataSourceAudit(actor, "DATA_QUALITY_RULE_CREATED", created.id, "SUCCESS", {
+      dataSourceId: id,
+      ruleType: input.ruleType,
+      version: nextVersion,
+    });
+    return created;
+  }
+
+  async runQualityValidation(
+    actor: ResolvedCustomerActorContext,
+    id: string,
+    input: { readonly content?: string; readonly severity?: "ERROR" | "WARNING" },
+  ) {
+    requireSourceManagement(actor);
+    await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "ADMINISTER");
+    if (!this.isRecord(input) || typeof input.content !== "string" || input.content.trim().length === 0) {
+      throw new BadRequestException("CSV content is required.");
+    }
+    const parsed = parseUploadContent(input.content);
+    if (!parsed.ok) {
+      throw new BadRequestException(parsed.error);
+    }
+
+    const rules = await this.prisma.dataQualityRule.findMany({
+      where: { dataSourceId: id, status: "ACTIVE" },
+      orderBy: [{ createdAt: "asc" }],
+    });
+    if (rules.length === 0) {
+      throw new BadRequestException("At least one ACTIVE DataQualityRule is required before running quality validation.");
+    }
+
+    const severity = input.severity === "WARNING" ? "WARNING" : "ERROR";
+    const ruleDefs: DataQualityRuleDefinition[] = rules.map((r: any) => ({
+      ruleId: r.id,
+      ruleType: r.ruleType,
+      ruleName: r.ruleType,
+      config: r.configuration,
+      severity,
+    }));
+
+    const summary = executeValidationSuite(id, parsed.rows, ruleDefs, DEFAULT_DATA_QUALITY_POLICY);
+    const now = new Date();
+    const run = await this.prisma.$transaction(async (tx) => {
+      const createdRun = await tx.sourceValidationRun.create({
+        data: {
+          dataSourceId: id,
+          startedAt: new Date(summary.startedAt),
+          completedAt: now,
+          overallStatus: summary.overallStatus,
+          qualityPolicyVersion: "d-051-v1",
+        },
+        select: { id: true },
+      });
+
+      for (const result of summary.results) {
+        await tx.sourceValidationResult.create({
+          data: {
+            validationRunId: createdRun.id,
+            dataQualityRuleId: result.ruleId,
+            outcome: result.passed ? "PASSED" : "FAILED",
+            checkedCount: BigInt(result.checkedCount),
+            passedCount: BigInt(result.passedCount),
+            failedCount: BigInt(result.failedCount),
+            details: this.json({
+              ruleName: result.ruleName,
+              failureRate: result.failureRate,
+            }),
+          },
+        });
+      }
+
+      return createdRun;
+    });
+
+    await this.recordDataSourceAudit(actor, "DATA_SOURCE_QUALITY_VALIDATION_RUN", run.id, "SUCCESS", {
+      dataSourceId: id,
+      overallStatus: summary.overallStatus,
+      totalRulesChecked: summary.totalRulesChecked,
+      passedRulesCount: summary.passedRulesCount,
+    });
+
+    return { validationRunId: run.id, summary };
   }
 }

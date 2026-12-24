@@ -1,0 +1,33 @@
+{
+  "prNumber": 124,
+  "branch": "feat/data-sources-quality-rules",
+  "commitSha": "7979c146bbe001b2c6825d8d071c7a7e9d16b938",
+  "attestedSourceTreeSha": "0e0264c53a8975ad5c7e3afe6d917e9eaf67b5cd1d2a85e5e8b673159de2ca22",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-10-data-integration"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "dd537426-844a-4e80-9edc-83112d71dc3f",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:43:45Z",
+      "summary": "Approved PR #124 (7979c14, tree 0e0264c5): wires GET/POST :id/quality-rules and POST :id/quality-runs to @nuweraa/shared and canonical DataQualityRule/SourceValidationRun/SourceValidationResult models with zero schema or contract violations."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "3268ece4-8c3b-4f71-80d4-167b38588d96",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:43:35Z",
+      "summary": "Approved PR #124 (7979c14, tree 0e0264c5): derives ResolvedCustomerActorContext server-side, enforces R+S+P and DataSourceAccessGrant checks, uses bounded CSV parsing, and emits non-PII AuditEvents."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "e542aa2a-f4e4-4aad-a00d-165e32fff98a",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T12:43:43Z",
+      "summary": "Approved PR #124 (7979c14, tree 0e0264c5): typecheck (4 workspaces), quality-rules.service.spec.ts (2/2), verify-security-policy.mjs, and verify-migration-policy.mjs pass."
+    }
+  ]
+}

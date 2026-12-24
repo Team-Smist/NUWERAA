@@ -218,4 +218,30 @@ export class DataSourcesController {
   ) {
     return this.service.ingestCsvBatch(actor, id, body);
   }
+
+  @Get(":id/quality-rules")
+  @RequireCustomerPermission("VIEW")
+  listQualityRules(@CurrentCustomerActor() actor: ResolvedCustomerActorContext, @Param("id") id: string) {
+    return this.service.listQualityRules(actor, id);
+  }
+
+  @Post(":id/quality-rules")
+  @RequireCustomerPermission("ADMINISTER")
+  createQualityRule(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Body() body: any,
+  ) {
+    return this.service.createQualityRule(actor, id, body);
+  }
+
+  @Post(":id/quality-runs")
+  @RequireCustomerPermission("ADMINISTER")
+  runQualityValidation(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+    @Body() body: { readonly content?: string; readonly severity?: "ERROR" | "WARNING" },
+  ) {
+    return this.service.runQualityValidation(actor, id, body);
+  }
 }
