@@ -1256,7 +1256,6 @@ export class DataSourcesService {
   }
 
   async listQualityRules(actor: ResolvedCustomerActorContext, id: string) {
-    requireSourceAccessView(actor);
     await this.getRecord(actor, id);
     await this.requireSourceAccess(actor, id, "VIEW");
     return this.prisma.dataQualityRule.findMany({

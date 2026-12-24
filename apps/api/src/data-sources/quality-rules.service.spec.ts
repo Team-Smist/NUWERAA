@@ -4,18 +4,16 @@ import { DataSourcesService } from "./data-sources.service";
 
 describe("DataSourcesService Quality Rules & Validation Runs (Demo 15)", () => {
   const actor: ResolvedCustomerActorContext = {
-    actorDomain: "CUSTOMER",
     actorId: "user-1",
+    domain: "CUSTOMER",
     tenantId: "tenant-1",
     organizationId: "org-1",
     role: "SUPER_ADMIN",
     permissionCodes: ["VIEW", "CREATE", "UPDATE", "ADMINISTER"],
     organizationUnitScopeIds: [],
     teamScopeIds: [],
+    mfaVerified: true,
     tenantLifecycleState: "ACTIVE",
-    sessionId: "sess-1",
-    sessionExpiresAt: "2026-12-31T00:00:00.000Z",
-    mfaVerifiedAt: "2026-12-24T00:00:00.000Z",
   };
 
   function makeHarness() {
