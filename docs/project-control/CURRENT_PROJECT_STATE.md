@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 39212a18e99635581c796af355c47bbb1c4d9612cd886e1ae1b0af18e12f2116 -->
-<!-- generated-at: 2026-12-24T11:18:51.818Z -->
-<!-- source-main-commit: dfe0f8bbc0c805086846243342f6e34ba31b1f7d -->
+<!-- data-fingerprint: 8788f9adad84580b2bd12811ab8c5bae16ed3c195a93efa3627e820a69ba05e1 -->
+<!-- generated-at: 2026-12-24T11:21:01.039Z -->
+<!-- source-main-commit: 8a8f11d84fe26a53af69dde90f62d7ca62ba733d -->
 
-- **Generated at:** 2026-12-24T11:18:51.818Z
-- **Source main commit:** [dfe0f8bbc0c805086846243342f6e34ba31b1f7d](https://github.com/Team-Smist/NUWERAA/commit/dfe0f8bbc0c805086846243342f6e34ba31b1f7d)
-- **Source commit date:** 2026-12-24 11:07:36 UTC
+- **Generated at:** 2026-12-24T11:21:01.039Z
+- **Source main commit:** [8a8f11d84fe26a53af69dde90f62d7ca62ba733d](https://github.com/Team-Smist/NUWERAA/commit/8a8f11d84fe26a53af69dde90f62d7ca62ba733d)
+- **Source commit date:** 2026-12-24 11:20:44 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 3 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#390 (51572111923)](https://github.com/Team-Smist/NUWERAA/actions/runs/51572111923)
-- **Commit:** [dfe0f8bbc0c805086846243342f6e34ba31b1f7d](https://github.com/Team-Smist/NUWERAA/commit/dfe0f8bbc0c805086846243342f6e34ba31b1f7d)
-- **Updated:** 2026-12-24 11:09:10 UTC
+- **Workflow:** CI — in_progress / no conclusion
+- **Run:** [#392 (51574247334)](https://github.com/Team-Smist/NUWERAA/actions/runs/51574247334)
+- **Commit:** [8a8f11d84fe26a53af69dde90f62d7ca62ba733d](https://github.com/Team-Smist/NUWERAA/commit/8a8f11d84fe26a53af69dde90f62d7ca62ba733d)
+- **Updated:** 2026-12-24 11:20:55 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | OPEN | No | 2026-12-24 11:18:30 UTC | [4f791e01d1d9](https://github.com/Team-Smist/NUWERAA/commit/4f791e01d1d90cfa836e8ea9f842ee02c5e4ccfd) |
+| [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | CLOSED | Yes — 2026-12-24 11:20:45 UTC | 2026-12-24 11:20:45 UTC | [8a8f11d84fe2](https://github.com/Team-Smist/NUWERAA/commit/8a8f11d84fe26a53af69dde90f62d7ca62ba733d) |
 | [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | CLOSED | Yes — 2026-12-24 11:05:20 UTC | 2026-12-24 11:11:55 UTC | [5819a8536339](https://github.com/Team-Smist/NUWERAA/commit/5819a8536339c894db15e646e23ec02c2e49185e) |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | CLOSED | Yes — 2026-12-24 11:00:14 UTC | 2026-12-24 11:02:57 UTC | [2ce9728a4a88](https://github.com/Team-Smist/NUWERAA/commit/2ce9728a4a8831573610aacf5a99e4b216503ddc) |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | CLOSED | Yes — 2026-12-24 10:59:42 UTC | 2026-12-24 11:01:47 UTC | [e4673a1cb147](https://github.com/Team-Smist/NUWERAA/commit/e4673a1cb147ab42ced84b7912e790f8ed1beae3) |
