@@ -1,0 +1,33 @@
+{
+  "prNumber": 121,
+  "branch": "feat/demo-08-semantic-mapping-d05",
+  "commitSha": "6ff9a30467205c812f6a7f916f9e49fca73707e4",
+  "attestedSourceTreeSha": "b368080167f7dedaa9983ca256cc12cad53bfb116bb8e40ac774e917b0ea248e",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-10-data-integration"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "41a1611a-d590-4d02-b3a9-3316b03891ce",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:29:18Z",
+      "summary": "Approved PR #121 (6ff9a30, tree b3680801): adds backward-compatible @nuweraa/shared DTOs, static semantic-variables routing before :id, canonical PhysicalField/SemanticVariable/FieldMapping/IngestionRun/SourceValidationRun/SourceValidationResult persistence, and D-05 alignment with KpiDashboardService."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "52681a95-0947-4e3d-8513-d4e1c6a993a3",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:28:49Z",
+      "summary": "Approved PR #121 (6ff9a30, tree b3680801): enforces server-derived ResolvedCustomerActorContext, R+S+P guards, organizationId 404 scoping, DataSourceAccessGrant checks, ACTIVE source gate on ingest, allow-listed transformations (no eval), and non-PII AuditEvents."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "e0a7fdf6-986a-4849-9996-c4fb270f7d4d",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:28:55Z",
+      "summary": "Approved PR #121 (6ff9a30, tree b3680801): typecheck, build, semantic-mapping.service.spec.ts (1/1), 19/19 apps/api unit suites (196/196), and node --test (10/10) pass."
+    }
+  ]
+}
