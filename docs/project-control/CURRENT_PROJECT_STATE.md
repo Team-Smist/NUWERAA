@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: d70f4669e9c674651a676227a4c9a1bd30c0e45e83ba7bda7821307e79464992 -->
-<!-- generated-at: 2026-12-24T11:22:50.369Z -->
+<!-- data-fingerprint: 3ca99df03ec83e9715982bdbd64ac12208da73c4a1bf30df49a340fdfe8abe00 -->
+<!-- generated-at: 2026-12-24T11:23:55.994Z -->
 <!-- source-main-commit: d458482f23a186b675b686de46102f1793a986b2 -->
 
-- **Generated at:** 2026-12-24T11:22:50.369Z
+- **Generated at:** 2026-12-24T11:23:55.994Z
 - **Source main commit:** [d458482f23a186b675b686de46102f1793a986b2](https://github.com/Team-Smist/NUWERAA/commit/d458482f23a186b675b686de46102f1793a986b2)
 - **Source commit date:** 2026-12-24 11:21:57 UTC
 - **Member tracking issues open:** 4 of 6
@@ -15,10 +15,10 @@
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — in_progress / no conclusion
+- **Workflow:** CI — completed / success
 - **Run:** [#393 (51574475066)](https://github.com/Team-Smist/NUWERAA/actions/runs/51574475066)
 - **Commit:** [d458482f23a186b675b686de46102f1793a986b2](https://github.com/Team-Smist/NUWERAA/commit/d458482f23a186b675b686de46102f1793a986b2)
-- **Updated:** 2026-12-24 11:22:35 UTC
+- **Updated:** 2026-12-24 11:23:40 UTC
 
 ## Release gates
 
