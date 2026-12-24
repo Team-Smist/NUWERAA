@@ -596,6 +596,36 @@ describeDisposable(
 
       const reloaded = await alertsService.getForActor(alertId, actorTeamLeaderA);
       expect(reloaded.rootCause?.note).toBe("Supplier truck delayed");
+
+      // 10. Platform Audit Oversight (Demo 13): SUPPORT_AGENT denied; OPERATIONS_AGENT sees masked metadata only
+      const platformOpsActor = {
+        domain: "PLATFORM" as const,
+        actorId: randomUUID(),
+        role: "OPERATIONS_AGENT" as const,
+        scopeType: "PLATFORM" as const,
+        tenantScopeIds: [] as string[],
+        permissionCodes: ["VIEW" as const],
+      };
+      await expect(
+        alertsService.listPlatformAuditEvents({
+          ...platformOpsActor,
+          role: "SUPPORT_AGENT",
+        }),
+      ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
+
+      const platformAudit = await alertsService.listPlatformAuditEvents(
+        platformOpsActor,
+        { tenantId: tenantAId, actorDomain: "CUSTOMER", resourceType: "Alert" },
+      );
+      expect(platformAudit.total).toBeGreaterThanOrEqual(1);
+      for (const item of platformAudit.items) {
+        expect(item.tenantId).toBe(tenantAId);
+        expect(item.actorDomain).toBe("CUSTOMER");
+        const meta = (item.metadata ?? {}) as Record<string, unknown>;
+        if ("note" in meta) expect(meta.note).toBe("[MASKED]");
+        if ("resolutionReason" in meta) expect(meta.resolutionReason).toBe("[MASKED]");
+        if ("storageKey" in meta) expect(meta.storageKey).toBe("[MASKED]");
+      }
     });
   },
 );
