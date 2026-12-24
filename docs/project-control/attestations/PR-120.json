@@ -1,0 +1,33 @@
+{
+  "prNumber": 120,
+  "branch": "chore/po-dispositions-and-execution-state",
+  "commitSha": "793b539",
+  "attestedSourceTreeSha": "652958dd37d3a37580b48b2128f2960ff9a4d80eaeed2c71330f289d64475eee",
+  "accountableMember": "Member 01",
+  "authorAgents": [
+    "agent-00-chief-orchestrator"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "41a1611a-d590-4d02-b3a9-3316b03891ce",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:29:18Z",
+      "summary": "Approved PR #120 (793b539, tree 652958dd): records non-breaking MVP dispositions and updates EXECUTION_STATE.json against e5b27ca without reopening closed v1.2 decisions or modifying Ring-0 paths."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "52681a95-0947-4e3d-8513-d4e1c6a993a3",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:28:49Z",
+      "summary": "Approved PR #120 (793b539, tree 652958dd): keeps D-037-E1 deferred and D-035 deletion disabled for MVP, preserving two-person D-037 recovery and D-042 DEACTIVATED enforcement without weakening security controls."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "e0a7fdf6-986a-4849-9996-c4fb270f7d4d",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T11:28:55Z",
+      "summary": "Approved PR #120 (793b539, tree 652958dd): EXECUTION_STATE.json is valid JSON with consistent Demo 01-15 statuses and handover gate evidence aligned with DECISION_LOG_v1.9_MVP_DISPOSITIONS_2026-12-24.md."
+    }
+  ]
+}
