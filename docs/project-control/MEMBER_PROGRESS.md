@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: b99faa1f57046dd67ccbf52cf0535b1cb8630ef0723da4d8d1c714b45c79bb34 -->
-<!-- generated-at: 2026-12-24T11:03:47.494Z -->
-<!-- source-main-commit: df2f05a609d18926704544df2f19e7b5e674962f -->
+<!-- data-fingerprint: f048523c1d36f04a593b380139734bf622115726b8b7eafb4aa6a63b31ced825 -->
+<!-- generated-at: 2026-12-24T11:05:40.561Z -->
+<!-- source-main-commit: 5819a8536339c894db15e646e23ec02c2e49185e -->
 
-- **Generated at:** 2026-12-24T11:03:47.494Z
-- **Source main commit:** [df2f05a609d18926704544df2f19e7b5e674962f](https://github.com/Team-Smist/NUWERAA/commit/df2f05a609d18926704544df2f19e7b5e674962f)
+- **Generated at:** 2026-12-24T11:05:40.561Z
+- **Source main commit:** [5819a8536339c894db15e646e23ec02c2e49185e](https://github.com/Team-Smist/NUWERAA/commit/5819a8536339c894db15e646e23ec02c2e49185e)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,7 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
-| [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | OPEN | feat/member-02-demo-06-data-source-register | 2026-12-24 11:03:42 UTC |
+| [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | MERGED | feat/member-02-demo-06-data-source-register | 2026-12-24 11:05:20 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | MERGED | feature/member-05-platform-health-verification-main | 2026-12-24 11:02:57 UTC |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | MERGED | feat/member-05-ai-adapter-hardening | 2026-12-24 11:01:47 UTC |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | MERGED | fix/prisma-service-unit-test-hermetic | 2026-12-24 10:59:39 UTC |

@@ -2,23 +2,23 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: b99faa1f57046dd67ccbf52cf0535b1cb8630ef0723da4d8d1c714b45c79bb34 -->
-<!-- generated-at: 2026-12-24T11:03:47.494Z -->
-<!-- source-main-commit: df2f05a609d18926704544df2f19e7b5e674962f -->
+<!-- data-fingerprint: f048523c1d36f04a593b380139734bf622115726b8b7eafb4aa6a63b31ced825 -->
+<!-- generated-at: 2026-12-24T11:05:40.561Z -->
+<!-- source-main-commit: 5819a8536339c894db15e646e23ec02c2e49185e -->
 
-- **Generated at:** 2026-12-24T11:03:47.494Z
-- **Source main commit:** [df2f05a609d18926704544df2f19e7b5e674962f](https://github.com/Team-Smist/NUWERAA/commit/df2f05a609d18926704544df2f19e7b5e674962f)
-- **Source commit date:** 2026-12-24 11:01:34 UTC
+- **Generated at:** 2026-12-24T11:05:40.561Z
+- **Source main commit:** [5819a8536339c894db15e646e23ec02c2e49185e](https://github.com/Team-Smist/NUWERAA/commit/5819a8536339c894db15e646e23ec02c2e49185e)
+- **Source commit date:** 2026-12-24 11:05:20 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 3 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — completed / success
-- **Run:** [#387 (51571104866)](https://github.com/Team-Smist/NUWERAA/actions/runs/51571104866)
-- **Commit:** [df2f05a609d18926704544df2f19e7b5e674962f](https://github.com/Team-Smist/NUWERAA/commit/df2f05a609d18926704544df2f19e7b5e674962f)
-- **Updated:** 2026-12-24 11:02:56 UTC
+- **Workflow:** CI — queued / no conclusion
+- **Run:** [#389 (51571712921)](https://github.com/Team-Smist/NUWERAA/actions/runs/51571712921)
+- **Commit:** [5819a8536339c894db15e646e23ec02c2e49185e](https://github.com/Team-Smist/NUWERAA/commit/5819a8536339c894db15e646e23ec02c2e49185e)
+- **Updated:** 2026-12-24 11:05:23 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | OPEN | No | 2026-12-24 11:03:42 UTC | [3bccbd3473ae](https://github.com/Team-Smist/NUWERAA/commit/3bccbd3473ae8cd79925c69633a702a9b35946b5) |
+| [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | CLOSED | Yes — 2026-12-24 11:05:20 UTC | 2026-12-24 11:05:20 UTC | [5819a8536339](https://github.com/Team-Smist/NUWERAA/commit/5819a8536339c894db15e646e23ec02c2e49185e) |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | CLOSED | Yes — 2026-12-24 11:00:14 UTC | 2026-12-24 11:02:57 UTC | [2ce9728a4a88](https://github.com/Team-Smist/NUWERAA/commit/2ce9728a4a8831573610aacf5a99e4b216503ddc) |
 | [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | CLOSED | Yes — 2026-12-24 10:59:42 UTC | 2026-12-24 11:01:47 UTC | [e4673a1cb147](https://github.com/Team-Smist/NUWERAA/commit/e4673a1cb147ab42ced84b7912e790f8ed1beae3) |
 | [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | CLOSED | Yes — 2026-12-24 10:59:33 UTC | 2026-12-24 10:59:39 UTC | [7bac3a31644c](https://github.com/Team-Smist/NUWERAA/commit/7bac3a31644c447a33ae8050c12e5c4be9c5e413) |
