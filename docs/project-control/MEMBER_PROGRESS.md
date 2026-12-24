@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 95dbb02554d438a3c695d9289b2fe4a90b838b8e965507f2ca565df3b20534c4 -->
-<!-- generated-at: 2026-12-24T11:32:26.181Z -->
-<!-- source-main-commit: d458482f23a186b675b686de46102f1793a986b2 -->
+<!-- data-fingerprint: ca36cf8a77eda991931607bfc67fd2172a3b397bb46466814a68691ce68e9840 -->
+<!-- generated-at: 2026-12-24T11:33:06.306Z -->
+<!-- source-main-commit: ac6063de54b8ecddf6786707ebbc5a28584d9359 -->
 
-- **Generated at:** 2026-12-24T11:32:26.181Z
-- **Source main commit:** [d458482f23a186b675b686de46102f1793a986b2](https://github.com/Team-Smist/NUWERAA/commit/d458482f23a186b675b686de46102f1793a986b2)
+- **Generated at:** 2026-12-24T11:33:06.306Z
+- **Source main commit:** [ac6063de54b8ecddf6786707ebbc5a28584d9359](https://github.com/Team-Smist/NUWERAA/commit/ac6063de54b8ecddf6786707ebbc5a28584d9359)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,8 +22,8 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | MERGED | feat/demo-08-semantic-mapping-d05 | 2026-12-24 11:32:35 UTC |
 | [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | OPEN | chore/po-dispositions-and-execution-state | 2026-12-24 11:31:59 UTC |
-| [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | OPEN | feat/demo-08-semantic-mapping-d05 | 2026-12-24 11:31:43 UTC |
 | [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | MERGED | feat/demo-07-data-upload-quality | 2026-12-24 11:27:29 UTC |
 | [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | MERGED | feat/member-02-demo-06-data-source-register | 2026-12-24 11:11:55 UTC |
 | [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | MERGED | feature/member-05-platform-health-verification-main | 2026-12-24 11:02:57 UTC |
