@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 5d1d5fab4d7af8db81e00c8ef2817b2f9f76e9b13a86a2b1f0f4cd0d62dee67d -->
-<!-- generated-at: 2026-12-24T13:16:25.343Z -->
+<!-- data-fingerprint: 52d03fa0bdf6f43e027c909c0204e37f0e11f4f844679ee754fbd29ff39b6303 -->
+<!-- generated-at: 2026-12-24T13:16:55.387Z -->
 <!-- source-main-commit: a57b932639fb83a5419fdd72c25e316dcf9461a5 -->
 
-- **Generated at:** 2026-12-24T13:16:25.343Z
+- **Generated at:** 2026-12-24T13:16:55.387Z
 - **Source main commit:** [a57b932639fb83a5419fdd72c25e316dcf9461a5](https://github.com/Team-Smist/NUWERAA/commit/a57b932639fb83a5419fdd72c25e316dcf9461a5)
 - **Source commit date:** 2026-12-24 12:53:56 UTC
 - **Member tracking issues open:** 0 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | OPEN | No | 2026-12-24 13:16:07 UTC | [0ee427340195](https://github.com/Team-Smist/NUWERAA/commit/0ee4273401953d0abcf35dc3b01a5bd4b2e55539) |
+| [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | OPEN | No | 2026-12-24 13:16:36 UTC | [0ee427340195](https://github.com/Team-Smist/NUWERAA/commit/0ee4273401953d0abcf35dc3b01a5bd4b2e55539) |
 | [#125 docs(evidence,gates): archive Browser/Demo 15 E2E evidence and promote Phase 4 gate](https://github.com/Team-Smist/NUWERAA/pull/125) | CLOSED | Yes — 2026-12-24 12:53:56 UTC | 2026-12-24 12:57:17 UTC | [a57b932639fb](https://github.com/Team-Smist/NUWERAA/commit/a57b932639fb83a5419fdd72c25e316dcf9461a5) |
 | [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | CLOSED | Yes — 2026-12-24 12:46:02 UTC | 2026-12-24 12:46:41 UTC | [74b6bd36c778](https://github.com/Team-Smist/NUWERAA/commit/74b6bd36c778a920e171b985e2057f5fe20882c1) |
 | [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | CLOSED | Yes — 2026-12-24 12:21:55 UTC | 2026-12-24 12:22:00 UTC | [c0b714b02516](https://github.com/Team-Smist/NUWERAA/commit/c0b714b025165b3d1a0ba7c5d6da3601f891fb27) |
