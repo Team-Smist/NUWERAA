@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: 5cd0e3be201ceaa78c60988753ebb44437a8ba0d05b668e6013c1a9f4dc8c92c -->
-<!-- generated-at: 2026-12-24T11:53:28.739Z -->
+<!-- data-fingerprint: bb8db04e9ea0cccedc03b2f77ea3a81599f12c9f20c316b80a97890d1037c974 -->
+<!-- generated-at: 2026-12-24T12:17:35.233Z -->
 <!-- source-main-commit: cdc9ae0e7e6967479e17f062b4e7d4422904bb18 -->
 
-- **Generated at:** 2026-12-24T11:53:28.739Z
+- **Generated at:** 2026-12-24T12:17:35.233Z
 - **Source main commit:** [cdc9ae0e7e6967479e17f062b4e7d4422904bb18](https://github.com/Team-Smist/NUWERAA/commit/cdc9ae0e7e6967479e17f062b4e7d4422904bb18)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | OPEN | chore/gitignore-neon-and-audit-reports | 2026-12-24 12:17:24 UTC |
 | [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | MERGED | fix/data-sources-windows-cred-path | 2026-12-24 11:51:48 UTC |
 | [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | MERGED | chore/po-dispositions-and-execution-state | 2026-12-24 11:34:28 UTC |
 | [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | MERGED | feat/demo-08-semantic-mapping-d05 | 2026-12-24 11:32:35 UTC |
@@ -41,7 +42,6 @@
 | [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | CLOSED | fix/member-05-pr42-main-integration | 2026-12-23 15:41:19 UTC |
 | [#113 feat(alerts): add scoped audit explorer and export job polling UI (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/113) | MERGED | feat/member-04-demo13-audit-explorer-ui | 2026-12-23 14:14:48 UTC |
 | [#112 feat(alerts): complete async export job processing and downloads](https://github.com/Team-Smist/NUWERAA/pull/112) | MERGED | feat/member-04-demo13-async-exports | 2026-12-23 13:25:07 UTC |
-| [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | MERGED | docs/d037-platform-superadmin-recovery-blocker | 2026-12-22 20:17:37 UTC |
 
 ## Owner update protocol
 

@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 5cd0e3be201ceaa78c60988753ebb44437a8ba0d05b668e6013c1a9f4dc8c92c -->
-<!-- generated-at: 2026-12-24T11:53:28.739Z -->
+<!-- data-fingerprint: bb8db04e9ea0cccedc03b2f77ea3a81599f12c9f20c316b80a97890d1037c974 -->
+<!-- generated-at: 2026-12-24T12:17:35.233Z -->
 <!-- source-main-commit: cdc9ae0e7e6967479e17f062b4e7d4422904bb18 -->
 
-- **Generated at:** 2026-12-24T11:53:28.739Z
+- **Generated at:** 2026-12-24T12:17:35.233Z
 - **Source main commit:** [cdc9ae0e7e6967479e17f062b4e7d4422904bb18](https://github.com/Team-Smist/NUWERAA/commit/cdc9ae0e7e6967479e17f062b4e7d4422904bb18)
 - **Source commit date:** 2026-12-24 11:51:43 UTC
 - **Member tracking issues open:** 4 of 6
@@ -45,6 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
+| [#123 chore: ignore .neon in .gitignore and archive 2026-12-24 audit reports](https://github.com/Team-Smist/NUWERAA/pull/123) | OPEN | No | 2026-12-24 12:17:24 UTC | [b4374ee9ebf2](https://github.com/Team-Smist/NUWERAA/commit/b4374ee9ebf25be31a999ce504a8e640353f145d) |
 | [#122 fix(data-sources): use path.sep for Windows credential path check](https://github.com/Team-Smist/NUWERAA/pull/122) | CLOSED | Yes — 2026-12-24 11:51:43 UTC | 2026-12-24 11:51:48 UTC | [cdc9ae0e7e69](https://github.com/Team-Smist/NUWERAA/commit/cdc9ae0e7e6967479e17f062b4e7d4422904bb18) |
 | [#120 docs(governance): record v1.9 PO dispositions and refresh EXECUTION_STATE.json](https://github.com/Team-Smist/NUWERAA/pull/120) | CLOSED | Yes — 2026-12-24 11:34:23 UTC | 2026-12-24 11:34:28 UTC | [8772447e1d13](https://github.com/Team-Smist/NUWERAA/commit/8772447e1d13b6df886eca6ae6b36349aec241cb) |
 | [#121 feat(data-sources): complete Demo 08 semantic field mapping and D-05 KPI ingest](https://github.com/Team-Smist/NUWERAA/pull/121) | CLOSED | Yes — 2026-12-24 11:32:30 UTC | 2026-12-24 11:32:35 UTC | [ac6063de54b8](https://github.com/Team-Smist/NUWERAA/commit/ac6063de54b8ecddf6786707ebbc5a28584d9359) |
@@ -56,7 +57,6 @@
 | [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | CLOSED (draft) | No | 2026-12-24 07:00:45 UTC | — |
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | CLOSED | No | 2026-12-24 06:46:11 UTC | — |
 | [#119 fix(auth,prisma): batch MFA recovery code inserts and set 15s transaction timeout for Neon RTT](https://github.com/Team-Smist/NUWERAA/pull/119) | CLOSED | Yes — 2026-12-24 06:44:48 UTC | 2026-12-24 06:45:00 UTC | [ea9cabd59708](https://github.com/Team-Smist/NUWERAA/commit/ea9cabd597087447ecf53900a12a916aeb999865) |
-| [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | CLOSED | Yes — 2026-12-23 17:17:52 UTC | 2026-12-23 17:20:00 UTC | [eb90c7696e1a](https://github.com/Team-Smist/NUWERAA/commit/eb90c7696e1a63889bea0fc9dabb8310aa7707b1) |
 
 ## Interpretation rules
 
