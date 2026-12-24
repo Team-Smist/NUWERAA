@@ -2,11 +2,11 @@
 
 > Gate states are controlled by the reviewed `RELEASE_GATE_EVIDENCE.json` ledger. GitHub metadata is checked independently. Issue closure alone never closes a release gate.
 
-<!-- data-fingerprint: ca1cdf0a297966faf190b0cbb3d5de8ee7254fb72478acfab56884dbd52c859d -->
-<!-- generated-at: 2026-12-24T12:57:33.202Z -->
+<!-- data-fingerprint: 0726c4f193187a25e83951ac1ecd0221690ed7474f5f9f4e1643e54584226d4a -->
+<!-- generated-at: 2026-12-24T13:11:59.945Z -->
 <!-- source-main-commit: a57b932639fb83a5419fdd72c25e316dcf9461a5 -->
 
-- **Generated at:** 2026-12-24T12:57:33.202Z
+- **Generated at:** 2026-12-24T13:11:59.945Z
 - **Source main commit:** [a57b932639fb83a5419fdd72c25e316dcf9461a5](https://github.com/Team-Smist/NUWERAA/commit/a57b932639fb83a5419fdd72c25e316dcf9461a5)
 
 | Gate | Maintainer state | Owner | Last reviewed | Summary |
@@ -33,7 +33,7 @@ Evidence:
 Explicitly approved by Member 01 / Project Owner under D-056 after PR #98 (merge commit 9ede8c43, D-056 attestation docs/project-control/attestations/PR-98.json with 5 independent APPROVE verdicts) and main CI workflow run 51050286424 (disposable-postgres-isolation and disposable-postgres-auth-integration) passed. Verifies canonical 81-model/29-enum schema, 16 CHECKs, 181 Restrict FKs, 13 triggers, AuditEvent v1.6.1 append-only/concurrency enforcement, least-privilege nuweraa_runtime role, and PG 18.7 backup/restore; does not claim production readiness or close D-035/D-050.
 
 Evidence:
-- [Issue #25 — open](https://github.com/Team-Smist/NUWERAA/issues/25)
+- [Issue #25 — closed](https://github.com/Team-Smist/NUWERAA/issues/25)
 - [PR #98 — merged](https://github.com/Team-Smist/NUWERAA/pull/98)
 - [CI run #295 — completed/success](https://github.com/Team-Smist/NUWERAA/actions/runs/51050286424)
 
@@ -42,7 +42,7 @@ Evidence:
 Explicitly approved by Member 01 / Team Lead / Project Owner under D-056 after PR #80 (TenancyModule), PR #84 (disposable-postgres-auth-integration CI gate), PR #88 (CustomerInvitationsPanel), PR #90 (CustomerInvitationsPanel SSR RBAC tests), PR #82 (OrganizationGovernancePanel), and main CI workflow run 51077069692 passed. Verifies separate Customer User & PlatformOperator AuthN/AuthZ, MFA, sessions, global default-deny APP_GUARD, R+S+P enforcement, D-033/D-042 tenancy lifecycle, Issue #45 reconciliation, and cross-tenant negative disposable-DB tests.
 
 Evidence:
-- [Issue #25 — open](https://github.com/Team-Smist/NUWERAA/issues/25)
+- [Issue #25 — closed](https://github.com/Team-Smist/NUWERAA/issues/25)
 - [PR #80 — merged](https://github.com/Team-Smist/NUWERAA/pull/80)
 - [PR #84 — merged](https://github.com/Team-Smist/NUWERAA/pull/84)
 - [PR #88 — merged](https://github.com/Team-Smist/NUWERAA/pull/88)
@@ -55,10 +55,10 @@ Evidence:
 Verified under D-056 after PR #111 (Demo 01 fail-closed health), PR #114 (Demo 14 AI transport hardening), PR #117 (Demo 06 Data Source registration), PR #118 (Demo 07 CSV upload & quality validation), PR #121 (Demo 08 Semantic Field Mapping & D-05 KPI ingest), PR #122 (Windows credential path fix), PR #124 (DataQualityRule & quality-runs), and main CI workflow run 51587925804 passed, backed by integrated headless Chrome E2E screenshots and live Demo 15 HTTP E2E verification under docs/project-control/evidence/e2e-2026-12-24/.
 
 Evidence:
-- [Issue #24 — open](https://github.com/Team-Smist/NUWERAA/issues/24)
-- [Issue #26 — open](https://github.com/Team-Smist/NUWERAA/issues/26)
+- [Issue #24 — closed](https://github.com/Team-Smist/NUWERAA/issues/24)
+- [Issue #26 — closed](https://github.com/Team-Smist/NUWERAA/issues/26)
 - [Issue #27 — closed](https://github.com/Team-Smist/NUWERAA/issues/27)
-- [Issue #28 — open](https://github.com/Team-Smist/NUWERAA/issues/28)
+- [Issue #28 — closed](https://github.com/Team-Smist/NUWERAA/issues/28)
 - [PR #111 — merged](https://github.com/Team-Smist/NUWERAA/pull/111)
 - [PR #114 — merged](https://github.com/Team-Smist/NUWERAA/pull/114)
 - [PR #117 — merged](https://github.com/Team-Smist/NUWERAA/pull/117)
