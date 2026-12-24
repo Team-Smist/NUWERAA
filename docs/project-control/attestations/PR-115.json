@@ -1,0 +1,41 @@
+{
+  "prNumber": 115,
+  "branch": "feat/m02-m05-d037-platform-recovery-workflow-pr",
+  "commitSha": "5e61aaf9cd5a841ea9fa81dd23eeed173b397cfd",
+  "attestedSourceTreeSha": "189f470e63fc2f76090a91a3c6ae69d83709f1d3c4d628234b3895133349b1b7",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-08-identity-access-security",
+    "agent-05-frontend-engineer"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-02-solution-architect",
+      "conversationId": "457b53d9-ce15-4ce2-8539-ee059b300fce",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T16:21:49Z",
+      "summary": "Approved PR #115 (5e61aaf, tree 189f470e): strictly 9 files across Member 02, Member 05, and @nuweraa/shared with zero Ring-0, schema, migration, or customer-web drift; preserves D-037 and leaves D-037-E1 as a non-enabled proposal."
+    },
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "70fdb788-c59b-4c99-b9fb-c883da44ed18",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T16:23:11Z",
+      "summary": "Approved PR #115 (5e61aaf, tree 189f470e): shared DTOs, PlatformAuthController recovery routes, and Control Console PlatformAuthPanel/PlatformOperatorsPanel align cleanly; typecheck, build, shared-contracts (17/17), and API tests pass."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "005c9958-eb3d-4792-bac7-8edd46df2df6",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T16:20:37Z",
+      "summary": "Approved PR #115 (5e61aaf, tree 189f470e): SEC-115-01..03 remediated (platform:recovery:initiate rate limit, req.ip clientKey, self-approval AuditEvent, deactivated target block); no raw rec_ tokens in HTTP/AuditEvent; D-037-E1 disabled."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "0d203521-1be9-4490-a9b0-6da153e63d14",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-23T16:21:07Z",
+      "summary": "Approved PR #115 (5e61aaf, tree 189f470e): CI=true validate mode (5/5), disposable PG 18.7 (5/5), Control Console SSR UI tests (14/14), typecheck, and security/migration policy checks all pass."
+    }
+  ]
+}

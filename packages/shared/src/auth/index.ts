@@ -301,6 +301,42 @@ export interface InvitationCreatedResponseDto {
   readonly expiresAt: string;
 }
 
+export interface CustomerInvitationSummaryDto {
+  readonly invitationId: string;
+  readonly email: string;
+  readonly intendedRole: CustomerRole;
+  readonly status: "PENDING" | "ACCEPTED" | "EXPIRED" | "REVOKED";
+  readonly expiresAt: string;
+  readonly consumedAt: string | null;
+  readonly createdByUserId: string | null;
+  readonly createdByPlatformOperatorId: string | null;
+  readonly teamId: string | null;
+  readonly organizationUnitScopeIds: readonly string[];
+}
+
+export interface CustomerUserSummaryDto {
+  readonly userId: string;
+  readonly displayName: string;
+  readonly email: string;
+  readonly accountStatus: string;
+  readonly mfaStatus: string;
+  readonly role: CustomerRole | null;
+  readonly createdAt: string;
+}
+
+export interface CustomerMembershipViewDto {
+  readonly userId: string;
+  readonly role: CustomerRole | null;
+  readonly organizationUnitIds: readonly string[];
+  readonly teams: readonly {
+    readonly teamId: string;
+    readonly teamName: string;
+    readonly organizationUnitId: string;
+    readonly relationship: "TEAM_LEADER" | "MEMBER";
+    readonly isPrimary: boolean | null;
+  }[];
+}
+
 export interface RedeemInvitationRequestDto {
   readonly invitationToken: string;
   readonly fullName?: string;
@@ -370,6 +406,26 @@ export interface AccountRecoveryStatusResponseDto {
 export interface RedeemAccountRecoveryRequestDto {
   readonly recoveryToken: string;
   readonly newPassword?: string;
+}
+
+export interface ApprovePlatformRecoveryRequestDto {
+  readonly recoveryCaseId?: string;
+  readonly targetPlatformOperatorId?: string;
+  readonly reason?: string;
+}
+
+export interface PlatformRecoveryCaseSummaryDto {
+  readonly recoveryCaseId: string;
+  readonly targetPlatformOperatorId: string;
+  readonly targetEmail: string;
+  readonly targetDisplayName: string;
+  readonly caseStatus: string;
+  readonly verificationStatus: string;
+  readonly openedAt: string;
+}
+
+export interface ListPlatformRecoveryCasesResponseDto {
+  readonly cases: readonly PlatformRecoveryCaseSummaryDto[];
 }
 
 export interface CustomerSessionResponseDto {

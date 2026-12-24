@@ -989,6 +989,234 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(memberInvitesAttempt.body.error.code).toBe("PERMISSION_DENIED");
   });
 
+  it("lists/resends/revokes invitations and exposes user/membership directory with scope-aware controls (DEMO_05)", async () => {
+    if (!disposableDbActive) {
+      expect(requireDisposableDb).toBe(false);
+      return;
+    }
+
+    const superUser = await prisma.user.findFirst({ where: { email: "superadmin@retail-lk.test" } });
+    const adminUser = await prisma.user.findFirst({ where: { email: "west.admin@retail-lk.test" } });
+    expect(superUser).not.toBeNull();
+    expect(adminUser).not.toBeNull();
+
+    // Fresh MFA sessions (replay guard cleared in beforeEach).
+    const { decryptTotpSecret } = await import("./crypto.util");
+    const superFactor = await prisma.customerMFAFactor.findFirst({ where: { userId: superUser!.id, status: "VERIFIED" } });
+    const adminFactor = await prisma.customerMFAFactor.findFirst({ where: { userId: adminUser!.id, status: "VERIFIED" } });
+    const superLogin = await apiCall("POST", "/auth/customer/login", { body: { email: "superadmin@retail-lk.test", password: STRONG_PW_1 } });
+    const superChal = await apiCall("POST", "/auth/customer/mfa/challenge", { body: { challengeToken: superLogin.body.challengeToken, totpCode: generateTotpCode(decryptTotpSecret(superFactor!.encryptedSecret)) } });
+    const superCookie = extractCookiePair(superChal.setCookie, "nwr_cust_sid");
+    const adminLogin = await apiCall("POST", "/auth/customer/login", { body: { email: "west.admin@retail-lk.test", password: STRONG_PW_2 } });
+    const adminChal = await apiCall("POST", "/auth/customer/mfa/challenge", { body: { challengeToken: adminLogin.body.challengeToken, totpCode: generateTotpCode(decryptTotpSecret(adminFactor!.encryptedSecret)) } });
+    const adminCookie = extractCookiePair(adminChal.setCookie, "nwr_cust_sid");
+
+    const superSession = await apiCall("GET", "/auth/customer/session", { cookie: superCookie });
+    const orgId = superSession.body.actor.organizationId as string;
+    const ouWest = await prisma.organizationUnit.findFirst({ where: { organizationId: orgId, name: "Western Province Division" } });
+    const team = await prisma.team.findFirst({ where: { organizationId: orgId, name: "Colombo Checkout Operations" } });
+    const ouEast = await prisma.organizationUnit.findFirst({ where: { organizationId: orgId, name: "Eastern Province Division" } });
+    expect(ouWest).not.toBeNull();
+    expect(team).not.toBeNull();
+    expect(ouEast).not.toBeNull();
+
+    // Out-of-scope ADMIN whose OU scope does not intersect west.admin's scope.
+    const eastAdmin = await prisma.user.create({ data: { organizationId: orgId, displayName: "Eastern Admin", email: "east.admin@retail-lk.test", passwordHash: "not-a-real-hash", accountStatus: "ACTIVE", mfaStatus: "VERIFIED", createdAt: new Date() } });
+    const eastAssignment = await prisma.roleAssignment.create({ data: { userId: eastAdmin.id, role: "ADMIN", status: "ACTIVE", effectiveFrom: new Date(Date.now() - 86400000) } });
+    await prisma.roleAssignmentScope.create({ data: { roleAssignmentId: eastAssignment.id, organizationUnitId: ouEast!.id, createdAt: new Date() } });
+
+    // User with one in-scope MEMBER assignment and one out-of-scope ADMIN assignment:
+    // directory must report only in-scope role/OU metadata to west.admin.
+    const multiScope = await prisma.user.create({ data: { organizationId: orgId, displayName: "Mixed Scope User", email: "mixed.scope@retail-lk.test", passwordHash: "not-a-real-hash", accountStatus: "ACTIVE", mfaStatus: "VERIFIED", createdAt: new Date() } });
+    const multiScopeOut = await prisma.roleAssignment.create({ data: { userId: multiScope.id, role: "ADMIN", status: "ACTIVE", effectiveFrom: new Date(Date.now() - 86400000) } });
+    await prisma.roleAssignmentScope.create({ data: { roleAssignmentId: multiScopeOut.id, organizationUnitId: ouEast!.id, createdAt: new Date() } });
+    const multiScopeIn = await prisma.roleAssignment.create({ data: { userId: multiScope.id, role: "MEMBER", status: "ACTIVE", effectiveFrom: new Date(Date.now() - 86400000) } });
+    await prisma.roleAssignmentScope.create({ data: { roleAssignmentId: multiScopeIn.id, organizationUnitId: ouWest!.id, createdAt: new Date() } });
+
+    const eastTeam = await prisma.team.create({ data: { organizationId: orgId, organizationUnitId: ouEast!.id, name: "Eastern QA Team", status: "ACTIVE", createdAt: new Date() } });
+    await prisma.teamMembership.create({ data: { teamId: eastTeam.id, memberUserId: multiScope.id, startAt: new Date(Date.now() - 86400000), isPrimary: false, status: "ACTIVE" } });
+
+    // Admin issues a pending invitation (team-scoped MEMBER).
+    const invite = await apiCall("POST", "/auth/customer/invitations", {
+      cookie: adminCookie,
+      body: { email: "demo5.member@retail-lk.test", targetRole: "MEMBER", organizationUnitScopeIds: [ouWest!.id], teamId: team!.id },
+    });
+    expect(invite.status).toBe(201);
+    expect(JSON.stringify(invite.body)).not.toContain("cinv_");
+
+    // List invitations: admin sees own; member denied.
+    const adminList = await apiCall("GET", "/auth/customer/invitations", { cookie: adminCookie });
+    expect(adminList.status).toBe(200);
+    const adminListed = adminList.body.find((i: any) => i.invitationId === invite.body.invitationId);
+    expect(adminListed?.status).toBe("PENDING");
+    expect(adminListed?.createdByUserId).toBe(adminUser!.id);
+    expect(adminListed?.organizationUnitScopeIds).toContain(ouWest!.id);
+    expect(JSON.stringify(adminList.body)).not.toContain("tokenHash");
+
+    const memberAssignment = await prisma.roleAssignment.findFirst({ where: { role: "MEMBER", status: "ACTIVE" } });
+    expect(memberAssignment).not.toBeNull();
+    const memberUser = await prisma.user.findUnique({ where: { id: memberAssignment!.userId } });
+    expect(memberUser).not.toBeNull();
+    const memberFactor = await prisma.customerMFAFactor.findFirst({ where: { userId: memberUser!.id, status: "VERIFIED" } });
+    expect(memberFactor).not.toBeNull();
+    const memberLogin = await apiCall("POST", "/auth/customer/login", { body: { email: memberUser!.email, password: STRONG_PW_2 } });
+    const memberChal = await apiCall("POST", "/auth/customer/mfa/challenge", { body: { challengeToken: memberLogin.body.challengeToken, totpCode: generateTotpCode(decryptTotpSecret(memberFactor!.encryptedSecret)) } });
+    const memberCookie = extractCookiePair(memberChal.setCookie, "nwr_cust_sid");
+    const memberList = await apiCall("GET", "/auth/customer/invitations", { cookie: memberCookie });
+    expect(memberList.status).toBe(403);
+
+    const superList = await apiCall("GET", "/auth/customer/invitations", { cookie: superCookie });
+    expect(superList.status).toBe(200);
+    expect(superList.body.some((i: any) => i.invitationId === invite.body.invitationId)).toBe(true);
+
+    // Resend: new pending token, old pending revoked.
+    const resendable = await prisma.customerInvitation.create({ data: { organizationId: orgId, invitedByUserId: adminUser!.id, inviteeEmail: "demo5.resend@retail-lk.test", intendedRole: "MEMBER", initialTeamId: team!.id, tokenHash: hashOpaqueToken("cinv_demo5_resend"), expiresAt: new Date(Date.now() + 86400000), status: "PENDING" } });
+    await prisma.customerInvitationScope.create({ data: { invitationId: resendable.id, organizationUnitId: ouWest!.id, createdAt: new Date() } });
+    const resent = await apiCall("POST", `/auth/customer/invitations/${resendable.id}/resend`, { cookie: adminCookie });
+    expect(resent.status).toBe(200);
+    expect(resent.body.invitationId).not.toBe(resendable.id);
+    expect(JSON.stringify(resent.body)).not.toContain("cinv_");
+    const oldInvite = await prisma.customerInvitation.findUnique({ where: { id: resendable.id } });
+    expect(oldInvite!.status).toBe("REVOKED");
+    const resentRow = await prisma.customerInvitation.findUnique({ where: { id: resent.body.invitationId } });
+    expect(resentRow!.status).toBe("PENDING");
+    expect(resentRow!.initialTeamId).toBe(team!.id);
+
+    // Wrong admin cannot resend SUPER_ADMIN-created invitation.
+    const coSuper = await prisma.customerInvitation.findFirst({ where: { organizationId: orgId, intendedRole: "SUPER_ADMIN", inviteeEmail: "cosuper@retail-lk.test" } });
+    expect(coSuper).not.toBeNull();
+    const wrongAdminResend = await apiCall("POST", `/auth/customer/invitations/${coSuper!.id}/resend`, { cookie: adminCookie });
+    expect(wrongAdminResend.status).toBe(403);
+
+    // Resend revalidates the role ceiling against current actor authority.
+    const ceilingResend = await prisma.customerInvitation.create({ data: { organizationId: orgId, invitedByUserId: adminUser!.id, inviteeEmail: "ceiling.resend@retail-lk.test", intendedRole: "SUPER_ADMIN", tokenHash: hashOpaqueToken("cinv_demo5_ceiling_resend"), expiresAt: new Date(Date.now() + 86400000), status: "PENDING" } });
+    await prisma.customerInvitationScope.create({ data: { invitationId: ceilingResend.id, organizationUnitId: ouWest!.id, createdAt: new Date() } });
+    const ceilingResendRes = await apiCall("POST", `/auth/customer/invitations/${ceilingResend.id}/resend`, { cookie: adminCookie });
+    expect(ceilingResendRes.status).toBe(403);
+    expect(ceilingResendRes.body.error.code).toBe("INVITATION_ROLE_CEILING_EXCEEDED");
+
+    // Resend revalidates ADMIN OU scope: out-of-scope OU and unscoped invitations denied.
+    const outOfScopeResend = await prisma.customerInvitation.create({ data: { organizationId: orgId, invitedByUserId: adminUser!.id, inviteeEmail: "east.resend@retail-lk.test", intendedRole: "MEMBER", tokenHash: hashOpaqueToken("cinv_demo5_out_of_scope_resend"), expiresAt: new Date(Date.now() + 86400000), status: "PENDING" } });
+    await prisma.customerInvitationScope.create({ data: { invitationId: outOfScopeResend.id, organizationUnitId: ouEast!.id, createdAt: new Date() } });
+    const outOfScopeResendRes = await apiCall("POST", `/auth/customer/invitations/${outOfScopeResend.id}/resend`, { cookie: adminCookie });
+    expect(outOfScopeResendRes.status).toBe(403);
+    expect(outOfScopeResendRes.body.error.code).toBe("SCOPE_DENIED");
+
+    const unscopedResend = await prisma.customerInvitation.create({ data: { organizationId: orgId, invitedByUserId: adminUser!.id, inviteeEmail: "unscoped.resend@retail-lk.test", intendedRole: "MEMBER", tokenHash: hashOpaqueToken("cinv_demo5_unscoped_resend"), expiresAt: new Date(Date.now() + 86400000), status: "PENDING" } });
+    const unscopedResendRes = await apiCall("POST", `/auth/customer/invitations/${unscopedResend.id}/resend`, { cookie: adminCookie });
+    expect(unscopedResendRes.status).toBe(403);
+    expect(unscopedResendRes.body.error.code).toBe("SCOPE_DENIED");
+
+    // Revoke pending; cannot revoke again.
+    const revoke = await apiCall("POST", `/auth/customer/invitations/${resent.body.invitationId}/revoke`, { cookie: adminCookie });
+    expect(revoke.status).toBe(200);
+    expect(revoke.body.status).toBe("REVOKED");
+    const revokeAgain = await apiCall("POST", `/auth/customer/invitations/${resent.body.invitationId}/revoke`, { cookie: adminCookie });
+    expect(revokeAgain.status).toBe(400);
+    expect(revokeAgain.body.error.code).toBe("INVITATION_INVALID_OR_EXPIRED");
+
+    // Users directory (ADMIN/SUPER_ADMIN only).
+    const usersRes = await apiCall("GET", "/auth/customer/users", { cookie: adminCookie });
+    expect(usersRes.status).toBe(200);
+    const listedAdmin = usersRes.body.find((u: any) => u.email === "west.admin@retail-lk.test");
+    expect(listedAdmin?.role).toBe("ADMIN");
+    expect(JSON.stringify(usersRes.body)).not.toContain("passwordHash");
+    const adminVisibleEmails = usersRes.body.map((u: any) => u.email);
+    expect(adminVisibleEmails).toContain("west.admin@retail-lk.test");
+    expect(adminVisibleEmails).toContain("cashier.member@retail-lk.test");
+    expect(adminVisibleEmails).not.toContain("superadmin@retail-lk.test");
+    expect(adminVisibleEmails).not.toContain("east.admin@retail-lk.test");
+    const listedMultiScope = usersRes.body.find((u: any) => u.email === "mixed.scope@retail-lk.test");
+    expect(listedMultiScope?.role).toBe("MEMBER");
+    const superUsersRes = await apiCall("GET", "/auth/customer/users", { cookie: superCookie });
+    expect(superUsersRes.status).toBe(200);
+    const superVisibleEmails = superUsersRes.body.map((u: any) => u.email);
+    expect(superVisibleEmails).toContain("superadmin@retail-lk.test");
+    expect(superVisibleEmails).toContain("east.admin@retail-lk.test");
+    const memberUsers = await apiCall("GET", "/auth/customer/users", { cookie: memberCookie });
+    expect(memberUsers.status).toBe(403);
+
+    // Memberships: member sees self; admin sees org.
+    const memberMemberships = await apiCall("GET", "/auth/customer/memberships", { cookie: memberCookie });
+    expect(memberMemberships.status).toBe(200);
+    expect(memberMemberships.body).toHaveLength(1);
+    expect(memberMemberships.body[0].userId).toBe(memberUser!.id);
+    expect(memberMemberships.body[0].teams.some((t: any) => t.teamId === team!.id && t.relationship === "MEMBER")).toBe(true);
+    const adminMemberships = await apiCall("GET", "/auth/customer/memberships", { cookie: adminCookie });
+    expect(adminMemberships.status).toBe(200);
+    const adminOwn = adminMemberships.body.find((m: any) => m.userId === adminUser!.id);
+    expect(adminOwn?.role).toBe("ADMIN");
+    expect(adminOwn?.organizationUnitIds).toContain(ouWest!.id);
+    const adminMembershipIds = adminMemberships.body.map((m: any) => m.userId);
+    expect(adminMembershipIds).toContain(memberUser!.id);
+    expect(adminMembershipIds).not.toContain(superUser!.id);
+    expect(adminMembershipIds).not.toContain(eastAdmin.id);
+    const adminMultiScope = adminMemberships.body.find((m: any) => m.userId === multiScope.id);
+    expect(adminMultiScope?.role).toBe("MEMBER");
+    expect(adminMultiScope?.organizationUnitIds).toEqual([ouWest!.id]);
+    expect(adminMultiScope?.organizationUnitIds).not.toContain(ouEast!.id);
+    expect(adminMultiScope?.teams.some((t: any) => t.teamId === eastTeam.id)).toBe(false);
+    const superMultiScope = (await apiCall("GET", "/auth/customer/memberships", { cookie: superCookie })).body.find((m: any) => m.userId === multiScope.id);
+    expect(superMultiScope?.role).toBe("ADMIN");
+    expect(superMultiScope?.organizationUnitIds).toEqual(expect.arrayContaining([ouWest!.id, ouEast!.id]));
+    expect(superMultiScope?.teams.some((t: any) => t.teamId === eastTeam.id)).toBe(true);
+
+    // Cross-tenant revoke denied (do not create PlatformOperator; bootstrap test follows).
+    const tenantB = await prisma.tenant.findUnique({ where: { tenantCode: "RETAIL-LK-02" } });
+    const otherOrg = await prisma.organization.findFirst({ where: { tenantId: tenantB!.id } });
+    const foreignInviter = await prisma.user.create({ data: { organizationId: otherOrg!.id, displayName: "Tenant B Admin", email: "admin@tenant-b.test", passwordHash: "x", accountStatus: "ACTIVE", mfaStatus: "VERIFIED", createdAt: new Date() } });
+    const foreignInvite = await prisma.customerInvitation.create({ data: { organizationId: otherOrg!.id, invitedByUserId: foreignInviter.id, invitedByPlatformOperatorId: null, inviteeEmail: "foreign@x.test", intendedRole: "SUPER_ADMIN", tokenHash: hashOpaqueToken("cinv_foreign"), expiresAt: new Date(Date.now() + 86400000), status: "PENDING" } });
+    const crossTenantRevoke = await apiCall("POST", `/auth/customer/invitations/${foreignInvite.id}/revoke`, { cookie: adminCookie });
+    expect(crossTenantRevoke.status).toBe(400);
+    expect(crossTenantRevoke.body.error.code).toBe("INVITATION_INVALID_OR_EXPIRED");
+
+    const auditRows = await prisma.auditEvent.findMany({ where: { organizationId: orgId, action: { in: ["auth.customer.invitation.resent", "auth.customer.invitation.revoked"] } } });
+    const actions = auditRows.map((a: any) => a.action);
+    expect(actions).toContain("auth.customer.invitation.resent");
+    expect(actions).toContain("auth.customer.invitation.revoked");
+    expect(JSON.stringify(auditRows)).not.toContain("cinv_");
+  });
+
+  it("rate-limits invitation resend and revoke attempts per actor/client key (6th attempt in 60s returns 429 RATE_LIMITED) (DEMO_05)", async () => {
+    if (!disposableDbActive) {
+      expect(requireDisposableDb).toBe(false);
+      return;
+    }
+    const adminUser = await prisma.user.findFirst({ where: { email: "west.admin@retail-lk.test" } });
+    expect(adminUser).not.toBeNull();
+    const { decryptTotpSecret } = await import("./crypto.util");
+    const adminFactor = await prisma.customerMFAFactor.findFirst({ where: { userId: adminUser!.id, status: "VERIFIED" } });
+    expect(adminFactor).not.toBeNull();
+    const adminLogin = await apiCall("POST", "/auth/customer/login", { body: { email: "west.admin@retail-lk.test", password: STRONG_PW_2 } });
+    const adminChal = await apiCall("POST", "/auth/customer/mfa/challenge", { body: { challengeToken: adminLogin.body.challengeToken, totpCode: generateTotpCode(decryptTotpSecret(adminFactor!.encryptedSecret)) } });
+    const adminCookie = extractCookiePair(adminChal.setCookie, "nwr_cust_sid");
+    const orgId = adminUser!.organizationId;
+    const ouWest = await prisma.organizationUnit.findFirst({ where: { organizationId: orgId, name: "Western Province Division" } });
+    const team = await prisma.team.findFirst({ where: { organizationId: orgId, name: "Colombo Checkout Operations" } });
+    expect(ouWest).not.toBeNull();
+    expect(team).not.toBeNull();
+
+    let currentInvitationId = (await prisma.customerInvitation.create({ data: { organizationId: orgId, invitedByUserId: adminUser!.id, inviteeEmail: "ratelimit.resend@retail-lk.test", intendedRole: "MEMBER", initialTeamId: team!.id, tokenHash: hashOpaqueToken("cinv_demo5_ratelimit_resend_0"), expiresAt: new Date(Date.now() + 86400000), status: "PENDING" } })).id;
+    await prisma.customerInvitationScope.create({ data: { invitationId: currentInvitationId, organizationUnitId: ouWest!.id, createdAt: new Date() } });
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const res = await apiCall("POST", `/auth/customer/invitations/${currentInvitationId}/resend`, { cookie: adminCookie });
+      expect(res.status).toBe(200);
+      currentInvitationId = res.body.invitationId;
+    }
+    const resendLimited = await apiCall("POST", `/auth/customer/invitations/${currentInvitationId}/resend`, { cookie: adminCookie });
+    expect(resendLimited.status).toBe(429);
+    expect(resendLimited.body.error.code).toBe("RATE_LIMITED");
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const res = await apiCall("POST", `/auth/customer/invitations/${currentInvitationId}/revoke`, { cookie: adminCookie });
+      expect(res.status).toBe(attempt === 0 ? 200 : 400);
+    }
+    const revokeLimited = await apiCall("POST", `/auth/customer/invitations/${currentInvitationId}/revoke`, { cookie: adminCookie });
+    expect(revokeLimited.status).toBe(429);
+    expect(revokeLimited.body.error.code).toBe("RATE_LIMITED");
+  });
+
   it("enforces DEMO_03 PlatformOperator identity separation, role boundaries (D-034), D-037 30m recovery, session revocation (MFA-T-11), D-033/D-042 gates, and zero-secret AuditEvent rows", async () => {
     if (!disposableDbActive) {
       expect(requireDisposableDb).toBe(false);
@@ -1051,6 +1279,7 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
       platVerify.setCookie,
       "nwr_plat_sid",
     );
+    (globalThis as any).__nuweraaTestPlatRecoveryCode = platVerify.body.recoveryCodes[1];
 
     const platSession = await apiCall("GET", "/auth/platform/session", {
       cookie: platSuperCookie,
@@ -1194,6 +1423,7 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
       supportVerify.setCookie,
       "nwr_plat_sid",
     );
+    (globalThis as any).__nuweraaTestSupportCookie = supportCookie;
 
     // SUPPORT_AGENT can access scoped Tenant A support, blocked from Tenant B & blocked from ADMINISTER actions
     const supportTenantA = await apiCall(
@@ -1564,5 +1794,285 @@ describe("Phase A2 Disposable PostgreSQL 18.7 Integration Gate (DEMO_02, DEMO_03
     expect(serializedAuditDump).not.toContain("rec_");
     expect(serializedAuditDump).not.toContain("mfa_cst.");
     expect(serializedAuditDump).not.toContain("mfa_plt.");
+  });
+
+  it("executes HTTP D-037 platform recovery workflow: initiate, non-Super-Admin/self-approval blocks, peer Super Admin approve, outbox token, password reset, session revocation, and fresh MFA", async () => {
+    if (!disposableDbActive) {
+      expect(requireDisposableDb).toBe(false);
+      return;
+    }
+
+    const rootEmail = "root.ops@nuweraa.platform";
+    const rootRecoveryCode: string = (globalThis as any).__nuweraaTestPlatRecoveryCode;
+    expect(rootRecoveryCode).toBeTruthy();
+
+    // Sign in independently via password + unused recovery code to obtain a fresh Root Super Admin session
+    const rootSignIn = await apiCall("POST", "/auth/platform/login", {
+      body: { email: rootEmail, password: STRONG_PW_3 },
+    });
+    expect(rootSignIn.status).toBe(200);
+    const rootMfa = await apiCall("POST", "/auth/platform/mfa/challenge", {
+      body: {
+        challengeToken: rootSignIn.body.challengeToken,
+        recoveryCode: rootRecoveryCode,
+      },
+    });
+    expect(rootMfa.status).toBe(200);
+    const platformCookie = extractCookiePair(rootMfa.setCookie, "nwr_plat_sid");
+    expect(platformCookie).toBeTruthy();
+
+    // 1. Invite & activate a second PLATFORM_SUPER_ADMIN (peer approver) via normal invitation flow
+    const peerEmail = "peer.superadmin@nuweraa.platform";
+    const peerPassword = "PeerSuper!Password2026#";
+    knownPlaintextSecrets.push(peerPassword);
+    const peerInviteRes = await apiCall(
+      "POST",
+      "/auth/platform/invitations",
+      {
+        cookie: platformCookie,
+        body: {
+          email: peerEmail,
+          fullName: "Peer Super Admin",
+          targetRole: "PLATFORM_SUPER_ADMIN",
+          scopeType: "PLATFORM",
+        },
+      },
+    );
+    expect(peerInviteRes.status).toBe(201);
+    const peerInviteOutbox = outbox.consumeLatestForEmail(
+      "PLATFORM_INVITATION",
+      peerEmail,
+    );
+    expect(peerInviteOutbox?.rawToken).toBeDefined();
+
+    const peerRedeem = await apiCall("POST", "/auth/platform/invitations/redeem", {
+      body: {
+        invitationToken: peerInviteOutbox!.rawToken,
+        fullName: "Peer Super Admin",
+        password: peerPassword,
+      },
+    });
+    expect(peerRedeem.status).toBe(200);
+
+    const peerEnroll = await apiCall("POST", "/auth/platform/mfa/enroll", {
+      body: { challengeToken: peerRedeem.body.challengeToken },
+    });
+    expect(peerEnroll.status).toBe(200);
+    const peerVerify = await apiCall("POST", "/auth/platform/mfa/verify", {
+      body: {
+        challengeToken: peerRedeem.body.challengeToken,
+        enrollmentId: peerEnroll.body.enrollmentId,
+        totpCode: generateTotpCode(peerEnroll.body.manualEntryKey),
+      },
+    });
+    expect(peerVerify.status).toBe(200);
+    const peerCookie = extractCookiePair(peerVerify.setCookie, "nwr_plat_sid");
+    expect(peerCookie).toBeTruthy();
+
+    // Also invite & activate an active SUPPORT_AGENT to verify 403 role enforcement
+    const supportEmail = "support.d037@nuweraa.platform";
+    const supportInviteRes = await apiCall("POST", "/auth/platform/invitations", {
+      cookie: peerCookie,
+      body: {
+        email: supportEmail,
+        fullName: "Support D037",
+        targetRole: "SUPPORT_AGENT",
+        scopeType: "PLATFORM",
+      },
+    });
+    expect(supportInviteRes.status).toBe(201);
+    const supportInviteOutbox = outbox.consumeLatestForEmail(
+      "PLATFORM_INVITATION",
+      supportEmail,
+    );
+    const supportPassword = "Support!Password2026#";
+    knownPlaintextSecrets.push(supportPassword);
+    const supportRedeem = await apiCall("POST", "/auth/platform/invitations/redeem", {
+      body: {
+        invitationToken: supportInviteOutbox!.rawToken,
+        fullName: "Support D037",
+        password: supportPassword,
+      },
+    });
+    expect(supportRedeem.status).toBe(200);
+    const supportEnroll = await apiCall("POST", "/auth/platform/mfa/enroll", {
+      body: { challengeToken: supportRedeem.body.challengeToken },
+    });
+    const supportVerify = await apiCall("POST", "/auth/platform/mfa/verify", {
+      body: {
+        challengeToken: supportRedeem.body.challengeToken,
+        enrollmentId: supportEnroll.body.enrollmentId,
+        totpCode: generateTotpCode(supportEnroll.body.manualEntryKey),
+      },
+    });
+    expect(supportVerify.status).toBe(200);
+    const activeSupportCookie = extractCookiePair(supportVerify.setCookie, "nwr_plat_sid");
+
+    // 2. Anti-enumeration: unknown email returns 200 PENDING_APPROVAL without disclosing account existence
+    const unknownInitRes = await apiCall("POST", "/auth/platform/recovery/initiate", {
+      body: {
+        email: "nonexistent.operator@nuweraa.platform",
+        reason: "Testing anti-enumeration on platform recovery initiate",
+      },
+    });
+    expect(unknownInitRes.status).toBe(200);
+    expect(unknownInitRes.body.status).toBe("PENDING_APPROVAL");
+
+    // 2b. Rate limiting on recovery/initiate triggers 429 RATE_LIMITED after repeated requests
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      await apiCall("POST", "/auth/platform/recovery/initiate", {
+        body: {
+          email: "ratelimit.probe@nuweraa.platform",
+          reason: "Testing rate limit enforcement on valid recovery initiate payloads",
+        },
+      });
+    }
+    const throttledInit = await apiCall("POST", "/auth/platform/recovery/initiate", {
+      body: {
+        email: "ratelimit.probe@nuweraa.platform",
+        reason: "Testing rate limit enforcement on valid recovery initiate payloads",
+      },
+    });
+    expect(throttledInit.status).toBe(429);
+    expect(throttledInit.body.error.code).toBe("RATE_LIMITED");
+
+    // 2c. Root Platform Super Admin initiates recovery via public HTTP endpoint
+    const initRes = await apiCall("POST", "/auth/platform/recovery/initiate", {
+      body: {
+        email: rootEmail,
+        reason: "Forgot Platform Super Admin password during D-037 test",
+      },
+    });
+    expect(initRes.status).toBe(200);
+    expect(initRes.body.status).toBe("PENDING_APPROVAL");
+    const caseId = initRes.body.recoveryCaseId;
+    expect(caseId).toBeDefined();
+
+    // 3. Negative: SUPPORT_AGENT cannot list or approve pending recovery cases
+    const supportList = await apiCall("GET", "/auth/platform/recovery/cases", {
+      cookie: activeSupportCookie,
+    });
+    expect(supportList.status).toBe(403);
+    const supportApprove = await apiCall("POST", "/auth/platform/recovery/approve", {
+      cookie: activeSupportCookie,
+      body: { recoveryCaseId: caseId },
+    });
+    expect(supportApprove.status).toBe(403);
+
+    // 4. Negative: Target operator cannot self-approve their own pending case
+    const selfApprove = await apiCall("POST", "/auth/platform/recovery/approve", {
+      cookie: platformCookie,
+      body: { recoveryCaseId: caseId },
+    });
+    expect(selfApprove.status).toBe(403);
+    expect(selfApprove.body.error.code).toBe("RECOVERY_APPROVAL_REQUIRED");
+
+    // 5. Positive: Peer PLATFORM_SUPER_ADMIN lists pending cases and approves
+    const peerList = await apiCall("GET", "/auth/platform/recovery/cases", {
+      cookie: peerCookie,
+    });
+    expect(peerList.status).toBe(200);
+    expect(
+      peerList.body.cases.some((c: any) => c.recoveryCaseId === caseId),
+    ).toBe(true);
+
+    const peerApprove = await apiCall("POST", "/auth/platform/recovery/approve", {
+      cookie: peerCookie,
+      body: { recoveryCaseId: caseId },
+    });
+    expect(peerApprove.status).toBe(200);
+    expect(peerApprove.body.status).toBe("APPROVED_TOKEN_ISSUED");
+    expect(JSON.stringify(peerApprove.body)).not.toContain("rec_");
+
+    const recOutbox = outbox.consumeLatestForEmail("PLATFORM_RECOVERY", rootEmail);
+    expect(recOutbox?.rawToken.startsWith("rec_")).toBe(true);
+    knownPlaintextSecrets.push(recOutbox!.rawToken);
+
+    // 6. Negative: Invalid recovery token fails
+    const badRedeem = await apiCall("POST", "/auth/platform/recovery/redeem", {
+      body: {
+        recoveryToken: "rec_invalid_token_value_123456",
+        newPassword: "NewRoot!Password2026#",
+      },
+    });
+    expect(badRedeem.status).toBe(400);
+    expect(badRedeem.body.error.code).toBe("RECOVERY_EXPIRED_OR_USED");
+
+    // 7. Positive: Redeem recovery token with new strong password
+    const newRootPassword = "RecoveredRoot!Password2026#";
+    knownPlaintextSecrets.push(newRootPassword);
+    const redeemRes = await apiCall("POST", "/auth/platform/recovery/redeem", {
+      body: {
+        recoveryToken: recOutbox!.rawToken,
+        newPassword: newRootPassword,
+      },
+    });
+    expect(redeemRes.status).toBe(200);
+    expect(redeemRes.body.nextStep).toBe("MFA_ENROLL");
+
+    // 8. Negative: Replay of the same recovery token fails
+    const replayRedeem = await apiCall("POST", "/auth/platform/recovery/redeem", {
+      body: {
+        recoveryToken: recOutbox!.rawToken,
+        newPassword: newRootPassword,
+      },
+    });
+    expect(replayRedeem.status).toBe(400);
+    expect(replayRedeem.body.error.code).toBe("RECOVERY_EXPIRED_OR_USED");
+
+    // 9. Prior Root session cookie is revoked
+    const oldSessionRes = await apiCall("GET", "/auth/platform/session", {
+      cookie: platformCookie,
+    });
+    expect(oldSessionRes.status).toBe(401);
+
+    // 10. Fresh TOTP MFA enrollment & verification
+    const freshEnroll = await apiCall("POST", "/auth/platform/mfa/enroll", {
+      body: { challengeToken: redeemRes.body.challengeToken },
+    });
+    expect(freshEnroll.status).toBe(200);
+    const freshVerify = await apiCall("POST", "/auth/platform/mfa/verify", {
+      body: {
+        challengeToken: redeemRes.body.challengeToken,
+        enrollmentId: freshEnroll.body.enrollmentId,
+        totpCode: generateTotpCode(freshEnroll.body.manualEntryKey),
+      },
+    });
+    expect(freshVerify.status).toBe(200);
+    expect(freshVerify.body.recoveryCodes).toHaveLength(8);
+    const newRootCookie = extractCookiePair(freshVerify.setCookie, "nwr_plat_sid");
+    expect(newRootCookie).toBeTruthy();
+
+    // 11. Subsequent login works with NEW password + NEW TOTP
+    const loginRes = await apiCall("POST", "/auth/platform/login", {
+      body: { email: rootEmail, password: newRootPassword },
+    });
+    expect(loginRes.status).toBe(200);
+    expect(loginRes.body.nextStep).toBe("MFA_CHALLENGE");
+    const challengeRes = await apiCall("POST", "/auth/platform/mfa/challenge", {
+      body: {
+        challengeToken: loginRes.body.challengeToken,
+        totpCode: generateTotpCode(
+          freshEnroll.body.manualEntryKey,
+          Date.now() + 30_000,
+        ),
+      },
+    });
+    expect(challengeRes.status).toBe(200);
+
+    // 12. AuditEvent recorded recovery request & zero secrets leaked across newly emitted rows
+    const reqAudits = await prisma.auditEvent.findMany({
+      where: { action: "auth.platform.recovery.requested" },
+    });
+    expect(reqAudits.length).toBeGreaterThanOrEqual(1);
+
+    const postRecoveryAudits = await prisma.auditEvent.findMany();
+    const postSerialized = JSON.stringify(postRecoveryAudits);
+    for (const secretValue of knownPlaintextSecrets) {
+      if (secretValue && secretValue.length >= 6) {
+        expect(postSerialized).not.toContain(secretValue);
+      }
+    }
+    expect(postSerialized).not.toContain("rec_");
   });
 });

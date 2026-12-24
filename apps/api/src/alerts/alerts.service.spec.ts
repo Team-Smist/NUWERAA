@@ -542,4 +542,290 @@ describe("AlertsService", () => {
     expect((withEvidence.evidence[0] as any).storageKey).toBeUndefined();
     expect(auditRecord).toHaveBeenCalledTimes(2);
   });
+
+  it("registers export worker job, processes QUEUED jobs idempotently, handles failures, and enforces 409/410/bytes on download", async () => {
+    const queuedJobId = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+    const suspendedJobId = "ffffffff-ffff-4fff-8fff-ffffffffffff";
+    const now = new Date("2026-12-23T10:00:00.000Z");
+    const expiresAt = new Date("2026-12-23T10:15:00.000Z");
+
+    const jobs = new Map<string, any>([
+      [
+        queuedJobId,
+        {
+          id: queuedJobId,
+          organizationId: actor.organizationId,
+          requestedByUserId: actor.actorId,
+          format: "CSV",
+          status: "QUEUED",
+          requestedRowLimit: 10_000,
+          actualRowCount: BigInt(10_001),
+          scopeSnapshot: {
+            role: actor.role,
+            organizationUnitScopeIds: actor.organizationUnitScopeIds,
+            teamScopeIds: actor.teamScopeIds,
+          },
+          storageKey: null,
+          createdAt: now,
+          completedAt: null,
+          expiresAt,
+        },
+      ],
+      [
+        suspendedJobId,
+        {
+          id: suspendedJobId,
+          organizationId: "99999999-9999-4999-8999-999999999999",
+          requestedByUserId: actor.actorId,
+          format: "PDF",
+          status: "QUEUED",
+          requestedRowLimit: 10_000,
+          actualRowCount: BigInt(10_005),
+          scopeSnapshot: {
+            role: actor.role,
+            organizationUnitScopeIds: actor.organizationUnitScopeIds,
+            teamScopeIds: actor.teamScopeIds,
+          },
+          storageKey: null,
+          createdAt: now,
+          completedAt: null,
+          expiresAt,
+        },
+      ],
+    ]);
+
+    const row = alertFixture();
+    const auditRecord = jest.fn(async () => undefined);
+    const registerJob = jest.fn();
+    const unregisterJob = jest.fn();
+    const workerRuntime: any = { registerJob, unregisterJob, enqueueTask: jest.fn() };
+
+    const prisma: any = {
+      exportJob: {
+        findMany: jest.fn(async () =>
+          Array.from(jobs.values()).filter((j) => j.status === "QUEUED"),
+        ),
+        findFirst: jest.fn(async ({ where }: any) => {
+          const j = jobs.get(where.id);
+          return j && j.organizationId === where.organizationId ? j : null;
+        }),
+        updateMany: jest.fn(async ({ where, data }: any) => {
+          const j = jobs.get(where.id);
+          if (!j || j.status !== where.status) return { count: 0 };
+          jobs.set(where.id, { ...j, ...data });
+          return { count: 1 };
+        }),
+      },
+      organization: {
+        findFirst: jest.fn(async ({ where }: any) => {
+          if (where.id === actor.organizationId) {
+            return {
+              id: actor.organizationId,
+              tenantId: actor.tenantId,
+              tenantByTenantId: { lifecycleState: "ACTIVE" },
+            };
+          }
+          return {
+            id: where.id,
+            tenantId: "99999999-9999-4999-8999-999999999998",
+            tenantByTenantId: { lifecycleState: "SUSPENDED" },
+          };
+        }),
+      },
+      alert: {
+        findMany: jest.fn(async () => [row]),
+      },
+    };
+
+    const service = new AlertsService(
+      prisma,
+      { record: auditRecord } as any,
+      undefined,
+      workerRuntime,
+    );
+
+    service.onModuleInit();
+    expect(registerJob).toHaveBeenCalledWith(
+      expect.objectContaining({ id: AlertsService.EXPORT_JOB_ID }),
+    );
+    service.onModuleDestroy();
+    expect(unregisterJob).toHaveBeenCalledWith(AlertsService.EXPORT_JOB_ID);
+
+    // 409 EXPORT_NOT_READY while QUEUED
+    await expect(
+      service.downloadExport(
+        queuedJobId,
+        { ...actor, permissionCodes: ["VIEW", "EXPORT"], tenantLifecycleState: "ACTIVE" },
+        undefined,
+        now,
+      ),
+    ).rejects.toMatchObject({ errorCode: "EXPORT_NOT_READY" });
+
+    // Process pending jobs
+    const run1 = await service.processPendingExportJobs(now);
+    expect(run1).toEqual({ processed: 2, completed: 1, failed: 1 });
+    expect(jobs.get(queuedJobId).status).toBe("COMPLETED");
+    expect(jobs.get(suspendedJobId).status).toBe("FAILED");
+
+    // Idempotent second run processes 0 jobs
+    const run2 = await service.processPendingExportJobs(now);
+    expect(run2).toEqual({ processed: 0, completed: 0, failed: 0 });
+
+    // Completed download returns actual CSV bytes
+    const dl = await service.downloadExport(
+      queuedJobId,
+      { ...actor, permissionCodes: ["VIEW", "EXPORT"], tenantLifecycleState: "ACTIVE" },
+      undefined,
+      now,
+    );
+    expect(Buffer.isBuffer(dl.content)).toBe(true);
+    expect(dl.content.toString("utf8")).toContain(row.id);
+    expect(dl.csvContent).toContain(row.id);
+
+    // Failed job returns 409 EXPORT_FAILED
+    await expect(
+      service.downloadExport(
+        suspendedJobId,
+        {
+          ...actor,
+          organizationId: "99999999-9999-4999-8999-999999999999",
+          permissionCodes: ["VIEW", "EXPORT"],
+          tenantLifecycleState: "ACTIVE",
+        },
+        undefined,
+        now,
+      ),
+    ).rejects.toMatchObject({ errorCode: "EXPORT_FAILED" });
+  });
+
+  it("lists scoped audit events with sensitive metadata masking, member redaction, filter validation, and export job status polling", async () => {
+    const otherUserId = "12121212-1212-4121-8121-121212121212";
+    const jobId = "13131313-1313-4131-8131-131313131313";
+    const now = new Date("2026-12-23T12:00:00.000Z");
+
+    const prisma: any = {
+      alert: {
+        findMany: jest.fn(async () => [{ id: "66666666-6666-4666-8666-666666666666" }]),
+      },
+      auditEvent: {
+        count: jest.fn(async () => 1),
+        findMany: jest.fn(async () => [
+          {
+            id: "14141414-1414-4141-8141-141414141414",
+            actorDomain: "CUSTOMER",
+            actorUserId: otherUserId,
+            systemActorKey: null,
+            action: "ALERT_EXPORT_GENERATED",
+            resourceType: "ExportJob",
+            resourceId: jobId,
+            outcome: "SUCCESS",
+            reason: null,
+            correlationId: "15151515-1515-4151-8151-151515151515",
+            metadata: {
+              storageKey: "local-export://secret.csv",
+              email: "user@example.com",
+              nested: { totpSecret: "SECRET123", safeField: "ok" },
+            },
+            occurredAt: now,
+          },
+        ]),
+      },
+      exportJob: {
+        findMany: jest.fn(async () => [
+          {
+            id: jobId,
+            organizationId: actor.organizationId,
+            requestedByUserId: actor.actorId,
+            format: "CSV",
+            status: "COMPLETED",
+            actualRowCount: BigInt(42),
+            createdAt: now,
+            completedAt: now,
+            expiresAt: new Date(now.getTime() + 15 * 60_000),
+          },
+        ]),
+        findFirst: jest.fn(async () => ({
+          id: jobId,
+          organizationId: actor.organizationId,
+          requestedByUserId: otherUserId,
+          format: "CSV",
+          status: "COMPLETED",
+          actualRowCount: BigInt(42),
+          createdAt: now,
+          completedAt: now,
+          expiresAt: new Date(now.getTime() + 15 * 60_000),
+        })),
+      },
+    };
+
+    const service = new AlertsService(prisma, { record: jest.fn() } as any);
+
+    // Invalid outcome filter -> 422 INVALID_AUDIT_FILTER
+    await expect(
+      service.listScopedAuditEvents(actor, { outcome: "BOGUS" }),
+    ).rejects.toMatchObject({ errorCode: "INVALID_AUDIT_FILTER" });
+
+    // Invalid date filter -> 422 INVALID_AUDIT_FILTER
+    await expect(
+      service.listScopedAuditEvents(actor, { from: "not-a-date" }),
+    ).rejects.toMatchObject({ errorCode: "INVALID_AUDIT_FILTER" });
+
+    // MEMBER sees masked metadata + other actorUserId REDACTED
+    const memberAudit = await service.listScopedAuditEvents(
+      { ...actor, role: "MEMBER" },
+      { outcome: "SUCCESS", resourceType: "ExportJob", page: 1, pageSize: 10 },
+    );
+    expect(memberAudit.total).toBe(1);
+    expect(memberAudit.items[0].actorUserId).toBe("REDACTED");
+    expect((memberAudit.items[0].metadata as any).storageKey).toBe("[MASKED]");
+    expect((memberAudit.items[0].metadata as any).email).toBe("[MASKED]");
+    expect((memberAudit.items[0].metadata as any).nested.totpSecret).toBe("[MASKED]");
+    expect((memberAudit.items[0].metadata as any).nested.safeField).toBe("ok");
+
+    // Export job list & cross-user polling denial
+    const jobs = await service.listExportJobsForActor(actor);
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0].jobId).toBe(jobId);
+    await expect(
+      service.getExportJobForActor(jobId, actor),
+    ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
+  });
+
+  it("includes teamByTargetTeamId.organizationUnitId in ADMIN assignmentScopeWhere when teamScopeIds is empty", async () => {
+    const findMany = jest.fn(async () => []);
+    const count = jest.fn(async () => 0);
+    const prisma: any = { alert: { findMany, count } };
+    const service = new AlertsService(prisma, { record: jest.fn() } as any);
+
+    await service.listPaginatedForActor({
+      ...actor,
+      role: "ADMIN",
+      organizationUnitScopeIds: ["44444444-4444-4444-8444-444444444444"],
+      teamScopeIds: [],
+    });
+
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          kpiAssignmentByAssignmentId: {
+            is: expect.objectContaining({
+              organizationId: actor.organizationId,
+              OR: expect.arrayContaining([
+                {
+                  teamByTargetTeamId: {
+                    is: {
+                      organizationId: actor.organizationId,
+                      organizationUnitId: {
+                        in: ["44444444-4444-4444-8444-444444444444"],
+                      },
+                    },
+                  },
+                },
+              ]),
+            }),
+          },
+        }),
+      }),
+    );
+  });
 });

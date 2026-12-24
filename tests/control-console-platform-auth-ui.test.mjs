@@ -232,7 +232,7 @@ describe("DEMO_03 Control Console platform operator auth UI (real TSX via Vite S
     );
   });
 
-  test("PlatformOperatorsPanel exposes Super Admin invitation form and D-034 role matrix", () => {
+  test("PlatformOperatorsPanel exposes Super Admin invitation form, D-037 recovery approvals, and D-034 role matrix", () => {
     const html = renderToStaticMarkup(
       React.createElement(PlatformOperatorsPanel, {
         actor: buildPlatformActor({
@@ -248,11 +248,24 @@ describe("DEMO_03 Control Console platform operator auth UI (real TSX via Vite S
     assert.match(html, /name="targetRole"/);
     assert.match(html, /name="scopeType"/);
     assert.match(html, /data-testid="platform-invite-submit"/);
+    assert.match(html, /data-testid="platform-recovery-approvals"/);
+    assert.match(html, /Pending Operator Recovery Requests \(D-037\)/);
     assert.match(html, /data-testid="platform-role-matrix"/);
     assert.match(html, /PLATFORM_SUPER_ADMIN/);
     assert.match(html, /SUPPORT_AGENT/);
     assert.match(html, /OPERATIONS_AGENT/);
     assert.match(html, /D-034/);
+
+    const initiateHtml = renderToStaticMarkup(
+      React.createElement(PlatformAuthPanel, {
+        initialSessionNotice: null,
+        onAuthenticated: async () => {},
+        mode: "RECOVERY_INITIATE",
+      }),
+    );
+    assert.match(initiateHtml, /data-testid="platform-recovery-initiate-form"/);
+    assert.match(initiateHtml, /Submit Recovery Request/);
+    assert.match(initiateHtml, /name="reason"/);
   });
 
   test("platform API wrappers target /api/v1/auth/platform with session credentials", async () => {
@@ -303,6 +316,31 @@ describe("DEMO_03 Control Console platform operator auth UI (real TSX via Vite S
         email: "support.a@nuweraa.platform",
         targetRole: "SUPPORT_AGENT",
         expiresAt: "2026-12-23T00:00:00.000Z",
+      },
+      {
+        recoveryCaseId: "00000000-0000-4000-8000-000000000905",
+        status: "PENDING_APPROVAL",
+        expiresAt: "2026-12-23T00:30:00.000Z",
+        requiresOperatorOrSuperAdminApproval: true,
+      },
+      {
+        cases: [
+          {
+            recoveryCaseId: "00000000-0000-4000-8000-000000000905",
+            targetPlatformOperatorId: "00000000-0000-4000-8000-000000000901",
+            targetEmail: "root.ops@nuweraa.platform",
+            targetDisplayName: "Root Ops",
+            caseStatus: "PENDING_APPROVAL",
+            verificationStatus: "PENDING",
+            openedAt: "2026-12-23T00:00:00.000Z",
+          },
+        ],
+      },
+      {
+        recoveryCaseId: "00000000-0000-4000-8000-000000000905",
+        status: "APPROVED_TOKEN_ISSUED",
+        expiresAt: "2026-12-23T00:30:00.000Z",
+        requiresOperatorOrSuperAdminApproval: false,
       },
     ];
     let responseIndex = 0;
@@ -355,11 +393,22 @@ describe("DEMO_03 Control Console platform operator auth UI (real TSX via Vite S
         scopeType: "TENANT",
         tenantScopeIds: ["00000000-0000-4000-8000-000000000777"],
       });
+      await api.initiatePlatformRecovery({
+        email: "root.ops@nuweraa.platform",
+        reason: "Lost authenticator",
+      });
+      await api.listPlatformRecoveryCases();
+      await api.approvePlatformRecovery({
+        recoveryCaseId: "00000000-0000-4000-8000-000000000905",
+      });
 
-      assert.equal(calls.length, 8);
+      assert.equal(calls.length, 11);
+      assert.equal(calls[8].url, "/api/v1/auth/platform/recovery/initiate");
+      assert.equal(calls[9].url, "/api/v1/auth/platform/recovery/cases");
+      assert.equal(calls[10].url, "/api/v1/auth/platform/recovery/approve");
       assert.deepEqual(
         calls.map((call) => call.method),
-        Array(8).fill("POST"),
+        [...Array(9).fill("POST"), "GET", "POST"],
       );
       for (const call of calls) {
         assert.equal(call.credentials, "include");

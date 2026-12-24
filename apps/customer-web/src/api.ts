@@ -8,9 +8,12 @@ import {
   type BootstrapResponseDto,
   type CreateCustomerInvitationRequestDto,
   type CustomerBootstrapRequestDto,
+  type CustomerInvitationSummaryDto,
   type CustomerKpiDashboardResponseDto,
   type CustomerLoginRequestDto,
+  type CustomerMembershipViewDto,
   type CustomerSessionResponseDto,
+  type CustomerUserSummaryDto,
   type DependencyHealthState,
   type HealthLivenessResponseDto,
   type HealthReadinessChecksDto,
@@ -860,6 +863,85 @@ export function exportCustomerAlerts(
 
 export const exportCustomerAlertsCsv = () => exportCustomerAlerts("CSV");
 
+export interface CustomerExportJobView {
+  readonly jobId: string;
+  readonly format: "CSV" | "PDF";
+  readonly status: string;
+  readonly rowCount: number;
+  readonly createdAt: string;
+  readonly completedAt: string | null;
+  readonly expiresAt: string | null;
+}
+
+export function fetchCustomerExportJobs(): Promise<CustomerExportJobView[]> {
+  return requestJson<CustomerExportJobView[]>(
+    `/api/${API_VERSION}/customer/alerts/exports`,
+    { method: "GET" },
+    "Unable to load export jobs.",
+  );
+}
+
+export function fetchCustomerExportJob(
+  jobId: string,
+): Promise<CustomerExportJobView> {
+  return requestJson<CustomerExportJobView>(
+    `/api/${API_VERSION}/customer/alerts/exports/${encodeURIComponent(jobId)}`,
+    { method: "GET" },
+    "Unable to load export job status.",
+  );
+}
+
+export async function downloadCustomerExportJob(jobId: string): Promise<{
+  readonly blob: Blob;
+  readonly filename: string;
+  readonly contentType: string;
+}> {
+  const response = await fetch(
+    `/api/${API_VERSION}/customer/alerts/exports/${encodeURIComponent(jobId)}/download`,
+    {
+      method: "GET",
+      credentials: "include",
+    },
+  );
+  if (!response.ok) {
+    throw await parseApiError(response, "Unable to download export.");
+  }
+  const contentType = response.headers.get("content-type") ?? "application/octet-stream";
+  const disposition = response.headers.get("content-disposition") ?? "";
+  const match = /filename="([^"]+)"/i.exec(disposition);
+  const filename = match?.[1] ?? `nuweraa-export-${jobId.slice(0, 8)}`;
+  const blob = await response.blob();
+  return { blob, filename, contentType };
+}
+
+export interface CustomerAuditEventPageView {
+  readonly items: AlertAuditEventView[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+}
+
+export function fetchCustomerAuditEvents(params?: {
+  readonly action?: string;
+  readonly resourceType?: string;
+  readonly outcome?: string;
+  readonly page?: number;
+  readonly pageSize?: number;
+}): Promise<CustomerAuditEventPageView> {
+  const qs = new URLSearchParams();
+  if (params?.action) qs.set("action", params.action);
+  if (params?.resourceType) qs.set("resourceType", params.resourceType);
+  if (params?.outcome) qs.set("outcome", params.outcome);
+  if (params?.page) qs.set("page", String(params.page));
+  if (params?.pageSize) qs.set("pageSize", String(params.pageSize));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return requestJson<CustomerAuditEventPageView>(
+    `/api/${API_VERSION}/customer/audit-events${suffix}`,
+    { method: "GET" },
+    "Unable to load scoped audit events.",
+  );
+}
+
 /* -------------------------------------------------------------------------- */
 /* Demo 09 & Demo 10 Role/Scope-Aware KPI API (`/api/v1/customer/*`)          */
 /* -------------------------------------------------------------------------- */
@@ -983,6 +1065,46 @@ export function createCustomerInvitation(
       body: JSON.stringify(dto),
     },
     "Unable to create customer invitation.",
+  );
+}
+
+export function listCustomerInvitations(): Promise<CustomerInvitationSummaryDto[]> {
+  return requestJson<CustomerInvitationSummaryDto[]>(
+    `/api/${API_VERSION}/auth/customer/invitations`,
+    { method: "GET" },
+    "Unable to load invitations.",
+  );
+}
+
+export function resendCustomerInvitation(invitationId: string): Promise<InvitationCreatedResponseDto> {
+  return requestJson<InvitationCreatedResponseDto>(
+    `/api/${API_VERSION}/auth/customer/invitations/${encodeURIComponent(invitationId)}/resend`,
+    { method: "POST" },
+    "Unable to resend invitation.",
+  );
+}
+
+export function revokeCustomerInvitation(invitationId: string): Promise<CustomerInvitationSummaryDto> {
+  return requestJson<CustomerInvitationSummaryDto>(
+    `/api/${API_VERSION}/auth/customer/invitations/${encodeURIComponent(invitationId)}/revoke`,
+    { method: "POST" },
+    "Unable to revoke invitation.",
+  );
+}
+
+export function listCustomerUsers(): Promise<CustomerUserSummaryDto[]> {
+  return requestJson<CustomerUserSummaryDto[]>(
+    `/api/${API_VERSION}/auth/customer/users`,
+    { method: "GET" },
+    "Unable to load users.",
+  );
+}
+
+export function listCustomerMemberships(): Promise<CustomerMembershipViewDto[]> {
+  return requestJson<CustomerMembershipViewDto[]>(
+    `/api/${API_VERSION}/auth/customer/memberships`,
+    { method: "GET" },
+    "Unable to load memberships.",
   );
 }
 

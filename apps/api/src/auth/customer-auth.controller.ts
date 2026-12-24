@@ -5,6 +5,7 @@ import {
   Headers,
   HttpCode,
   HttpStatus,
+  Param,
   Post,
   Req,
   Res,
@@ -15,8 +16,11 @@ import type {
   BootstrapResponseDto,
   CreateCustomerInvitationRequestDto,
   CustomerBootstrapRequestDto,
+  CustomerInvitationSummaryDto,
   CustomerLoginRequestDto,
+  CustomerMembershipViewDto,
   CustomerSessionResponseDto,
+  CustomerUserSummaryDto,
   InitiateAccountRecoveryRequestDto,
   InvitationCreatedResponseDto,
   LogoutResponseDto,
@@ -180,6 +184,64 @@ export class CustomerAuthController {
     @Headers("x-correlation-id") correlationId?: string,
   ): Promise<InvitationCreatedResponseDto> {
     return this.customerAuth.createInvitation(actor, dto, { correlationId });
+  }
+
+  @RequireCustomerPermission("VIEW")
+  @Get("invitations")
+  @HttpCode(HttpStatus.OK)
+  public async listInvitations(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Headers("x-correlation-id") correlationId?: string,
+  ): Promise<CustomerInvitationSummaryDto[]> {
+    return this.customerAuth.listInvitations(actor, { correlationId });
+  }
+
+  @RequireCustomerPermission("ADMINISTER")
+  @Post("invitations/:invitationId/revoke")
+  @HttpCode(HttpStatus.OK)
+  public async revokeInvitation(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("invitationId") invitationId: string,
+    @Headers("x-correlation-id") correlationId?: string,
+    @Headers("x-forwarded-for") forwardedFor?: string,
+  ): Promise<CustomerInvitationSummaryDto> {
+    return this.customerAuth.revokeInvitation(actor, invitationId, {
+      correlationId,
+      clientKey: forwardedFor,
+    });
+  }
+
+  @RequireCustomerPermission("ADMINISTER")
+  @Post("invitations/:invitationId/resend")
+  @HttpCode(HttpStatus.OK)
+  public async resendInvitation(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("invitationId") invitationId: string,
+    @Headers("x-correlation-id") correlationId?: string,
+    @Headers("x-forwarded-for") forwardedFor?: string,
+  ): Promise<InvitationCreatedResponseDto> {
+    return this.customerAuth.resendInvitation(actor, invitationId, {
+      correlationId,
+      clientKey: forwardedFor,
+    });
+  }
+
+  @RequireCustomerPermission("VIEW")
+  @Get("users")
+  @HttpCode(HttpStatus.OK)
+  public async listUsers(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ): Promise<CustomerUserSummaryDto[]> {
+    return this.customerAuth.listUsers(actor);
+  }
+
+  @RequireCustomerPermission("VIEW")
+  @Get("memberships")
+  @HttpCode(HttpStatus.OK)
+  public async listMemberships(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ): Promise<CustomerMembershipViewDto[]> {
+    return this.customerAuth.listMemberships(actor);
   }
 
   @Public()

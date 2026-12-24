@@ -1,5 +1,13 @@
-import { Injectable, Optional } from "@nestjs/common";
+import {
+  Injectable,
+  OnModuleDestroy,
+  OnModuleInit,
+  Optional,
+} from "@nestjs/common";
 import { randomUUID, createHash } from "node:crypto";
+import * as fs from "node:fs";
+import * as os from "node:os";
+import * as path from "node:path";
 import {
   AlertLifecycleError,
   FOLLOW_UP_STATUSES,
@@ -7,13 +15,36 @@ import {
   transitionAlert,
   type AlertAction,
   type AlertLifecycleRecord,
+  type CustomerRole,
   type FollowUpStatus,
   type ResolvedCustomerActorContext,
 } from "@nuweraa/shared";
 import { AuthAuditService } from "../auth/auth-audit.service";
 import { AuthHttpException, isValidUuid } from "../auth/auth.exception";
 import { PrismaService } from "../prisma/prisma.service";
+import { WorkerRuntimeService } from "../worker/worker-runtime.service";
 import { AlertEscalationService } from "./alert-escalation.service";
+
+const EXPORT_ARTIFACT_DIR = path.join(os.tmpdir(), "nuweraa-exports");
+const SENSITIVE_AUDIT_KEYS = new Set([
+  "storagekey",
+  "downloadtokenhash",
+  "password",
+  "passwordhash",
+  "secret",
+  "totpsecret",
+  "token",
+  "email",
+  "ipaddress",
+  "rawpayload",
+]);
+
+const VALID_CUSTOMER_ROLES = new Set<CustomerRole>([
+  "SUPER_ADMIN",
+  "ADMIN",
+  "TEAM_LEADER",
+  "MEMBER",
+]);
 
 const ALLOWED_EVIDENCE_MEDIA_TYPES = new Set([
   "application/pdf",
@@ -62,12 +93,31 @@ const ALERT_INCLUDE = {
 } as const;
 
 @Injectable()
-export class AlertsService {
+export class AlertsService implements OnModuleInit, OnModuleDestroy {
+  public static readonly EXPORT_JOB_ID = "member-04-alert-exports" as const;
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuthAuditService,
     @Optional() private readonly escalation?: AlertEscalationService,
+    @Optional() private readonly workerRuntime?: WorkerRuntimeService,
   ) {}
+
+  public onModuleInit(): void {
+    if (!this.workerRuntime) return;
+    this.workerRuntime.registerJob({
+      id: AlertsService.EXPORT_JOB_ID,
+      name: "Alert Async Export Processor",
+      intervalMs: 15_000,
+      handler: async () => {
+        await this.processPendingExportJobs(new Date());
+      },
+    });
+  }
+
+  public onModuleDestroy(): void {
+    this.workerRuntime?.unregisterJob(AlertsService.EXPORT_JOB_ID);
+  }
 
   private assignmentScopeWhere(actor: ResolvedCustomerActorContext): Record<string, unknown> | null {
     switch (actor.role) {
@@ -79,6 +129,14 @@ export class AlertsService {
         const alternatives: Record<string, unknown>[] = [];
         if (scopes.length > 0) {
           alternatives.push({ targetOrganizationUnitId: { in: [...scopes] } });
+          alternatives.push({
+            teamByTargetTeamId: {
+              is: {
+                organizationId: actor.organizationId,
+                organizationUnitId: { in: [...scopes] },
+              },
+            },
+          });
         }
         if (teams.length > 0) {
           alternatives.push({ targetTeamId: { in: [...teams] } });
@@ -625,10 +683,156 @@ export class AlertsService {
       take: 100,
     });
 
-    return events.map((ev: any) => ({
+    return events.map((ev: any) => this.toMaskedAuditEvent(ev, actor));
+  }
+
+  public async listScopedAuditEvents(
+    actor: ResolvedCustomerActorContext,
+    query: {
+      readonly action?: string;
+      readonly resourceType?: string;
+      readonly outcome?: string;
+      readonly from?: string;
+      readonly to?: string;
+      readonly page?: number | string;
+      readonly pageSize?: number | string;
+    } = {},
+  ) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+
+    const pageNum = Math.max(1, Number.parseInt(String(query.page ?? "1"), 10) || 1);
+    const pageSizeNum = Math.min(
+      100,
+      Math.max(1, Number.parseInt(String(query.pageSize ?? "20"), 10) || 20),
+    );
+
+    const where: Record<string, unknown> = {
+      tenantId: actor.tenantId,
+      organizationId: actor.organizationId,
+    };
+
+    if (actor.role !== "SUPER_ADMIN") {
+      const alertWhere = this.scopedAlertWhere(undefined, actor);
+      const scopedAlerts = alertWhere
+        ? await this.prisma.alert.findMany({
+            where: alertWhere,
+            select: { id: true },
+            take: 500,
+          })
+        : [];
+      const scopedAlertIds = scopedAlerts.map((a: any) => a.id);
+      const orClauses: Record<string, unknown>[] = [{ actorUserId: actor.actorId }];
+      if (scopedAlertIds.length > 0) {
+        orClauses.push({
+          resourceType: "Alert",
+          resourceId: { in: scopedAlertIds },
+        });
+      }
+      where.OR = orClauses;
+    }
+
+    if (typeof query.action === "string" && query.action.trim().length > 0) {
+      where.action = query.action.trim().slice(0, 120);
+    }
+    if (typeof query.resourceType === "string" && query.resourceType.trim().length > 0) {
+      where.resourceType = query.resourceType.trim().slice(0, 80);
+    }
+    if (
+      query.outcome === "SUCCESS" ||
+      query.outcome === "DENIED" ||
+      query.outcome === "FAILED"
+    ) {
+      where.outcome = query.outcome;
+    } else if (typeof query.outcome === "string" && query.outcome.trim().length > 0) {
+      throw new AuthHttpException(
+        "INVALID_AUDIT_FILTER",
+        "Audit outcome filter must be SUCCESS, DENIED, or FAILED.",
+        { status: 422 },
+      );
+    }
+
+    const occurredAtFilter: Record<string, Date> = {};
+    if (typeof query.from === "string" && query.from.trim().length > 0) {
+      const fromDate = new Date(query.from);
+      if (Number.isNaN(fromDate.getTime())) {
+        throw new AuthHttpException(
+          "INVALID_AUDIT_FILTER",
+          "Invalid 'from' timestamp filter.",
+          { status: 422 },
+        );
+      }
+      occurredAtFilter.gte = fromDate;
+    }
+    if (typeof query.to === "string" && query.to.trim().length > 0) {
+      const toDate = new Date(query.to);
+      if (Number.isNaN(toDate.getTime())) {
+        throw new AuthHttpException(
+          "INVALID_AUDIT_FILTER",
+          "Invalid 'to' timestamp filter.",
+          { status: 422 },
+        );
+      }
+      occurredAtFilter.lte = toDate;
+    }
+    if (Object.keys(occurredAtFilter).length > 0) {
+      where.occurredAt = occurredAtFilter;
+    }
+
+    const [total, events] = await Promise.all([
+      this.prisma.auditEvent.count({ where }),
+      this.prisma.auditEvent.findMany({
+        where,
+        orderBy: { occurredAt: "desc" },
+        skip: (pageNum - 1) * pageSizeNum,
+        take: pageSizeNum,
+      }),
+    ]);
+
+    return {
+      items: events.map((ev: any) => this.toMaskedAuditEvent(ev, actor)),
+      total,
+      page: pageNum,
+      pageSize: pageSizeNum,
+    };
+  }
+
+  private maskAuditMetadata(value: unknown): unknown {
+    if (value === null || value === undefined) return value;
+    if (Array.isArray(value)) {
+      return value.map((item) => this.maskAuditMetadata(item));
+    }
+    if (typeof value === "object") {
+      const masked: Record<string, unknown> = {};
+      for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
+        if (SENSITIVE_AUDIT_KEYS.has(key.toLowerCase())) {
+          masked[key] = "[MASKED]";
+        } else {
+          masked[key] = this.maskAuditMetadata(val);
+        }
+      }
+      return masked;
+    }
+    return value;
+  }
+
+  private toMaskedAuditEvent(ev: any, actor: ResolvedCustomerActorContext) {
+    const isMemberViewingOther =
+      actor.role === "MEMBER" &&
+      ev.actorUserId &&
+      ev.actorUserId !== actor.actorId;
+    return {
       id: ev.id,
       actorDomain: ev.actorDomain,
-      actorUserId: ev.actorUserId,
+      actorUserId: isMemberViewingOther ? "REDACTED" : ev.actorUserId,
       systemActorKey: ev.systemActorKey,
       action: ev.action,
       resourceType: ev.resourceType,
@@ -636,9 +840,9 @@ export class AlertsService {
       outcome: ev.outcome,
       reason: ev.reason,
       correlationId: ev.correlationId,
-      metadata: ev.metadata,
+      metadata: this.maskAuditMetadata(ev.metadata),
       occurredAt: ev.occurredAt,
-    }));
+    };
   }
 
   public async listNotificationsForActor(actor: ResolvedCustomerActorContext) {
@@ -773,6 +977,14 @@ export class AlertsService {
         correlationId,
         metadata: { rowCount: totalCount, mode: "ASYNC", format: exportFormat },
       });
+      if (this.workerRuntime) {
+        this.workerRuntime.enqueueTask(
+          `Process Alert Export ${jobId.slice(0, 8)}`,
+          async () => {
+            await this.processPendingExportJobs(new Date());
+          },
+        );
+      }
       return {
         jobId,
         format: exportFormat,
@@ -792,6 +1004,9 @@ export class AlertsService {
         })
       : [];
 
+    const artifact = this.buildExportArtifact(exportFormat, rows, actor.role, now, expiresAt);
+    const storageKey = this.writeExportArtifactFile(jobId, exportFormat, artifact.content);
+
     await this.prisma.exportJob.create({
       data: {
         id: jobId,
@@ -806,6 +1021,7 @@ export class AlertsService {
           organizationUnitScopeIds: actor.organizationUnitScopeIds,
           teamScopeIds: actor.teamScopeIds,
         },
+        storageKey,
         downloadTokenHash,
         createdAt: now,
         completedAt: now,
@@ -827,15 +1043,6 @@ export class AlertsService {
     });
 
     if (exportFormat === "PDF") {
-      const pdfLines = [
-        `NUWERAA Scoped Alert Report (${now.toISOString()})`,
-        `Role: ${actor.role} | Rows: ${rows.length} | Expires: ${expiresAt.toISOString()}`,
-        "------------------------------------------------------------------------",
-        ...rows.map((row: any, idx: number) =>
-          `${idx + 1}. ${row.id.slice(0, 8)} | ${row.lifecycleState} | ${row.kpiBreachByKpiBreachId?.breachType ?? "BREACH"} | L${row.escalationLevel ?? 0} | FollowUp: ${row.followUpRecordByAlertId?.status ?? "NOT_STARTED"}`,
-        ),
-      ];
-      const pdfBase64 = this.buildSimplePdfBase64(pdfLines);
       return {
         jobId,
         format: "PDF" as const,
@@ -845,41 +1052,9 @@ export class AlertsService {
         expiresAt: expiresAt.toISOString(),
         filename: `nuweraa-alerts-${now.toISOString().slice(0, 10)}.pdf`,
         contentType: "application/pdf",
-        pdfBase64,
+        pdfBase64: artifact.pdfBase64,
       };
     }
-
-    const header = [
-      "Alert ID",
-      "Lifecycle State",
-      "Breach Type",
-      "Escalation Level",
-      "Follow-Up Status",
-      "Root Cause Category",
-      "Created At (UTC)",
-      "Acknowledged At (UTC)",
-      "Resolved At (UTC)",
-      "Resolution Reason",
-    ].join(",");
-
-    const lines = rows.map((row: any) =>
-      [
-        row.id,
-        row.lifecycleState,
-        row.kpiBreachByKpiBreachId?.breachType ?? "",
-        String(row.escalationLevel ?? 0),
-        row.followUpRecordByAlertId?.status ?? "NOT_STARTED",
-        row.rootCauseRecordByAlertId?.rootCauseCategoryByCategoryId?.name ?? "",
-        new Date(row.createdAt).toISOString(),
-        row.acknowledgedAt ? new Date(row.acknowledgedAt).toISOString() : "",
-        row.resolvedAt ? new Date(row.resolvedAt).toISOString() : "",
-        row.resolutionReason ?? "",
-      ]
-        .map((cell) => this.escapeCsvCell(String(cell)))
-        .join(","),
-    );
-
-    const csvContent = [header, ...lines].join("\r\n");
 
     return {
       jobId,
@@ -890,7 +1065,259 @@ export class AlertsService {
       expiresAt: expiresAt.toISOString(),
       filename: `nuweraa-alerts-${now.toISOString().slice(0, 10)}.csv`,
       contentType: "text/csv",
-      csvContent,
+      csvContent: artifact.csvContent,
+    };
+  }
+
+  /**
+   * Idempotently processes QUEUED async ExportJobs via WorkerRuntimeService (`Demo 13`).
+   */
+  public async processPendingExportJobs(
+    now: Date = new Date(),
+  ): Promise<{ processed: number; completed: number; failed: number }> {
+    const queuedJobs = await this.prisma.exportJob.findMany({
+      where: { status: "QUEUED" },
+      orderBy: { createdAt: "asc" },
+      take: 20,
+    });
+
+    let processed = 0;
+    let completed = 0;
+    let failed = 0;
+
+    for (const job of queuedJobs) {
+      if (job.expiresAt && new Date(job.expiresAt).getTime() <= now.getTime()) {
+        const expiredClaim = await (this.prisma.exportJob as any).updateMany({
+          where: { id: job.id, status: "QUEUED" },
+          data: { status: "FAILED" },
+        });
+        if (expiredClaim.count === 1) {
+          processed++;
+          failed++;
+        }
+        continue;
+      }
+
+      const claimed = await (this.prisma.exportJob as any).updateMany({
+        where: { id: job.id, status: "QUEUED" },
+        data: { status: "PROCESSING" },
+      });
+      if (claimed.count !== 1) {
+        continue;
+      }
+      processed++;
+
+      let orgTenantId: string | null = null;
+      try {
+        const org = await this.prisma.organization.findFirst({
+          where: { id: job.organizationId },
+          include: { tenantByTenantId: true },
+        });
+        orgTenantId = org?.tenantId ?? null;
+        const tenantState = org?.tenantByTenantId?.lifecycleState ?? null;
+
+        if (!org || !orgTenantId || tenantState !== "ACTIVE") {
+          await (this.prisma.exportJob as any).updateMany({
+            where: { id: job.id, status: "PROCESSING" },
+            data: { status: "FAILED" },
+          });
+          failed++;
+          if (orgTenantId) {
+            await this.audit.record({
+              actorDomain: "CUSTOMER",
+              actorUserId: job.requestedByUserId,
+              tenantId: orgTenantId,
+              organizationId: job.organizationId,
+              action: "ALERT_EXPORT_FAILED",
+              resourceType: "ExportJob",
+              resourceId: job.id,
+              outcome: "FAILED",
+              reason: tenantState ? `TENANT_${tenantState}` : "ORGANIZATION_NOT_FOUND",
+              metadata: { mode: "ASYNC", format: job.format },
+            });
+          }
+          continue;
+        }
+
+        const snapshotActor = this.buildActorFromExportSnapshot(
+          job,
+          orgTenantId,
+          "ACTIVE",
+        );
+        const where = snapshotActor
+          ? this.scopedAlertWhere(undefined, snapshotActor)
+          : null;
+        if (!snapshotActor || !where) {
+          await (this.prisma.exportJob as any).updateMany({
+            where: { id: job.id, status: "PROCESSING" },
+            data: { status: "FAILED" },
+          });
+          failed++;
+          await this.audit.record({
+            actorDomain: "CUSTOMER",
+            actorUserId: job.requestedByUserId,
+            tenantId: orgTenantId,
+            organizationId: job.organizationId,
+            action: "ALERT_EXPORT_FAILED",
+            resourceType: "ExportJob",
+            resourceId: job.id,
+            outcome: "FAILED",
+            reason: "INVALID_SCOPE_SNAPSHOT",
+            metadata: { mode: "ASYNC", format: job.format },
+          });
+          continue;
+        }
+
+        const rows = await this.prisma.alert.findMany({
+          where,
+          include: this.includeForRead(),
+          orderBy: { createdAt: "desc" },
+          take: 50_000,
+        });
+
+        const exportFormat: "CSV" | "PDF" = job.format === "PDF" ? "PDF" : "CSV";
+        const expiresAt = job.expiresAt
+          ? new Date(job.expiresAt)
+          : new Date(now.getTime() + 15 * 60_000);
+        const artifact = this.buildExportArtifact(
+          exportFormat,
+          rows,
+          snapshotActor.role,
+          now,
+          expiresAt,
+        );
+        const storageKey = this.writeExportArtifactFile(
+          job.id,
+          exportFormat,
+          artifact.content,
+        );
+
+        await (this.prisma.exportJob as any).updateMany({
+          where: { id: job.id, status: "PROCESSING" },
+          data: {
+            status: "COMPLETED",
+            completedAt: now,
+            actualRowCount: BigInt(rows.length),
+            storageKey,
+          },
+        });
+        completed++;
+
+        await this.audit.record({
+          actorDomain: "CUSTOMER",
+          actorUserId: job.requestedByUserId,
+          tenantId: orgTenantId,
+          organizationId: job.organizationId,
+          action: "ALERT_EXPORT_GENERATED",
+          resourceType: "ExportJob",
+          resourceId: job.id,
+          outcome: "SUCCESS",
+          metadata: { rowCount: rows.length, mode: "ASYNC", format: exportFormat },
+        });
+      } catch (err: unknown) {
+        await (this.prisma.exportJob as any).updateMany({
+          where: { id: job.id, status: "PROCESSING" },
+          data: { status: "FAILED" },
+        });
+        failed++;
+        if (orgTenantId) {
+          await this.audit.record({
+            actorDomain: "CUSTOMER",
+            actorUserId: job.requestedByUserId,
+            tenantId: orgTenantId,
+            organizationId: job.organizationId,
+            action: "ALERT_EXPORT_FAILED",
+            resourceType: "ExportJob",
+            resourceId: job.id,
+            outcome: "FAILED",
+            reason: err instanceof Error ? err.message.slice(0, 120) : "EXPORT_FAILED",
+            metadata: { mode: "ASYNC", format: job.format },
+          });
+        }
+      }
+    }
+
+    return { processed, completed, failed };
+  }
+
+  public async listExportJobsForActor(actor: ResolvedCustomerActorContext) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+    const where: Record<string, unknown> = {
+      organizationId: actor.organizationId,
+    };
+    if (actor.role !== "SUPER_ADMIN") {
+      where.requestedByUserId = actor.actorId;
+    }
+    const jobs = await this.prisma.exportJob.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      take: 20,
+    });
+    return jobs.map((job: any) => ({
+      jobId: job.id,
+      format: job.format,
+      status: job.status,
+      rowCount: Number(job.actualRowCount ?? 0),
+      createdAt: new Date(job.createdAt).toISOString(),
+      completedAt: job.completedAt ? new Date(job.completedAt).toISOString() : null,
+      expiresAt: job.expiresAt ? new Date(job.expiresAt).toISOString() : null,
+    }));
+  }
+
+  public async getExportJobForActor(
+    jobId: string,
+    actor: ResolvedCustomerActorContext,
+  ) {
+    if (
+      actor.domain !== "CUSTOMER" ||
+      !actor.actorId ||
+      !actor.tenantId ||
+      !actor.organizationId
+    ) {
+      throw new AuthHttpException("SCOPE_DENIED", "Customer actor context is required.", {
+        status: 403,
+      });
+    }
+    if (!isValidUuid(jobId)) {
+      throw new AuthHttpException("EXPORT_NOT_FOUND", "Export job was not found.", {
+        status: 404,
+      });
+    }
+    const job = await this.prisma.exportJob.findFirst({
+      where: {
+        id: jobId,
+        organizationId: actor.organizationId,
+      },
+    });
+    if (!job) {
+      throw new AuthHttpException("EXPORT_NOT_FOUND", "Export job was not found.", {
+        status: 404,
+      });
+    }
+    if (job.requestedByUserId !== actor.actorId && actor.role !== "SUPER_ADMIN") {
+      throw new AuthHttpException(
+        "SCOPE_DENIED",
+        "You are not authorized to view another user's export job.",
+        { status: 403 },
+      );
+    }
+    return {
+      jobId: job.id,
+      format: job.format,
+      status: job.status,
+      rowCount: Number(job.actualRowCount ?? 0),
+      createdAt: new Date(job.createdAt).toISOString(),
+      completedAt: job.completedAt ? new Date(job.completedAt).toISOString() : null,
+      expiresAt: job.expiresAt ? new Date(job.expiresAt).toISOString() : null,
     };
   }
 
@@ -967,6 +1394,21 @@ export class AlertsService {
       );
     }
 
+    if (job.status === "FAILED") {
+      throw new AuthHttpException(
+        "EXPORT_FAILED",
+        "This export job failed and cannot be downloaded.",
+        { status: 409 },
+      );
+    }
+    if (job.status !== "COMPLETED") {
+      throw new AuthHttpException(
+        "EXPORT_NOT_READY",
+        "This export job is still processing and is not ready for download.",
+        { status: 409 },
+      );
+    }
+
     if (!job.expiresAt || new Date(job.expiresAt).getTime() <= now.getTime()) {
       await this.audit.record({
         actorDomain: "CUSTOMER",
@@ -988,6 +1430,34 @@ export class AlertsService {
       );
     }
 
+    const exportFormat: "CSV" | "PDF" = job.format === "PDF" ? "PDF" : "CSV";
+    const ext = exportFormat === "PDF" ? "pdf" : "csv";
+    const contentType =
+      exportFormat === "PDF" ? "application/pdf" : "text/csv; charset=utf-8";
+    const dateStamp = new Date(job.createdAt ?? now).toISOString().slice(0, 10);
+    const filename = `nuweraa-alerts-${dateStamp}-${job.id.slice(0, 8)}.${ext}`;
+
+    let content = this.readExportArtifactFile(job.id, exportFormat);
+    if (!content) {
+      const where = this.scopedAlertWhere(undefined, actor);
+      const rows =
+        where && typeof this.prisma.alert?.findMany === "function"
+          ? await this.prisma.alert.findMany({
+              where,
+              include: this.includeForRead(),
+              orderBy: { createdAt: "desc" },
+              take: 50_000,
+            })
+          : [];
+      content = this.buildExportArtifact(
+        exportFormat,
+        rows,
+        actor.role,
+        new Date(job.completedAt ?? job.createdAt ?? now),
+        new Date(job.expiresAt),
+      ).content;
+    }
+
     await this.audit.record({
       actorDomain: "CUSTOMER",
       actorUserId: actor.actorId,
@@ -998,16 +1468,153 @@ export class AlertsService {
       resourceId: job.id,
       outcome: "SUCCESS",
       correlationId,
-      metadata: { format: job.format },
+      metadata: { format: exportFormat },
     });
 
     return {
       jobId: job.id,
-      format: job.format,
+      format: exportFormat,
       status: job.status,
       rowCount: Number(job.actualRowCount ?? 0),
       expiresAt: new Date(job.expiresAt).toISOString(),
+      filename,
+      contentType,
+      content,
+      csvContent: exportFormat === "CSV" ? content.toString("utf8") : undefined,
+      pdfBase64: exportFormat === "PDF" ? content.toString("base64") : undefined,
     };
+  }
+
+  private buildActorFromExportSnapshot(
+    job: any,
+    tenantId: string,
+    tenantLifecycleState: "ACTIVE" | "SUSPENDED" | "DEACTIVATED",
+  ): ResolvedCustomerActorContext | null {
+    const snapshot =
+      job?.scopeSnapshot && typeof job.scopeSnapshot === "object"
+        ? (job.scopeSnapshot as Record<string, unknown>)
+        : null;
+    const role =
+      typeof snapshot?.role === "string" &&
+      VALID_CUSTOMER_ROLES.has(snapshot.role as CustomerRole)
+        ? (snapshot.role as CustomerRole)
+        : null;
+    if (!role || !job?.requestedByUserId || !job?.organizationId) {
+      return null;
+    }
+    const ouIds = Array.isArray(snapshot?.organizationUnitScopeIds)
+      ? snapshot.organizationUnitScopeIds.filter(
+          (id): id is string => typeof id === "string",
+        )
+      : [];
+    const teamIds = Array.isArray(snapshot?.teamScopeIds)
+      ? snapshot.teamScopeIds.filter((id): id is string => typeof id === "string")
+      : [];
+
+    return {
+      domain: "CUSTOMER",
+      actorId: job.requestedByUserId,
+      tenantId,
+      organizationId: job.organizationId,
+      role,
+      permissionCodes: ["VIEW", "EXPORT"],
+      organizationUnitScopeIds: ouIds,
+      teamScopeIds: teamIds,
+      tenantLifecycleState,
+    };
+  }
+
+  private buildExportArtifact(
+    format: "CSV" | "PDF",
+    rows: readonly any[],
+    role: string,
+    generatedAt: Date,
+    expiresAt: Date,
+  ): {
+    readonly content: Buffer;
+    readonly csvContent?: string;
+    readonly pdfBase64?: string;
+  } {
+    if (format === "PDF") {
+      const pdfLines = [
+        `NUWERAA Scoped Alert Report (${generatedAt.toISOString()})`,
+        `Role: ${role} | Rows: ${rows.length} | Expires: ${expiresAt.toISOString()}`,
+        "------------------------------------------------------------------------",
+        ...rows.map(
+          (row: any, idx: number) =>
+            `${idx + 1}. ${row.id.slice(0, 8)} | ${row.lifecycleState} | ${row.kpiBreachByKpiBreachId?.breachType ?? "BREACH"} | L${row.escalationLevel ?? 0} | FollowUp: ${row.followUpRecordByAlertId?.status ?? "NOT_STARTED"}`,
+        ),
+      ];
+      const pdfBase64 = this.buildSimplePdfBase64(pdfLines);
+      return {
+        content: Buffer.from(pdfBase64, "base64"),
+        pdfBase64,
+      };
+    }
+
+    const header = [
+      "Alert ID",
+      "Lifecycle State",
+      "Breach Type",
+      "Escalation Level",
+      "Follow-Up Status",
+      "Root Cause Category",
+      "Created At (UTC)",
+      "Acknowledged At (UTC)",
+      "Resolved At (UTC)",
+      "Resolution Reason",
+    ].join(",");
+
+    const lines = rows.map((row: any) =>
+      [
+        row.id,
+        row.lifecycleState,
+        row.kpiBreachByKpiBreachId?.breachType ?? "",
+        String(row.escalationLevel ?? 0),
+        row.followUpRecordByAlertId?.status ?? "NOT_STARTED",
+        row.rootCauseRecordByAlertId?.rootCauseCategoryByCategoryId?.name ?? "",
+        new Date(row.createdAt).toISOString(),
+        row.acknowledgedAt ? new Date(row.acknowledgedAt).toISOString() : "",
+        row.resolvedAt ? new Date(row.resolvedAt).toISOString() : "",
+        row.resolutionReason ?? "",
+      ]
+        .map((cell) => this.escapeCsvCell(String(cell)))
+        .join(","),
+    );
+
+    const csvContent = [header, ...lines].join("\r\n");
+    return {
+      content: Buffer.from(csvContent, "utf8"),
+      csvContent,
+    };
+  }
+
+  private getExportArtifactPath(jobId: string, format: "CSV" | "PDF"): string | null {
+    if (!isValidUuid(jobId)) return null;
+    const ext = format === "PDF" ? "pdf" : "csv";
+    return path.join(EXPORT_ARTIFACT_DIR, `${jobId}.${ext}`);
+  }
+
+  private writeExportArtifactFile(
+    jobId: string,
+    format: "CSV" | "PDF",
+    content: Buffer,
+  ): string | null {
+    const filePath = this.getExportArtifactPath(jobId, format);
+    if (!filePath) return null;
+    fs.mkdirSync(EXPORT_ARTIFACT_DIR, { recursive: true });
+    fs.writeFileSync(filePath, content);
+    const ext = format === "PDF" ? "pdf" : "csv";
+    return `local-export://${jobId}.${ext}`;
+  }
+
+  private readExportArtifactFile(
+    jobId: string,
+    format: "CSV" | "PDF",
+  ): Buffer | null {
+    const filePath = this.getExportArtifactPath(jobId, format);
+    if (!filePath || !fs.existsSync(filePath)) return null;
+    return fs.readFileSync(filePath);
   }
 
   public async addComment(

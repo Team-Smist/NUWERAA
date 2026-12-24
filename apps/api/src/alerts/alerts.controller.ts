@@ -9,6 +9,8 @@ import {
   Post,
   Put,
   Query,
+  Res,
+  StreamableFile,
 } from "@nestjs/common";
 import type { FollowUpStatus, ResolvedCustomerActorContext } from "@nuweraa/shared";
 import {
@@ -108,14 +110,41 @@ export class AlertsController {
   }
 
   @RequireCustomerPermission("EXPORT")
-  @Get("exports/:jobId/download")
+  @Get("exports")
   @HttpCode(HttpStatus.OK)
-  public downloadExport(
+  public listExports(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+  ) {
+    return this.alerts.listExportJobsForActor(actor);
+  }
+
+  @RequireCustomerPermission("EXPORT")
+  @Get("exports/:jobId")
+  @HttpCode(HttpStatus.OK)
+  public getExportJob(
     @Param("jobId") jobId: string,
     @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
-    @Headers("x-correlation-id") correlationId?: string,
   ) {
-    return this.alerts.downloadExport(jobId, actor, correlationId);
+    return this.alerts.getExportJobForActor(jobId, actor);
+  }
+
+  @RequireCustomerPermission("EXPORT")
+  @Get("exports/:jobId/download")
+  @HttpCode(HttpStatus.OK)
+  public async downloadExport(
+    @Param("jobId") jobId: string,
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Res({ passthrough: true })
+    res: { setHeader(name: string, value: string): void },
+    @Headers("x-correlation-id") correlationId?: string,
+  ): Promise<StreamableFile> {
+    const result = await this.alerts.downloadExport(jobId, actor, correlationId);
+    res.setHeader("Content-Type", result.contentType);
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${result.filename}"`,
+    );
+    return new StreamableFile(result.content);
   }
 
   @RequireCustomerPermission("VIEW")
