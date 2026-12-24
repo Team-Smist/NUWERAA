@@ -12,6 +12,8 @@ export type FetchLike = (
 ) => Promise<{
   readonly ok: boolean;
   readonly status: number;
+  readonly headers?: Pick<Headers, "get">;
+  readonly body?: ReadableStream<Uint8Array> | null;
   text(): Promise<string>;
 }>;
 
@@ -22,12 +24,63 @@ export interface OpenAiAdvisoryProviderConfig {
   readonly fetchImpl?: FetchLike;
 }
 
+export const MAX_PROVIDER_RESPONSE_BYTES = 64 * 1024;
+
 function sanitizeProviderError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error);
   return redactSensitiveString(raw).replace(
     /[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^\s"'<>]+/g,
     "[REDACTED_URI]",
   );
+}
+
+async function readBoundedResponseText(response: {
+  readonly headers?: Pick<Headers, "get">;
+  readonly body?: ReadableStream<Uint8Array> | null;
+  text(): Promise<string>;
+}): Promise<string> {
+  const declaredLength = Number(response.headers?.get("content-length"));
+  if (
+    Number.isFinite(declaredLength) &&
+    declaredLength > MAX_PROVIDER_RESPONSE_BYTES
+  ) {
+    throw new Error("Provider response exceeded the configured size limit");
+  }
+
+  if (!response.body) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > MAX_PROVIDER_RESPONSE_BYTES) {
+      throw new Error("Provider response exceeded the configured size limit");
+    }
+    return text;
+  }
+
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_PROVIDER_RESPONSE_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new Error("Provider response exceeded the configured size limit");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const bytes = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 export class OpenAiAdvisoryProvider implements AdvisoryAiProvider {
@@ -47,10 +100,20 @@ export class OpenAiAdvisoryProvider implements AdvisoryAiProvider {
       process.env.OPENAI_API_BASE_URL ??
       "https://api.openai.com/v1/chat/completions"
     ).trim();
-    if (raw.endsWith("/chat/completions")) {
-      return raw;
+    const candidate = raw.endsWith("/chat/completions")
+      ? raw
+      : `${raw.replace(/\/+$/, "")}/chat/completions`;
+    const parsed = new URL(candidate);
+    if (
+      parsed.protocol !== "https:" ||
+      !parsed.hostname ||
+      parsed.username ||
+      parsed.password ||
+      parsed.hash
+    ) {
+      throw new Error("AI provider endpoint must be a credential-free HTTPS URL");
     }
-    return `${raw.replace(/\/+$/, "")}/chat/completions`;
+    return parsed.toString();
   }
 
   public isConfigured(): boolean {
@@ -79,7 +142,17 @@ export class OpenAiAdvisoryProvider implements AdvisoryAiProvider {
       };
     }
 
-    const endpoint = this.resolveEndpoint();
+    let endpoint: string;
+    try {
+      endpoint = this.resolveEndpoint();
+    } catch {
+      return {
+        ok: false,
+        limitationReason:
+          "External AI provider endpoint is invalid or not HTTPS; returning deterministic advisory fallback.",
+      };
+    }
+
     const controller = new AbortController();
     const timeoutHandle = setTimeout(() => {
       controller.abort();
@@ -89,6 +162,7 @@ export class OpenAiAdvisoryProvider implements AdvisoryAiProvider {
     try {
       const response = await fetchFn(endpoint, {
         method: "POST",
+        redirect: "error",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
@@ -131,7 +205,7 @@ export class OpenAiAdvisoryProvider implements AdvisoryAiProvider {
         };
       }
 
-      const rawBodyText = await response.text();
+      const rawBodyText = await readBoundedResponseText(response);
       return {
         ok: true,
         rawBodyText,
@@ -148,7 +222,7 @@ export class OpenAiAdvisoryProvider implements AdvisoryAiProvider {
         ok: false,
         limitationReason: isAbort
           ? `External AI provider timed out after ${request.timeoutMs}ms; returning deterministic advisory fallback.`
-          : "External AI provider request failed; returning deterministic advisory fallback.",
+          : "External AI provider request failed or returned an oversized response; returning deterministic advisory fallback.",
       };
     } finally {
       clearTimeout(timeoutHandle);

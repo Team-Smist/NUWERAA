@@ -2,13 +2,13 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: e948063844e6c01ae753fd97a967514d6ec78bc004965acfe13c8511c439cafe -->
-<!-- generated-at: 2026-12-23T16:25:29.620Z -->
-<!-- source-main-commit: 67ee6a562efe7de1932c84dadee5d7f86b67cbf7 -->
+<!-- data-fingerprint: f00e900fe9cde6d6d01a14f0bb10c2572cb731f32511c9eb61e4b290e0e3f6b7 -->
+<!-- generated-at: 2026-12-24T11:01:27.192Z -->
+<!-- source-main-commit: 2ce9728a4a8831573610aacf5a99e4b216503ddc -->
 
-- **Generated at:** 2026-12-23T16:25:29.620Z
-- **Source main commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
-- **Source commit date:** 2026-12-23 14:14:41 UTC
+- **Generated at:** 2026-12-24T11:01:27.192Z
+- **Source main commit:** [2ce9728a4a8831573610aacf5a99e4b216503ddc](https://github.com/Team-Smist/NUWERAA/commit/2ce9728a4a8831573610aacf5a99e4b216503ddc)
+- **Source commit date:** 2026-12-24 11:00:13 UTC
 - **Member tracking issues open:** 4 of 6
 - **Maintainer-verified gates:** 3 of 5
 - **Repository:** https://github.com/Team-Smist/NUWERAA
@@ -16,9 +16,9 @@
 ## Latest main CI evidence
 
 - **Workflow:** CI — completed / success
-- **Run:** [#361 (51353306878)](https://github.com/Team-Smist/NUWERAA/actions/runs/51353306878)
-- **Commit:** [67ee6a562efe7de1932c84dadee5d7f86b67cbf7](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7)
-- **Updated:** 2026-12-23 14:16:13 UTC
+- **Run:** [#385 (51570759478)](https://github.com/Team-Smist/NUWERAA/actions/runs/51570759478)
+- **Commit:** [e4673a1cb147ab42ced84b7912e790f8ed1beae3](https://github.com/Team-Smist/NUWERAA/commit/e4673a1cb147ab42ced84b7912e790f8ed1beae3)
+- **Updated:** 2026-12-24 11:01:08 UTC
 
 ## Release gates
 
@@ -45,18 +45,18 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | OPEN | No | 2026-12-23 16:25:20 UTC | [931a731e5547](https://github.com/Team-Smist/NUWERAA/commit/931a731e55475f38c38cabc1b316600023ff5a31) |
-| [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | OPEN | No | 2026-12-23 16:24:37 UTC | [87589700f2bd](https://github.com/Team-Smist/NUWERAA/commit/87589700f2bd79396c6127a873b68d8528a331cf) |
-| [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | OPEN (draft) | No | 2026-12-23 15:51:56 UTC | [e335d4688d0e](https://github.com/Team-Smist/NUWERAA/commit/e335d4688d0ecd17fb6c50047502071a69356500) |
+| [#114 fix(ai): harden advisory provider transport](https://github.com/Team-Smist/NUWERAA/pull/114) | CLOSED | Yes — 2026-12-24 10:59:42 UTC | 2026-12-24 11:00:46 UTC | [e4673a1cb147](https://github.com/Team-Smist/NUWERAA/commit/e4673a1cb147ab42ced84b7912e790f8ed1beae3) |
+| [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | CLOSED | Yes — 2026-12-24 11:00:14 UTC | 2026-12-24 11:00:20 UTC | [2ce9728a4a88](https://github.com/Team-Smist/NUWERAA/commit/2ce9728a4a8831573610aacf5a99e4b216503ddc) |
+| [#86 test(prisma): make readiness and audit wrapper tests hermetic](https://github.com/Team-Smist/NUWERAA/pull/86) | CLOSED | Yes — 2026-12-24 10:59:33 UTC | 2026-12-24 10:59:39 UTC | [7bac3a31644c](https://github.com/Team-Smist/NUWERAA/commit/7bac3a31644c447a33ae8050c12e5c4be9c5e413) |
+| [#91 [Member 05] Add tenant lifecycle readiness guide to Control Console](https://github.com/Team-Smist/NUWERAA/pull/91) | CLOSED (draft) | No | 2026-12-24 07:00:45 UTC | — |
+| [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | CLOSED | No | 2026-12-24 06:46:11 UTC | — |
+| [#119 fix(auth,prisma): batch MFA recovery code inserts and set 15s transaction timeout for Neon RTT](https://github.com/Team-Smist/NUWERAA/pull/119) | CLOSED | Yes — 2026-12-24 06:44:48 UTC | 2026-12-24 06:45:00 UTC | [ea9cabd59708](https://github.com/Team-Smist/NUWERAA/commit/ea9cabd597087447ecf53900a12a916aeb999865) |
+| [#118 feat(data-sources): add Demo 07 data upload and quality validation](https://github.com/Team-Smist/NUWERAA/pull/118) | OPEN | No | 2026-12-24 03:48:21 UTC | [e6957cf5bead](https://github.com/Team-Smist/NUWERAA/commit/e6957cf5beadc0729aaa2c9f5a379571952ef296) |
+| [#117 feat(data-sources): complete Demo 06 customer data source registration](https://github.com/Team-Smist/NUWERAA/pull/117) | OPEN | No | 2026-12-24 02:48:05 UTC | [a9d94c183ba1](https://github.com/Team-Smist/NUWERAA/commit/a9d94c183ba110c390c1a0ee906fdf649bf41321) |
+| [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | CLOSED | Yes — 2026-12-23 17:17:52 UTC | 2026-12-23 17:20:00 UTC | [eb90c7696e1a](https://github.com/Team-Smist/NUWERAA/commit/eb90c7696e1a63889bea0fc9dabb8310aa7707b1) |
+| [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | CLOSED | Yes — 2026-12-23 16:31:36 UTC | 2026-12-23 16:31:43 UTC | [593570dd8bc1](https://github.com/Team-Smist/NUWERAA/commit/593570dd8bc1a24c04e7772e62ae11e901123bfe) |
 | [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | No | 2026-12-23 15:41:27 UTC | — |
 | [#39 Feature/member 05 ai operations](https://github.com/Team-Smist/NUWERAA/pull/39) | CLOSED | No | 2026-12-23 15:41:24 UTC | — |
-| [#42 Feature/member 05 control console operations](https://github.com/Team-Smist/NUWERAA/pull/42) | CLOSED | No | 2026-12-23 15:41:21 UTC | — |
-| [#71 fix(api): integrate Member 05 operations with current main](https://github.com/Team-Smist/NUWERAA/pull/71) | CLOSED (draft) | No | 2026-12-23 15:41:19 UTC | — |
-| [#113 feat(alerts): add scoped audit explorer and export job polling UI (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/113) | CLOSED | Yes — 2026-12-23 14:14:41 UTC | 2026-12-23 14:14:48 UTC | [67ee6a562efe](https://github.com/Team-Smist/NUWERAA/commit/67ee6a562efe7de1932c84dadee5d7f86b67cbf7) |
-| [#112 feat(alerts): complete async export job processing and downloads](https://github.com/Team-Smist/NUWERAA/pull/112) | CLOSED | Yes — 2026-12-23 13:25:00 UTC | 2026-12-23 13:25:07 UTC | [bcbe06a708c4](https://github.com/Team-Smist/NUWERAA/commit/bcbe06a708c437de34361a4cf80d1a4ee15fa15f) |
-| [#111 Fail closed on incomplete platform health](https://github.com/Team-Smist/NUWERAA/pull/111) | OPEN | No | 2026-12-23 12:02:59 UTC | [99af23824bbf](https://github.com/Team-Smist/NUWERAA/commit/99af23824bbf2ecdaa41ed88e04e5e7a1fd404d0) |
-| [#110 docs(security): record D-037 Platform Super Admin recovery blocker](https://github.com/Team-Smist/NUWERAA/pull/110) | CLOSED | Yes — 2026-12-22 20:17:12 UTC | 2026-12-22 20:17:37 UTC | [597496aac203](https://github.com/Team-Smist/NUWERAA/commit/597496aac203ac165f82ace0937e4b2138c22c78) |
-| [#109 feat(control-console): recover standalone unauthenticated auth entry shell from PR #97](https://github.com/Team-Smist/NUWERAA/pull/109) | CLOSED | Yes — 2026-12-22 19:32:41 UTC | 2026-12-22 19:32:50 UTC | [bd0219eeba34](https://github.com/Team-Smist/NUWERAA/commit/bd0219eeba34e82362eb8cd71358b74b2cd44f7b) |
 
 ## Interpretation rules
 

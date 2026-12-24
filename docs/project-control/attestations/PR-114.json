@@ -1,0 +1,33 @@
+{
+  "prNumber": 114,
+  "branch": "feat/member-05-ai-adapter-hardening",
+  "commitSha": "35d5d27255cfe43646ad1aa3d2a3a09e3d3a2599",
+  "attestedSourceTreeSha": "b8125706bc79017f4058dc21dd5d57408d402dc196801c31bad5772deb1f71a3",
+  "accountableMember": "Member 05",
+  "authorAgents": [
+    "agent-14-ai-automation"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "3d5654e0-bcce-4c5f-a5d3-58dc8c316ddd",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:54:31Z",
+      "summary": "Approved PR #114 (35d5d27, tree b8125706): hardens OpenAiAdvisoryProvider transport while preserving FetchLike backward compatibility and D-049 advisory contracts within Member 05 ownership."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "635a9efd-a78c-41db-939c-64382cc4237e",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:53:29Z",
+      "summary": "Approved PR #114 (35d5d27, tree b8125706): enforces credential-free HTTPS endpoints, redirect: error, and 64 KiB MAX_PROVIDER_RESPONSE_BYTES cap with deterministic fallback, preserving D-049 advisory-only AI boundaries."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "60f0e714-844b-4f27-b797-6555a84b54e5",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-24T10:53:45Z",
+      "summary": "Approved PR #114 (35d5d27, tree b8125706): covers all 4 transport hardening failure modes hermetically in ai.service.spec.ts; all 4 CI jobs passed on run 51374052488."
+    }
+  ]
+}

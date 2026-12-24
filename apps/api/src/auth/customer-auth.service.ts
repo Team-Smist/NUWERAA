@@ -751,74 +751,75 @@ export class CustomerAuthService {
     const { rawToken, tokenHash } = generateOpaqueSessionToken("CUSTOMER");
     const sessionExpiresAt = new Date(now.getTime() + DEFAULT_SESSION_TTL_MS);
 
-    await this.prisma.$transaction(async (tx: any) => {
-      await tx.customerMFAFactor.updateMany({
-        where: { userId: user.id, NOT: { id: factor.id } },
-        data: { status: "REVOKED" },
-      });
+    await this.prisma.$transaction(
+      async (tx: any) => {
+        await tx.customerMFAFactor.updateMany({
+          where: { userId: user.id, NOT: { id: factor.id } },
+          data: { status: "REVOKED" },
+        });
 
-      await tx.customerMFAFactor.update({
-        where: { id: factor.id },
-        data: {
-          status: "VERIFIED",
-          enrolledAt: now,
-          lastVerifiedAt: now,
-        },
-      });
-
-      await tx.customerMFARecoveryCode.updateMany({
-        where: { userId: user.id, usedAt: null },
-        data: { usedAt: now },
-      });
-
-      for (const codeHash of codeHashes) {
-        await tx.customerMFARecoveryCode.create({
+        await tx.customerMFAFactor.update({
+          where: { id: factor.id },
           data: {
+            status: "VERIFIED",
+            enrolledAt: now,
+            lastVerifiedAt: now,
+          },
+        });
+
+        await tx.customerMFARecoveryCode.updateMany({
+          where: { userId: user.id, usedAt: null },
+          data: { usedAt: now },
+        });
+
+        await tx.customerMFARecoveryCode.createMany({
+          data: codeHashes.map((codeHash) => ({
             userId: user.id,
             codeHash,
             issuedAt: now,
+          })),
+        });
+
+        await tx.user.update({
+          where: { id: user.id },
+          data: {
+            accountStatus: "ACTIVE",
+            mfaStatus: "VERIFIED",
           },
         });
-      }
 
-      await tx.user.update({
-        where: { id: user.id },
-        data: {
-          accountStatus: "ACTIVE",
-          mfaStatus: "VERIFIED",
-        },
-      });
-
-      const session = await tx.customerAuthSession.create({
-        data: {
-          userId: user.id,
-          sessionTokenHash: tokenHash,
-          createdAt: now,
-          expiresAt: sessionExpiresAt,
-          mfaVerifiedAt: now,
-          lastSeenAt: now,
-        },
-      });
-
-      await this.audit.record(
-        {
-          actorDomain: "CUSTOMER",
-          actorUserId: user.id,
-          tenantId: organization.tenantId,
-          organizationId: organization.id,
-          action: "auth.customer.mfa.verified",
-          resourceType: "CustomerMFAFactor",
-          resourceId: factor.id,
-          outcome: "SUCCESS",
-          correlationId: traceId,
-          metadata: {
-            sessionId: session.id,
-            recoveryCodesIssuedCount: plaintextCodes.length,
+        const session = await tx.customerAuthSession.create({
+          data: {
+            userId: user.id,
+            sessionTokenHash: tokenHash,
+            createdAt: now,
+            expiresAt: sessionExpiresAt,
+            mfaVerifiedAt: now,
+            lastSeenAt: now,
           },
-        },
-        tx,
-      );
-    });
+        });
+
+        await this.audit.record(
+          {
+            actorDomain: "CUSTOMER",
+            actorUserId: user.id,
+            tenantId: organization.tenantId,
+            organizationId: organization.id,
+            action: "auth.customer.mfa.verified",
+            resourceType: "CustomerMFAFactor",
+            resourceId: factor.id,
+            outcome: "SUCCESS",
+            correlationId: traceId,
+            metadata: {
+              sessionId: session.id,
+              recoveryCodesIssuedCount: plaintextCodes.length,
+            },
+          },
+          tx,
+        );
+      },
+      { maxWait: 5_000, timeout: 15_000 },
+    );
 
     return {
       dto: {
