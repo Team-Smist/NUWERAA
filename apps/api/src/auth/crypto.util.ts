@@ -185,8 +185,8 @@ function resolveMfaEncryptionKey(): Buffer {
 }
 
 /**
- * Binary envelope stored in `encryptedSecret` (`Bytes` / `ByteA`):
- * `[version=1 (1B)] [iv (12B)] [authTag (16B)] [ciphertext (NB)]`
+- Binary envelope stored in `encryptedSecret` (`Bytes` / `ByteA`):
+- `[version=1 (1B)] [iv (12B)] [authTag (16B)] [ciphertext (NB)]`
  */
 export function encryptTotpSecret(plaintextBase32Secret: string): Uint8Array {
   const key = resolveMfaEncryptionKey();
@@ -515,6 +515,24 @@ export function consumePreMfaChallengeJti(jti: string, expMs: number): void {
 /* HTTP Cookie & Bearer Transport Helpers (`nwr_cust_sid` vs `nwr_plat_sid`)  */
 /* -------------------------------------------------------------------------- */
 
+export type CookieSameSiteMode = "Strict" | "Lax" | "None";
+
+function resolveCookieSameSite(
+  useSecure: boolean,
+  explicit?: CookieSameSiteMode,
+): CookieSameSiteMode {
+  if (explicit === "Strict" || explicit === "Lax" || explicit === "None") {
+    return explicit === "None" && !useSecure ? "Lax" : explicit;
+  }
+  const configured = process.env.NUWERAA_COOKIE_SAME_SITE?.trim().toLowerCase();
+  if (configured === "strict") return "Strict";
+  if (configured === "lax") return "Lax";
+  if (configured === "none") {
+    return useSecure ? "None" : "Lax";
+  }
+  return useSecure ? "None" : "Lax";
+}
+
 export function parseCookieHeader(
   cookieHeader: string | string[] | undefined,
 ): Record<string, string> {
@@ -580,6 +598,7 @@ export function buildSessionSetCookieHeader(params: {
   readonly rawToken: string;
   readonly expiresAt: Date;
   readonly secure?: boolean;
+  readonly sameSite?: CookieSameSiteMode;
 }): string {
   const cookieName =
     params.domain === "CUSTOMER"
@@ -591,11 +610,12 @@ export function buildSessionSetCookieHeader(params: {
   );
   const useSecure =
     params.secure ?? process.env.NODE_ENV === "production";
+  const sameSite = resolveCookieSameSite(useSecure, params.sameSite);
   const parts = [
     `${cookieName}=${encodeURIComponent(params.rawToken)}`,
     "Path=/api/v1",
     "HttpOnly",
-    "SameSite=Lax",
+    `SameSite=${sameSite}`,
     `Max-Age=${maxAgeSec}`,
     `Expires=${params.expiresAt.toUTCString()}`,
   ];
@@ -608,17 +628,19 @@ export function buildSessionSetCookieHeader(params: {
 export function buildClearSessionCookieHeader(
   domain: "CUSTOMER" | "PLATFORM",
   secure?: boolean,
+  sameSiteOverride?: CookieSameSiteMode,
 ): string {
   const cookieName =
     domain === "CUSTOMER"
       ? CUSTOMER_SESSION_COOKIE_NAME
       : PLATFORM_SESSION_COOKIE_NAME;
   const useSecure = secure ?? process.env.NODE_ENV === "production";
+  const sameSite = resolveCookieSameSite(useSecure, sameSiteOverride);
   const parts = [
     `${cookieName}=`,
     "Path=/api/v1",
     "HttpOnly",
-    "SameSite=Lax",
+    `SameSite=${sameSite}`,
     "Max-Age=0",
     "Expires=Thu, 01 Jan 1970 00:00:00 GMT",
   ];
@@ -638,7 +660,7 @@ export class SlidingWindowRateLimiter {
   constructor(
     private readonly maxFailures: number = 5,
     private readonly windowMs: number = 60_000,
-  ) {}
+  ) { }
 
   private compositeKey(bucket: string, subjectKey: string): string {
     return `${bucket}::${subjectKey.trim().toLowerCase()}`;
