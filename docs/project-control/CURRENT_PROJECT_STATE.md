@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: 83d0d8b9e4f74655703d133005cbd5a5ffbc108440664f29cb3da59407f8471f -->
-<!-- generated-at: 2026-12-26T06:24:17.030Z -->
+<!-- data-fingerprint: 7b821c41092a25226cdeedbde1ada7ab7d2a1c43d5e44baebe2d09f15e882f1e -->
+<!-- generated-at: 2026-12-26T06:27:18.499Z -->
 <!-- source-main-commit: 725ce0a538153cd56cd447abf8bb84cc99c61347 -->
 
-- **Generated at:** 2026-12-26T06:24:17.030Z
+- **Generated at:** 2026-12-26T06:27:18.499Z
 - **Source main commit:** [725ce0a538153cd56cd447abf8bb84cc99c61347](https://github.com/Team-Smist/NUWERAA/commit/725ce0a538153cd56cd447abf8bb84cc99c61347)
 - **Source commit date:** 2026-12-26 05:25:57 UTC
 - **Member tracking issues open:** 0 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | OPEN | No | 2026-12-26 06:23:49 UTC | [4b845f0779c1](https://github.com/Team-Smist/NUWERAA/commit/4b845f0779c1ce8cca83ddc1ea1d84b5972d51d7) |
+| [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | OPEN | No | 2026-12-26 06:27:04 UTC | [cb378ed7043c](https://github.com/Team-Smist/NUWERAA/commit/cb378ed7043c5c3193eefe506c5bb5ba367063d2) |
 | [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | CLOSED | Yes — 2026-12-24 13:19:35 UTC | 2026-12-24 13:20:23 UTC | [76c8c4c71ea4](https://github.com/Team-Smist/NUWERAA/commit/76c8c4c71ea4e9c2b2b14e047b488d1434f2c963) |
 | [#125 docs(evidence,gates): archive Browser/Demo 15 E2E evidence and promote Phase 4 gate](https://github.com/Team-Smist/NUWERAA/pull/125) | CLOSED | Yes — 2026-12-24 12:53:56 UTC | 2026-12-24 12:57:17 UTC | [a57b932639fb](https://github.com/Team-Smist/NUWERAA/commit/a57b932639fb83a5419fdd72c25e316dcf9461a5) |
 | [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | CLOSED | Yes — 2026-12-24 12:46:02 UTC | 2026-12-24 12:46:41 UTC | [74b6bd36c778](https://github.com/Team-Smist/NUWERAA/commit/74b6bd36c778a920e171b985e2057f5fe20882c1) |
