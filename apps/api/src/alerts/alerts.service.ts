@@ -18,6 +18,7 @@ import {
   type CustomerRole,
   type FollowUpStatus,
   type ResolvedCustomerActorContext,
+  type ResolvedPlatformActorContext,
 } from "@nuweraa/shared";
 import { AuthAuditService } from "../auth/auth-audit.service";
 import { AuthHttpException, isValidUuid } from "../auth/auth.exception";
@@ -37,6 +38,16 @@ const SENSITIVE_AUDIT_KEYS = new Set([
   "email",
   "ipaddress",
   "rawpayload",
+]);
+
+const PLATFORM_OVERSIGHT_REDACTED_KEYS = new Set([
+  ...SENSITIVE_AUDIT_KEYS,
+  "note",
+  "summary",
+  "resolutionreason",
+  "comment",
+  "body",
+  "filename",
 ]);
 
 const VALID_CUSTOMER_ROLES = new Set<CustomerRole>([
@@ -805,23 +816,199 @@ export class AlertsService implements OnModuleInit, OnModuleDestroy {
     };
   }
 
-  private maskAuditMetadata(value: unknown): unknown {
+  private maskAuditMetadata(
+    value: unknown,
+    redactedKeys: ReadonlySet<string> = SENSITIVE_AUDIT_KEYS,
+  ): unknown {
     if (value === null || value === undefined) return value;
     if (Array.isArray(value)) {
-      return value.map((item) => this.maskAuditMetadata(item));
+      return value.map((item) => this.maskAuditMetadata(item, redactedKeys));
     }
     if (typeof value === "object") {
       const masked: Record<string, unknown> = {};
       for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
-        if (SENSITIVE_AUDIT_KEYS.has(key.toLowerCase())) {
+        if (redactedKeys.has(key.toLowerCase())) {
           masked[key] = "[MASKED]";
         } else {
-          masked[key] = this.maskAuditMetadata(val);
+          masked[key] = this.maskAuditMetadata(val, redactedKeys);
         }
       }
       return masked;
     }
     return value;
+  }
+
+  public async listPlatformAuditEvents(
+    actor: ResolvedPlatformActorContext,
+    query: {
+      readonly tenantId?: string;
+      readonly actorDomain?: string;
+      readonly action?: string;
+      readonly resourceType?: string;
+      readonly outcome?: string;
+      readonly from?: string;
+      readonly to?: string;
+      readonly page?: number | string;
+      readonly pageSize?: number | string;
+    } = {},
+  ) {
+    if (
+      actor.domain !== "PLATFORM" ||
+      !actor.actorId ||
+      (actor.role !== "PLATFORM_SUPER_ADMIN" &&
+        actor.role !== "OPERATIONS_AGENT")
+    ) {
+      throw new AuthHttpException(
+        "SCOPE_DENIED",
+        "Platform audit oversight requires PLATFORM_SUPER_ADMIN or OPERATIONS_AGENT.",
+        { status: 403 },
+      );
+    }
+
+    const pageNum = Math.max(
+      1,
+      Number.parseInt(String(query.page ?? "1"), 10) || 1,
+    );
+    const pageSizeNum = Math.min(
+      100,
+      Math.max(1, Number.parseInt(String(query.pageSize ?? "20"), 10) || 20),
+    );
+
+    const where: Record<string, unknown> = {};
+
+    if (typeof query.tenantId === "string" && query.tenantId.trim().length > 0) {
+      const tid = query.tenantId.trim();
+      if (!isValidUuid(tid)) {
+        throw new AuthHttpException(
+          "INVALID_AUDIT_FILTER",
+          "Invalid tenantId UUID filter.",
+          { status: 422 },
+        );
+      }
+      if (
+        actor.scopeType === "TENANT" &&
+        !actor.tenantScopeIds.includes(tid)
+      ) {
+        throw new AuthHttpException(
+          "SCOPE_DENIED",
+          "Requested tenantId is outside platform operator tenant scope.",
+          { status: 403 },
+        );
+      }
+      where.tenantId = tid;
+    } else if (actor.scopeType === "TENANT") {
+      where.tenantId = { in: [...actor.tenantScopeIds] };
+    }
+
+    if (
+      query.actorDomain === "CUSTOMER" ||
+      query.actorDomain === "PLATFORM" ||
+      query.actorDomain === "SYSTEM"
+    ) {
+      where.actorDomain = query.actorDomain;
+    } else if (
+      typeof query.actorDomain === "string" &&
+      query.actorDomain.trim().length > 0
+    ) {
+      throw new AuthHttpException(
+        "INVALID_AUDIT_FILTER",
+        "actorDomain filter must be CUSTOMER, PLATFORM, or SYSTEM.",
+        { status: 422 },
+      );
+    }
+
+    if (typeof query.action === "string" && query.action.trim().length > 0) {
+      where.action = query.action.trim().slice(0, 120);
+    }
+    if (
+      typeof query.resourceType === "string" &&
+      query.resourceType.trim().length > 0
+    ) {
+      where.resourceType = query.resourceType.trim().slice(0, 80);
+    }
+    if (
+      query.outcome === "SUCCESS" ||
+      query.outcome === "DENIED" ||
+      query.outcome === "FAILED"
+    ) {
+      where.outcome = query.outcome;
+    } else if (
+      typeof query.outcome === "string" &&
+      query.outcome.trim().length > 0
+    ) {
+      throw new AuthHttpException(
+        "INVALID_AUDIT_FILTER",
+        "Audit outcome filter must be SUCCESS, DENIED, or FAILED.",
+        { status: 422 },
+      );
+    }
+
+    const occurredAtFilter: Record<string, Date> = {};
+    if (typeof query.from === "string" && query.from.trim().length > 0) {
+      const fromDate = new Date(query.from);
+      if (Number.isNaN(fromDate.getTime())) {
+        throw new AuthHttpException(
+          "INVALID_AUDIT_FILTER",
+          "Invalid 'from' timestamp filter.",
+          { status: 422 },
+        );
+      }
+      occurredAtFilter.gte = fromDate;
+    }
+    if (typeof query.to === "string" && query.to.trim().length > 0) {
+      const toDate = new Date(query.to);
+      if (Number.isNaN(toDate.getTime())) {
+        throw new AuthHttpException(
+          "INVALID_AUDIT_FILTER",
+          "Invalid 'to' timestamp filter.",
+          { status: 422 },
+        );
+      }
+      occurredAtFilter.lte = toDate;
+    }
+    if (Object.keys(occurredAtFilter).length > 0) {
+      where.occurredAt = occurredAtFilter;
+    }
+
+    const [total, events] = await Promise.all([
+      this.prisma.auditEvent.count({ where }),
+      this.prisma.auditEvent.findMany({
+        where,
+        orderBy: { occurredAt: "desc" },
+        skip: (pageNum - 1) * pageSizeNum,
+        take: pageSizeNum,
+      }),
+    ]);
+
+    return {
+      items: events.map((ev: any) => this.toPlatformOversightAuditEvent(ev)),
+      total,
+      page: pageNum,
+      pageSize: pageSizeNum,
+    };
+  }
+
+  private toPlatformOversightAuditEvent(ev: any) {
+    return {
+      id: ev.id,
+      tenantId: ev.tenantId,
+      organizationId: ev.organizationId,
+      actorDomain: ev.actorDomain,
+      actorUserId: ev.actorUserId,
+      actorPlatformOperatorId: ev.actorPlatformOperatorId,
+      systemActorKey: ev.systemActorKey,
+      action: ev.action,
+      resourceType: ev.resourceType,
+      resourceId: ev.resourceId,
+      outcome: ev.outcome,
+      reason: ev.reason,
+      correlationId: ev.correlationId,
+      metadata: this.maskAuditMetadata(
+        ev.metadata,
+        PLATFORM_OVERSIGHT_REDACTED_KEYS,
+      ),
+      occurredAt: ev.occurredAt,
+    };
   }
 
   private toMaskedAuditEvent(ev: any, actor: ResolvedCustomerActorContext) {
