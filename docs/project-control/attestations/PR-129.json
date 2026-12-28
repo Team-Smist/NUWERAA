@@ -1,8 +1,8 @@
 {
   "prNumber": 129,
   "branch": "feat/member01-db-cr-04-connection-test",
-  "commitSha": "2efa13a954b07f94af9a47c11a72ed185bcc45b3",
-  "attestedSourceTreeSha": "5d3045532af353ce77497a6c0e078c5d52d25b09d0bd8098d37d37add6897cb7",
+  "commitSha": "8d4e08a06970484abc9a706322704bd3ff5fada9",
+  "attestedSourceTreeSha": "efecb18b4340d8e8cb05f1f1e4d8967fa74e40f1b084aa2e9b306a567295b4de",
   "accountableMember": "Member 01",
   "authorAgents": [
     "agent-07-database-prisma-architect"
