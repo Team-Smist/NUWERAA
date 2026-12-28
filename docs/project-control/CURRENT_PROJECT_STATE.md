@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: eacec0c39523a50e462813947c6c79e63d3ef30392e73a422b7b5cbd9265f45c -->
-<!-- generated-at: 2026-12-28T14:11:53.359Z -->
+<!-- data-fingerprint: 49525f8c047a15163374f83783f6c9a1ccf6f2d4a14405d86cf87504f09e1ecd -->
+<!-- generated-at: 2026-12-28T14:12:35.313Z -->
 <!-- source-main-commit: 853300e5a4cef54eb6a33f92ef3acee40d485057 -->
 
-- **Generated at:** 2026-12-28T14:11:53.359Z
+- **Generated at:** 2026-12-28T14:12:35.313Z
 - **Source main commit:** [853300e5a4cef54eb6a33f92ef3acee40d485057](https://github.com/Team-Smist/NUWERAA/commit/853300e5a4cef54eb6a33f92ef3acee40d485057)
 - **Source commit date:** 2026-12-28 14:11:36 UTC
 - **Member tracking issues open:** 0 of 6
@@ -15,10 +15,10 @@
 
 ## Latest main CI evidence
 
-- **Workflow:** CI — queued / no conclusion
+- **Workflow:** CI — in_progress / no conclusion
 - **Run:** [#429 (52312324124)](https://github.com/Team-Smist/NUWERAA/actions/runs/52312324124)
 - **Commit:** [853300e5a4cef54eb6a33f92ef3acee40d485057](https://github.com/Team-Smist/NUWERAA/commit/853300e5a4cef54eb6a33f92ef3acee40d485057)
-- **Updated:** 2026-12-28 14:11:39 UTC
+- **Updated:** 2026-12-28 14:11:57 UTC
 
 ## Release gates
 
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | CLOSED | Yes — 2026-12-28 14:11:37 UTC | 2026-12-28 14:11:39 UTC | [853300e5a4ce](https://github.com/Team-Smist/NUWERAA/commit/853300e5a4cef54eb6a33f92ef3acee40d485057) |
+| [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | CLOSED | Yes — 2026-12-28 14:11:37 UTC | 2026-12-28 14:12:17 UTC | [853300e5a4ce](https://github.com/Team-Smist/NUWERAA/commit/853300e5a4cef54eb6a33f92ef3acee40d485057) |
 | [#129 feat(db): apply DB-CR-04 SourceValidationRun connection-test persistence](https://github.com/Team-Smist/NUWERAA/pull/129) | CLOSED | Yes — 2026-12-28 14:07:15 UTC | 2026-12-28 14:07:21 UTC | [0fab30f423e9](https://github.com/Team-Smist/NUWERAA/commit/0fab30f423e9961061be335ac41c9bbeda6a05fa) |
 | [#128 feat(data-sources): add connection runtime and OpenMetadata profiling](https://github.com/Team-Smist/NUWERAA/pull/128) | CLOSED | Yes — 2026-12-28 13:38:38 UTC | 2026-12-28 13:38:44 UTC | [41f4d3f27b78](https://github.com/Team-Smist/NUWERAA/commit/41f4d3f27b782cfe73a10fc99b21435aef32f544) |
 | [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | CLOSED | Yes — 2026-12-24 13:19:35 UTC | 2026-12-24 13:20:23 UTC | [76c8c4c71ea4](https://github.com/Team-Smist/NUWERAA/commit/76c8c4c71ea4e9c2b2b14e047b488d1434f2c963) |
