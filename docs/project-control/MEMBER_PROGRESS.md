@@ -2,12 +2,12 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: f48e859ecff9c662be3c54ae9560d86db05b0af49933d63825e78e8c0857d215 -->
-<!-- generated-at: 2026-12-28T14:09:11.036Z -->
-<!-- source-main-commit: 0fab30f423e9961061be335ac41c9bbeda6a05fa -->
+<!-- data-fingerprint: eacec0c39523a50e462813947c6c79e63d3ef30392e73a422b7b5cbd9265f45c -->
+<!-- generated-at: 2026-12-28T14:11:53.359Z -->
+<!-- source-main-commit: 853300e5a4cef54eb6a33f92ef3acee40d485057 -->
 
-- **Generated at:** 2026-12-28T14:09:11.036Z
-- **Source main commit:** [0fab30f423e9961061be335ac41c9bbeda6a05fa](https://github.com/Team-Smist/NUWERAA/commit/0fab30f423e9961061be335ac41c9bbeda6a05fa)
+- **Generated at:** 2026-12-28T14:11:53.359Z
+- **Source main commit:** [853300e5a4cef54eb6a33f92ef3acee40d485057](https://github.com/Team-Smist/NUWERAA/commit/853300e5a4cef54eb6a33f92ef3acee40d485057)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
 |---|---:|---|---|---|---|
@@ -22,9 +22,9 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | MERGED | feat/member-04-platform-audit-oversight | 2026-12-28 14:11:39 UTC |
 | [#129 feat(db): apply DB-CR-04 SourceValidationRun connection-test persistence](https://github.com/Team-Smist/NUWERAA/pull/129) | MERGED | feat/member01-db-cr-04-connection-test | 2026-12-28 14:07:21 UTC |
 | [#128 feat(data-sources): add connection runtime and OpenMetadata profiling](https://github.com/Team-Smist/NUWERAA/pull/128) | MERGED | feat/member02-datasource-runtime-validation | 2026-12-28 13:38:44 UTC |
-| [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | OPEN | feat/member-04-platform-audit-oversight | 2026-12-27 13:01:50 UTC |
 | [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | MERGED | docs/final-mvp-acceptance-package-2026-12-24 | 2026-12-24 13:20:23 UTC |
 | [#125 docs(evidence,gates): archive Browser/Demo 15 E2E evidence and promote Phase 4 gate](https://github.com/Team-Smist/NUWERAA/pull/125) | MERGED | docs/evidence-and-phase4-gate | 2026-12-24 12:57:17 UTC |
 | [#124 feat(data-sources): add DataQualityRule configuration and quality-runs endpoints](https://github.com/Team-Smist/NUWERAA/pull/124) | MERGED | feat/data-sources-quality-rules | 2026-12-24 12:46:41 UTC |
