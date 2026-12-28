@@ -83,6 +83,12 @@ export class DataSourcesController {
     return this.service.validateSource(actor, id);
   }
 
+  @Post(":id/connection-test")
+  @RequireCustomerPermission("ADMINISTER")
+  testConnection(@CurrentCustomerActor() actor: ResolvedCustomerActorContext, @Param("id") id: string) {
+    return this.service.testConnection(actor, id);
+  }
+
   @Post(":id/credentials")
   @RequireCustomerPermission("ADMINISTER")
   setCredentials(
@@ -233,6 +239,15 @@ export class DataSourcesController {
     @Body() body: any,
   ) {
     return this.service.createQualityRule(actor, id, body);
+  }
+
+  @Post(":id/quality-runs/openmetadata")
+  @RequireCustomerPermission("ADMINISTER")
+  runOpenMetadataQualityValidation(
+    @CurrentCustomerActor() actor: ResolvedCustomerActorContext,
+    @Param("id") id: string,
+  ) {
+    return this.service.runOpenMetadataQualityValidation(actor, id);
   }
 
   @Post(":id/quality-runs")

@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional } from "@nestjs/common";
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException, Optional, ServiceUnavailableException } from "@nestjs/common";
 import {
   applyFieldMapping,
   assertConnectionConfigBoundary,
@@ -11,6 +11,7 @@ import {
   validateDataQualityRuleDefinition,
   validateFieldMappings,
   DATA_SOURCE_CONNECTOR_TYPES,
+  type ConnectionTestResult,
   type CreateSemanticVariableRequest,
   type DataQualityDimensionResult,
   type DataQualityRuleDefinition,
@@ -43,6 +44,11 @@ import {
   validateCredentialPayload,
 } from "./data-source-credential.store";
 import { toDataSourceResponse, type DataSourceResponse } from "./data-source-response";
+import { ConnectorExecutorService } from "./connector-executor.service";
+import {
+  OpenMetadataOperationalError,
+  OpenMetadataProfilingAdapterService,
+} from "./openmetadata-profiling.adapter";
 
 export interface CreateDataSourceInput { name: string; connectorType: "CSV" | "EXCEL" | "POSTGRESQL" | "MYSQL" | "MSSQL" | "REST" | "GOOGLE_SHEETS"; connectionConfig: Record<string, unknown>; }
 export interface UpdateDataSourceInput { name?: string; connectionConfig?: Record<string, unknown>; }
@@ -60,6 +66,8 @@ export class DataSourcesService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional() private readonly audit?: AuthAuditService,
+    @Optional() private readonly connectorExecutor?: ConnectorExecutorService,
+    @Optional() private readonly openMetadata?: OpenMetadataProfilingAdapterService,
   ) {}
 
   private json(value: Record<string, unknown>): Record<string, unknown> {
@@ -358,6 +366,55 @@ export class DataSourcesService {
         checkedAt: now.toISOString(),
         errors: validation.errors,
       },
+    };
+  }
+
+  async testConnection(
+    actor: ResolvedCustomerActorContext,
+    id: string,
+  ): Promise<{ dataSource: DataSourceResponse; connectionTest: ConnectionTestResult }> {
+    requireSourceManagement(actor);
+    const source = await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "ADMINISTER");
+    if (source.lifecycleState === "ACTIVE" || source.lifecycleState === "DISABLED") {
+      throw new BadRequestException("Only DRAFT, TESTING, or FAILED sources can be connection-tested.");
+    }
+    const executor = this.connectorExecutor ?? new ConnectorExecutorService();
+    const result = await executor.testConnection({
+      dataSourceId: source.id,
+      organizationId: actor.organizationId,
+      connectorType: source.connectorType,
+      connectionConfig: this.isRecord(source.connectionConfig) ? source.connectionConfig : {},
+      credentialSecretRef: source.credentialSecretRef ?? null,
+    });
+    const nextState: DataSourceLifecycleState = result.success ? "TESTING" : "FAILED";
+    const updated = await this.prisma.dataSource.updateMany?.({
+      where: {
+        id: source.id,
+        organizationId: actor.organizationId,
+        lifecycleState: { in: ["DRAFT", "TESTING", "FAILED"] },
+      },
+      data: { lifecycleState: nextState },
+    });
+    if (!updated || updated.count !== 1) {
+      throw new BadRequestException("Data source state changed; retry the connection test.");
+    }
+    await this.recordDataSourceAudit(
+      actor,
+      "DATA_SOURCE_CONNECTION_TESTED",
+      id,
+      result.success ? "SUCCESS" : "FAILED",
+      {
+        connectorType: source.connectorType,
+        lifecycleState: nextState,
+        latencyMs: result.latencyMs,
+        schemaDiscoveredCount: result.schemaDiscovered?.length ?? 0,
+        ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+      },
+    );
+    return {
+      dataSource: toDataSourceResponse(await this.getRecord(actor, id)),
+      connectionTest: result,
     };
   }
 
@@ -1319,6 +1376,126 @@ export class DataSourcesService {
       version: nextVersion,
     });
     return created;
+  }
+
+  async runOpenMetadataQualityValidation(actor: ResolvedCustomerActorContext, id: string) {
+    requireSourceManagement(actor);
+    const source = await this.getRecord(actor, id);
+    await this.requireSourceAccess(actor, id, "ADMINISTER");
+    if (source.lifecycleState === "DISABLED") {
+      throw new BadRequestException("Quality validation cannot run for a DISABLED data source.");
+    }
+    const rules = await this.prisma.dataQualityRule.findMany({
+      where: { dataSourceId: id, status: "ACTIVE" },
+      orderBy: [{ version: "desc" }, { createdAt: "desc" }],
+    });
+    if (rules.length === 0) {
+      throw new BadRequestException("At least one ACTIVE DataQualityRule is required before running quality validation.");
+    }
+    const adapter = this.openMetadata ?? new OpenMetadataProfilingAdapterService();
+    const config = this.isRecord(source.connectionConfig) ? source.connectionConfig : {};
+    const startedAt = new Date();
+    let adapterResults: readonly DataQualityDimensionResult[];
+    try {
+      const profiled = await adapter.profile({
+        dataSourceId: source.id,
+        connectorType: source.connectorType,
+        ...(typeof config.table === "string" && config.table.trim() ? { table: config.table.trim() } : {}),
+        ...(typeof config.database === "string" && config.database.trim() ? { database: config.database.trim() } : {}),
+        ...(typeof config.schema === "string" && config.schema.trim() ? { schemaName: config.schema.trim() } : {}),
+      });
+      adapterResults = profiled.results;
+    } catch (error: unknown) {
+      const operational =
+        error instanceof OpenMetadataOperationalError
+          ? error
+          : new OpenMetadataOperationalError("UNREACHABLE", "OpenMetadata profiling failed.");
+      await this.recordDataSourceAudit(actor, "DATA_SOURCE_PROFILING_FAILED", id, "FAILED", {
+        dataSourceId: id,
+        provider: "OPENMETADATA",
+        operationalFailure: true,
+        errorCode: operational.code,
+        ...(operational.httpStatus ? { httpStatus: operational.httpStatus } : {}),
+      });
+      throw new ServiceUnavailableException(
+        `OpenMetadata profiling is unavailable (${operational.code}): ${operational.message}`,
+      );
+    }
+    const rulesByType = new Map<string, any>();
+    for (const rule of rules) {
+      if (!rulesByType.has(rule.ruleType)) rulesByType.set(rule.ruleType, rule);
+    }
+    const mappedResults: DataQualityDimensionResult[] = [];
+    for (const result of adapterResults) {
+      const rule = rulesByType.get(result.ruleType);
+      if (!rule) continue;
+      mappedResults.push({
+        ...result,
+        ruleId: rule.id,
+        ruleName: rule.ruleType,
+      });
+    }
+    if (mappedResults.length === 0) {
+      throw new BadRequestException(
+        "No ACTIVE DataQualityRule matches the quality dimensions returned by OpenMetadata.",
+      );
+    }
+    const passedRules = mappedResults.filter((result) => result.passed).length;
+    const overallStatus = passedRules === mappedResults.length ? "PASSED" : "FAILED";
+    const completedAt = new Date();
+    const summary: SourceValidationRunSummary = {
+      dataSourceId: id,
+      startedAt: startedAt.toISOString(),
+      completedAt: completedAt.toISOString(),
+      overallStatus,
+      totalRulesChecked: mappedResults.length,
+      passedRulesCount: passedRules,
+      failedRulesCount: mappedResults.length - passedRules,
+      results: mappedResults,
+      policy: {
+        ...DEFAULT_DATA_QUALITY_POLICY,
+        requiredDimensions: [...DEFAULT_DATA_QUALITY_POLICY.requiredDimensions],
+      },
+    };
+    const run = await this.prisma.$transaction(async (tx) => {
+      const createdRun = await tx.sourceValidationRun.create({
+        data: {
+          dataSourceId: id,
+          startedAt,
+          completedAt,
+          overallStatus,
+          qualityPolicyVersion: "openmetadata-d-046-v1",
+        },
+        select: { id: true },
+      });
+      for (const result of mappedResults) {
+        await tx.sourceValidationResult.create({
+          data: {
+            validationRunId: createdRun.id,
+            dataQualityRuleId: result.ruleId,
+            outcome: result.passed ? "PASSED" : "FAILED",
+            checkedCount: BigInt(result.checkedCount),
+            passedCount: BigInt(result.passedCount),
+            failedCount: BigInt(result.failedCount),
+            details: this.json({
+              ruleName: result.ruleName,
+              failureRate: result.failureRate,
+              source: "OPENMETADATA",
+              ...(result.details ?? {}),
+            }),
+          },
+        });
+      }
+      return createdRun;
+    });
+    await this.recordDataSourceAudit(actor, "DATA_SOURCE_QUALITY_VALIDATION_RUN", run.id, "SUCCESS", {
+      dataSourceId: id,
+      provider: "OPENMETADATA",
+      overallStatus,
+      totalRulesChecked: mappedResults.length,
+      passedRulesCount: passedRules,
+    });
+    return { validationRunId: run.id, summary };
   }
 
   async runQualityValidation(

@@ -20,10 +20,12 @@ import {
   requestDataSourceActivation,
   reviewDataSourceActivationRequest,
   saveDataSourceCredentials,
+  testDataSourceConnection,
   uploadDataSourceCsv,
   validateDataSource,
   type CustomerActorView,
   type DataSourceActivationRequestView,
+  type DataSourceConnectionTestResultView,
   type DataSourceConnectorType,
   type DataSourceView,
   type FieldMappingVersionView,
@@ -229,6 +231,9 @@ export function DataSourcesPanel({
     readonly message: string;
   } | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [connectionTests, setConnectionTests] = useState<
+    Readonly<Record<string, DataSourceConnectionTestResultView>>
+  >({});
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [createdSourceId, setCreatedSourceId] = useState<string | null>(null);
@@ -488,6 +493,45 @@ export function DataSourcesPanel({
       setFeedback({
         kind: "error",
         message: describeError(err, "Unable to validate connector configuration."),
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  }
+
+  async function handleTestConnection(target: DataSourceView): Promise<void> {
+    if (!canManage) return;
+    setBusyAction(`connection-test:${target.id}`);
+    setFeedback(null);
+    try {
+      const result = await testDataSourceConnection(target.id);
+      setConnectionTests((prev) => ({
+        ...prev,
+        [target.id]: result.connectionTest,
+      }));
+      await refreshAfterMutation();
+      if (result.connectionTest.success) {
+        const discovered = result.connectionTest.schemaDiscovered?.length ?? 0;
+        setFeedback({
+          kind: "success",
+          message: `Connection test passed for "${target.name}" in ${result.connectionTest.latencyMs} ms${
+            discovered > 0 ? ` with ${discovered} discovered field(s)` : ""
+          }.`,
+        });
+      } else {
+        setFeedback({
+          kind: "error",
+          message: `Connection test failed for "${target.name}": ${
+            result.connectionTest.sanitizedError ??
+            result.connectionTest.message ??
+            "Connection did not pass runtime checks."
+          }`,
+        });
+      }
+    } catch (err: unknown) {
+      setFeedback({
+        kind: "error",
+        message: describeError(err, "Unable to run data source connection test."),
       });
     } finally {
       setBusyAction(null);
@@ -1532,6 +1576,21 @@ export function DataSourcesPanel({
                   <button
                     type="button"
                     className="secondary-button"
+                    onClick={() => void handleTestConnection(selectedSource)}
+                    disabled={
+                      busyAction !== null ||
+                      selectedSource.lifecycleState === "ACTIVE" ||
+                      selectedSource.lifecycleState === "DISABLED"
+                    }
+                    data-testid="data-source-connection-test-action"
+                  >
+                    {busyAction === `connection-test:${selectedSource.id}`
+                      ? "Testing Connection…"
+                      : "Test Connection"}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary-button"
                     onClick={() => void handleDisable(selectedSource)}
                     disabled={
                       busyAction !== null || selectedSource.lifecycleState === "DISABLED"
@@ -1542,6 +1601,28 @@ export function DataSourcesPanel({
                       ? "Disabling…"
                       : "Disable Source"}
                   </button>
+                </div>
+              )}
+
+              {connectionTests[selectedSource.id] && (
+                <div className="data-sources-section-gap" data-testid="data-source-connection-test-result">
+                  <p
+                    className={
+                      connectionTests[selectedSource.id]!.success
+                        ? "form-success"
+                        : "form-error"
+                    }
+                  >
+                    Last connection test {connectionTests[selectedSource.id]!.success ? "passed" : "failed"}{" "}
+                    at {formatTimestamp(connectionTests[selectedSource.id]!.testedAt)} (
+                    {connectionTests[selectedSource.id]!.latencyMs} ms)
+                    {connectionTests[selectedSource.id]!.errorCode
+                      ? ` — ${connectionTests[selectedSource.id]!.errorCode}`
+                      : ""}
+                    :{" "}
+                    {connectionTests[selectedSource.id]!.sanitizedError ??
+                      connectionTests[selectedSource.id]!.message}
+                  </p>
                 </div>
               )}
 
