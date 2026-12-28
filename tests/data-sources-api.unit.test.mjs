@@ -78,7 +78,7 @@ test("activation request validates the selected run belongs to the source and pa
     dataSourceActivationRequest: { create: async () => ({ id: "req-1" }) },
   });
   await service.requestActivation(actor, "ds-1", { validationRunId: " run-1 ", requestNote: " ready " });
-  assert.deepEqual(lookup.where, { id: "run-1", dataSourceId: "ds-1" });
+  assert.deepEqual(lookup.where, { id: "run-1", dataSourceId: "ds-1", runKind: "QUALITY" });
 
   const failing = new DataSourcesService({
     dataSource: { findFirst: async () => sourceRecord },
@@ -86,7 +86,7 @@ test("activation request validates the selected run belongs to the source and pa
   });
   await assert.rejects(
     () => failing.requestActivation(actor, "ds-1", { validationRunId: "run-1" }),
-    /must belong to this data source and have PASSED status/,
+    /must belong to this data source, be a QUALITY run, and have PASSED status/,
   );
 });
 
