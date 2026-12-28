@@ -1,16 +1,24 @@
+import { request as httpsRequest } from "node:https";
 import { redactSensitiveString } from "@nuweraa/shared";
-import type {
-  DataQualityDimensionResult,
-  OpenMetadataProfilingAdapter,
-} from "@nuweraa/shared";
+import type { DataQualityDimensionResult, OpenMetadataProfilingAdapter } from "@nuweraa/shared";
+import {
+  NetworkTargetError,
+  resolveAllowedNetworkTarget,
+  type LookupAll,
+  type ResolvedNetworkTarget,
+} from "./network-target";
 
 export type OpenMetadataOperationalErrorCode =
   | "NOT_CONFIGURED"
   | "CONFIGURATION_ERROR"
+  | "NETWORK_BLOCKED"
+  | "DNS_FAILED"
+  | "TLS_FAILED"
   | "TIMEOUT"
   | "UNREACHABLE"
   | "UNAUTHORIZED"
   | "NOT_FOUND"
+  | "REDIRECT_BLOCKED"
   | "HTTP_ERROR"
   | "INVALID_RESPONSE"
   | "RESPONSE_TOO_LARGE";
@@ -40,24 +48,22 @@ export type OpenMetadataFetchLike = (
 export interface OpenMetadataAdapterConfig {
   readonly baseUrl?: string;
   readonly apiToken?: string;
-  readonly serviceName?: string;
+  readonly sourceFqnMap?: Readonly<Record<string, string>>;
   readonly timeoutMs?: number;
   readonly fetchImpl?: OpenMetadataFetchLike;
+  readonly lookupImpl?: LookupAll;
 }
 
 export interface OpenMetadataProfileRequest {
   readonly dataSourceId: string;
   readonly connectorType: string;
-  readonly tableFqn?: string;
-  readonly database?: string;
-  readonly schemaName?: string;
-  readonly table?: string;
 }
 
 export const MAX_OPENMETADATA_RESPONSE_BYTES = 512 * 1024;
 const DEFAULT_OPENMETADATA_TIMEOUT_MS = 8_000;
 const MIN_TIMEOUT_MS = 250;
 const MAX_TIMEOUT_MS = 30_000;
+const MAX_TABLE_FQN_LENGTH = 512;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -118,7 +124,7 @@ function resolveBaseUrl(config?: OpenMetadataAdapterConfig): string {
     );
   }
   if (
-    (parsed.protocol !== "https:" && parsed.protocol !== "http:") ||
+    parsed.protocol !== "https:" ||
     parsed.username ||
     parsed.password ||
     parsed.hash ||
@@ -126,7 +132,7 @@ function resolveBaseUrl(config?: OpenMetadataAdapterConfig): string {
   ) {
     throw new OpenMetadataOperationalError(
       "CONFIGURATION_ERROR",
-      "OpenMetadata base URL must be a credential-free HTTP(S) origin/path.",
+      "OpenMetadata base URL must be a credential-free HTTPS origin/path.",
     );
   }
   return parsed.toString().replace(/\/+$/, "");
@@ -136,20 +142,60 @@ function resolveApiToken(config?: OpenMetadataAdapterConfig): string {
   return (config?.apiToken ?? process.env.OPENMETADATA_API_TOKEN ?? "").trim();
 }
 
-function resolveTableFqn(request: OpenMetadataProfileRequest, config?: OpenMetadataAdapterConfig): string {
-  const explicit = (request.tableFqn ?? process.env.OPENMETADATA_TABLE_FQN ?? "").trim();
-  if (explicit) return explicit;
-  const serviceName = (config?.serviceName ?? process.env.OPENMETADATA_SERVICE_NAME ?? "").trim();
-  const table = (request.table ?? "").trim();
-  if (serviceName && table) {
-    return [serviceName, request.database?.trim(), request.schemaName?.trim(), table]
-      .filter((part): part is string => Boolean(part))
-      .join(".");
+function parseSourceFqnMap(raw: unknown): Record<string, string> {
+  let parsed: unknown = raw;
+  if (typeof raw === "string") {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      throw new OpenMetadataOperationalError(
+        "CONFIGURATION_ERROR",
+        "OPENMETADATA_DATASOURCE_FQN_MAP must be valid JSON.",
+      );
+    }
   }
-  throw new OpenMetadataOperationalError(
-    "CONFIGURATION_ERROR",
-    "OpenMetadata table FQN cannot be resolved for this data source (set OPENMETADATA_SERVICE_NAME or OPENMETADATA_TABLE_FQN).",
-  );
+  if (!isRecord(parsed)) {
+    throw new OpenMetadataOperationalError(
+      "CONFIGURATION_ERROR",
+      "OpenMetadata data-source FQN map must be a JSON object keyed by data source ID.",
+    );
+  }
+  const normalized: Record<string, string> = {};
+  for (const [sourceId, fqn] of Object.entries(parsed)) {
+    if (typeof fqn !== "string" || !fqn.trim() || fqn.length > MAX_TABLE_FQN_LENGTH) {
+      throw new OpenMetadataOperationalError(
+        "CONFIGURATION_ERROR",
+        "OpenMetadata data-source FQN map contains an invalid table FQN.",
+      );
+    }
+    normalized[sourceId] = fqn.trim();
+  }
+  return normalized;
+}
+
+function resolveTableFqn(dataSourceId: string, config?: OpenMetadataAdapterConfig): string {
+  const configured = config?.sourceFqnMap ?? process.env.OPENMETADATA_DATASOURCE_FQN_MAP;
+  if (configured === undefined || configured === "") {
+    throw new OpenMetadataOperationalError(
+      "NOT_CONFIGURED",
+      "OpenMetadata profiling is not configured (OPENMETADATA_DATASOURCE_FQN_MAP is unset).",
+    );
+  }
+  const map = parseSourceFqnMap(configured);
+  const fqn = map[dataSourceId]?.trim();
+  if (!fqn) {
+    throw new OpenMetadataOperationalError(
+      "CONFIGURATION_ERROR",
+      "No server-owned OpenMetadata table FQN is configured for this data source.",
+    );
+  }
+  if (/[\u0000-\u001f\u007f]/.test(fqn)) {
+    throw new OpenMetadataOperationalError(
+      "CONFIGURATION_ERROR",
+      "Configured OpenMetadata table FQN contains invalid control characters.",
+    );
+  }
+  return fqn;
 }
 
 function sanitizeOperationalMessage(error: unknown): string {
@@ -209,14 +255,143 @@ async function readBoundedText(response: {
   return new TextDecoder().decode(bytes);
 }
 
+function pinnedLookup(
+  target: ResolvedNetworkTarget,
+  expectedHostname: string,
+): (hostname: string, options: unknown, callback: (...args: unknown[]) => void) => void {
+  return (hostname, options, callback) => {
+    if (hostname.toLowerCase() !== expectedHostname.toLowerCase()) {
+      callback(new OpenMetadataOperationalError("NETWORK_BLOCKED", "Unexpected OpenMetadata target hostname."));
+      return;
+    }
+    if (isRecord(options) && options.all === true) {
+      callback(null, [{ address: target.address, family: target.family }]);
+    } else {
+      callback(null, target.address, target.family);
+    }
+  };
+}
+
+async function requestWithHttps(
+  endpoint: URL,
+  target: ResolvedNetworkTarget,
+  token: string,
+  timeoutMs: number,
+): Promise<{ status: number; contentType: string; text: string }> {
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let overallTimeout: NodeJS.Timeout | undefined;
+    let request: ReturnType<typeof httpsRequest> | undefined;
+    const finish = (callback: () => void): void => {
+      if (settled) return;
+      settled = true;
+      if (overallTimeout) clearTimeout(overallTimeout);
+      callback();
+    };
+
+    request = httpsRequest(
+      endpoint,
+      {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        lookup: pinnedLookup(target, endpoint.hostname) as never,
+      },
+      (incoming) => {
+        const status = incoming.statusCode ?? 0;
+        const contentType = String(incoming.headers["content-type"] ?? "");
+        if (status >= 300 && status < 400) {
+          incoming.resume();
+          finish(() => {
+            reject(new OpenMetadataOperationalError(
+              "REDIRECT_BLOCKED",
+              "OpenMetadata returned a redirect; redirects are not followed.",
+              status,
+            ));
+          });
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let totalBytes = 0;
+        incoming.on("data", (chunk: Buffer | string) => {
+          const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+          totalBytes += buffer.byteLength;
+          if (totalBytes > MAX_OPENMETADATA_RESPONSE_BYTES) {
+            incoming.destroy();
+            finish(() => {
+              reject(new OpenMetadataOperationalError(
+                "RESPONSE_TOO_LARGE",
+                "OpenMetadata response exceeded the configured size limit.",
+              ));
+            });
+            return;
+          }
+          chunks.push(buffer);
+        });
+        incoming.on("end", () => {
+          finish(() => resolve({ status, contentType, text: Buffer.concat(chunks).toString("utf8") }));
+        });
+        incoming.on("error", (error) => {
+          finish(() => reject(error));
+        });
+      },
+    );
+    overallTimeout = setTimeout(() => {
+      request?.destroy(Object.assign(new Error("Request timed out"), { code: "ETIMEDOUT" }));
+    }, timeoutMs);
+    overallTimeout.unref?.();
+    request.on("error", (error) => {
+      finish(() => reject(error));
+    });
+    request.end();
+  });
+}
+
+function normalizeTransportError(error: unknown, timeoutMs: number, timedOut: boolean): OpenMetadataOperationalError {
+  if (error instanceof OpenMetadataOperationalError) return error;
+  if (error instanceof NetworkTargetError) {
+    return new OpenMetadataOperationalError(error.code, error.message);
+  }
+  const code = isRecord(error) && typeof error.code === "string"
+    ? error.code
+    : undefined;
+  if (
+    timedOut ||
+    code === "ETIMEDOUT" ||
+    code === "ECONNABORTED" ||
+    code === "ABORT_ERR"
+  ) {
+    return new OpenMetadataOperationalError(
+      "TIMEOUT",
+      `OpenMetadata request timed out after ${timeoutMs}ms.`,
+    );
+  }
+  if (
+    code === "DEPTH_ZERO_SELF_SIGNED_CERT" ||
+    code === "SELF_SIGNED_CERT_IN_CHAIN" ||
+    code === "UNABLE_TO_VERIFY_LEAF_SIGNATURE" ||
+    code === "ERR_TLS_CERT_ALTNAME_INVALID" ||
+    code === "CERT_HAS_EXPIRED"
+  ) {
+    return new OpenMetadataOperationalError(
+      "TLS_FAILED",
+      "OpenMetadata TLS certificate verification failed.",
+    );
+  }
+  return new OpenMetadataOperationalError(
+    "UNREACHABLE",
+    `OpenMetadata request failed: ${sanitizeOperationalMessage(error)}`,
+  );
+}
+
 /**
  * Normalizes OpenMetadata table/column profile metrics into the D-046 result
  * contract. Only dimensions with real reported metric evidence are emitted;
  * absent evidence is never fabricated as a passing quality result.
  */
-export function normalizeOpenMetadataProfile(
-  payload: unknown,
-): DataQualityDimensionResult[] {
+export function normalizeOpenMetadataProfile(payload: unknown): DataQualityDimensionResult[] {
   if (!isRecord(payload)) {
     throw new OpenMetadataOperationalError(
       "INVALID_RESPONSE",
@@ -228,9 +403,7 @@ export function normalizeOpenMetadataProfile(
     : isRecord(payload.tableProfile)
       ? payload.tableProfile
       : {};
-  const columns = Array.isArray(payload.columns)
-    ? payload.columns.filter(isRecord)
-    : [];
+  const columns = Array.isArray(payload.columns) ? payload.columns.filter(isRecord) : [];
   const results: DataQualityDimensionResult[] = [];
 
   const rowCount = finiteNumber(profile.rowCount);
@@ -247,7 +420,6 @@ export function normalizeOpenMetadataProfile(
       Boolean(entry),
     );
 
-  // COMPLETENESS from null counts when profile data exists.
   let completenessChecked = 0;
   let completenessFailed = 0;
   let completenessReported = false;
@@ -280,7 +452,6 @@ export function normalizeOpenMetadataProfile(
     });
   }
 
-  // VALIDITY only when the profiler reports invalid value counts.
   let validityChecked = 0;
   let validityFailed = 0;
   let validityReported = false;
@@ -315,7 +486,6 @@ export function normalizeOpenMetadataProfile(
     });
   }
 
-  // DUPLICATE when the profiler reports duplicate counts.
   const duplicateCount = finiteNumber(profile.duplicateCount);
   const duplicateChecked = rowCount ?? finiteNumber(profile.valuesCount);
   if (duplicateCount !== undefined && duplicateChecked !== undefined && duplicateChecked > 0) {
@@ -333,7 +503,6 @@ export function normalizeOpenMetadataProfile(
     });
   }
 
-  // FRESHNESS when OpenMetadata exposes a freshness lag metric.
   const freshnessHours = finiteNumber(
     profile.freshnessLagHours ?? profile.freshnessHours ?? profile.freshnessLag,
   );
@@ -355,10 +524,7 @@ export function normalizeOpenMetadataProfile(
     });
   }
 
-  // RANGE when the profiler reports explicit range violations.
-  const rangeViolations = finiteNumber(
-    profile.rangeViolationCount ?? profile.rangeViolations,
-  );
+  const rangeViolations = finiteNumber(profile.rangeViolationCount ?? profile.rangeViolations);
   const rangeChecked = finiteNumber(profile.rangeCheckedCount) ?? rowCount;
   if (rangeViolations !== undefined && rangeChecked !== undefined && rangeChecked > 0) {
     results.push({
@@ -389,81 +555,104 @@ export class OpenMetadataProfilingAdapterService implements OpenMetadataProfilin
 
   async profile(request: OpenMetadataProfileRequest): Promise<{ results: readonly DataQualityDimensionResult[] }> {
     const baseUrl = resolveBaseUrl(this.config);
-    const fqn = resolveTableFqn(request, this.config);
-    const fetchFn: OpenMetadataFetchLike | undefined =
-      this.config?.fetchImpl ?? (globalThis.fetch as OpenMetadataFetchLike | undefined);
-    if (typeof fetchFn !== "function") {
-      throw new OpenMetadataOperationalError(
-        "UNREACHABLE",
-        "HTTP fetch runtime is unavailable for OpenMetadata profiling.",
-      );
-    }
-    const timeoutMs = resolveTimeoutMs(this.config);
-    const endpoint = `${baseUrl}/api/v1/tables/name/${encodeURIComponent(fqn)}?fields=profile,tableProfile,columns`;
-    const token = resolveApiToken(this.config);
-    const controller = new AbortController();
-    const timeoutHandle = setTimeout(() => controller.abort(), timeoutMs);
-    timeoutHandle.unref?.();
-
+    const fqn = resolveTableFqn(request.dataSourceId, this.config);
+    const endpoint = new URL(`${baseUrl}/api/v1/tables/name/${encodeURIComponent(fqn)}?fields=profile,tableProfile,columns`);
+    let target: ResolvedNetworkTarget;
     try {
-      const response = await fetchFn(endpoint, {
-        method: "GET",
-        redirect: "error",
-        headers: {
-          Accept: "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        signal: controller.signal,
-      });
-      if (response.status === 401 || response.status === 403) {
-        throw new OpenMetadataOperationalError(
-          "UNAUTHORIZED",
-          "OpenMetadata rejected the configured API token.",
-          response.status,
-        );
-      }
-      if (response.status === 404) {
-        throw new OpenMetadataOperationalError(
-          "NOT_FOUND",
-          "OpenMetadata table profile was not found for the resolved table FQN.",
-          response.status,
-        );
-      }
-      if (!response.ok) {
-        throw new OpenMetadataOperationalError(
-          "HTTP_ERROR",
-          `OpenMetadata returned HTTP ${response.status}.`,
-          response.status,
-        );
-      }
-      const text = await readBoundedText(response);
-      let payload: unknown;
-      try {
-        payload = JSON.parse(text);
-      } catch {
-        throw new OpenMetadataOperationalError(
-          "INVALID_RESPONSE",
-          "OpenMetadata returned a non-JSON response.",
-        );
-      }
-      return { results: normalizeOpenMetadataProfile(payload) };
+      target = await resolveAllowedNetworkTarget(endpoint.hostname, this.config?.lookupImpl);
     } catch (error: unknown) {
-      if (error instanceof OpenMetadataOperationalError) throw error;
-      const aborted =
-        (error instanceof Error && error.name === "AbortError") || controller.signal.aborted;
-      if (aborted) {
-        throw new OpenMetadataOperationalError(
-          "TIMEOUT",
-          `OpenMetadata request timed out after ${timeoutMs}ms.`,
-        );
+      if (error instanceof NetworkTargetError) {
+        throw new OpenMetadataOperationalError(error.code, error.message);
       }
-      throw new OpenMetadataOperationalError(
-        "UNREACHABLE",
-        `OpenMetadata request failed: ${sanitizeOperationalMessage(error)}`,
-      );
-    } finally {
-      clearTimeout(timeoutHandle);
+      throw new OpenMetadataOperationalError("UNREACHABLE", "OpenMetadata target resolution failed.");
     }
+
+    const timeoutMs = resolveTimeoutMs(this.config);
+    const token = resolveApiToken(this.config);
+    let status = 0;
+    let contentType = "";
+    let text = "";
+
+    if (this.config?.fetchImpl) {
+      const controller = new AbortController();
+      const timeoutHandle = setTimeout(() => controller.abort(), timeoutMs);
+      timeoutHandle.unref?.();
+      let timedOut = false;
+      try {
+        const response = await this.config.fetchImpl(endpoint.toString(), {
+          method: "GET",
+          redirect: "error",
+          headers: {
+            Accept: "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+          signal: controller.signal,
+        });
+        status = response.status;
+        contentType = String(response.headers?.get("content-type") ?? "");
+        text = await readBoundedText(response);
+      } catch (error: unknown) {
+        if (controller.signal.aborted) timedOut = true;
+        throw normalizeTransportError(error, timeoutMs, timedOut);
+      } finally {
+        clearTimeout(timeoutHandle);
+      }
+    } else {
+      let timedOut = false;
+      try {
+        const response = await requestWithHttps(endpoint, target, token, timeoutMs);
+        status = response.status;
+        contentType = response.contentType;
+        text = response.text;
+      } catch (error: unknown) {
+        if (isRecord(error) && (error as { code?: unknown }).code === "ETIMEDOUT") timedOut = true;
+        throw normalizeTransportError(error, timeoutMs, timedOut);
+      }
+    }
+
+    if (status >= 300 && status < 400) {
+      throw new OpenMetadataOperationalError(
+        "REDIRECT_BLOCKED",
+        "OpenMetadata returned a redirect; redirects are not followed.",
+        status,
+      );
+    }
+    if (status === 401 || status === 403) {
+      throw new OpenMetadataOperationalError(
+        "UNAUTHORIZED",
+        "OpenMetadata rejected the configured API token.",
+        status,
+      );
+    }
+    if (status === 404) {
+      throw new OpenMetadataOperationalError(
+        "NOT_FOUND",
+        "OpenMetadata table profile was not found for the resolved table FQN.",
+        status,
+      );
+    }
+    if (status < 200 || status >= 300) {
+      throw new OpenMetadataOperationalError(
+        "HTTP_ERROR",
+        `OpenMetadata returned HTTP ${status}.`,
+        status,
+      );
+    }
+    if (contentType && !contentType.toLowerCase().includes("json")) {
+      throw new OpenMetadataOperationalError(
+        "INVALID_RESPONSE",
+        "OpenMetadata returned a non-JSON response.",
+      );
+    }
+    let payload: unknown;
+    try {
+      payload = JSON.parse(text);
+    } catch {
+      throw new OpenMetadataOperationalError(
+        "INVALID_RESPONSE",
+        "OpenMetadata returned a non-JSON response.",
+      );
+    }
+    return { results: normalizeOpenMetadataProfile(payload) };
   }
 }
-

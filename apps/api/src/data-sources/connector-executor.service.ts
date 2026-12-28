@@ -1,16 +1,15 @@
 import { Injectable } from "@nestjs/common";
-import { lookup } from "node:dns/promises";
 import { request as httpsRequest } from "node:https";
 import { Socket } from "node:net";
 import { Client as PostgresClient } from "pg";
 import {
-  isBlockedNetworkAddress,
   sanitizeConnectorError,
   type ConnectionTestResult,
   type PhysicalDataType,
   type PhysicalFieldDescriptor,
 } from "@nuweraa/shared";
 import { unsealDataSourceCredential } from "./data-source-credential.store";
+import { NetworkTargetError, resolveAllowedNetworkTarget } from "./network-target";
 
 const DEFAULT_CONNECTOR_TIMEOUT_MS = 5_000;
 const MIN_CONNECTOR_TIMEOUT_MS = 250;
@@ -39,11 +38,6 @@ class ConnectorTestError extends Error {
     super(message);
     this.name = "ConnectorTestError";
   }
-}
-
-interface ResolvedTarget {
-  readonly address: string;
-  readonly family: 4 | 6;
 }
 
 export interface ExecuteConnectionTestParams {
@@ -81,40 +75,6 @@ function errorCodeOf(error: unknown): string | undefined {
     if (typeof code === "string") return code;
   }
   return undefined;
-}
-
-/**
- * Resolves a hostname and fails closed if any resolved address is loopback,
- * private, link-local, reserved or otherwise blocked by the shared network guard.
- */
-async function resolveAllowedTarget(host: string): Promise<ResolvedTarget> {
-  const trimmed = host.trim().replace(/^\[|\]$/g, "");
-  if (!trimmed) {
-    throw new ConnectorTestError("CONFIGURATION_ERROR", "A target host is required.");
-  }
-  if (isBlockedNetworkAddress(trimmed)) {
-    throw new ConnectorTestError("NETWORK_BLOCKED", "Target resolves to a blocked network address.");
-  }
-
-  let resolved: Array<{ address: string; family: number }>;
-  try {
-    resolved = await lookup(trimmed, { all: true, verbatim: true });
-  } catch {
-    throw new ConnectorTestError("DNS_FAILED", "Target host could not be resolved.");
-  }
-  if (resolved.length === 0) {
-    throw new ConnectorTestError("DNS_FAILED", "Target host did not resolve to an address.");
-  }
-  for (const entry of resolved) {
-    if (isBlockedNetworkAddress(entry.address)) {
-      throw new ConnectorTestError("NETWORK_BLOCKED", "Target resolves to a blocked network address.");
-    }
-  }
-  const preferred = resolved.find((entry) => entry.family === 4) ?? resolved[0]!;
-  return {
-    address: preferred.address,
-    family: preferred.family === 6 ? 6 : 4,
-  };
 }
 
 function mapPostgresTypeToPhysical(dataType: string): PhysicalDataType {
@@ -155,6 +115,9 @@ function inferPhysicalType(value: unknown): PhysicalDataType {
 
 function normalizeError(error: unknown, connectorLabel: string): ConnectorTestError {
   if (error instanceof ConnectorTestError) return error;
+  if (error instanceof NetworkTargetError) {
+    return new ConnectorTestError(error.code, error.message);
+  }
   const code = errorCodeOf(error);
   if (code === "ETIMEDOUT" || code === "ECONNABORTED" || code === "ABORT_ERR") {
     return new ConnectorTestError("TIMEOUT", `${connectorLabel} connection test timed out.`);
@@ -292,7 +255,7 @@ export class ConnectorExecutorService {
       throw new ConnectorTestError("CONFIGURATION_ERROR", "A PostgreSQL password credential is required.");
     }
 
-    const target = await resolveAllowedTarget(host);
+    const target = await resolveAllowedNetworkTarget(host);
     const ssl = config.ssl === true;
     const client = new PostgresClient({
       host,
@@ -399,7 +362,7 @@ export class ConnectorExecutorService {
     const headers = restHeadersWithCredentials(config, credentials);
     headers.Accept = headers.Accept ?? "application/json";
 
-    const resolved = await resolveAllowedTarget(endpoint.hostname);
+    const resolved = await resolveAllowedNetworkTarget(endpoint.hostname);
 
     const response = await new Promise<{
       status: number;

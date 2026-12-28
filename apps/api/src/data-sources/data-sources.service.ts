@@ -1393,16 +1393,12 @@ export class DataSourcesService {
       throw new BadRequestException("At least one ACTIVE DataQualityRule is required before running quality validation.");
     }
     const adapter = this.openMetadata ?? new OpenMetadataProfilingAdapterService();
-    const config = this.isRecord(source.connectionConfig) ? source.connectionConfig : {};
     const startedAt = new Date();
     let adapterResults: readonly DataQualityDimensionResult[];
     try {
       const profiled = await adapter.profile({
         dataSourceId: source.id,
         connectorType: source.connectorType,
-        ...(typeof config.table === "string" && config.table.trim() ? { table: config.table.trim() } : {}),
-        ...(typeof config.database === "string" && config.database.trim() ? { database: config.database.trim() } : {}),
-        ...(typeof config.schema === "string" && config.schema.trim() ? { schemaName: config.schema.trim() } : {}),
       });
       adapterResults = profiled.results;
     } catch (error: unknown) {
@@ -1441,7 +1437,14 @@ export class DataSourcesService {
       );
     }
     const passedRules = mappedResults.filter((result) => result.passed).length;
-    const overallStatus = passedRules === mappedResults.length ? "PASSED" : "FAILED";
+    const presentDimensions = new Set(mappedResults.map((result) => result.ruleType));
+    const missingRequiredDimensions = DEFAULT_DATA_QUALITY_POLICY.requiredDimensions.filter(
+      (dimension) => !presentDimensions.has(dimension),
+    );
+    const overallStatus =
+      passedRules === mappedResults.length && missingRequiredDimensions.length === 0
+        ? "PASSED"
+        : "FAILED";
     const completedAt = new Date();
     const summary: SourceValidationRunSummary = {
       dataSourceId: id,

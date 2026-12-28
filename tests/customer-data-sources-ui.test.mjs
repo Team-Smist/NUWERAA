@@ -248,6 +248,38 @@ describe("Customer data source registration UI (DEMO_06, real TSX via Vite SSR)"
     }
   });
 
+  test("connection-test API wrapper posts with credentials and returns the safe connection result", async () => {
+    const calls = [];
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = async (url, init = {}) => {
+      calls.push({ url: String(url), method: init.method, credentials: init.credentials, body: init.body });
+      return new Response(JSON.stringify({
+        dataSource: { id: "ds-1", lifecycleState: "TESTING" },
+        connectionTest: {
+          success: true,
+          testedAt: "2026-12-23T00:00:00.000Z",
+          latencyMs: 14,
+          message: "PostgreSQL connection succeeded.",
+          schemaDiscovered: [{ fieldName: "amount", physicalDataType: "NUMBER", nullable: false }],
+        },
+      }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    };
+    try {
+      const result = await api.testDataSourceConnection("ds-1");
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].url, "/api/v1/data-sources/ds-1/connection-test");
+      assert.equal(calls[0].method, "POST");
+      assert.equal(calls[0].credentials, "include");
+      assert.equal(result.connectionTest.success, true);
+      assert.equal(result.connectionTest.latencyMs, 14);
+    } finally {
+      globalThis.fetch = originalFetch;
+    }
+  });
+
   test("Demo 07 API helpers call /api/v1/data-sources/:id/uploads with credentials", async () => {
     const calls = [];
     const originalFetch = globalThis.fetch;
