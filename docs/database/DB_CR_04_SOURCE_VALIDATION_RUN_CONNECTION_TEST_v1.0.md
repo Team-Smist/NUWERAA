@@ -4,7 +4,7 @@
 **Database change owner:** Member 01 (`agent-07`, sole database-definition owner)
 **Related issue:** #50 — `[Member 02][P1] Complete database-backed data-source runtime after shared security foundation`
 **Date:** 2026-12-28
-**Status:** REQUESTED — awaiting Member 01 review and implementation
+**Status:** APPROVED & APPLIED — implemented by Member 01 (`agent-07`) with `runKind`, `metadata`, `chk_source_validation_run_kind`, and `(dataSourceId, runKind, startedAt)` index
 **Change boundary:** Member 02 has not edited `prisma/schema.prisma`, migrations, invariant SQL or shared fixtures. This document is a persistence change request only.
 
 ---

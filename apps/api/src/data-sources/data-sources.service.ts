@@ -379,6 +379,7 @@ export class DataSourcesService {
     if (source.lifecycleState === "ACTIVE" || source.lifecycleState === "DISABLED") {
       throw new BadRequestException("Only DRAFT, TESTING, or FAILED sources can be connection-tested.");
     }
+    const startedAt = new Date();
     const executor = this.connectorExecutor ?? new ConnectorExecutorService();
     const result = await executor.testConnection({
       dataSourceId: source.id,
@@ -387,7 +388,15 @@ export class DataSourcesService {
       connectionConfig: this.isRecord(source.connectionConfig) ? source.connectionConfig : {},
       credentialSecretRef: source.credentialSecretRef ?? null,
     });
+    const completedAt = new Date();
     const nextState: DataSourceLifecycleState = result.success ? "TESTING" : "FAILED";
+    const sanitizedMetadata = {
+      connectorType: source.connectorType,
+      lifecycleState: nextState,
+      latencyMs: result.latencyMs,
+      schemaDiscoveredCount: result.schemaDiscovered?.length ?? 0,
+      ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+    };
     const updated = await this.prisma.dataSource.updateMany?.({
       where: {
         id: source.id,
@@ -399,6 +408,17 @@ export class DataSourcesService {
     if (!updated || updated.count !== 1) {
       throw new BadRequestException("Data source state changed; retry the connection test.");
     }
+    await this.prisma.sourceValidationRun?.create?.({
+      data: {
+        dataSourceId: source.id,
+        startedAt,
+        completedAt,
+        overallStatus: result.success ? "PASSED" : "FAILED",
+        qualityPolicyVersion: "connection-test-v1",
+        runKind: "CONNECTION",
+        metadata: sanitizedMetadata,
+      },
+    });
     await this.recordDataSourceAudit(
       actor,
       "DATA_SOURCE_CONNECTION_TESTED",
@@ -529,11 +549,21 @@ export class DataSourcesService {
     const validationRunId = input.validationRunId?.trim();
     if (validationRunId !== undefined) {
       const validationRun = await this.prisma.sourceValidationRun.findFirst({
-        where: { id: validationRunId, dataSourceId: id },
+        where: { id: validationRunId, dataSourceId: id, runKind: "QUALITY" },
         select: { overallStatus: true },
       });
       if (!validationRun || validationRun.overallStatus !== "PASSED") {
-        throw new BadRequestException("Referenced validation run must belong to this data source and have PASSED status.");
+        throw new BadRequestException("Referenced validation run must belong to this data source, be a QUALITY run, and have PASSED status.");
+      }
+    }
+    if (source.connectorType === "POSTGRESQL" || source.connectorType === "REST") {
+      const latestConnectionRun = await this.prisma.sourceValidationRun?.findFirst?.({
+        where: { dataSourceId: id, runKind: "CONNECTION" },
+        orderBy: { startedAt: "desc" },
+        select: { overallStatus: true },
+      });
+      if (!latestConnectionRun || latestConnectionRun.overallStatus !== "PASSED") {
+        throw new BadRequestException("A PASSED connection test run is required before requesting activation for POSTGRESQL or REST sources.");
       }
     }
     const created = await this.prisma.dataSourceActivationRequest.create({
@@ -578,7 +608,7 @@ export class DataSourcesService {
       }),
       validationRunId
         ? tx.sourceValidationRun.findFirst({
-            where: { id: validationRunId, dataSourceId: source.id },
+            where: { id: validationRunId, dataSourceId: source.id, runKind: "QUALITY" },
             include: {
               sourceValidationResultByValidationRunId: {
                 include: { dataQualityRuleByDataQualityRuleId: true },

@@ -526,3 +526,79 @@ test("OpenMetadata quality validation persists FAILED when reported dimensions a
   assert.equal(createdRunData.overallStatus, "FAILED");
   assert.equal(persistedResults.length, 2);
 });
+
+test("DB-CR-04: testConnection persists SourceValidationRun(runKind=CONNECTION) with sanitized metadata", async () => {
+  let persistedRun;
+  const source = {
+    id: "ds-1",
+    organizationId: "org-1",
+    name: "Source",
+    connectorType: "POSTGRESQL",
+    lifecycleState: "DRAFT",
+    createdAt: new Date("2026-12-01T00:00:00Z"),
+    activatedAt: null,
+    disabledAt: null,
+    connectionConfig: { host: "db.example.com", port: 5432, database: "analytics", username: "user", ssl: true },
+    credentialSecretRef: "vault://secret/not-leaked",
+  };
+  const service = new DataSourcesService(
+    {
+      dataSource: {
+        findFirst: async () => source,
+        updateMany: async () => ({ count: 1 }),
+      },
+      sourceValidationRun: {
+        create: async (args) => {
+          persistedRun = args.data;
+          return { id: "conn-run-1", ...args.data };
+        },
+      },
+    },
+    { record: async () => undefined },
+    {
+      testConnection: async () => ({
+        success: true,
+        testedAt: "2026-12-28T12:00:00.000Z",
+        latencyMs: 14,
+        message: "PostgreSQL connection succeeded.",
+        schemaDiscovered: [{ fieldName: "id", physicalDataType: "INTEGER", nullable: false }],
+      }),
+    },
+  );
+  const res = await service.testConnection(actor, "ds-1");
+  assert.equal(res.connectionTest.success, true);
+  assert.equal(persistedRun.runKind, "CONNECTION");
+  assert.equal(persistedRun.overallStatus, "PASSED");
+  assert.equal(persistedRun.qualityPolicyVersion, "connection-test-v1");
+  assert.equal(persistedRun.metadata.latencyMs, 14);
+  assert.equal(persistedRun.metadata.schemaDiscoveredCount, 1);
+  assert.equal(JSON.stringify(persistedRun).includes("vault://secret"), false);
+});
+
+test("DB-CR-04: requestActivation blocks POSTGRESQL/REST without a PASSED CONNECTION run", async () => {
+  const source = {
+    id: "ds-1",
+    organizationId: "org-1",
+    name: "Source",
+    connectorType: "POSTGRESQL",
+    lifecycleState: "TESTING",
+    createdAt: new Date("2026-12-01T00:00:00Z"),
+    activatedAt: null,
+    disabledAt: null,
+    connectionConfig: { host: "db.example.com", port: 5432, database: "analytics", username: "user", ssl: true },
+    credentialSecretRef: null,
+  };
+  const service = new DataSourcesService(
+    {
+      dataSource: { findFirst: async () => source },
+      sourceValidationRun: {
+        findFirst: async () => ({ overallStatus: "FAILED" }),
+      },
+    },
+    { record: async () => undefined },
+  );
+  await assert.rejects(
+    () => service.requestActivation(actor, "ds-1", {}),
+    /PASSED connection test run is required/,
+  );
+});
