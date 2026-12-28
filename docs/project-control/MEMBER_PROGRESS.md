@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: f8298082e82f92d8da8bcbd763aa3bdcde4c658f27ab9362423a64679cd41c80 -->
-<!-- generated-at: 2026-12-28T13:40:08.136Z -->
+<!-- data-fingerprint: 8b3cc2bafe78c9e728c29f8170042a38a394473b1d106e5310531417cdd9631d -->
+<!-- generated-at: 2026-12-28T13:45:07.912Z -->
 <!-- source-main-commit: 41f4d3f27b782cfe73a10fc99b21435aef32f544 -->
 
-- **Generated at:** 2026-12-28T13:40:08.136Z
+- **Generated at:** 2026-12-28T13:45:07.912Z
 - **Source main commit:** [41f4d3f27b782cfe73a10fc99b21435aef32f544](https://github.com/Team-Smist/NUWERAA/commit/41f4d3f27b782cfe73a10fc99b21435aef32f544)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#129 feat(db): apply DB-CR-04 SourceValidationRun connection-test persistence](https://github.com/Team-Smist/NUWERAA/pull/129) | OPEN | feat/member01-db-cr-04-connection-test | 2026-12-28 13:44:59 UTC |
 | [#128 feat(data-sources): add connection runtime and OpenMetadata profiling](https://github.com/Team-Smist/NUWERAA/pull/128) | MERGED | feat/member02-datasource-runtime-validation | 2026-12-28 13:38:44 UTC |
 | [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | OPEN | feat/member-04-platform-audit-oversight | 2026-12-27 13:01:50 UTC |
 | [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | MERGED | docs/final-mvp-acceptance-package-2026-12-24 | 2026-12-24 13:20:23 UTC |
@@ -41,7 +42,6 @@
 | [#119 fix(auth,prisma): batch MFA recovery code inserts and set 15s transaction timeout for Neon RTT](https://github.com/Team-Smist/NUWERAA/pull/119) | MERGED | fix/m02-mfa-transaction-timeout-neon | 2026-12-24 06:45:00 UTC |
 | [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | MERGED | feat/member-02-demo-05-invitations-membership | 2026-12-23 17:20:00 UTC |
 | [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | MERGED | feat/m02-m05-d037-platform-recovery-workflow-pr | 2026-12-23 16:31:43 UTC |
-| [#76 feat(operations): add persisted incident lifecycle and advisory triage](https://github.com/Team-Smist/NUWERAA/pull/76) | CLOSED | feat/member-05-incident-operations | 2026-12-23 15:41:27 UTC |
 
 ## Owner update protocol
 
