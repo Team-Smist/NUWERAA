@@ -828,4 +828,96 @@ describe("AlertsService", () => {
       }),
     );
   });
+
+  it("enforces platform audit oversight roles, filters, and customer-payload masking", async () => {
+    const now = new Date("2026-12-24T12:00:00.000Z");
+    const prisma: any = {
+      auditEvent: {
+        count: jest.fn(async () => 1),
+        findMany: jest.fn(async () => [
+          {
+            id: "77777777-7777-4777-8777-777777777777",
+            tenantId: actor.tenantId,
+            organizationId: actor.organizationId,
+            actorDomain: "CUSTOMER",
+            actorUserId: actor.actorId,
+            actorPlatformOperatorId: null,
+            systemActorKey: null,
+            action: "ALERT_RESOLVED",
+            resourceType: "Alert",
+            resourceId: "88888888-8888-4888-8888-888888888888",
+            outcome: "SUCCESS",
+            reason: "Authorized resolution",
+            correlationId: "corr-plat-1",
+            metadata: {
+              resolutionReason: "Customer private resolution text",
+              note: "Private root cause note",
+              email: "private@retail-lk.test",
+              storageKey: "secret/key.pdf",
+              format: "CSV",
+            },
+            occurredAt: now,
+          },
+        ]),
+      },
+    };
+    const service = new AlertsService(prisma, { record: jest.fn() } as any);
+
+    const platformOpsActor: any = {
+      domain: "PLATFORM",
+      actorId: "99999999-9999-4999-8999-999999999999",
+      role: "OPERATIONS_AGENT",
+      scopeType: "PLATFORM",
+      tenantScopeIds: [],
+      permissionCodes: ["VIEW"],
+    };
+
+    // SUPPORT_AGENT & CUSTOMER actors are denied
+    await expect(
+      service.listPlatformAuditEvents({
+        ...platformOpsActor,
+        role: "SUPPORT_AGENT",
+      }),
+    ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
+    await expect(
+      service.listPlatformAuditEvents(actor as any),
+    ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
+
+    // TENANT-scoped platform operator cannot query outside tenantScopeIds
+    await expect(
+      service.listPlatformAuditEvents(
+        {
+          ...platformOpsActor,
+          scopeType: "TENANT",
+          tenantScopeIds: ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"],
+        },
+        { tenantId: actor.tenantId },
+      ),
+    ).rejects.toMatchObject({ errorCode: "SCOPE_DENIED" });
+
+    // Invalid tenantId / actorDomain filters -> 422 INVALID_AUDIT_FILTER
+    await expect(
+      service.listPlatformAuditEvents(platformOpsActor, {
+        tenantId: "not-a-uuid",
+      }),
+    ).rejects.toMatchObject({ errorCode: "INVALID_AUDIT_FILTER" });
+    await expect(
+      service.listPlatformAuditEvents(platformOpsActor, {
+        actorDomain: "INVALID_DOMAIN",
+      }),
+    ).rejects.toMatchObject({ errorCode: "INVALID_AUDIT_FILTER" });
+
+    // Valid OPERATIONS_AGENT query masks customer-private payloads & secrets
+    const res = await service.listPlatformAuditEvents(platformOpsActor, {
+      tenantId: actor.tenantId,
+      actorDomain: "CUSTOMER",
+      outcome: "SUCCESS",
+    });
+    expect(res.total).toBe(1);
+    expect((res.items[0].metadata as any).resolutionReason).toBe("[MASKED]");
+    expect((res.items[0].metadata as any).note).toBe("[MASKED]");
+    expect((res.items[0].metadata as any).email).toBe("[MASKED]");
+    expect((res.items[0].metadata as any).storageKey).toBe("[MASKED]");
+    expect((res.items[0].metadata as any).format).toBe("CSV");
+  });
 });
