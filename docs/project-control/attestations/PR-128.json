@@ -1,0 +1,33 @@
+{
+  "prNumber": 128,
+  "branch": "feat/member02-datasource-runtime-validation",
+  "commitSha": "d6bb5234aa7bf0c7dba227b8664ab3ef0fdeb616",
+  "attestedSourceTreeSha": "e8cb631f2870c8452b1d41472ddfa181320d049b991126c4b7278dc9cc8f1f87",
+  "accountableMember": "Member 02",
+  "authorAgents": [
+    "agent-10-data-integration"
+  ],
+  "reviewers": [
+    {
+      "agentId": "agent-03-technical-integration-lead",
+      "conversationId": "ses_d439bd847ffe3AQ6igoqmtTBc0",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-28T11:29:03Z",
+      "summary": "Approved PR #128 (d6bb523, tree e8cb631f): shared network-target validation now validates literal IPs directly and validates DNS hostnames after resolution across PostgreSQL, REST, and OpenMetadata; the prior blocking hostname-guard defect is fixed with no remaining blocking integration defects."
+    },
+    {
+      "agentId": "agent-09-application-security",
+      "conversationId": "ses_d439bd023ffe9Hf5n6iGEJaAv4",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-28T11:25:23Z",
+      "summary": "Approved PR #128 (d6bb523, tree e8cb631f): OpenMetadata profiling now enforces HTTPS, validates DNS/IP targets with pinned lookup, blocks redirects, bounds responses, and resolves table FQNs only from the server-owned per-source map after tenant-scoped ADMINISTER authorization."
+    },
+    {
+      "agentId": "agent-15-qa-test-automation",
+      "conversationId": "ses_d439bc8f3ffenWqFb0s2va4RUS",
+      "verdict": "APPROVE",
+      "attestedAt": "2026-12-28T11:24:53Z",
+      "summary": "Approved PR #128 (d6bb523, tree e8cb631f): tests cover hostname handling, HTTPS enforcement, private-target blocking, server-owned FQN binding, PASSED versus subset-FAILED persistence, and the connection-test API path; connector-runtime (13/13), customer UI (10/10), and API typecheck pass."
+    }
+  ]
+}

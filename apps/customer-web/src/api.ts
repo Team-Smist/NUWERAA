@@ -1212,6 +1212,27 @@ export interface DataSourceCredentialStatusView {
   readonly credentialStatus: "CONFIGURED" | "NOT_CONFIGURED";
 }
 
+export interface DataSourceConnectionTestResultView {
+  readonly success: boolean;
+  readonly testedAt: string;
+  readonly latencyMs: number;
+  readonly message: string;
+  readonly errorCode?: string;
+  readonly sanitizedError?: string;
+  readonly schemaDiscovered?: readonly {
+    readonly fieldName: string;
+    readonly physicalDataType: string;
+    readonly nullable: boolean;
+    readonly tableName?: string;
+    readonly namespaceName?: string;
+  }[];
+}
+
+export interface TestDataSourceConnectionResponseView {
+  readonly dataSource: DataSourceView;
+  readonly connectionTest: DataSourceConnectionTestResultView;
+}
+
 export interface DataSourceActivationRequestView {
   readonly id: string;
   readonly dataSourceId: string;
@@ -1254,6 +1275,19 @@ export function validateDataSource(
       body: JSON.stringify({}),
     },
     "Unable to validate connector configuration.",
+  );
+}
+
+export function testDataSourceConnection(
+  dataSourceId: string,
+): Promise<TestDataSourceConnectionResponseView> {
+  return requestJson<TestDataSourceConnectionResponseView>(
+    `/api/${API_VERSION}/data-sources/${encodeURIComponent(dataSourceId)}/connection-test`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    },
+    "Unable to run data source connection test.",
   );
 }
 
