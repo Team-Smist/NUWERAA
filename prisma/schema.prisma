@@ -794,12 +794,15 @@ model SourceValidationRun {
   completedAt                                  DateTime?                     @db.Timestamptz(6)
   overallStatus                                String                        @db.VarChar(24)
   qualityPolicyVersion                         String                        @db.VarChar(40)
+  runKind                                      String                        @default("QUALITY") @db.VarChar(24)
+  metadata                                     Json?                         @db.JsonB
   dataSourceByDataSourceId                     DataSource                    @relation("SourceValidationRun_dataSourceId", fields: [dataSourceId], references: [id], onDelete: Restrict)
   ingestionRunByIngestionRunId                 IngestionRun?                 @relation("SourceValidationRun_ingestionRunId", fields: [ingestionRunId], references: [id], onDelete: Restrict)
   dataSourceActivationRequestByValidationRunId DataSourceActivationRequest[] @relation("DataSourceActivationRequest_validationRunId")
   sourceValidationResultByValidationRunId      SourceValidationResult[]      @relation("SourceValidationResult_validationRunId")
 
   @@index([dataSourceId])
+  @@index([dataSourceId, runKind, startedAt])
   @@index([ingestionRunId])
 }
 
