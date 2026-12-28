@@ -2,11 +2,11 @@
 
 > **Generated from live GitHub metadata.** Issues, PRs, commits and CI are the underlying records. This page is a summary, not a replacement for reviewing the evidence.
 
-<!-- data-fingerprint: bbefa30dce7a61c3d393556003fba48ce7b88e812188d679cd983a40dd0d46db -->
-<!-- generated-at: 2026-12-28T11:30:16.913Z -->
+<!-- data-fingerprint: 1bfcea303d554921e52ce564891ec2e6072bc6801d8cbd58650b19a33f54a428 -->
+<!-- generated-at: 2026-12-28T11:30:36.459Z -->
 <!-- source-main-commit: 725ce0a538153cd56cd447abf8bb84cc99c61347 -->
 
-- **Generated at:** 2026-12-28T11:30:16.913Z
+- **Generated at:** 2026-12-28T11:30:36.459Z
 - **Source main commit:** [725ce0a538153cd56cd447abf8bb84cc99c61347](https://github.com/Team-Smist/NUWERAA/commit/725ce0a538153cd56cd447abf8bb84cc99c61347)
 - **Source commit date:** 2026-12-26 05:25:57 UTC
 - **Member tracking issues open:** 0 of 6
@@ -45,7 +45,7 @@
 
 | PR | State | Merged | Updated | Merge commit |
 |---|---|---|---|---|
-| [#128 feat(data-sources): add connection runtime and OpenMetadata profiling](https://github.com/Team-Smist/NUWERAA/pull/128) | OPEN | No | 2026-12-28 11:30:04 UTC | [41af8682521f](https://github.com/Team-Smist/NUWERAA/commit/41af8682521f8d8e0a35737978b2fbf4ed8426fd) |
+| [#128 feat(data-sources): add connection runtime and OpenMetadata profiling](https://github.com/Team-Smist/NUWERAA/pull/128) | OPEN | No | 2026-12-28 11:30:15 UTC | [41af8682521f](https://github.com/Team-Smist/NUWERAA/commit/41af8682521f8d8e0a35737978b2fbf4ed8426fd) |
 | [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | OPEN | No | 2026-12-27 13:01:50 UTC | [f6dc3d80bbc8](https://github.com/Team-Smist/NUWERAA/commit/f6dc3d80bbc872af03005648b0cdf9229d3527fe) |
 | [#126 docs(release): Final MVP Acceptance Package (2026-12-24)](https://github.com/Team-Smist/NUWERAA/pull/126) | CLOSED | Yes — 2026-12-24 13:19:35 UTC | 2026-12-24 13:20:23 UTC | [76c8c4c71ea4](https://github.com/Team-Smist/NUWERAA/commit/76c8c4c71ea4e9c2b2b14e047b488d1434f2c963) |
 | [#125 docs(evidence,gates): archive Browser/Demo 15 E2E evidence and promote Phase 4 gate](https://github.com/Team-Smist/NUWERAA/pull/125) | CLOSED | Yes — 2026-12-24 12:53:56 UTC | 2026-12-24 12:57:17 UTC | [a57b932639fb](https://github.com/Team-Smist/NUWERAA/commit/a57b932639fb83a5419fdd72c25e316dcf9461a5) |
