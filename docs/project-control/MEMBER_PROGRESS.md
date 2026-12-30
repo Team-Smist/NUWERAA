@@ -2,11 +2,11 @@
 
 > Issue state is tracking metadata, not proof of implementation progress. Progress is not inferred from commits, activity, or issue open/closed state.
 
-<!-- data-fingerprint: cbff34d65d63ec5c731f4f6211e831c5525d084fb0216e3f68fd8d49d68e9172 -->
-<!-- generated-at: 2026-12-28T14:13:14.972Z -->
+<!-- data-fingerprint: 31ce5e5bab587d35b00890b2678bed28fbb5a4a9d60ba325dec212c0680fdbc4 -->
+<!-- generated-at: 2026-12-30T06:24:21.579Z -->
 <!-- source-main-commit: 853300e5a4cef54eb6a33f92ef3acee40d485057 -->
 
-- **Generated at:** 2026-12-28T14:13:14.972Z
+- **Generated at:** 2026-12-30T06:24:21.579Z
 - **Source main commit:** [853300e5a4cef54eb6a33f92ef3acee40d485057](https://github.com/Team-Smist/NUWERAA/commit/853300e5a4cef54eb6a33f92ef3acee40d485057)
 
 | Owner | Issue | GitHub state | Tracking interpretation | Assignees | Latest progress note |
@@ -22,6 +22,7 @@
 
 | PR | State | Head branch | Updated |
 |---|---|---|---|
+| [#130 feat(control-console): integrate Platform Audit Oversight API](https://github.com/Team-Smist/NUWERAA/pull/130) | OPEN | member05/audit-oversight-integration | 2026-12-30 06:23:55 UTC |
 | [#127 feat(alerts): add scoped platform audit oversight API (Demo 13)](https://github.com/Team-Smist/NUWERAA/pull/127) | MERGED | feat/member-04-platform-audit-oversight | 2026-12-28 14:12:17 UTC |
 | [#129 feat(db): apply DB-CR-04 SourceValidationRun connection-test persistence](https://github.com/Team-Smist/NUWERAA/pull/129) | MERGED | feat/member01-db-cr-04-connection-test | 2026-12-28 14:07:21 UTC |
 | [#128 feat(data-sources): add connection runtime and OpenMetadata profiling](https://github.com/Team-Smist/NUWERAA/pull/128) | MERGED | feat/member02-datasource-runtime-validation | 2026-12-28 13:38:44 UTC |
@@ -41,7 +42,6 @@
 | [#97 Feature/control console UI finalization](https://github.com/Team-Smist/NUWERAA/pull/97) | CLOSED | feature/control-console-UI-finalization | 2026-12-24 06:46:11 UTC |
 | [#119 fix(auth,prisma): batch MFA recovery code inserts and set 15s transaction timeout for Neon RTT](https://github.com/Team-Smist/NUWERAA/pull/119) | MERGED | fix/m02-mfa-transaction-timeout-neon | 2026-12-24 06:45:00 UTC |
 | [#116 feat(auth): complete Demo 05 customer invitations and team membership](https://github.com/Team-Smist/NUWERAA/pull/116) | MERGED | feat/member-02-demo-05-invitations-membership | 2026-12-23 17:20:00 UTC |
-| [#115 feat(auth,control-console): implement standard D-037 Platform Super Admin recovery workflow and D-037-E1 proposal](https://github.com/Team-Smist/NUWERAA/pull/115) | MERGED | feat/m02-m05-d037-platform-recovery-workflow-pr | 2026-12-23 16:31:43 UTC |
 
 ## Owner update protocol
 
