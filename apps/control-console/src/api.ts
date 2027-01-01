@@ -1,9 +1,12 @@
 import {
   API_VERSION,
+  AUDIT_OUTCOMES,
   evaluateReadinessStatus,
   type AccountRecoveryStatusResponseDto,
+  type ActorDomain,
   type ApiErrorBody,
   type ApprovePlatformRecoveryRequestDto,
+  type AuditOutcome,
   type AuthLoginResponseDto,
   type CreateOperationalIncidentRequestDto,
   type CreatePlatformInvitationRequestDto,
@@ -831,5 +834,119 @@ export function generateOperationalIncidentAdvisory(
       method: "POST",
     },
     "Unable to generate advisory incident triage.",
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Demo 13 Platform Audit Oversight (`GET /api/v1/platform/audit-events`)     */
+/* -------------------------------------------------------------------------- */
+
+export const PLATFORM_AUDIT_ACTOR_DOMAINS = [
+  "PLATFORM",
+  "CUSTOMER",
+  "SYSTEM",
+] as const satisfies readonly ActorDomain[];
+
+export const PLATFORM_AUDIT_OUTCOMES = AUDIT_OUTCOMES;
+
+export interface PlatformAuditEventQuery {
+  readonly tenantId?: string;
+  readonly actorDomain?: ActorDomain;
+  readonly action?: string;
+  readonly resourceType?: string;
+  readonly outcome?: AuditOutcome;
+  readonly from?: string;
+  readonly to?: string;
+  readonly page?: number;
+  readonly pageSize?: number;
+}
+
+export interface PlatformAuditEventItemDto {
+  readonly id: string;
+  readonly tenantId: string | null;
+  readonly organizationId: string | null;
+  readonly actorDomain: ActorDomain;
+  readonly actorUserId: string | null;
+  readonly actorPlatformOperatorId: string | null;
+  readonly systemActorKey: string | null;
+  readonly action: string;
+  readonly resourceType: string;
+  readonly resourceId: string | null;
+  readonly outcome: AuditOutcome;
+  readonly reason: string | null;
+  readonly correlationId: string;
+  readonly metadata: Readonly<Record<string, unknown>> | null;
+  readonly occurredAt: string;
+}
+
+export interface PlatformAuditEventListResponseDto {
+  readonly items: readonly PlatformAuditEventItemDto[];
+  readonly total: number;
+  readonly page: number;
+  readonly pageSize: number;
+}
+
+export function buildPlatformAuditEventsPath(
+  query: PlatformAuditEventQuery = {},
+): string {
+  const params = new URLSearchParams();
+
+  if (typeof query.tenantId === "string" && query.tenantId.trim().length > 0) {
+    params.set("tenantId", query.tenantId.trim());
+  }
+  if (query.actorDomain) {
+    params.set("actorDomain", query.actorDomain);
+  }
+  if (typeof query.action === "string" && query.action.trim().length > 0) {
+    params.set("action", query.action.trim().slice(0, 120));
+  }
+  if (
+    typeof query.resourceType === "string" &&
+    query.resourceType.trim().length > 0
+  ) {
+    params.set("resourceType", query.resourceType.trim().slice(0, 80));
+  }
+  if (query.outcome) {
+    params.set("outcome", query.outcome);
+  }
+  if (typeof query.from === "string" && query.from.trim().length > 0) {
+    params.set("from", query.from.trim());
+  }
+  if (typeof query.to === "string" && query.to.trim().length > 0) {
+    params.set("to", query.to.trim());
+  }
+  if (
+    typeof query.page === "number" &&
+    Number.isFinite(query.page) &&
+    query.page >= 1
+  ) {
+    params.set("page", String(Math.floor(query.page)));
+  }
+  if (
+    typeof query.pageSize === "number" &&
+    Number.isFinite(query.pageSize) &&
+    query.pageSize >= 1
+  ) {
+    params.set(
+      "pageSize",
+      String(Math.min(100, Math.max(1, Math.floor(query.pageSize)))),
+    );
+  }
+
+  const qs = params.toString();
+  const basePath = `/api/${API_VERSION}/platform/audit-events`;
+  return qs ? `${basePath}?${qs}` : basePath;
+}
+
+export function fetchPlatformAuditEvents(
+  query: PlatformAuditEventQuery = {},
+): Promise<PlatformAuditEventListResponseDto> {
+  return requestJson<PlatformAuditEventListResponseDto>(
+    buildPlatformAuditEventsPath(query),
+    {
+      method: "GET",
+      cache: "no-store",
+    },
+    "Unable to load platform audit events.",
   );
 }

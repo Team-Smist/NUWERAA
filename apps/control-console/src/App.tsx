@@ -12,6 +12,7 @@ import {
 } from "./api";
 import { BillingEligibilityPanel } from "./components/BillingEligibilityPanel";
 import { Icon } from "./components/Icons";
+import { PlatformAuditOversightPanel } from "./components/PlatformAuditOversightPanel";
 import { PlatformAuthPanel } from "./components/PlatformAuthPanel";
 import { PlatformIncidentsPanel } from "./components/PlatformIncidentsPanel";
 import { PlatformOperationsPanel } from "./components/PlatformOperationsPanel";
@@ -413,9 +414,9 @@ export function App(): JSX.Element {
           )}
 
           {resolvedSection === "audit" && actor && (
-            <Placeholder
-              title="Audit events are not connected"
-              description="Platform audit records will be displayed only after the shared AuditEvent read endpoint (Member 04 / Demo 13 & Demo 14) is connected."
+            <PlatformAuditOversightPanel
+              actor={actor}
+              onSessionInvalidated={handleSessionInvalidated}
             />
           )}
 
@@ -819,9 +820,13 @@ function Overview({
             <b>Phase B</b>
           </div>
           <div className="readiness-item">
-            <span className="readiness-dot dot-pending" />
+            <span
+              className={`readiness-dot ${
+                health.apiLive ? "dot-ready" : "dot-unavailable"
+              }`}
+            />
             <span>Audit &amp; incident operational actions</span>
-            <b>Phase B</b>
+            <b>{health.apiLive ? "Connected" : "Unreachable"}</b>
           </div>
           <p className="readiness-note">
             Runtime health comes from live API checks; Phase B items remain
